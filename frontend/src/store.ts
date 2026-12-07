@@ -1,8 +1,10 @@
 import {createMemo, createRoot, createStore} from "solid-js";
+import {RequestService} from "../bindings/wayfare";
+import type {Request as HttpRequest, Response as HttpResponse} from "../bindings/wayfare/internal/engine";
 import {Method} from "./design-system/method";
 import {blankRow, withBlank, type Row} from "./lib/rows";
 import {paramsFromUrl, urlWithParams} from "./lib/url";
-import {initiallyOpen, type SampleResponse, type SavedRequest} from "./sample";
+import {initiallyOpen, type SavedRequest} from "./sample";
 
 export enum AuthType {
     None = 'No auth',
@@ -17,7 +19,8 @@ export enum Table {
 
 const UNTITLED_NAME = 'Untitled request';
 const NOT_SENT_NOTE = 'Send a request to see the response.';
-const NO_SEND_NOTE = 'Sending requests is not implemented yet.';
+const SENDING_NOTE = 'Sending…';
+const FAILED_NOTE = 'Could not send the request.';
 
 export type OpenRequest = {
     id: number;
@@ -30,7 +33,9 @@ export type OpenRequest = {
     body: string;
     auth: AuthType;
     token: string;
-    response?: SampleResponse;
+    sending: boolean;
+    response?: HttpResponse;
+    /** Shown while there is no response. */
     note: string;
 };
 
@@ -49,8 +54,8 @@ function newRequest(source?: SavedRequest): OpenRequest {
         body: '',
         auth: AuthType.None,
         token: '',
-        response: source?.response,
-        note: source?.response ? '' : NOT_SENT_NOTE,
+        sending: false,
+        note: NOT_SENT_NOTE,
     };
 }
 
@@ -63,6 +68,14 @@ export const active = createRoot(() => createMemo(() => state.open.find((r) => r
 /** Change the active request. */
 function edit(change: (request: OpenRequest) => void) {
     setState((s) => change(s.open.find((r) => r.id === s.activeId)!));
+}
+
+/** Change a request by its tab, which may no longer be the active one, or open at all. */
+function update(id: number, change: (request: OpenRequest) => void) {
+    setState((s) => {
+        const request = s.open.find((r) => r.id === id);
+        if (request) change(request);
+    });
 }
 
 export const show = (id: number) => setState((s) => { s.activeId = id; });
@@ -160,8 +173,37 @@ export function removeRow(table: Table, index: number) {
     });
 }
 
-export const send = () => edit((r) => {
-    // drop any sample response, so it is never mistaken for the result of this send
-    r.response = undefined;
-    r.note = NO_SEND_NOTE;
+/** What the engine is asked to send: the ticked headers, and the token if it is used. */
+const toSend = (request: OpenRequest): HttpRequest => ({
+    method: request.method,
+    url: request.url,
+    headers: request.headers.filter((r) => r.on && r.key).map((r) => ({key: r.key, value: r.value})),
+    body: request.body,
+    token: request.auth === AuthType.Bearer ? request.token : '',
 });
+
+/** Send the active request. The answer goes to its tab, whichever is active by then. */
+export async function send() {
+    const request = active();
+    if (request.sending) return;
+    const id = request.id;
+    const message = toSend(request);
+
+    update(id, (r) => {
+        r.sending = true;
+        r.response = undefined;
+        r.note = SENDING_NOTE;
+    });
+    try {
+        const response = await RequestService.Send(message);
+        update(id, (r) => {
+            r.sending = false;
+            r.response = response;
+        });
+    } catch (error) {
+        update(id, (r) => {
+            r.sending = false;
+            r.note = `${FAILED_NOTE} ${error instanceof Error ? error.message : error}`;
+        });
+    }
+}

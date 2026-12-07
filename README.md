@@ -6,7 +6,7 @@ A desktop API client for macOS, Windows and Linux, built with Go and [Wails v3](
 
 Early development. The request screen is in place: collections sidebar, request tabs, URL bar and parameter editor, response pane, resizable panes, right-click menus, and a Settings dialog with a saved light or dark theme.
 
-**Requests are not sent yet.** The collections and the response on screen are placeholder data, and edits to requests are not saved.
+Requests can be sent, showing status, time, size, timing, headers and body. `{{variables}}` are not filled in yet, so a request containing one is refused. The collections on screen are placeholder data, and edits to requests are not saved.
 
 ## Develop
 
@@ -24,7 +24,7 @@ go test ./...   # Go tests
 - `main.go`: app and window setup
 - `settings.go`: saves the user's settings
 - `request.go`: lets the interface send a request through the engine
-- `internal/engine/`: sends HTTP requests and times them (the Send button does not use it yet)
+- `internal/engine/`: sends HTTP requests and times them (plain Go, no Wails)
 - `frontend/src/`: SolidJS interface styled with Tailwind; `sample.ts` holds the placeholder data
 - `frontend/src/design-system/`: tokens, Tailwind theme and components, documented in `DESIGN.md`
 - `build/`: per-OS packaging for `darwin`, `windows` and `linux`

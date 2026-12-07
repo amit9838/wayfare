@@ -54,10 +54,11 @@ const menus: Record<Menu, (element: HTMLElement, target: string) => MenuItem[]> 
     },
     [Menu.Response]: () => {
         const selected = getSelection()?.toString() ?? '';
-        const body = active().response?.body ?? '';
+        const response = active().response;
+        const body = response?.body ?? '';
         return [
             {label: 'Copy', shortcut: shortcut('C'), disabled: !selected, run: () => Clipboard.SetText(selected)},
-            {label: 'Copy Whole Body', run: () => Clipboard.SetText(body)},
+            {label: response?.truncated ? 'Copy Shown Body' : 'Copy Whole Body', run: () => Clipboard.SetText(body)},
         ];
     },
     [Menu.Tab]: (_, target) => {

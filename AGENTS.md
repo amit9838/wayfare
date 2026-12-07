@@ -112,7 +112,7 @@ frontend/
     store.ts                open requests and the actions that change them
     settings.ts             the user's settings, loaded from and saved by Go
     menus.ts                what each right-click menu offers
-    lib/                    pure helpers: url, rows, json, tree, platform (no Solid imports)
+    lib/                    pure helpers: url, rows, json, format, tree, platform (no Solid imports)
     sample.ts               placeholder data (see "Placeholders")
     design-system/          tokens, Tailwind theme and the base components
 DESIGN.md                   the design system: principles, tokens, component guidelines
@@ -130,7 +130,7 @@ When a file grows past one clear job, split it by area (for example `components/
 
 ### Placeholders
 
-Everything on screen that isn't real yet comes from `frontend/src/sample.ts`: collections, cookie jar, the canned response. When a feature becomes real, delete its sample data rather than keeping both. Never present sample data as the result of a user action (Send clears the canned response).
+Everything on screen that isn't real yet comes from `frontend/src/sample.ts`: collections, environment names and the cookie jar. When a feature becomes real, delete its sample data rather than keeping both. Never present sample data as the result of a user action.
 
 ## UI implementation rules (very important)
 
