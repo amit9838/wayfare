@@ -28,7 +28,10 @@ func main() {
 	app := application.New(application.Options{
 		Name:        "Wayfare",
 		Description: "Desktop API client",
-		Services:    []application.Service{application.NewService(settings)},
+		Services: []application.Service{
+			application.NewService(settings),
+			application.NewService(&RequestService{}),
+		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),
 		},
