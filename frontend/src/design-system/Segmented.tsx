@@ -11,18 +11,31 @@ export function Segmented<T extends string>(props: {
     value: T;
     options: T[];
     onChange: (value: T) => void;
+    disabled?: boolean;
+    /** One bordered control, for two or three short choices in a toolbar. */
+    grouped?: boolean;
 }) {
     return (
-        <div class="flex flex-wrap gap-px" role="radiogroup" aria-label={props.label}>
+        <div
+            class={['flex gap-px', props.grouped ? 'h-7 rounded-md border border-border-strong p-px' : 'flex-wrap', {'opacity-40': props.disabled}]}
+            role="radiogroup" aria-label={props.label}
+        >
             <For each={props.options}>
                 {(option) => (
-                    <label class="flex h-7 cursor-pointer items-center rounded-md border border-transparent px-2 type-small whitespace-nowrap text-muted hover:text-foreground has-checked:border-border-strong has-checked:bg-selected has-checked:text-foreground has-focus-visible:border-accent">
+                    <label
+                        class={[
+                            'flex cursor-pointer items-center border border-transparent px-2 type-small whitespace-nowrap text-muted has-disabled:cursor-not-allowed',
+                            'hover:text-foreground has-checked:bg-selected has-checked:text-foreground has-focus-visible:border-accent',
+                            props.grouped ? 'rounded-sm' : 'h-7 rounded-md has-checked:border-border-strong',
+                        ]}
+                    >
                         <input
                             type="radio"
                             class="sr-only"
                             name={props.name}
                             value={option}
                             checked={props.value === option}
+                            disabled={props.disabled}
                             onChange={() => props.onChange(option)}
                         />
                         {option}

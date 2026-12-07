@@ -108,9 +108,11 @@ export interface Response {
     "body": string;
 
     /**
-     * Host is who answered, after any redirects.
+     * Host is who answered, after any redirects, and URL the address it
+     * answered at, without any user name or password.
      */
     "host": string;
+    "url": string;
 
     /**
      * Size is the length of the whole body in bytes, after decompression.

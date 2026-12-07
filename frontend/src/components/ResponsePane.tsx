@@ -22,10 +22,12 @@ const tone = (status: number) =>
 
 export function ResponsePane() {
     const [section, setSection] = createSignal(Section.Body);
+    // Kept here so that it lasts from one response to the next.
+    const [timingOpen, setTimingOpen] = createSignal(true);
 
     return (
         <section class="flex min-h-0 flex-col border-l border-border bg-well" aria-label="Response">
-            <div class="flex min-h-[45px] flex-none flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-1">
+            <div class="flex min-h-[45px] flex-none flex-wrap items-center justify-between gap-2 border-b border-border bg-surface/15 px-3 py-1">
                 <div class="flex items-center gap-4 whitespace-nowrap type-code text-muted select-text" role="status" data-menu={Menu.Text}>
                     <Show when={active().response}>
                         {(response) => (
@@ -52,7 +54,7 @@ export function ResponsePane() {
             </div>
             <div id={panelId(TABS, Section.Body)} role="tabpanel" class="flex min-h-0 flex-1 flex-col overflow-auto" hidden={section() !== Section.Body}>
                 <Show when={active().response} fallback={<p class="m-auto px-3 text-center break-words text-faint select-text" data-menu={Menu.Text}>{active().note}</p>}>
-                    {(response) => <ResponseBody response={response()}/>}
+                    {(response) => <ResponseBody response={response()} timingOpen={timingOpen()} onToggleTiming={() => setTimingOpen((open) => !open)}/>}
                 </Show>
             </div>
             <div id={panelId(TABS, Section.Headers)} role="tabpanel" class="flex min-h-0 flex-1 flex-col overflow-auto p-3" hidden={section() !== Section.Headers}>

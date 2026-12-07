@@ -188,7 +188,7 @@ The action a screen wants you to take, in three weights of emphasis.
 - **Ghost** (no background or border): the least important action, usually Cancel, or a toolbar icon button.
 - **Disabled:** 40% opacity, `cursor: not-allowed`. Never gray out text to below 40% — it should still be readable as a label, not vanish.
 
-36px high; the small size, for a pane's toolbar, is 28px; icon buttons are 28px square. Label in `body-strong` (13px/600), with an optional 14px icon before it (Send). A button with only an icon needs an `aria-label`.
+36px high; the small size, for a pane's toolbar, is 28px; icon buttons are 28px square. Label in `body-strong` (13px/600), or `small` (12px/400) on a ghost button, with an optional 14px icon before it (Send). A button with only an icon needs an `aria-label`.
 
 ### Checkbox
 
@@ -216,10 +216,13 @@ A multi-line editor for code, such as a request body, and the viewer for a respo
 - Looks like an Input: `field` background, `border-strong` outline, `radius-md`, the muted field focus. Text in `code`.
 - Line numbers in `text-faint`; the current line is lightly `selected`.
 - JSON colours match the response: keys `info`, strings `success`, numbers `warning`, `true`/`false`/`null` `method-patch`.
+- Indented HTML and XML: tags `info`, attribute names `warning`, their values `success`, comments and doctype `text-faint`.
 - A mistake is underlined, and said in words beside the editor, never by the underline alone.
 - Tab indents; Escape then Tab moves to the next control.
 - Objects and arrays fold from the arrows beside the line numbers, or with the keyboard.
-- Read-only (a response): no box or current-line tint, long lines wrap, and Tab moves on.
+- Read-only (a response): uncoloured text is `text-muted`; no box, current-line tint, cursor or focus outline; text can still be selected and copied. Long lines wrap, and Tab moves on.
+- The response pane's header row and the bar above its body share one faint tint (`surface` at 15%).
+- A response body has a 36px bar above it: a chevron that hides or shows the timing chart, the title "Body data" in uppercase `label` and the media type in `code-sm`, `text-faint`, on the left; Pretty/Raw (always there; a body with no better layout looks the same in both), plus Preview for HTML, which draws the page on a light ground, copy (a ghost icon button that shows a tick once copied) and full screen on the right.
 
 ### Context menu
 
@@ -274,7 +277,9 @@ Pick one of a few choices that should all stay in view, such as the body type.
 - A row of 28px items in `small`, with no box around the group. The chosen one has a `selected` background, a `border-strong` outline and `text` color; the others are `text-muted`.
 - Native radio buttons, so arrow keys move between them. Focus shows as an `accent` outline.
 - Wraps onto a second line in a narrow pane.
-- For switching between views use Tabs; for a longer list use Dropdown.
+- **Grouped** (Pretty/Raw): one 28px box with a `border-strong` outline around two or three short choices; the chosen one is filled with `selected`, with `radius-sm`.
+- Disabled: 40% opacity.
+- For switching between a pane's sections use Tabs; for a longer list use Dropdown.
 
 ### StatusBadge
 

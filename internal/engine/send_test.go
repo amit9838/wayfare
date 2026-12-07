@@ -81,6 +81,9 @@ func TestSendsWhatWasAsked(t *testing.T) {
 	if want := strings.TrimPrefix(server.URL, "http://"); response.Host != want {
 		t.Errorf("answered by %q, want %q", response.Host, want)
 	}
+	if want := server.URL + "/things?name=a%20b&tag=x%20y"; response.URL != want {
+		t.Errorf("answered at %q, want %q", response.URL, want)
+	}
 	if response.Line != "201 Created" || response.Body != "made" || response.Size != 4 || response.Truncated {
 		t.Errorf("response %+v", response)
 	}

@@ -1,16 +1,44 @@
 import {closeBrackets, closeBracketsKeymap} from "@codemirror/autocomplete";
 import {defaultKeymap, history, historyKeymap, indentWithTab} from "@codemirror/commands";
 import {json} from "@codemirror/lang-json";
-import {bracketMatching, foldGutter, foldKeymap, HighlightStyle, indentOnInput, indentUnit, syntaxHighlighting} from "@codemirror/language";
+import {
+    bracketMatching, ensureSyntaxTree, foldable, foldEffect, foldGutter, foldKeymap, HighlightStyle, indentOnInput, indentUnit, syntaxHighlighting, unfoldAll,
+} from "@codemirror/language";
 import {linter} from "@codemirror/lint";
-import {Compartment, EditorState} from "@codemirror/state";
+import {Compartment, EditorState, type StateEffect} from "@codemirror/state";
 import {drawSelection, EditorView, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers, placeholder} from "@codemirror/view";
 import {tags} from "@lezer/highlight";
 import {createEffect, onSettled} from "solid-js";
+import {markup} from "./markupLanguage";
 
-export type CodeLanguage = 'json' | 'text';
+export type CodeLanguage = 'json' | 'markup' | 'text';
 /** Finds what is wrong with the text, if anything, to underline it. */
 export type CodeCheck = (text: string) => {at: number; message: string} | undefined;
+
+/** What can be asked of an editor from outside. */
+export type CodeControls = {
+    /** Fold what is inside the outermost object or array, to show its shape. */
+    collapse: () => void;
+    expand: () => void;
+};
+
+const PARSE_LIMIT = 1000; // ms spent reading a long text before folding it
+
+function collapse(view: EditorView) {
+    ensureSyntaxTree(view.state, view.state.doc.length, PARSE_LIMIT);
+    view.dispatch({}); // takes up what was just read
+    const {doc} = view.state;
+    const effects: StateEffect<unknown>[] = [];
+    // from the second line: folding the first would hide everything
+    for (let number = 2; number <= doc.lines; number++) {
+        const line = doc.line(number);
+        const range = foldable(view.state, line.from, line.to);
+        if (!range) continue;
+        effects.push(foldEffect.of(range));
+        number = doc.lineAt(range.to).number;
+    }
+    view.dispatch({effects});
+}
 
 // Colours are the tokens, so the editor follows the theme by itself.
 const look = EditorView.theme({
@@ -38,7 +66,11 @@ const look = EditorView.theme({
 // For text that is only read: it fills its pane, with no box of its own.
 const bare = EditorView.theme({
     '&': {backgroundColor: 'transparent', border: 'none', borderRadius: '0'},
-    '&.cm-focused': {outlineOffset: '-1px', boxShadow: 'none'},
+    // It still takes the focus, for selecting and copying, but shows no sign of it.
+    '&.cm-focused': {outline: 'none', boxShadow: 'none'},
+    '.cm-cursorLayer': {display: 'none'},
+    // softer than text being written: there may be a whole screen of it
+    '.cm-content': {color: 'var(--text-muted)'},
 });
 
 const colours = HighlightStyle.define([
@@ -46,10 +78,14 @@ const colours = HighlightStyle.define([
     {tag: tags.string, color: 'var(--success)'},
     {tag: tags.number, color: 'var(--warning)'},
     {tag: [tags.bool, tags.null], color: 'var(--method-patch)'},
+    // markup
+    {tag: tags.tagName, color: 'var(--info)'},
+    {tag: tags.attributeName, color: 'var(--warning)'},
+    {tag: [tags.comment, tags.meta], color: 'var(--text-faint)'},
 ]);
 
 const forLanguage = (language: CodeLanguage, check?: CodeCheck) => [
-    language === 'json' ? json() : [],
+    language === 'json' ? json() : language === 'markup' ? markup : [],
     check ? linter((view) => {
         const problem = check(view.state.doc.toString());
         if (!problem) return [];
@@ -73,6 +109,7 @@ export function CodeEditor(props: {
     onChange?: (value: string) => void;
     /** Fixed for the life of the editor. */
     readOnly?: boolean;
+    controls?: (controls: CodeControls) => void;
     class?: string;
 }) {
     let host!: HTMLDivElement;
@@ -87,7 +124,6 @@ export function CodeEditor(props: {
             lineNumbers(),
             foldGutter(),
             drawSelection(),
-            bracketMatching(),
             readOnly
                 ? [EditorState.readOnly.of(true), EditorView.lineWrapping, keymap.of([...defaultKeymap, ...foldKeymap]), bare]
                 : [
@@ -96,6 +132,7 @@ export function CodeEditor(props: {
                     history(),
                     indentUnit.of('  '),
                     indentOnInput(),
+                    bracketMatching(),
                     closeBrackets(),
                     keymap.of([...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap, ...foldKeymap, indentWithTab]),
                 ],
@@ -133,7 +170,13 @@ export function CodeEditor(props: {
         },
     );
 
-    onSettled(() => () => view?.destroy());
+    onSettled(() => {
+        props.controls?.({
+            collapse: () => view && collapse(view),
+            expand: () => view && unfoldAll(view),
+        });
+        return () => view?.destroy();
+    });
 
     return <div ref={host} class={['min-h-0 type-code', props.class]}/>;
 }

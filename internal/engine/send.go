@@ -52,8 +52,10 @@ type Response struct {
 	Line    string   `json:"line"` // for example "200 OK"
 	Headers []Header `json:"headers"`
 	Body    string   `json:"body"`
-	// Host is who answered, after any redirects.
+	// Host is who answered, after any redirects, and URL the address it
+	// answered at, without any user name or password.
 	Host string `json:"host"`
+	URL  string `json:"url"`
 	// Size is the length of the whole body in bytes, after decompression.
 	Size      int64 `json:"size"`
 	Truncated bool  `json:"truncated"` // Body holds only the first MaxBody bytes
@@ -98,12 +100,16 @@ func send(ctx context.Context, r Request, transport http.RoundTripper) (Response
 	}
 	timing, duration := trace.finish()
 
+	answered := *res.Request.URL
+	answered.User = nil
+
 	response := Response{
 		Status:    res.StatusCode,
 		Line:      res.Status,
 		Headers:   []Header{},
 		Body:      string(body),
-		Host:      res.Request.URL.Host,
+		Host:      answered.Host,
+		URL:       answered.String(),
 		Size:      int64(len(body)) + rest,
 		Truncated: rest > 0,
 		Duration:  duration,

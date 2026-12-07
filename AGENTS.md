@@ -113,7 +113,7 @@ frontend/
     store.ts                open requests and the actions that change them
     settings.ts             the user's settings, loaded from and saved by Go
     menus.ts                what each right-click menu offers
-    lib/                    pure helpers: url, rows, json, format, tree, platform (no Solid imports)
+    lib/                    pure helpers: url, rows, json, markup, pretty, format, tree, platform (no Solid imports)
     sample.ts               placeholder data (see "Placeholders")
     design-system/          tokens, Tailwind theme and the base components
 DESIGN.md                   the design system: principles, tokens, component guidelines
@@ -174,7 +174,7 @@ A new token or component goes into `design-system/` and `DESIGN.md` together.
 
 ### Security in the frontend
 
-Response bodies, headers and collection files are untrusted. Put them on screen with `textContent` or built DOM nodes, never `innerHTML` (`CodeEditor` shows a response body as text).
+Response bodies, headers and collection files are untrusted. Put them on screen with `textContent` or built DOM nodes, never `innerHTML` (`CodeEditor` shows a response body as text). The one place a body is drawn as HTML is `HtmlPreview`: an `iframe` with an empty `sandbox` and a policy that loads only styles, images and fonts, and only from the server that answered. Never loosen either.
 
 ## Styling rules
 
