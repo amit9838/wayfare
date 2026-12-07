@@ -1,5 +1,6 @@
 import {For, onSettled, Show} from "solid-js";
 import {Button, MethodDropdown} from "../design-system";
+import {shortcut} from "../lib/platform";
 import {urlParts, type UrlPart} from "../lib/url";
 import {active, cancel, send, setMethod, setUrl} from "../store";
 
@@ -50,6 +51,8 @@ export function UrlBar() {
             <Button
                 variant={active().sending ? 'secondary' : 'primary'}
                 class="min-w-[92px]"
+                title={active().sending ? undefined : shortcut('Enter')}
+                aria-keyshortcuts="Meta+Enter Control+Enter"
                 onClick={() => (active().sending ? cancel(active().id) : send())}
             >
                 <Show when={!active().sending} fallback="Cancel">

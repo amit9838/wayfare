@@ -264,7 +264,7 @@ Pick one of a short list: environment, HTTP method, auth type, reason code. It r
 A short task over the app that doesn't need the screen behind it, such as Settings.
 
 - Centred, 460px wide, `raised` background, `radius-lg`, over a `scrim`.
-- The `lg` size is 640px wide with its content edge to edge, for a dialog with a sidebar, such as Settings: 160px of vertical tabs, then a scrolling panel, 360px high so that it does not jump between tabs.
+- The `lg` size is 760px wide with its content edge to edge, for a dialog with a sidebar, such as Settings: 160px of vertical tabs, then a scrolling panel, 480px high so that it does not jump between tabs.
 - The `full` size fills the window but for a 32px margin, for reading something large, such as a response body. Its content runs edge to edge.
 - A 36px header with the title in `body-strong` and a close button that fills its right corner, 40px wide; Escape and a click on the scrim also close it.
 - Built on `<dialog>`, so focus stays inside and returns to the opener. It opens with the focus on its title, so no control looks chosen; Tab moves to the first one. A dialog that asks for typing starts in that field instead (`data-autofocus`), with its text selected.

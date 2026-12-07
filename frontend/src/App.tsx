@@ -10,7 +10,7 @@ import {Sidebar} from "./components/Sidebar";
 import {StatusBar} from "./components/StatusBar";
 import {TopBar} from "./components/TopBar";
 import {UrlBar} from "./components/UrlBar";
-import {save} from "./store";
+import {save, send} from "./store";
 
 const SIDEBAR = 257;
 const REQUEST_SHARE = 1 / 2.07; // of the work area; the response gets the rest
@@ -33,10 +33,16 @@ export function App() {
                 e.preventDefault();
                 // not while a dialog is asking something already
                 if (!document.querySelector('dialog[open]')) save();
+            } else if (e.key === 'Enter' && !document.querySelector('dialog[open]')) {
+                // ours alone: the body editor would add a line, and a focused button would be pressed
+                e.preventDefault();
+                e.stopPropagation();
+                if (!e.repeat) send();
             }
         };
-        document.addEventListener('keydown', shortcuts);
-        return () => document.removeEventListener('keydown', shortcuts);
+        // before whatever has the focus gets the key
+        document.addEventListener('keydown', shortcuts, true);
+        return () => document.removeEventListener('keydown', shortcuts, true);
     });
 
     return (

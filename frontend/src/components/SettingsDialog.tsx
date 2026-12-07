@@ -2,10 +2,12 @@ import {createSignal, Show} from "solid-js";
 import {Dropdown, Modal, panelId, Switch, Tabs} from "../design-system";
 import {changeSettings, settings, settingsError, Theme} from "../settings";
 import {AboutSettings} from "./AboutSettings";
+import {ShortcutSettings} from "./ShortcutSettings";
 
 enum Section {
     Appearance = 'Appearance',
     Requests = 'Requests',
+    Shortcuts = 'Shortcuts',
     About = 'About',
 }
 
@@ -21,7 +23,7 @@ export function SettingsDialog(props: {open: boolean; onClose: () => void}) {
 
     return (
         <Modal title="Settings" size="lg" open={props.open} onClose={props.onClose}>
-            <div class="flex h-[360px]">
+            <div class="flex h-[480px]">
                 <div class="w-40 flex-none border-r border-border p-2">
                     <Tabs
                         name={TABS}
@@ -76,6 +78,10 @@ export function SettingsDialog(props: {open: boolean; onClose: () => void}) {
                                 onChange={(value) => changeSettings({retries: Number(value)})}
                             />
                         </div>
+                    </div>
+
+                    <div id={panelId(TABS, Section.Shortcuts)} role="tabpanel" aria-label={Section.Shortcuts} hidden={section() !== Section.Shortcuts}>
+                        <ShortcutSettings/>
                     </div>
 
                     <div id={panelId(TABS, Section.About)} role="tabpanel" aria-label={Section.About} hidden={section() !== Section.About}>
