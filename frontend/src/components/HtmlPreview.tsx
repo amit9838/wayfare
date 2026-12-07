@@ -1,5 +1,8 @@
 // A response's HTML drawn as a page. It comes from a server nobody here controls,
 // so it gets no scripts, nowhere to go, and nothing from anyone but that server.
+import {createEffect, createMemo, createSignal, Show} from "solid-js";
+
+const PATIENCE = 5000; // ms before the page is shown with whatever has arrived
 
 /** Styles, images and fonts may come from the server that answered, and no other. */
 const policyFor = (origin: string) =>
@@ -29,7 +32,32 @@ function sealed(html: string, url: string) {
 }
 
 export function HtmlPreview(props: {html: string; url: string}) {
-    // An empty sandbox allows nothing: no scripts, forms, pop-ups or access to the app.
-    // The white is behind the frame, not in the page, so a page's own background fills it.
-    return <iframe class="block size-full border-0" style={{background: 'white'}} title="Response preview" sandbox="" srcdoc={sealed(props.html, props.url)}/>;
+    const page = createMemo(() => sealed(props.html, props.url));
+    // The page that has finished loading, so that a new one counts as loading again.
+    const [loaded, setLoaded] = createSignal('');
+
+    // A style or image that never answers must not hide the page for good.
+    createEffect(page, (next) => {
+        const timer = setTimeout(() => setLoaded(next), PATIENCE);
+        return () => clearTimeout(timer);
+    });
+
+    return (
+        <div class="relative size-full">
+            {/*
+              An empty sandbox allows nothing: no scripts, forms, pop-ups or access to the app.
+              The white is behind the frame, not in the page, so a page's own background fills it.
+            */}
+            <iframe class="block size-full border-0" style={{background: 'white'}} title="Response preview" sandbox="" srcdoc={page()} onLoad={() => setLoaded(page())}/>
+            {/* over the frame, which would otherwise show the page before its styles */}
+            <Show when={loaded() !== page()}>
+                <div class="absolute inset-0 flex items-center justify-center gap-2 bg-well text-faint" role="status">
+                    <svg class="size-4 animate-spin motion-reduce:animate-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                        <path d="M21 12a9 9 0 1 1-9-9"/>
+                    </svg>
+                    Loading preview…
+                </div>
+            </Show>
+        </div>
+    );
 }
