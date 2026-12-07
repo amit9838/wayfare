@@ -29,3 +29,7 @@ go test ./...   # Go tests
 - `build/`: per-OS packaging for `darwin`, `windows` and `linux`
 
 Project conventions are in `AGENTS.md`.
+
+## License
+
+[GNU General Public License v3.0](LICENSE) or any later version (`GPL-3.0-or-later`).

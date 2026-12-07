@@ -12,7 +12,7 @@ priority: "extra"
 maintainer: ${GIT_COMMITTER_NAME} <${GIT_COMMITTER_EMAIL}>
 description: "Desktop API client"
 vendor: "Wayfare"
-license: "MIT"
+license: "GPL-3.0-or-later"
 release: "1"
 
 contents:
