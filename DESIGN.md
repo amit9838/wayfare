@@ -65,6 +65,7 @@ Short, and only where it shows what has changed. Everything takes `--motion` (12
 - While a request is out, a 2px `accent` line runs along the top of the response pane (`animate-progress`) and a spinner sits beside "Sending…". The line waits a beat, so that a quick answer does not flash it.
 - The timing chart always has all five rows. While a request is out, and for a phase a send did not have, a row is dimmed to 40% with a centred dot for its time.
 - A response that has just come in fades in, the status line first (`animate-fade`) and the body once the timing chart is in, or straight after if the chart is put away (`animate-fade-late`), and its timing rows light up one after another, in the order of the phases: the name from dimmed (`animate-undim`), the bar and time fading in (`animate-reveal`) as the dot goes (`animate-leave`). One already there appears at once.
+- Settings opened at one setting blinks its row twice in an `accent` tint (`animate-blink`), then leaves it on `selected`.
 - Closing is instant. Switching tabs and dragging a divider never animate.
 
 ## Assets
@@ -197,14 +198,15 @@ The system is ported to Tailwind v4 and SolidJS, in `frontend/src/design-system/
 
 ### Button
 
-The action a screen wants you to take, in four weights of emphasis (`variant`), and one for loss.
+The action a screen wants you to take, in four weights of emphasis (`variant`), one for loss and one for a way elsewhere.
 
 - **Primary** (`accent` background, `accent-ink` text): one per view at most — Send, Save, Call tool. Never two primaries side by side.
 - **Secondary** (the default: solid `selected` background, no outline): supporting actions that still matter — Cancel, Choose file, Format.
 - **Outline** (`raised` background, `border-strong` outline): a quieter bordered action, where a fill would be too heavy.
 - **Ghost** (no background or border): the least important action, usually Cancel, or a toolbar icon button.
 - **Danger** (`raised` background, `danger` text, outline of `danger` at 40%): an action that loses something, such as Delete. The label says what it does; never rely on the colour.
-- **Hover:** primary brightens by 10%; secondary turns `selected-hover`; outline turns `selected`; ghost turns `selected` with `text`; danger takes a 10% `danger` tint and a stronger outline. A disabled button does not change.
+- **Link** (underlined `accent` text, in the type and line height of the line it is in, with no size of its own): leads to where something is changed, such as "Change in settings".
+- **Hover:** primary brightens by 10%; secondary turns `selected-hover`; outline turns `selected`; ghost turns `selected` with `text`; link brightens; danger takes a 10% `danger` tint and a stronger outline. A disabled button does not change.
 - **Disabled:** 40% opacity, `cursor: not-allowed`. Never gray out text to below 40% — it should still be readable as a label, not vanish.
 
 36px high; the small size, for a pane's toolbar, is 28px; icon buttons are 28px square. Label in `body-strong` (13px/600), or `small` (12px/400) on a ghost button, with an optional 14px icon before it (Send). A button with only an icon needs an `aria-label`. `regular` sets the label in `small` instead, for a button among regular-weight controls, such as Format beside the body types.

@@ -1,0 +1,19 @@
+import {SettingId} from "../dialogs";
+
+// 24×24 stroke paths, by the setting each stands for
+const paths: Record<SettingId, string> = {
+    [SettingId.Theme]: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 3v18M12 8l6.5 6.5M12 14l4 4',
+    [SettingId.FollowRedirects]: 'M15 14l5-5-5-5M20 9H10a6 6 0 0 0-6 6v5',
+    [SettingId.ReuseConnections]: 'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7',
+    [SettingId.Retries]: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5',
+};
+
+export function SettingIcon(props: {id: SettingId}) {
+    return (
+        <span class="flex size-7 flex-none items-center justify-center rounded-md bg-accent/20 text-accent">
+            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d={paths[props.id]}/>
+            </svg>
+        </span>
+    );
+}

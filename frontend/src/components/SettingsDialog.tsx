@@ -1,7 +1,10 @@
 import {createSignal, Show} from "solid-js";
+import type {JSX} from "@solidjs/web";
 import {Dropdown, Modal, panelId, Switch, Tabs} from "../design-system";
+import {SettingId} from "../dialogs";
 import {changeSettings, settings, settingsError, Theme} from "../settings";
 import {AboutSettings} from "./AboutSettings";
+import {SettingIcon} from "./SettingIcon";
 import {ShortcutSettings} from "./ShortcutSettings";
 
 enum Section {
@@ -11,6 +14,13 @@ enum Section {
     About = 'About',
 }
 
+const sectionOf: Record<SettingId, Section> = {
+    [SettingId.Theme]: Section.Appearance,
+    [SettingId.FollowRedirects]: Section.Requests,
+    [SettingId.ReuseConnections]: Section.Requests,
+    [SettingId.Retries]: Section.Requests,
+};
+
 const TABS = 'settings';
 
 const themeNames = {System: Theme.ThemeSystem, Dark: Theme.ThemeDark, Light: Theme.ThemeLight};
@@ -18,8 +28,27 @@ type ThemeName = keyof typeof themeNames;
 const names = Object.keys(themeNames) as ThemeName[];
 const RETRY_CHOICES = ['0', '1', '2', '3', '5'];
 
-export function SettingsDialog(props: {open: boolean; onClose: () => void}) {
-    const [section, setSection] = createSignal(Section.Appearance);
+/** One setting. When pointed at, it blinks, stays highlighted and its control takes the focus. */
+function Setting(props: {id: SettingId; pointed?: SettingId; children: JSX.Element}) {
+    return (
+        <div class="border-border py-1 not-first:border-t">
+            <div
+                id={props.id}
+                class={['-mx-2 rounded-md p-2', {'bg-selected motion-safe:animate-blink': props.pointed === props.id}]}
+                data-autofocus={props.pointed === props.id ? '' : undefined}
+            >
+                <div class="flex items-center gap-3">
+                    <SettingIcon id={props.id}/>
+                    <div class="min-w-0 flex-1">{props.children}</div>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+export function SettingsDialog(props: {open: boolean; setting?: SettingId; onClose: () => void}) {
+    // The section last looked at, unless opened at a setting.
+    const [section, setSection] = createSignal<Section>((last) => (props.setting ? sectionOf[props.setting] : last ?? Section.Appearance));
 
     return (
         <Modal title="Settings" size="lg" open={props.open} onClose={props.onClose}>
@@ -40,53 +69,61 @@ export function SettingsDialog(props: {open: boolean; onClose: () => void}) {
                     </Show>
 
                     <div id={panelId(TABS, Section.Appearance)} role="tabpanel" aria-label={Section.Appearance} hidden={section() !== Section.Appearance}>
-                        <div class="flex items-center justify-between gap-4">
-                            <div>
-                                <p>Theme</p>
-                                <p class="type-small text-muted">System follows your computer's setting.</p>
+                        <Setting id={SettingId.Theme} pointed={props.setting}>
+                            <div class="flex items-center justify-between gap-4">
+                                <div>
+                                    <p>Theme</p>
+                                    <p class="type-small text-muted">System follows your computer's setting.</p>
+                                </div>
+                                <Dropdown
+                                    label="Theme"
+                                    class="min-w-[120px] flex-none"
+                                    value={names.find((name) => themeNames[name] === settings().theme) ?? 'Dark'}
+                                    options={names.map((value) => ({value}))}
+                                    onChange={(name) => changeSettings({theme: themeNames[name]})}
+                                />
                             </div>
-                            <Dropdown
-                                label="Theme"
-                                class="min-w-[120px] flex-none"
-                                value={names.find((name) => themeNames[name] === settings().theme) ?? 'Dark'}
-                                options={names.map((value) => ({value}))}
-                                onChange={(name) => changeSettings({theme: themeNames[name]})}
-                            />
-                        </div>
+                        </Setting>
                     </div>
 
                     <div id={panelId(TABS, Section.Requests)} role="tabpanel" aria-label={Section.Requests} hidden={section() !== Section.Requests}>
-                        <label class="flex items-center justify-between gap-4">
-                            <span class="flex flex-col">
-                                Follow redirects
-                                <span class="type-small text-muted">When off, a 3xx response is shown as it arrives.</span>
-                            </span>
-                            <Switch class="flex-none" checked={settings().followRedirects} onChange={(e) => changeSettings({followRedirects: e.currentTarget.checked})}/>
-                        </label>
-                        <label class="mt-3 flex items-center justify-between gap-4 border-t border-border pt-3">
-                            <span class="flex flex-col">
-                                Reuse connections
-                                <span class="type-small text-muted">
-                                    Keeps a server's connection open for the next request, as browsers do. DNS, TCP and TLS then do not happen, so are not timed.
+                        <Setting id={SettingId.FollowRedirects} pointed={props.setting}>
+                            <label class="flex items-center justify-between gap-4">
+                                <span class="flex flex-col">
+                                    Follow redirects
+                                    <span class="type-small text-muted">When off, a 3xx response is shown as it arrives.</span>
                                 </span>
-                            </span>
-                            <Switch class="flex-none" checked={settings().reuseConnections} onChange={(e) => changeSettings({reuseConnections: e.currentTarget.checked})}/>
-                        </label>
-                        <div class="mt-3 flex items-center justify-between gap-4 border-t border-border pt-3">
-                            <div>
-                                <p>Retries</p>
-                                <p class="type-small text-muted">
-                                    After no response or a 429, 502, 503 or 504. A retried POST may run twice.
-                                </p>
+                                <Switch class="flex-none" checked={settings().followRedirects} onChange={(e) => changeSettings({followRedirects: e.currentTarget.checked})}/>
+                            </label>
+                        </Setting>
+                        <Setting id={SettingId.ReuseConnections} pointed={props.setting}>
+                            <label class="flex items-center justify-between gap-4">
+                                <span class="flex flex-col">
+                                    Reuse connections
+                                    <span class="type-small text-muted">
+                                        Keeps a server's connection open for the next request, as browsers do. DNS, TCP and TLS then do not happen, so are not timed.
+                                    </span>
+                                </span>
+                                <Switch class="flex-none" checked={settings().reuseConnections} onChange={(e) => changeSettings({reuseConnections: e.currentTarget.checked})}/>
+                            </label>
+                        </Setting>
+                        <Setting id={SettingId.Retries} pointed={props.setting}>
+                            <div class="flex items-center justify-between gap-4">
+                                <div>
+                                    <p>Retries</p>
+                                    <p class="type-small text-muted">
+                                        After no response or a 429, 502, 503 or 504. A retried POST may run twice.
+                                    </p>
+                                </div>
+                                <Dropdown
+                                    label="Retries"
+                                    class="min-w-[72px] flex-none"
+                                    value={String(settings().retries)}
+                                    options={RETRY_CHOICES.map((value) => ({value}))}
+                                    onChange={(value) => changeSettings({retries: Number(value)})}
+                                />
                             </div>
-                            <Dropdown
-                                label="Retries"
-                                class="min-w-[72px] flex-none"
-                                value={String(settings().retries)}
-                                options={RETRY_CHOICES.map((value) => ({value}))}
-                                onChange={(value) => changeSettings({retries: Number(value)})}
-                            />
-                        </div>
+                        </Setting>
                     </div>
 
                     <div id={panelId(TABS, Section.Shortcuts)} role="tabpanel" aria-label={Section.Shortcuts} hidden={section() !== Section.Shortcuts}>

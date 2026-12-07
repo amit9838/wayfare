@@ -118,7 +118,7 @@ frontend/
     store.ts                open requests and the actions that change them
     saved.ts                between an open request and its file
     collections.ts          the listing of saved requests
-    dialogs.ts              which request is being given a name
+    dialogs.ts              which request is being given a name; Settings, and the setting it opens at
     request.ts              the choices a request is made of
     settings.ts             the user's settings, loaded from and saved by Go
     menus.ts                what each right-click menu offers

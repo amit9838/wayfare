@@ -10,6 +10,7 @@ import {Sidebar} from "./components/Sidebar";
 import {StatusBar} from "./components/StatusBar";
 import {TopBar} from "./components/TopBar";
 import {UrlBar} from "./components/UrlBar";
+import {closeSettings, openSettings, settingsDialog} from "./dialogs";
 import {save, send} from "./store";
 
 const SIDEBAR = 257;
@@ -21,14 +22,13 @@ export function App() {
     const [sidebar, setSidebar] = createSignal(SIDEBAR);
     const [share, setShare] = createSignal(REQUEST_SHARE);
     let panes!: HTMLDivElement;
-    const [settingsOpen, setSettingsOpen] = createSignal(false);
 
     onSettled(() => {
         const shortcuts = (e: KeyboardEvent) => {
             if (!e.metaKey && !e.ctrlKey) return;
             if (e.key === ',') {
                 e.preventDefault();
-                setSettingsOpen(true);
+                openSettings();
             } else if (e.key.toLowerCase() === 's') {
                 e.preventDefault();
                 // not while a dialog is asking something already
@@ -47,7 +47,7 @@ export function App() {
 
     return (
         <>
-            <TopBar query={query()} onQuery={setQuery} onSettings={() => setSettingsOpen(true)}/>
+            <TopBar query={query()} onQuery={setQuery} onSettings={() => openSettings()}/>
             <div
                 class="grid min-h-0 flex-1"
                 // The upper limit keeps the work area usable when the window shrinks.
@@ -71,7 +71,7 @@ export function App() {
                 </main>
             </div>
             <StatusBar/>
-            <SettingsDialog open={settingsOpen()} onClose={() => setSettingsOpen(false)}/>
+            <SettingsDialog open={settingsDialog() !== null} setting={settingsDialog()?.setting} onClose={closeSettings}/>
             <RequestDialog/>
             <ContextMenu/>
         </>

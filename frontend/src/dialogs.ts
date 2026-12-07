@@ -1,4 +1,4 @@
-// What the app is asking about a request, if anything.
+// Which dialog is open: a question about a request, or Settings.
 import {createSignal} from "solid-js";
 
 export type RequestQuestion =
@@ -25,3 +25,19 @@ export {dialog};
 
 export const openDialog = (next: RequestQuestion) => setDialog(next);
 export const closeDialog = () => setDialog(null);
+
+/** A setting that Settings can be opened at; also the id of its row there. */
+export enum SettingId {
+    Theme = 'setting-theme',
+    FollowRedirects = 'setting-follow-redirects',
+    ReuseConnections = 'setting-reuse-connections',
+    Retries = 'setting-retries',
+}
+
+// null while Settings is closed
+const [settingsDialog, setSettingsDialog] = createSignal<{setting?: SettingId} | null>(null);
+export {settingsDialog};
+
+/** Opens Settings, pointing at one setting if given. */
+export const openSettings = (setting?: SettingId) => setSettingsDialog({setting});
+export const closeSettings = () => setSettingsDialog(null);

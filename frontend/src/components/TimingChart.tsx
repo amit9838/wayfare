@@ -1,5 +1,7 @@
 import {For, Show} from "solid-js";
 import {Phase, type Response as HttpResponse} from "../../bindings/wayfare/internal/engine";
+import {Button} from "../design-system";
+import {openSettings, SettingId} from "../dialogs";
 import {formatPhase} from "../lib/format";
 import {Menu} from "../menus";
 
@@ -77,18 +79,21 @@ export function TimingChart(props: {response?: HttpResponse; fresh?: boolean; hi
                 }}
             </For>
             <Show when={props.response?.reused}>
-                <p class={['pt-2 text-muted', {'motion-safe:animate-reveal': props.fresh}]} style={delay(PHASES.length)}>
-                    Sent over a connection already open.
+                <p class={['pt-2 leading-4 text-muted', {'motion-safe:animate-reveal': props.fresh}]} style={delay(PHASES.length)}>
+                    Sent over a connection already open.{' '}
+                    <Button variant="link" onClick={() => openSettings(SettingId.ReuseConnections)}>
+                        Change in settings
+                    </Button>
                 </p>
             </Show>
             <Show when={props.response && slowest(props.response)}>
                 {(longest) => (
-                    <p class={['pt-2 text-faint select-text', {'motion-safe:animate-reveal': props.fresh}]} style={delay(PHASES.length)} data-menu={Menu.Text}>
+                    <p class={[props.response!.reused ? 'pt-0.5' : 'pt-2', 'leading-4 text-faint select-text', {'motion-safe:animate-reveal': props.fresh}]} style={delay(PHASES.length)} data-menu={Menu.Text}>
                         <Show
                             when={longest().phase === Phase.PhaseWaiting}
                             fallback={<>{longest().phase} took the longest: {longest().share}% of the round trip.</>}
                         >
-                            Waiting on <code class="type-code-sm text-muted">{props.response!.host}</code> accounted
+                            Waiting on <code class="type-code-sm leading-4! text-muted">{props.response!.host}</code> accounted
                             for {longest().share}% of the round trip.
                         </Show>
                     </p>
