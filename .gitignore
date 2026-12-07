@@ -1,0 +1,8 @@
+.task
+.wails
+bin
+frontend/dist
+frontend/node_modules
+
+# local plan documents (see AGENTS.md)
+*-plan.md

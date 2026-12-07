@@ -1,0 +1,134 @@
+/* API Client — generated from tokens.json */
+:root, [data-theme="dark"] {
+  --ground: #131211; /* Page background, the furthest-back surface. */
+  --surface: #181715; /* Sidebars, toolbars, panels sitting on ground. */
+  --raised: #1c1a18; /* Cards, menus, popovers — one step above surface. */
+  --selected: #26231f; /* Selected list row, active tab background. */
+  --border: #26231f; /* Default hairline between regions. */
+  --border-strong: #3d3832; /* Input borders, focus-adjacent dividers. */
+  --text: #eee9e3; /* Primary text and icons. */
+  --text-muted: #a59d93; /* Secondary text: labels, metadata, placeholders. */
+  --text-faint: #77706a; /* Tertiary text: timestamps, disabled copy. */
+  --accent: #f2b13c; /* Primary action: Send button, active tab indicator, links on hover. */
+  --accent-wash: #2e2410; /* Accent background wash, e.g. a variable token chip. */
+  --accent-ink: #231803; /* Text or icons placed on a solid accent background. */
+  --success: #7cc98f; /* 2xx status, passed checks. Always paired with a text label. */
+  --warning: #f08a5d; /* 4xx / rate-limit status, pending checks. */
+  --danger: #ee6f6f; /* 5xx status, failed checks, destructive actions. */
+  --info: #7eb6f2; /* Informational accents: JSON keys, neutral callouts. */
+  --method-get: #7cc98f; /* GET request-method tag. */
+  --method-post: #f2b13c; /* POST request-method tag. */
+  --method-put: #7eb6f2; /* PUT request-method tag. */
+  --method-patch: #c4a2f5; /* PATCH request-method tag. */
+  --method-delete: #ee6f6f; /* DELETE request-method tag. */
+}
+[data-theme="light"] {
+  --ground: #faf8f5;
+  --surface: #f3f0eb;
+  --raised: #ffffff;
+  --selected: #efe9e0;
+  --border: #e3ddd4;
+  --border-strong: #d3cbbf;
+  --text: #1f1c19;
+  --text-muted: #6b635a;
+  --text-faint: #857d73;
+  --accent: #f2b13c;
+  --accent-wash: #fbefd5;
+  --accent-ink: #231803;
+  --success: #237a43;
+  --warning: #b8501c;
+  --danger: #b3261e;
+  --info: #2f6fb3;
+  --method-get: #237a43;
+  --method-post: #8a5a00;
+  --method-put: #2f6fb3;
+  --method-patch: #7448c2;
+  --method-delete: #b3261e;
+}
+:root {
+  --space-1: 0px; /* Tightest gap: icon to its label. */
+  --space-2: 8px; /* Gap between related controls. */
+  --space-3: 12px; /* Inner padding of compact controls. */
+  --space-4: 16px; /* Standard card and panel padding. */
+  --space-5: 20px; /* Section padding. */
+  --space-6: 24px; /* Gap between major regions. */
+  --space-8: 32px; /* Page-level margins. */
+  --radius-sm: 4px; /* Chips, tags, checkboxes. */
+  --radius-md: 6px; /* Buttons, inputs, tabs. */
+  --radius-lg: 44px; /* Cards, panels, dialogs. */
+  --radius-full: 999px; /* Pills, status dots, avatars. */
+  --font-sans: Inter, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --text-display: 600 28px/36px var(--font-sans); /* Page and canvas titles. */
+  --text-title: 600 20px/28px var(--font-sans); /* Section headings, dialog titles. */
+  --text-subtitle: 600 15px/22px var(--font-sans); /* Card and panel headings. */
+  --text-body: 400 13px/20px var(--font-sans); /* Default UI text. */
+  --text-body-strong: 600 13px/20px var(--font-sans); /* Emphasised UI text, button labels. */
+  --text-small: 400 12px/18px var(--font-sans); /* Secondary text, table cells. */
+  --text-label: 600 11px/16px var(--font-sans); /* Uppercase section labels — apply text-transform: uppercase in use. */
+  --text-code: 400 12.5px/20px var(--font-mono); /* Request bodies, response JSON, code snippets. */
+  --text-code-sm: 400 11.5px/18px var(--font-mono); /* Inline mono text: status chips, header values. */
+}
+.display {
+  font-family: var(--font-sans);
+  font-size: 28px;
+  line-height: 36px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.title {
+  font-family: var(--font-sans);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.subtitle {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.body-strong {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.small {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.label {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+}
+.code {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.code-sm {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 18px;
+  font-weight: 400;
+  letter-spacing: 0;
+}

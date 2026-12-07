@@ -1,0 +1,196 @@
+# API Client design system
+
+A dark-first interface for a developer tool: a request client, a load-test runner and an MCP client. Warm charcoal grounds with a saffron accent — distinct from Postman's orange, Insomnia's purple and Bruno's amber, while keeping the layout conventions (sidebar, tabs, request/response split) that people already know from those tools.
+
+This system was built from scratch for the three screen designs in this project, not converted from an existing codebase. It covers what those screens use today: colors, type, spacing, radius and six core components. Extend it as new screens need new pieces, rather than inventing tokens ahead of need.
+
+## Principles
+
+- **Status is never color alone.** Every success, warning or danger state pairs its color with a text label or icon — colorblind users and screenshots both depend on it.
+- **Dark first, light derived.** The dark theme is the primary surface for long work sessions. The light theme reuses the same roles with the same contrast ratios, not just inverted lightness.
+- **Monospace for anything a developer copies.** URLs, headers, JSON, IDs and code snippets always render in the mono family, so they're unambiguous and easy to scan.
+- **Warm, not loud.** One accent color, used sparingly: the primary action, the active tab, a selected row. Status colors (success/warning/danger/info) are separate from the accent so they never compete with it.
+
+## Color
+
+Colors are organized by role, not by hue, so a screen is built from what each color *means* (`surface`, `accent`, `method-get`) rather than a specific hex. Both themes share the same token names; only the values differ.
+
+- **Grounds:** `ground` → `surface` → `raised` is the back-to-front stack — page background, then panels, then cards and menus on top of those.
+- **Borders:** `border` for ordinary hairlines, `border-strong` for inputs and anything that needs to read clearly against its surface.
+- **Text:** `text` (primary), `text-muted` (secondary — labels, metadata), `text-faint` (tertiary — timestamps, disabled copy).
+- **Accent:** `accent` is the one brand color: primary buttons, the active tab's top border, links on hover. `accent-ink` is the text color to use *on* a solid accent background. `accent-wash` is a tinted background for things like variable chips.
+- **Status:** `success`, `warning`, `danger`, `info` — used for request results, test results and rate-limit findings. Always shown with a label ("200 OK", not just a green dot).
+- **Request methods:** `method-get/post/put/patch/delete` — a fixed color per HTTP method, used for method tags in the sidebar, tabs and the URL bar, so a method is recognizable by color before you read the word.
+
+## Typography
+
+Inter for interface text, JetBrains Mono for anything technical. Both are bundled with the app through `@fontsource`, so no network is needed.
+
+Three groups: **Display** (page titles, section headings, card headings), **Text** (body copy at three weights/sizes, plus an uppercase `label` style for section headers like "COLLECTIONS"), and **Code** (two mono sizes for snippets and inline values like header text).
+
+## Spacing & radius
+
+An 4px-based spacing scale (`space-1` through `space-8`) and four radius steps. Compact controls (tags, inputs) use `radius-sm`/`radius-md`; cards and panels use `radius-lg`; pills and status dots use `radius-full`.
+
+## Iconography
+
+No icon set yet — the screens use inline stroke SVG (24×24, 1.5–2px stroke, `currentColor`) for the handful of icons needed so far (branch, search, settings). Keep new icons in that style: outline, not filled; `currentColor` so they inherit `text` or `text-muted`.
+
+## Assets
+
+No logo yet. Until one exists, render the product name as plain type (`display` style, `text` color) rather than inventing a mark.
+
+## Using it in code
+
+- Tokens: `frontend/src/design-system/tokens.css` (source: `tokens.json`)
+- Component classes: `frontend/src/design-system/components.css`
+- Behaviour (tab arrow keys, method select colour): `components.ts`
+- Entry point: import from `frontend/src/design-system`
+- Theme: `data-theme="dark"` or `"light"` on `<html>`
+
+## Tokens
+
+### Color · Surfaces
+
+| token | dark | light | usage |
+| --- | --- | --- | --- |
+| `--ground` | #131211 | #faf8f5 | Page background, the furthest-back surface. |
+| `--surface` | #181715 | #f3f0eb | Sidebars, toolbars, panels sitting on ground. |
+
+### Color · Text
+
+| token | dark | light | usage |
+| --- | --- | --- | --- |
+| `--text` | #eee9e3 | #1f1c19 | Primary text and icons. |
+| `--text-muted` | #a59d93 | #6b635a | Secondary text: labels, metadata, placeholders. |
+| `--text-faint` | #77706a | #857d73 | Tertiary text: timestamps, disabled copy. |
+
+### Color · Fills and status backgrounds
+
+| token | dark | light | usage |
+| --- | --- | --- | --- |
+| `--accent-wash` | #2e2410 | #fbefd5 | Accent background wash, e.g. a variable token chip. |
+| `--accent-ink` | #231803 | #231803 | Text or icons placed on a solid accent background. |
+
+### Color · Borders and rings
+
+| token | dark | light | usage |
+| --- | --- | --- | --- |
+| `--border` | #26231f | #e3ddd4 | Default hairline between regions. |
+| `--border-strong` | #3d3832 | #d3cbbf | Input borders, focus-adjacent dividers. |
+
+### Color · Palette ramps and brand
+
+| token | dark | light | usage |
+| --- | --- | --- | --- |
+| `--raised` | #1c1a18 | #ffffff | Cards, menus, popovers — one step above surface. |
+| `--selected` | #26231f | #efe9e0 | Selected list row, active tab background. |
+| `--accent` | #f2b13c | #f2b13c | Primary action: Send button, active tab indicator, links on hover. |
+| `--success` | #7cc98f | #237a43 | 2xx status, passed checks. Always paired with a text label. |
+| `--warning` | #f08a5d | #b8501c | 4xx / rate-limit status, pending checks. |
+| `--danger` | #ee6f6f | #b3261e | 5xx status, failed checks, destructive actions. |
+| `--info` | #7eb6f2 | #2f6fb3 | Informational accents: JSON keys, neutral callouts. |
+| `--method-get` | #7cc98f | #237a43 | GET request-method tag. |
+| `--method-post` | #f2b13c | #8a5a00 | POST request-method tag. |
+| `--method-put` | #7eb6f2 | #2f6fb3 | PUT request-method tag. |
+| `--method-patch` | #c4a2f5 | #7448c2 | PATCH request-method tag. |
+| `--method-delete` | #ee6f6f | #b3261e | DELETE request-method tag. |
+
+### Type
+
+#### Styles
+
+| style | CSS | size / line, italic, letter spacing | weight | family | usage |
+| --- | --- | --- | --- | --- | --- |
+| `display` | `.display`, `--text-display` | 28px / 36px | 600 | `sans` | Page and canvas titles. |
+| `title` | `.title`, `--text-title` | 20px / 28px | 600 | `sans` | Section headings, dialog titles. |
+| `subtitle` | `.subtitle`, `--text-subtitle` | 15px / 22px | 600 | `sans` | Card and panel headings. |
+| `body` | `.body`, `--text-body` | 13px / 20px | 400 | `sans` | Default UI text. |
+| `body-strong` | `.body-strong`, `--text-body-strong` | 13px / 20px | 600 | `sans` | Emphasised UI text, button labels. |
+| `small` | `.small`, `--text-small` | 12px / 18px | 400 | `sans` | Secondary text, table cells. |
+| `label` | `.label`, `--text-label` | 11px / 16px, letter-spacing 0.6px | 600 | `sans` | Uppercase section labels — apply text-transform: uppercase in use. |
+| `code` | `.code`, `--text-code` | 12.5px / 20px | 400 | `mono` | Request bodies, response JSON, code snippets. |
+| `code-sm` | `.code-sm`, `--text-code-sm` | 11.5px / 18px | 400 | `mono` | Inline mono text: status chips, header values. |
+
+#### Families
+
+| family | CSS variable | stack |
+| --- | --- | --- |
+| `sans` | `--font-sans` | `Inter, system-ui, sans-serif` |
+| `mono` | `--font-mono` | `'JetBrains Mono', ui-monospace, SFMono-Regular, monospace` |
+
+### Spacing
+
+| token | value | usage |
+| --- | --- | --- |
+| `--space-1` | 0px | Tightest gap: icon to its label. |
+| `--space-2` | 8px | Gap between related controls. |
+| `--space-3` | 12px | Inner padding of compact controls. |
+| `--space-4` | 16px | Standard card and panel padding. |
+| `--space-5` | 20px | Section padding. |
+| `--space-6` | 24px | Gap between major regions. |
+| `--space-8` | 32px | Page-level margins. |
+
+### Radius
+
+| token | value | usage |
+| --- | --- | --- |
+| `--radius-sm` | 4px | Chips, tags, checkboxes. |
+| `--radius-md` | 6px | Buttons, inputs, tabs. |
+| `--radius-lg` | 44px | Cards, panels, dialogs. |
+| `--radius-full` | 999px | Pills, status dots, avatars. |
+
+## Components
+
+### Button
+
+The action a screen wants you to take, in three weights of emphasis.
+
+- **Primary** (`accent` background, `accent-ink` text): one per view at most — Send, Save, Call tool. Never two primaries side by side.
+- **Secondary** (`raised` background, `border-strong` outline): supporting actions that still matter — Save to collection, Add test.
+- **Ghost** (no background or border): the least important action, usually Cancel, or a toolbar icon button.
+- **Disabled:** 40% opacity, `cursor: not-allowed`. Never gray out text to below 40% — it should still be readable as a label, not vanish.
+
+Minimum touch height 36px. Label in `body-strong` (13px/600). A button with only an icon needs an `aria-label`.
+
+### Input
+
+A single-line text field: params, headers, tool arguments, run settings.
+
+- **Label** above the field, `small` style (12px), `text-muted` — never inside the field as the only cue (placeholders disappear once a value is typed).
+- **Default:** `border-strong` outline, `surface` background so it reads against `raised` cards.
+- **Focus:** `accent` outline plus a 3px `accent-wash` ring — this ring is the only focus style in the system; never remove `outline` without replacing it.
+- **Error:** `danger` outline with a short message below in `danger`, `small` style. Pair the color with the message; never rely on the red border alone.
+- Values that are data (URLs, keys, numbers) render in `font-mono`; the label stays in `font-sans`.
+
+### Select
+
+A native `<select>` styled to match Input, used for environment, HTTP method and short enumerated choices (auth type, reason code).
+
+- Same height, border and radius as Input, so a row mixing both lines up.
+- The method select is a special case: text color switches to the chosen method's token (`method-get`, `method-post`, …) so the method is visible at a glance, not just inside the open menu.
+- Keep native `<select>` rather than a custom listbox — it gives keyboard and screen-reader support for free, which matters for a tool built for fast keyboard use.
+
+### MethodTag
+
+A request's HTTP method, shown as colored mono text — in the sidebar, request tabs, the URL bar and history.
+
+- `font-mono`, `code-sm` size (11.5px), weight 600, no background or border — it's a label, not a button.
+- Color comes from the matching `method-*` token. The five colors are fixed and never reassigned, so a method is recognizable by color alone across the whole app — but always keep the three-to-six-letter word visible too; never color alone.
+- Do not invent a new color for a sixth method (HEAD, OPTIONS): reuse `text-muted` with the word itself carrying the meaning.
+
+### StatusBadge
+
+A result's state — an HTTP response, a test, a rate-limit check, an MCP server's connection.
+
+- A small dot (`radius-full`, 8px) in the status color, plus a text label in the same color, `body-strong` (13px/600). The dot and the label are never shown without each other.
+- `success` / `warning` / `danger` map to 2xx / 4xx-and-rate-limited / 5xx-or-failed. `info` is for neutral state (protocol version, connection info), shown as a pill on `selected` background when it needs to stand out in a crowded header.
+- Keep the label specific ("200 OK", "429 Too Many Requests") rather than generic ("Success", "Error") wherever the real text is known — it's one of the first things a developer scans for.
+
+### Tabs
+
+A row of mutually-exclusive views: request sections, response sections, open request tabs.
+
+- Active tab: `ground`-colored background (so it reads as "lifted" off the `surface` tab bar), `text` color, a 2px `accent` top border.
+- Inactive tabs: no background, `text-muted`, transparent top border (keep the 2px space reserved so text doesn't shift on selection).
+- Always real `<button role="tab">` elements inside a `role="tablist"` container, with `aria-selected`, so arrow-key navigation and screen readers work.
