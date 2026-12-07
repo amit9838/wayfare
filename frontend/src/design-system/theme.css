@@ -77,6 +77,11 @@
 }
 
 @layer base {
+  /* A desktop window, not a web page: it never scrolls or bounces as a whole.
+     Panes scroll themselves. */
+  html, body { height: 100%; overflow: hidden; }
+  * { overscroll-behavior: none; }
+
   body {
     background: var(--ground);
     color: var(--text);

@@ -13,6 +13,10 @@ import (
 var assets embed.FS
 
 func main() {
+	// The compact toolbar keeps the window buttons roughly centred in the 44px top bar.
+	titleBar := application.MacTitleBarHiddenInset
+	titleBar.ToolbarStyle = application.MacToolbarStyleUnifiedCompact
+
 	app := application.New(application.Options{
 		Name:        "wayfare",
 		Description: "API client",
@@ -31,8 +35,8 @@ func main() {
 		MinWidth:  960,
 		MinHeight: 600,
 		Mac: application.MacWindow{
-			InvisibleTitleBarHeight: 50,
-			TitleBar:                application.MacTitleBarHiddenInset,
+			InvisibleTitleBarHeight: 44,
+			TitleBar:                titleBar,
 		},
 		BackgroundColour: application.NewRGB(19, 18, 17),
 		URL:              "/",

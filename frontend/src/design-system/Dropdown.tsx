@@ -2,7 +2,7 @@ import {createEffect, createSignal, flush, For, Show} from "solid-js";
 
 export type Option<T extends string> = {value: T; class?: string};
 
-const sizes = {sm: 'h-8', md: 'h-9', lg: 'h-[42px]'};
+const sizes = {sm: 'h-7', md: 'h-9', lg: 'h-[42px]'};
 const ITEM = 34; // option height plus the gap after it, in px, used to decide whether the menu fits below
 
 /**
