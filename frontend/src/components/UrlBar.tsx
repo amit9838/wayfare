@@ -41,7 +41,12 @@ export function UrlBar() {
                     onScroll={follow}
                 />
             </div>
-            <Button type="submit" variant="primary" size="lg">Send</Button>
+            <Button type="submit" variant="primary" size="lg">
+                <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/>
+                </svg>
+                Send
+            </Button>
         </form>
     );
 }

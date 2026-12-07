@@ -11,11 +11,11 @@ export const methodColor: Record<Method, string> = {
     DELETE: 'text-method-delete',
 };
 
-// The top edge of an open request's tab.
+// The top edge of an open request's tab, at half strength so it stays quiet.
 export const methodBorder: Record<Method, string> = {
-    GET: 'border-t-method-get',
-    POST: 'border-t-method-post',
-    PUT: 'border-t-method-put',
-    PATCH: 'border-t-method-patch',
-    DELETE: 'border-t-method-delete',
+    GET: 'border-t-method-get/50',
+    POST: 'border-t-method-post/50',
+    PUT: 'border-t-method-put/50',
+    PATCH: 'border-t-method-patch/50',
+    DELETE: 'border-t-method-delete/50',
 };

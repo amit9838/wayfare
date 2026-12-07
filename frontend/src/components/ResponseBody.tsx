@@ -6,7 +6,7 @@ const jsonClass: Record<NonNullable<JsonPart['kind']>, string> = {
     key: 'text-info',
     string: 'text-success',
     number: 'text-warning',
-    keyword: 'text-method-put',
+    keyword: 'text-method-patch',
 };
 
 const phaseClass: Record<string, string> = {
@@ -14,7 +14,7 @@ const phaseClass: Record<string, string> = {
     TCP: 'bg-faint',
     TLS: 'bg-muted',
     Waiting: 'bg-accent',
-    Download: 'bg-warning',
+    Download: 'bg-info',
 };
 
 export function ResponseBody(props: {response: SampleResponse}) {

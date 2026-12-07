@@ -1,6 +1,6 @@
 # API Client design system
 
-A dark-first interface for a developer tool: a request client, a load-test runner and an MCP client. Warm charcoal grounds with a saffron accent — distinct from Postman's orange, Insomnia's purple and Bruno's amber, while keeping the layout conventions (sidebar, tabs, request/response split) that people already know from those tools.
+A dark-first interface for a developer tool: a request client, a load-test runner and an MCP client. Warm charcoal grounds with a burnt orange accent, while keeping the layout conventions (sidebar, tabs, request/response split) that people already know from those tools.
 
 This system was built from scratch for the three screen designs in this project, not converted from an existing codebase. It covers what those screens use today: colors, type, spacing, radius and six core components. Extend it as new screens need new pieces, rather than inventing tokens ahead of need.
 
@@ -74,8 +74,8 @@ The system is ported to Tailwind v4 and SolidJS, in `frontend/src/design-system/
 
 | token | dark | light | usage |
 | --- | --- | --- | --- |
-| `--accent-wash` | #2e2410 | #fbefd5 | Accent background wash, e.g. a variable token chip. |
-| `--accent-ink` | #231803 | #231803 | Text or icons placed on a solid accent background. |
+| `--accent-wash` | #2b1c11 | #f8e8de | Accent background wash, e.g. a variable token chip. |
+| `--accent-ink` | #231003 | #ffffff | Text or icons placed on a solid accent background. |
 
 ### Color · Borders and rings
 
@@ -92,15 +92,15 @@ The system is ported to Tailwind v4 and SolidJS, in `frontend/src/design-system/
 | `--selected` | #26231f | #efe9e0 | Selected list row, active tab background. |
 | `--check` | #1877f2 | #1877f2 | Checked checkboxes. |
 | `--check-ink` | #ffffff | #ffffff | Tick, and the box when unchecked. |
-| `--accent` | #f2b13c | #f2b13c | Primary action: Send button, active tab indicator, links on hover. |
+| `--accent` | #cc7744 | #a65526 | Primary action: Send button, active tab indicator, links on hover. |
 | `--success` | #7cc98f | #237a43 | 2xx status, passed checks. Always paired with a text label. |
 | `--warning` | #f08a5d | #b8501c | 4xx / rate-limit status, pending checks. |
 | `--danger` | #ee6f6f | #b3261e | 5xx status, failed checks, destructive actions. |
 | `--info` | #7eb6f2 | #2f6fb3 | Informational accents: JSON keys, neutral callouts. |
 | `--method-get` | #2ee06f | #047a2e | GET request-method tag. |
-| `--method-post` | #ffb000 | #955500 | POST request-method tag. |
-| `--method-put` | #b47aff | #7a1fe0 | PUT request-method tag. |
-| `--method-patch` | #3d9dff | #0560d6 | PATCH request-method tag. |
+| `--method-post` | #3d9dff | #0560d6 | POST request-method tag. |
+| `--method-put` | #ffb000 | #955500 | PUT request-method tag. |
+| `--method-patch` | #b47aff | #7a1fe0 | PATCH request-method tag. |
 | `--method-delete` | #ff4d4f | #c90a0a | DELETE request-method tag. |
 
 ### Type
@@ -207,6 +207,6 @@ A result's state — an HTTP response, a test, a rate-limit check, an MCP server
 
 A row of mutually-exclusive views: request sections, response sections, open request tabs.
 
-- Active tab: `ground`-colored background (so it reads as "lifted" off the `surface` tab bar), `text` color, a 2px `accent` top border. Open request tabs use the request's `method-*` color for that border instead.
+- Active tab: `ground`-colored background (so it reads as "lifted" off the `surface` tab bar), `text` color, a 2px `accent` top border. Open request tabs use the request's `method-*` color at 50% for that border instead.
 - Inactive tabs: no background, `text-muted`, transparent top border (keep the 2px space reserved so text doesn't shift on selection).
 - Always real `<button role="tab">` elements inside a `role="tablist"` container, with `aria-selected`, so arrow-key navigation and screen readers work.
