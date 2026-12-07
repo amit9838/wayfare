@@ -18,10 +18,14 @@ import (
 )
 
 const (
-	// Timeout is how long a whole send may take, redirects and body included.
+	// Timeout is how long one attempt may take, redirects and body included.
 	Timeout = 30 * time.Second
 	// MaxBody is the most of a response body that is kept.
 	MaxBody = 5 << 20
+	// MaxRetries is the most times a request is sent again.
+	MaxRetries = 5
+
+	retryDelay = time.Second
 
 	userAgent = "Wayfare"
 )
@@ -44,6 +48,11 @@ type Request struct {
 	File     string   `json:"file"` // a path
 	// Token, if set, is sent as a bearer token.
 	Token string `json:"token"`
+	// NoRedirects returns a redirect as the response instead of following it.
+	NoRedirects bool `json:"noRedirects"`
+	// Retries is how many more times to send after a failure: no complete
+	// response, or a status of 429, 502, 503 or 504.
+	Retries int `json:"retries"`
 }
 
 // Response is what came back. Any status counts, 404 and 500 included.
@@ -62,10 +71,13 @@ type Response struct {
 	// Duration is in milliseconds, from the start until the body was read.
 	Duration float64  `json:"duration"`
 	Timing   []Timing `json:"timing"`
+	// Attempts is how many times the request was sent. Duration and Timing are
+	// those of the last one.
+	Attempts int `json:"attempts"`
 }
 
-// Send sends the request and reads the response. The error means that no
-// complete response arrived.
+// Send sends the request, again if it fails and retries were asked for, and
+// reads the response. The error means that no complete response arrived.
 func Send(ctx context.Context, r Request) (Response, error) {
 	transport := http.DefaultTransport.(*http.Transport).Clone()
 	// A new connection every time, so that each send times every phase.
@@ -74,29 +86,53 @@ func Send(ctx context.Context, r Request) (Response, error) {
 }
 
 func send(ctx context.Context, r Request, transport http.RoundTripper) (Response, error) {
+	retries := min(r.Retries, MaxRetries)
+	for attempt := 1; ; attempt++ {
+		response, retry, err := sendOnce(ctx, r, transport)
+		if !retry || attempt > retries {
+			if err != nil && attempt > 1 {
+				err = fmt.Errorf("after %d attempts: %w", attempt, err)
+			}
+			response.Attempts = attempt
+			return response, err
+		}
+		select {
+		case <-ctx.Done():
+			return Response{}, ctx.Err()
+		case <-time.After(retryDelay):
+		}
+	}
+}
+
+// sendOnce makes one attempt. retry says that another one might do better.
+func sendOnce(ctx context.Context, r Request, transport http.RoundTripper) (_ Response, retry bool, _ error) {
 	ctx, cancel := context.WithTimeout(ctx, Timeout)
 	defer cancel()
 
 	trace := newRecorder()
 	req, err := build(httptrace.WithClientTrace(ctx, trace.hooks()), r)
 	if err != nil {
-		return Response{}, err
+		return Response{}, false, err
 	}
 
-	res, err := (&http.Client{Transport: transport}).Do(req)
+	client := &http.Client{Transport: transport}
+	if r.NoRedirects {
+		client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+	}
+	res, err := client.Do(req)
 	if err != nil {
-		return Response{}, explain(err)
+		return Response{}, true, explain(err)
 	}
 	defer res.Body.Close()
 
 	body, err := io.ReadAll(io.LimitReader(res.Body, MaxBody))
 	if err != nil {
-		return Response{}, explain(fmt.Errorf("read response: %w", err))
+		return Response{}, true, explain(fmt.Errorf("read response: %w", err))
 	}
 	// Count what is not kept, so that Size is the real size.
 	rest, err := io.Copy(io.Discard, res.Body)
 	if err != nil {
-		return Response{}, explain(fmt.Errorf("read response: %w", err))
+		return Response{}, true, explain(fmt.Errorf("read response: %w", err))
 	}
 	timing, duration := trace.finish()
 
@@ -120,7 +156,15 @@ func send(ctx context.Context, r Request, transport http.RoundTripper) (Response
 			response.Headers = append(response.Headers, Header{key, value})
 		}
 	}
-	return response, nil
+	return response, isTemporary(res.StatusCode), nil
+}
+
+func isTemporary(status int) bool {
+	switch status {
+	case http.StatusTooManyRequests, http.StatusBadGateway, http.StatusServiceUnavailable, http.StatusGatewayTimeout:
+		return true
+	}
+	return false
 }
 
 var variable = regexp.MustCompile(`\{\{[^{}]*\}\}`)

@@ -35,6 +35,9 @@ export function ResponsePane() {
                                 <StatusBadge tone={tone(response().status)} label={response().line}/>
                                 <span>{formatTime(response().duration)}</span>
                                 <span>{formatSize(response().size)}</span>
+                                <Show when={response().attempts > 1}>
+                                    <span>{response().attempts} attempts</span>
+                                </Show>
                             </>
                         )}
                     </Show>

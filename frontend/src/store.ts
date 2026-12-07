@@ -6,6 +6,7 @@ import {Method} from "./design-system/method";
 import {blankRow, withBlank, type Row} from "./lib/rows";
 import {paramsFromUrl, urlWithParams} from "./lib/url";
 import {initiallyOpen, type SavedRequest} from "./sample";
+import {settings} from "./settings";
 
 export enum AuthType {
     None = 'No auth',
@@ -301,6 +302,8 @@ function toSend(request: OpenRequest): HttpRequest {
         headers,
         ...body,
         token: request.auth === AuthType.Bearer ? request.token : '',
+        noRedirects: !settings().followRedirects,
+        retries: settings().retries,
     };
 }
 

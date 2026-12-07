@@ -20,7 +20,7 @@ func TestSettingsDefaultsBeforeFirstSave(t *testing.T) {
 
 func TestSettingsSurviveARestart(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "wayfare", "settings.json")
-	want := Settings{Theme: ThemeLight}
+	want := Settings{Theme: ThemeLight, FollowRedirects: false, Retries: 3}
 
 	if err := (&SettingsService{path: path}).Save(want); err != nil {
 		t.Fatal(err)
@@ -42,6 +42,16 @@ func TestSettingsRejectUnknownTheme(t *testing.T) {
 	}
 	if _, err := os.Stat(service.path); err == nil {
 		t.Fatal("a rejected save still wrote the file")
+	}
+}
+
+func TestSettingsRejectTooManyRetries(t *testing.T) {
+	service := &SettingsService{path: filepath.Join(t.TempDir(), "settings.json")}
+	settings := defaultSettings()
+	settings.Retries = 100
+
+	if err := service.Save(settings); err == nil {
+		t.Fatal("saving 100 retries succeeded")
 	}
 }
 

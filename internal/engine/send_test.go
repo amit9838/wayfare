@@ -182,6 +182,44 @@ func TestTimesThePhasesOfTheLastRequest(t *testing.T) {
 	}
 }
 
+func TestCanLeaveARedirectAlone(t *testing.T) {
+	server := serve(t, func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, "/new", http.StatusFound)
+	})
+	response := mustSend(t, Request{URL: server.URL, NoRedirects: true})
+	if response.Status != http.StatusFound {
+		t.Errorf("status %d", response.Status)
+	}
+}
+
+func TestRetriesATemporaryFailure(t *testing.T) {
+	var bodies []string
+	server := serve(t, func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		bodies = append(bodies, string(body))
+		if len(bodies) == 1 {
+			w.WriteHeader(http.StatusServiceUnavailable)
+		}
+	})
+	response := mustSend(t, Request{Method: "POST", URL: server.URL, Body: "hello", Retries: 3})
+	if response.Status != http.StatusOK || response.Attempts != 2 {
+		t.Errorf("status %d after %d attempts", response.Status, response.Attempts)
+	}
+	if !slices.Equal(bodies, []string{"hello", "hello"}) {
+		t.Errorf("bodies %q", bodies)
+	}
+}
+
+func TestGivesUpAfterTheRetries(t *testing.T) {
+	server := httptest.NewServer(http.NotFoundHandler())
+	server.Close() // nothing listens now
+
+	_, err := Send(context.Background(), Request{URL: server.URL, Retries: 1})
+	if err == nil || !strings.HasPrefix(err.Error(), "after 2 attempts: ") {
+		t.Errorf("error %v", err)
+	}
+}
+
 func TestKeepsOnlyTheStartOfALargeBody(t *testing.T) {
 	server := serve(t, func(w http.ResponseWriter, r *http.Request) {
 		w.Write(make([]byte, MaxBody+10))

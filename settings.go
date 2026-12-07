@@ -8,6 +8,8 @@ import (
 	"os"
 	"path/filepath"
 	"sync"
+
+	"wayfare/internal/engine"
 )
 
 // Theme is the colour theme the user picked.
@@ -21,11 +23,14 @@ const (
 
 // Settings is everything the user can change in the Settings dialog.
 type Settings struct {
-	Theme Theme `json:"theme"`
+	Theme           Theme `json:"theme"`
+	FollowRedirects bool  `json:"followRedirects"`
+	// Retries is how many times a failed request is sent again.
+	Retries int `json:"retries"`
 }
 
 func defaultSettings() Settings {
-	return Settings{Theme: ThemeDark}
+	return Settings{Theme: ThemeDark, FollowRedirects: true}
 }
 
 // SettingsService keeps the settings in a JSON file on the user's machine.
@@ -88,7 +93,11 @@ func (s *SettingsService) Save(settings Settings) error {
 func (s Settings) validate() error {
 	switch s.Theme {
 	case ThemeSystem, ThemeDark, ThemeLight:
-		return nil
+	default:
+		return fmt.Errorf("unknown theme %q", s.Theme)
 	}
-	return fmt.Errorf("unknown theme %q", s.Theme)
+	if s.Retries < 0 || s.Retries > engine.MaxRetries {
+		return fmt.Errorf("retries must be from 0 to %d", engine.MaxRetries)
+	}
+	return nil
 }

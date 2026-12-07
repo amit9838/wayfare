@@ -92,6 +92,17 @@ export interface Request {
      * Token, if set, is sent as a bearer token.
      */
     "token": string;
+
+    /**
+     * NoRedirects returns a redirect as the response instead of following it.
+     */
+    "noRedirects": boolean;
+
+    /**
+     * Retries is how many more times to send after a failure: no complete
+     * response, or a status of 429, 502, 503 or 504.
+     */
+    "retries": number;
 }
 
 /**
@@ -129,6 +140,12 @@ export interface Response {
      */
     "duration": number;
     "timing": Timing[] | null;
+
+    /**
+     * Attempts is how many times the request was sent. Duration and Timing are
+     * those of the last one.
+     */
+    "attempts": number;
 }
 
 /**

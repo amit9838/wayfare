@@ -1,40 +1,41 @@
 // The user's settings. Go keeps them on disk; this holds them for the screen
 // and applies them.
 import {createSignal} from "solid-js";
-import {SettingsService, Theme} from "../bindings/wayfare";
+import {SettingsService, Theme, type Settings} from "../bindings/wayfare";
 
 export {Theme};
 
 const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
 
-const [theme, showTheme] = createSignal(Theme.ThemeDark);
+// What Go starts with, until the saved settings arrive.
+let saved: Settings = {theme: Theme.ThemeDark, followRedirects: true, retries: 0}; // readable at once, unlike the signal
+
+const [settings, show] = createSignal<Settings>(saved);
 const [dark, setDark] = createSignal(true);
 const [settingsError, setError] = createSignal('');
-export {theme, dark, settingsError};
+export {settings, dark, settingsError};
 
-let chosen = Theme.ThemeDark; // readable at once, unlike the signal
-
-function apply(next: Theme) {
-    chosen = next;
-    const isDark = next === Theme.ThemeSystem ? systemDark.matches : next === Theme.ThemeDark;
+function apply(next: Settings) {
+    saved = next;
+    const isDark = next.theme === Theme.ThemeSystem ? systemDark.matches : next.theme === Theme.ThemeDark;
     document.documentElement.dataset.theme = isDark ? Theme.ThemeDark : Theme.ThemeLight;
-    showTheme(next);
+    show(next);
     setDark(isDark);
 }
 
-systemDark.addEventListener('change', () => apply(chosen));
+systemDark.addEventListener('change', () => apply(saved));
 
 export async function loadSettings() {
     try {
-        apply((await SettingsService.Load()).theme);
+        apply(await SettingsService.Load());
     } catch (error) {
         setError(`Settings could not be loaded. ${error}`);
     }
 }
 
-export function setTheme(next: Theme) {
-    apply(next);
-    SettingsService.Save({theme: next}).then(
+export function changeSettings(change: Partial<Settings>) {
+    apply({...saved, ...change});
+    SettingsService.Save(saved).then(
         () => setError(''),
         (error) => setError(`Settings could not be saved. ${error}`),
     );

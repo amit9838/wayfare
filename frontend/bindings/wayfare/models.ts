@@ -6,6 +6,12 @@
  */
 export interface Settings {
     "theme": Theme;
+    "followRedirects": boolean;
+
+    /**
+     * Retries is how many times a failed request is sent again.
+     */
+    "retries": number;
 }
 
 /**
