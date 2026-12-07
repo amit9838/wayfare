@@ -1,7 +1,8 @@
-import {For} from "solid-js";
+import {For, Show} from "solid-js";
 import {MethodTag, methodBorder, tabKey} from "../design-system";
+import {shortcut} from "../lib/platform";
 import {Menu} from "../menus";
-import {close, openNew, show, state} from "../store";
+import {active, askClose, askRename, holdsWork, openNew, save, show, state} from "../store";
 
 export function RequestTabs() {
     return (
@@ -17,31 +18,61 @@ export function RequestTabs() {
                             <button
                                 type="button"
                                 role="tab"
-                                class="focus-ring flex items-center gap-1 pr-5 pl-4 whitespace-nowrap text-muted aria-selected:text-foreground"
+                                class="focus-ring flex items-center gap-1 pr-7 pl-2.5 whitespace-nowrap text-muted aria-selected:text-foreground"
                                 aria-selected={state.activeId === request.id ? 'true' : 'false'}
                                 tabindex={state.activeId === request.id ? 0 : -1}
+                                aria-keyshortcuts="F2"
                                 onClick={() => show(request.id)}
+                                onDblClick={() => askRename(request.id)}
                                 onKeyDown={(e) => {
+                                    if (e.key === 'F2') {
+                                        e.preventDefault();
+                                        askRename(request.id);
+                                        return;
+                                    }
                                     const next = tabKey(e, index(), state.open.length);
                                     if (next !== undefined) show(state.open[next].id);
                                 }}
                             >
                                 <MethodTag method={request.method}/>
                                 {request.name}
+                                <Show when={holdsWork(request)}>
+                                    <span class="size-1.5 flex-none rounded-full bg-muted" title="Unsaved changes" aria-hidden="true"/>
+                                    <span class="sr-only">(unsaved changes)</span>
+                                </Show>
                             </button>
                             <button
                                 type="button"
-                                class="focus-ring absolute top-1/2 right-0.5 -translate-y-1/2 rounded-sm px-1 leading-none text-faint opacity-0 group-hover:opacity-100 hover:bg-selected hover:text-foreground focus-visible:opacity-100"
+                                // always there on the selected tab, and on the others under the pointer or the focus
+                                class={[
+                                    'focus-ring absolute top-1/2 right-1 flex size-5 -translate-y-1/2 items-center justify-center rounded-sm text-faint hover:bg-selected hover:text-foreground',
+                                    {'opacity-0 group-hover:opacity-100 focus-visible:opacity-100': state.activeId !== request.id},
+                                ]}
                                 aria-label={`Close ${request.name}`}
-                                onClick={() => close(request.id)}
+                                title="Close"
+                                onClick={() => askClose(request.id)}
                             >
-                                ×
+                                <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                                    <path d="M18 6 6 18M6 6l12 12"/>
+                                </svg>
                             </button>
                         </div>
                     )}
                 </For>
             </div>
             <button type="button" class="focus-ring border-r border-border px-4 text-muted" aria-label="New tab" onClick={() => openNew()}>+</button>
+            {/*
+              Saves the selected tab. The full height of the bar, like the tabs. Muted while there is
+              nothing to lose, but not disabled, so that it keeps the focus after saving.
+            */}
+            <button
+                type="button"
+                class={['focus-ring ml-auto flex-none border-l border-border px-4 type-body-strong', holdsWork(active()) ? 'bg-raised text-foreground hover:bg-selected' : 'text-muted']}
+                title={`Save (${shortcut('S')})`}
+                onClick={() => save()}
+            >
+                Save
+            </button>
         </div>
     );
 }

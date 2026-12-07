@@ -4,9 +4,9 @@ A desktop API client for macOS, Windows and Linux, built with Go and [Wails v3](
 
 ## Status
 
-Early development. The request screen is in place: collections sidebar, request tabs, URL bar and parameter editor, response pane, resizable panes, right-click menus, and a Settings dialog with a saved light or dark theme.
+Early development. The request screen is in place: collections sidebar of saved requests, request tabs, URL bar and parameter editor, response pane, resizable panes, right-click menus, and a Settings dialog with a saved light or dark theme.
 
-Request bodies are JSON or raw text (in a code editor that checks and formats JSON), URL encoded, form-data with files, or a single binary file. Requests can be sent and cancelled, showing status, time, size, timing, headers and body, with JSON indented and foldable. `{{variables}}` are not filled in yet, so a request containing one is refused. The collections on screen are placeholder data, and edits to requests are not saved.
+Request bodies are JSON or raw text (in a code editor that checks and formats JSON), URL encoded, form-data with files, or a single binary file. Requests can be sent and cancelled, showing status, time, size, timing, headers and body, with JSON indented and foldable. `{{variables}}` are not filled in yet, so a request containing one is refused. Requests can be saved into folders, and requests and folders renamed and deleted (requests also moved), and closing a tab with unsaved work asks first; each is a YAML file under `wayfare/collections/` in your config folder. Bearer tokens are never written to these files.
 
 ## Develop
 
@@ -24,8 +24,9 @@ go test ./...   # Go tests
 - `main.go`: app and window setup
 - `settings.go`: saves the user's settings
 - `request.go`: lets the interface send a request through the engine
+- `collections.go`, `internal/storage/`: keep saved requests as YAML files
 - `internal/engine/`: sends HTTP requests and times them (plain Go, no Wails)
-- `frontend/src/`: SolidJS interface styled with Tailwind; `sample.ts` holds the placeholder data
+- `frontend/src/`: SolidJS interface styled with Tailwind
 - `frontend/src/design-system/`: tokens, Tailwind theme and components, documented in `DESIGN.md`
 - `build/`: per-OS packaging for `darwin`, `windows` and `linux`
 

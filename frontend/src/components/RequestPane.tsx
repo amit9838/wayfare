@@ -44,8 +44,8 @@ export function RequestPane() {
             <div id={panelId(TABS, Section.Params)} role="tabpanel" class={panel} hidden={section() !== Section.Params}>
                 <KeyValueTable table={Table.Params} rows={active().params} noun="Parameter" descriptions/>
                 <p class="px-2 text-muted">
-                    <Show when={active().source} fallback="Not saved yet">
-                        {(source) => <>Saved to <code class="type-code" data-menu={Menu.Text}>{source().file}</code></>}
+                    <Show when={active().path} fallback="Not saved yet">
+                        {(path) => <>Saved to <code class="type-code" data-menu={Menu.Text}>collections/{path()}</code></>}
                     </Show>
                 </p>
             </div>

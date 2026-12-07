@@ -1,5 +1,6 @@
 import {createSignal, onSettled} from "solid-js";
 import {ContextMenu, Splitter} from "./design-system";
+import {RequestDialog} from "./components/RequestDialog";
 import {RequestPane} from "./components/RequestPane";
 import {RequestTabs} from "./components/RequestTabs";
 import {ResponsePane} from "./components/ResponsePane";
@@ -8,6 +9,7 @@ import {Sidebar} from "./components/Sidebar";
 import {StatusBar} from "./components/StatusBar";
 import {TopBar} from "./components/TopBar";
 import {UrlBar} from "./components/UrlBar";
+import {save} from "./store";
 
 const SIDEBAR = 257;
 const REQUEST_SHARE = 1 / 2.07; // of the work area; the response gets the rest
@@ -21,14 +23,19 @@ export function App() {
     const [settingsOpen, setSettingsOpen] = createSignal(false);
 
     onSettled(() => {
-        const openSettings = (e: KeyboardEvent) => {
-            if ((e.metaKey || e.ctrlKey) && e.key === ',') {
+        const shortcuts = (e: KeyboardEvent) => {
+            if (!e.metaKey && !e.ctrlKey) return;
+            if (e.key === ',') {
                 e.preventDefault();
                 setSettingsOpen(true);
+            } else if (e.key.toLowerCase() === 's') {
+                e.preventDefault();
+                // not while a dialog is asking something already
+                if (!document.querySelector('dialog[open]')) save();
             }
         };
-        document.addEventListener('keydown', openSettings);
-        return () => document.removeEventListener('keydown', openSettings);
+        document.addEventListener('keydown', shortcuts);
+        return () => document.removeEventListener('keydown', shortcuts);
     });
 
     return (
@@ -57,6 +64,7 @@ export function App() {
             </div>
             <StatusBar/>
             <SettingsDialog open={settingsOpen()} onClose={() => setSettingsOpen(false)}/>
+            <RequestDialog/>
             <ContextMenu/>
         </>
     );

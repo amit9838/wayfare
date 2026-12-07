@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
+
+	"wayfare/internal/storage"
 )
 
 // The built frontend is embedded into the binary.
@@ -24,6 +26,7 @@ func main() {
 		log.Fatal(err)
 	}
 	settings := &SettingsService{path: filepath.Join(configDir, "wayfare", "settings.json")}
+	collections := &CollectionService{store: storage.Store{Dir: filepath.Join(configDir, "wayfare", "collections")}}
 
 	app := application.New(application.Options{
 		Name:        "Wayfare",
@@ -31,6 +34,7 @@ func main() {
 		Services: []application.Service{
 			application.NewService(settings),
 			application.NewService(&RequestService{}),
+			application.NewService(collections),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),

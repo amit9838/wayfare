@@ -1,18 +1,21 @@
-import type {Folder, SavedRequest} from "../sample";
+import type {Collections, Saved} from "../../bindings/wayfare/internal/storage";
 
-export type Node = Folder | SavedRequest;
+export type Folder = {name: string; requests: Saved[]};
 
-export const isFolder = (node: Node): node is Folder => 'items' in node;
+const matches = (saved: Saved, query: string) =>
+    `${saved.request.method} ${saved.request.name} ${saved.request.url}`.toLowerCase().includes(query);
 
-/** Keeps what matches the query; a matching folder keeps everything inside it. */
-export function filterTree(nodes: Node[], query: string): Node[] {
-    if (!query) return nodes;
-    return nodes.flatMap((node): Node[] => {
-        if (!isFolder(node)) {
-            return `${node.method} ${node.name} ${node.url}`.toLowerCase().includes(query) ? [node] : [];
-        }
-        if (node.name.toLowerCase().includes(query)) return [node];
-        const items = filterTree(node.items, query);
-        return items.length ? [{...node, items}] : [];
+/**
+ * The sidebar's folders, then the requests in none. A query keeps what matches
+ * it; a matching folder keeps everything inside it.
+ */
+export function toTree(collections: Collections, query: string): {folders: Folder[]; loose: Saved[]} {
+    const requests = collections.requests ?? [];
+    const folders = (collections.folders ?? []).flatMap((name): Folder[] => {
+        const inside = requests.filter((r) => r.folder === name);
+        if (!query || name.toLowerCase().includes(query)) return [{name, requests: inside}];
+        const found = inside.filter((r) => matches(r, query));
+        return found.length ? [{name, requests: found}] : [];
     });
+    return {folders, loose: requests.filter((r) => !r.folder && (!query || matches(r, query)))};
 }

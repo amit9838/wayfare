@@ -1,33 +1,18 @@
 import {CancelError, type CancellablePromise} from "@wailsio/runtime";
-import {createMemo, createRoot, createStore} from "solid-js";
-import {RequestService} from "../bindings/wayfare";
+import {createMemo, createRoot, createSignal, createStore} from "solid-js";
+import {CollectionService, RequestService} from "../bindings/wayfare";
 import {Encoding, type Request as HttpRequest, type Response as HttpResponse} from "../bindings/wayfare/internal/engine";
+import type {Saved} from "../bindings/wayfare/internal/storage";
+import {collections, loadCollections} from "./collections";
 import {Method} from "./design-system/method";
+import {closeDialog, openDialog} from "./dialogs";
 import {blankRow, withBlank, type Row} from "./lib/rows";
 import {paramsFromUrl, urlWithParams} from "./lib/url";
-import {initiallyOpen, type SavedRequest} from "./sample";
+import {AuthType, BodyType, RawFormat} from "./request";
+import {fromFile, snapshot, toFile} from "./saved";
 import {settings} from "./settings";
 
-export enum AuthType {
-    None = 'No auth',
-    Bearer = 'Bearer token',
-}
-
-export enum BodyType {
-    None = 'None',
-    Json = 'JSON',
-    Raw = 'Raw',
-    UrlEncoded = 'URL encoded',
-    Multipart = 'Form-data',
-    Binary = 'Binary',
-}
-
-export enum RawFormat {
-    Text = 'Text',
-    Xml = 'XML',
-    Html = 'HTML',
-    JavaScript = 'JavaScript',
-}
+export {AuthType, BodyType, RawFormat};
 
 export const CONTENT_TYPE = 'Content-Type';
 
@@ -48,7 +33,7 @@ export enum Table {
     Multipart = 'multipart',
 }
 
-const UNTITLED_NAME = 'Untitled request';
+const NEW_NAME = 'New Request';
 const NOT_SENT_NOTE = 'Send a request to see the response.';
 const SENDING_NOTE = 'Sending…';
 const FAILED_NOTE = 'Could not send the request.';
@@ -57,7 +42,11 @@ const CANCELLED_NOTE = 'Request cancelled.';
 export type OpenRequest = {
     id: number;
     name: string;
-    source?: SavedRequest;
+    /** Where it is saved; none until it first is. */
+    path?: string;
+    /** What the file holds, to tell whether the tab has changed since. */
+    snapshot?: string;
+    saveError?: string;
     method: Method;
     url: string;
     params: Row[];
@@ -82,16 +71,14 @@ let lastId = 0;
 // The call in flight for each tab. Not in the store, as nothing draws it.
 const calls = new Map<number, CancellablePromise<HttpResponse>>();
 
-function newRequest(source?: SavedRequest): OpenRequest {
-    const url = source?.url ?? '';
+function newRequest(): OpenRequest {
     return {
         id: ++lastId,
-        name: source?.name ?? UNTITLED_NAME,
-        source,
-        method: source?.method ?? Method.Get,
-        url,
-        params: withBlank(paramsFromUrl(url, [], source?.descriptions)),
-        headers: withBlank((source?.headers ?? []).map((row) => ({...row}))),
+        name: NEW_NAME,
+        method: Method.Get,
+        url: '',
+        params: withBlank([]),
+        headers: withBlank([]),
         body: '',
         bodyType: BodyType.Json,
         rawFormat: RawFormat.Text,
@@ -105,8 +92,16 @@ function newRequest(source?: SavedRequest): OpenRequest {
     };
 }
 
-const first = initiallyOpen.map(newRequest);
-const [state, setState] = createStore({open: first, activeId: first[0].id});
+function opened(saved: Saved): OpenRequest {
+    const request = {...newRequest(), ...fromFile(saved.request), path: saved.path};
+    return {...request, snapshot: snapshot(request)};
+}
+
+// What a tab nothing has been typed into would write.
+const untouched = snapshot(newRequest());
+
+const first = newRequest();
+const [state, setState] = createStore({open: [first], activeId: first.id});
 
 export {state};
 export const active = createRoot(() => createMemo(() => state.open.find((r) => r.id === state.activeId)!));
@@ -126,17 +121,194 @@ function update(id: number, change: (request: OpenRequest) => void) {
 
 export const show = (id: number) => setState((s) => { s.activeId = id; });
 
-export function openNew(source?: SavedRequest) {
+export function openNew() {
     setState((s) => {
-        const existing = source && s.open.find((r) => r.source?.file === source.file);
-        if (existing) {
-            s.activeId = existing.id;
-            return;
-        }
-        const request = newRequest(source);
+        const request = newRequest();
         s.open.push(request);
         s.activeId = request.id;
     });
+}
+
+/** Show a saved request, in the tab it already has if there is one. */
+export function openSaved(saved: Saved) {
+    setState((s) => {
+        let request = s.open.find((r) => r.path === saved.path);
+        if (!request) {
+            request = opened(saved);
+            s.open.push(request);
+        }
+        s.activeId = request.id;
+    });
+}
+
+/** The tab holds changes that its file does not. */
+export const isDirty = (request: OpenRequest) => request.path !== undefined && snapshot(request) !== request.snapshot;
+
+/** Closing the tab would lose something. */
+export const holdsWork = (request: OpenRequest) => (request.path ? isDirty(request) : snapshot(request) !== untouched);
+
+const SAVED_FOR = 2000; // ms the status bar says so
+
+/** The tab that has just been written to its file. */
+const [justSaved, setJustSaved] = createSignal<number>();
+export {justSaved};
+let savedTimer: number | undefined;
+
+function announceSaved(id: number) {
+    clearTimeout(savedTimer);
+    setJustSaved(id);
+    savedTimer = setTimeout(() => setJustSaved(undefined), SAVED_FOR);
+}
+
+const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
+
+/** Write a tab to its file, or ask for a name if it has none. */
+export async function save(id: number = active().id) {
+    const request = state.open.find((r) => r.id === id);
+    if (!request) return;
+    if (!request.path) {
+        openDialog({kind: 'save', id, name: request.name});
+        return;
+    }
+    const written = snapshot(request);
+    try {
+        await CollectionService.Update(request.path, toFile(request));
+        update(id, (r) => {
+            r.snapshot = written;
+            r.saveError = undefined;
+        });
+        announceSaved(id);
+        await loadCollections();
+    } catch (error) {
+        update(id, (r) => { r.saveError = `Could not save. ${message(error)}`; });
+    }
+}
+
+/** Close a tab, asking first if that would lose something. */
+export function askClose(id: number) {
+    const request = state.open.find((r) => r.id === id);
+    if (!request) return;
+    if (holdsWork(request)) openDialog({kind: 'close', ids: [id], name: request.name});
+    else close(id);
+}
+
+export function askCloseOthers(id: number) {
+    const unsaved = state.open.filter((r) => r.id !== id && holdsWork(r));
+    if (unsaved.length) openDialog({kind: 'close', ids: unsaved.map((r) => r.id), name: unsaved[0].name, keep: id});
+    else closeOthers(id);
+}
+
+/** The Save of the question asked before closing. A tab that cannot be saved stays open. */
+export async function saveAndClose(id: number) {
+    const request = state.open.find((r) => r.id === id);
+    if (!request) return;
+    if (!request.path) {
+        openDialog({kind: 'save', id, name: request.name, thenClose: true});
+        return;
+    }
+    closeDialog();
+    show(id); // where a failure is reported
+    await save(id);
+    const after = state.open.find((r) => r.id === id);
+    if (after && !after.saveError && !isDirty(after)) close(id);
+}
+
+/**
+ * After files are deleted: their tabs close, unless they hold changes, which
+ * stay as requests that are not saved.
+ */
+function forget(gone: (path: string) => boolean) {
+    for (const request of state.open.filter((r) => r.path !== undefined && gone(r.path))) {
+        if (isDirty(request)) {
+            update(request.id, (r) => {
+                r.path = undefined;
+                r.snapshot = undefined;
+                r.saveError = undefined;
+            });
+        } else {
+            close(request.id);
+        }
+    }
+}
+
+export async function remove(path: string) {
+    await CollectionService.Delete(path);
+    forget((p) => p === path);
+    await loadCollections();
+}
+
+export async function removeFolder(folder: string) {
+    await CollectionService.DeleteFolder(folder);
+    forget((p) => p.startsWith(`${folder}/`));
+    await loadCollections();
+}
+
+/** Rename a folder, and move the open tabs with it. Returns its new name. */
+export async function renameFolder(folder: string, name: string) {
+    const next = await CollectionService.RenameFolder(folder, name);
+    setState((s) => {
+        for (const request of s.open) {
+            if (request.path?.startsWith(`${folder}/`)) request.path = next + request.path.slice(folder.length);
+        }
+    });
+    await loadCollections();
+    return next;
+}
+
+/** Save a tab for the first time. */
+export async function saveNew(id: number, name: string, folder: string) {
+    const request = state.open.find((r) => r.id === id);
+    if (!request) return;
+    const written = snapshot(request);
+    const saved = await CollectionService.Create(folder, {...toFile(request), name});
+    update(id, (r) => {
+        r.name = saved.request.name;
+        r.path = saved.path;
+        r.snapshot = written;
+        r.saveError = undefined;
+    });
+    announceSaved(id);
+    await loadCollections();
+}
+
+/** Rename a saved request, and the tab showing it, or else a tab that is not saved. */
+export async function rename(target: {id?: number; path?: string}, name: string) {
+    const {id, path} = target;
+    if (!path) {
+        if (id !== undefined) update(id, (r) => { r.name = name; });
+        return undefined;
+    }
+    const saved = await CollectionService.Rename(path, name);
+    setState((s) => {
+        for (const request of s.open.filter((r) => r.path === path)) {
+            request.name = saved.request.name;
+            request.path = saved.path;
+        }
+    });
+    await loadCollections();
+    return saved.path;
+}
+
+/** Move a saved request to another folder, and its tab with it. Returns its new path. */
+export async function move(path: string, folder: string) {
+    const saved = await CollectionService.Move(path, folder);
+    setState((s) => {
+        for (const request of s.open.filter((r) => r.path === path)) request.path = saved.path;
+    });
+    await loadCollections();
+    return saved.path;
+}
+
+/** Ask where a saved request should go. */
+export function askMove(path: string) {
+    const saved = collections().requests?.find((r) => r.path === path);
+    if (saved) openDialog({kind: 'move', path, name: saved.request.name, folder: saved.folder});
+}
+
+/** Ask for a tab's new name. */
+export function askRename(id: number) {
+    const request = state.open.find((r) => r.id === id);
+    if (request) openDialog({kind: 'rename', id, path: request.path, name: request.name});
 }
 
 export function close(id: number) {
@@ -198,7 +370,7 @@ export const setToken = (token: string) => edit((r) => { r.token = token; });
 
 export const setUrl = (url: string) => edit((r) => {
     r.url = url;
-    r.params = withBlank(paramsFromUrl(url, r.params, r.source?.descriptions));
+    r.params = withBlank(paramsFromUrl(url, r.params));
 });
 
 const syncUrl = (request: OpenRequest, table: Table) => {
@@ -312,14 +484,14 @@ export async function send() {
     const request = active();
     if (request.sending) return;
     const id = request.id;
-    const message = toSend(request);
+    const outgoing = toSend(request);
 
     update(id, (r) => {
         r.sending = true;
         r.response = undefined;
         r.note = SENDING_NOTE;
     });
-    const call = RequestService.Send(message);
+    const call = RequestService.Send(outgoing);
     calls.set(id, call);
     try {
         const response = await call;

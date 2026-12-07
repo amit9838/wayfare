@@ -1,0 +1,63 @@
+package storage
+
+// BodyType says which of a request's bodies is sent.
+type BodyType string
+
+const (
+	BodyNone       BodyType = "none"
+	BodyJSON       BodyType = "json"
+	BodyRaw        BodyType = "raw"
+	BodyURLEncoded BodyType = "urlencoded"
+	BodyMultipart  BodyType = "multipart"
+	BodyBinary     BodyType = "binary"
+)
+
+// RawFormat is what a raw body holds.
+type RawFormat string
+
+const (
+	RawText       RawFormat = "text"
+	RawXML        RawFormat = "xml"
+	RawHTML       RawFormat = "html"
+	RawJavaScript RawFormat = "javascript"
+)
+
+// AuthType is how a request signs in.
+type AuthType string
+
+const (
+	AuthNone   AuthType = "none"
+	AuthBearer AuthType = "bearer"
+)
+
+// Row is a line of a key/value table.
+type Row struct {
+	Key         string `json:"key" yaml:"key"`
+	Value       string `json:"value" yaml:"value,omitempty"`
+	Description string `json:"description" yaml:"description,omitempty"`
+	Off         bool   `json:"off" yaml:"disabled,omitempty"`
+	File        bool   `json:"file" yaml:"file,omitempty"` // Value is the path of a file
+}
+
+// Body holds every kind of body, so that changing the type loses nothing.
+type Body struct {
+	Type      BodyType  `json:"type" yaml:"type"`
+	Format    RawFormat `json:"format" yaml:"format,omitempty"`
+	Text      string    `json:"text" yaml:"text,omitempty"`
+	Form      []Row     `json:"form" yaml:"form,omitempty"`
+	Multipart []Row     `json:"multipart" yaml:"multipart,omitempty"`
+	File      string    `json:"file" yaml:"file,omitempty"`
+}
+
+// Request is what a file holds. A token has no field here on purpose: secrets
+// are never written to these files, which people put in Git.
+type Request struct {
+	Name   string `json:"name" yaml:"name"`
+	Method string `json:"method" yaml:"method"`
+	URL    string `json:"url" yaml:"url"`
+	// Params holds only what the URL cannot: rows switched off and descriptions.
+	Params  []Row    `json:"params" yaml:"params,omitempty"`
+	Headers []Row    `json:"headers" yaml:"headers,omitempty"`
+	Body    Body     `json:"body" yaml:"body"`
+	Auth    AuthType `json:"auth" yaml:"auth"`
+}

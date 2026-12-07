@@ -2,11 +2,11 @@
 // data-target); text fields get theirs without asking.
 import {EditorView} from "@codemirror/view";
 import {Clipboard} from "@wailsio/runtime";
+import {collections} from "./collections";
 import {openContextMenu, SEPARATOR, type MenuItem} from "./design-system";
+import {openDialog} from "./dialogs";
 import {shortcut} from "./lib/platform";
-import {isFolder, type Node} from "./lib/tree";
-import {collections} from "./sample";
-import {active, close, closeOthers, duplicate, openNew, state} from "./store";
+import {active, askClose, askCloseOthers, askMove, askRename, duplicate, openNew, openSaved, save, state} from "./store";
 
 /** The menus an element can ask for with data-menu. */
 export enum Menu {
@@ -14,6 +14,7 @@ export enum Menu {
     Response = 'response',
     Tab = 'tab',
     Request = 'request',
+    Folder = 'folder',
     Editor = 'editor',
 }
 
@@ -75,14 +76,6 @@ function editorMenu(element: HTMLElement): MenuItem[] {
     });
 }
 
-function findRequest(nodes: Node[], file: string): Extract<Node, {file: string}> | undefined {
-    for (const node of nodes) {
-        const found = isFolder(node) ? findRequest(node.items, file) : node.file === file ? node : undefined;
-        if (found) return found;
-    }
-    return undefined;
-}
-
 const menus: Record<Menu, (element: HTMLElement, target: string) => MenuItem[]> = {
     // Text that can be selected: copy the selection, or else all of it.
     [Menu.Text]: (element) => {
@@ -103,19 +96,38 @@ const menus: Record<Menu, (element: HTMLElement, target: string) => MenuItem[]> 
     },
     [Menu.Tab]: (_, target) => {
         const id = Number(target);
+        const path = state.open.find((r) => r.id === id)?.path;
         return [
             {label: 'New Tab', run: () => openNew()},
             SEPARATOR,
+            {label: 'Save', shortcut: shortcut('S'), run: () => save(id)},
+            {label: 'Rename…', shortcut: 'F2', run: () => askRename(id)},
+            {label: 'Move to…', disabled: !path, run: () => askMove(path!)},
+            SEPARATOR,
             {label: 'Duplicate Tab', run: () => duplicate(id)},
-            {label: 'Close Tab', run: () => close(id)},
-            {label: 'Close Other Tabs', disabled: state.open.length < 2, run: () => closeOthers(id)},
+            {label: 'Close Tab', run: () => askClose(id)},
+            {label: 'Close Other Tabs', disabled: state.open.length < 2, run: () => askCloseOthers(id)},
         ];
     },
     [Menu.Editor]: editorMenu,
-    [Menu.Request]: (_, file) => [
-        {label: 'Open', run: () => openNew(findRequest(collections, file))},
-        {label: 'Copy File Path', run: () => Clipboard.SetText(file)},
+    [Menu.Folder]: (_, folder) => [
+        {label: 'Rename…', shortcut: 'F2', run: () => openDialog({kind: 'renameFolder', folder})},
+        {label: 'Copy Folder Path', run: () => Clipboard.SetText(`${collections().dir}/${folder}`)},
+        SEPARATOR,
+        {label: 'Delete…', run: () => openDialog({kind: 'deleteFolder', folder})},
     ],
+    [Menu.Request]: (_, path) => {
+        const saved = collections().requests?.find((r) => r.path === path);
+        if (!saved) return [];
+        return [
+            {label: 'Open', run: () => openSaved(saved)},
+            {label: 'Rename…', shortcut: 'F2', run: () => openDialog({kind: 'rename', path, name: saved.request.name})},
+            {label: 'Move to…', shortcut: 'M', run: () => askMove(path)},
+            {label: 'Copy File Path', run: () => Clipboard.SetText(`${collections().dir}/${path}`)},
+            SEPARATOR,
+            {label: 'Delete…', run: () => openDialog({kind: 'delete', path, name: saved.request.name})},
+        ];
+    },
 };
 
 const textField = 'input:is([type="text"], [type="search"], [type="password"], :not([type])), textarea';
