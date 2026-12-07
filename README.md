@@ -23,6 +23,7 @@ go test ./...   # Go tests
 
 - `main.go`: app and window setup
 - `settings.go`: saves the user's settings
+- `internal/engine/`: sends HTTP requests and times them (not connected to the app yet)
 - `frontend/src/`: SolidJS interface styled with Tailwind; `sample.ts` holds the placeholder data
 - `frontend/src/design-system/`: tokens, Tailwind theme and components, documented in `DESIGN.md`
 - `build/`: per-OS packaging for `darwin`, `windows` and `linux`

@@ -1,0 +1,167 @@
+package engine
+
+import (
+	"context"
+	"errors"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+)
+
+func serve(t *testing.T, handler http.HandlerFunc) *httptest.Server {
+	t.Helper()
+	server := httptest.NewServer(handler)
+	t.Cleanup(server.Close)
+	return server
+}
+
+func mustSend(t *testing.T, r Request) Response {
+	t.Helper()
+	response, err := Send(context.Background(), r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return response
+}
+
+func phases(timing []Timing) []Phase {
+	var names []Phase
+	for _, t := range timing {
+		names = append(names, t.Phase)
+	}
+	return names
+}
+
+func TestSendsWhatWasAsked(t *testing.T) {
+	var got *http.Request
+	var body []byte
+	server := serve(t, func(w http.ResponseWriter, r *http.Request) {
+		got = r
+		body, _ = io.ReadAll(r.Body)
+		w.Header().Add("X-Two", "a")
+		w.Header().Add("X-Two", "b")
+		w.WriteHeader(http.StatusCreated)
+		io.WriteString(w, "made")
+	})
+
+	response := mustSend(t, Request{
+		Method: "POST",
+		URL:    server.URL + "/things?name=a b&tag=x%20y",
+		Headers: []Header{
+			{"Content-Type", "text/plain"},
+			{"Host", "example.test"},
+			{"", "ignored"},
+		},
+		Body:  "hello {{kept}}",
+		Token: "secret",
+	})
+
+	if got.Method != "POST" || got.URL.Path != "/things" || string(body) != "hello {{kept}}" {
+		t.Errorf("sent %s %s %q", got.Method, got.URL.Path, body)
+	}
+	if want := "name=a%20b&tag=x%20y"; got.URL.RawQuery != want {
+		t.Errorf("query %q, want %q", got.URL.RawQuery, want)
+	}
+	for key, want := range map[string]string{"Content-Type": "text/plain", "Authorization": "Bearer secret", "User-Agent": userAgent} {
+		if got.Header.Get(key) != want {
+			t.Errorf("%s: %q, want %q", key, got.Header.Get(key), want)
+		}
+	}
+	if got.Host != "example.test" {
+		t.Errorf("host %q", got.Host)
+	}
+
+	if response.Line != "201 Created" || response.Body != "made" || response.Size != 4 || response.Truncated {
+		t.Errorf("response %+v", response)
+	}
+	if !slices.Contains(response.Headers, Header{"X-Two", "a"}) || !slices.Contains(response.Headers, Header{"X-Two", "b"}) {
+		t.Errorf("headers %v", response.Headers)
+	}
+}
+
+func TestErrorStatusIsAResponse(t *testing.T) {
+	server := serve(t, http.NotFound)
+	// no scheme: http is assumed
+	response := mustSend(t, Request{URL: strings.TrimPrefix(server.URL, "http://")})
+	if response.Status != http.StatusNotFound {
+		t.Errorf("status %d", response.Status)
+	}
+}
+
+func TestTimesThePhasesOfTheLastRequest(t *testing.T) {
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/old" {
+			http.Redirect(w, r, "/new", http.StatusFound)
+		}
+	}))
+	t.Cleanup(server.Close)
+	transport := server.Client().Transport.(*http.Transport).Clone()
+	transport.DisableKeepAlives = true
+
+	response, err := send(context.Background(), Request{URL: server.URL + "/old"}, transport)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// no DNS: the server is an IP address
+	want := []Phase{PhaseTCP, PhaseTLS, PhaseWaiting, PhaseDownload}
+	if got := phases(response.Timing); !slices.Equal(got, want) {
+		t.Fatalf("phases %v, want %v", got, want)
+	}
+	last := 0.0
+	for _, timing := range response.Timing {
+		if timing.Start < last || timing.End < timing.Start || timing.End > response.Duration {
+			t.Errorf("out of order: %+v in %v ms", response.Timing, response.Duration)
+		}
+		last = timing.End
+	}
+}
+
+func TestKeepsOnlyTheStartOfALargeBody(t *testing.T) {
+	server := serve(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Write(make([]byte, MaxBody+10))
+	})
+	response := mustSend(t, Request{URL: server.URL})
+	if len(response.Body) != MaxBody || response.Size != MaxBody+10 || !response.Truncated {
+		t.Errorf("kept %d of %d, truncated %v", len(response.Body), response.Size, response.Truncated)
+	}
+}
+
+func TestRefusesWhatCannotBeSent(t *testing.T) {
+	for want, r := range map[string]Request{
+		"enter a URL":                      {URL: "  "},
+		"unresolved variable {{baseUrl}}":  {URL: "{{baseUrl}}/v1"},
+		"unresolved variable {{token}}":    {URL: "localhost", Headers: []Header{{"Authorization", "Bearer {{token}}"}}},
+		`unsupported scheme "ftp"`:         {URL: "ftp://example.test"},
+		"the URL has no host":              {URL: "http:///path"},
+		"invalid request: net/http: inval": {URL: "localhost", Method: "NOT OK"},
+	} {
+		_, err := Send(context.Background(), r)
+		if err == nil || !strings.HasPrefix(err.Error(), want) {
+			t.Errorf("%q: got %v, want %s", r.URL, err, want)
+		}
+	}
+}
+
+func TestStopsWhenCancelledOrOutOfTime(t *testing.T) {
+	release := make(chan struct{})
+	server := serve(t, func(w http.ResponseWriter, r *http.Request) { <-release })
+	t.Cleanup(func() { close(release) }) // runs before the server closes
+
+	cancelled, cancel := context.WithCancel(context.Background())
+	time.AfterFunc(20*time.Millisecond, cancel)
+	if _, err := Send(cancelled, Request{URL: server.URL}); !errors.Is(err, context.Canceled) {
+		t.Errorf("cancel: %v", err)
+	}
+
+	late, stop := context.WithTimeout(context.Background(), 20*time.Millisecond)
+	defer stop()
+	_, err := Send(late, Request{URL: server.URL})
+	if !errors.Is(err, context.DeadlineExceeded) || !strings.HasPrefix(err.Error(), "timed out") {
+		t.Errorf("timeout: %v", err)
+	}
+}
