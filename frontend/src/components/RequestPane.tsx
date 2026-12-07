@@ -1,7 +1,6 @@
 import {createSignal, Show} from "solid-js";
 import {Dropdown, Field, Input, panelId, Tabs} from "../design-system";
 import {countRows} from "../lib/rows";
-import {Menu} from "../menus";
 import {active, AuthType, setAuth, setToken, Table} from "../store";
 import {BodyEditor} from "./BodyEditor";
 import {KeyValueTable} from "./KeyValueTable";
@@ -44,11 +43,6 @@ export function RequestPane() {
 
             <div id={panelId(TABS, Section.Params)} role="tabpanel" class={panel} hidden={section() !== Section.Params}>
                 <KeyValueTable table={Table.Params} rows={active().params} noun="Parameter" descriptions/>
-                <p class="px-2 text-muted">
-                    <Show when={active().path} fallback="Not saved yet">
-                        {(path) => <>Saved to <code class="type-code" data-menu={Menu.Text}>collections/{path()}</code></>}
-                    </Show>
-                </p>
             </div>
             <div id={panelId(TABS, Section.Headers)} role="tabpanel" class={panel} hidden={section() !== Section.Headers}>
                 <KeyValueTable table={Table.Headers} rows={active().headers} noun="Header"/>
