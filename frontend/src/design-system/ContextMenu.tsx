@@ -1,0 +1,109 @@
+import {createEffect, createSignal, flush, For, Show} from "solid-js";
+
+export type MenuItem =
+    | {label: string; shortcut?: string; disabled?: boolean; run: () => void}
+    | 'separator';
+
+const [menu, setMenu] = createSignal<{x: number; y: number; items: MenuItem[]} | null>(null);
+
+let box: HTMLDivElement | undefined;
+let opener: HTMLElement | null = null; // gets the focus back
+
+const EDGE = 8; // the least space between the menu and the window's edge
+
+function close() {
+    if (!menu()) return;
+    setMenu(null);
+    flush();
+    opener?.focus({preventScroll: true});
+}
+
+/** Show a menu at a point in the window. Render <ContextMenu/> once in the app. */
+export function openContextMenu(x: number, y: number, items: MenuItem[]) {
+    close();
+    opener = document.activeElement as HTMLElement | null;
+    setMenu({x, y, items});
+    flush(); // it must be on screen to be measured and focused
+    if (!box) return;
+    box.style.left = `${Math.max(EDGE, Math.min(x, window.innerWidth - box.offsetWidth - EDGE))}px`;
+    box.style.top = `${Math.max(EDGE, Math.min(y, window.innerHeight - box.offsetHeight - EDGE))}px`;
+    box.focus({preventScroll: true});
+}
+
+function onKey(e: KeyboardEvent) {
+    const list = Array.from(box!.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not(:disabled)'));
+    const index = list.indexOf(document.activeElement as HTMLButtonElement);
+    const step = {ArrowDown: index + 1, ArrowUp: index < 0 ? -1 : index - 1, Home: 0, End: -1}[e.key];
+    if (step !== undefined) {
+        list[(step + list.length) % list.length]?.focus();
+    } else if (e.key === 'Escape' || e.key === 'Tab') {
+        close();
+    } else if (e.key.length === 1 && e.key !== ' ') {
+        const after = [...list.slice(index + 1), ...list.slice(0, index + 1)];
+        after.find((item) => item.textContent?.toLowerCase().startsWith(e.key.toLowerCase()))?.focus();
+    } else {
+        return; // Enter and Space press the focused button
+    }
+    e.preventDefault();
+    e.stopPropagation();
+}
+
+export function ContextMenu() {
+    // While open, anything else that happens to the window closes it.
+    createEffect(
+        () => menu() !== null,
+        (isOpen) => {
+            if (!isOpen) return;
+            const outside = (e: Event) => { if (!box?.contains(e.target as Node)) close(); };
+            document.addEventListener('pointerdown', outside, true);
+            document.addEventListener('wheel', outside, true);
+            window.addEventListener('resize', close);
+            window.addEventListener('blur', close);
+            return () => {
+                document.removeEventListener('pointerdown', outside, true);
+                document.removeEventListener('wheel', outside, true);
+                window.removeEventListener('resize', close);
+                window.removeEventListener('blur', close);
+            };
+        },
+    );
+
+    return (
+        <Show when={menu()}>
+            {(current) => (
+                <div
+                    ref={(el) => { box = el; }}
+                    role="menu"
+                    tabindex={-1}
+                    class="fixed z-50 flex min-w-[200px] flex-col rounded-md border border-border-strong bg-raised p-1 outline-none"
+                    onKeyDown={onKey}
+                >
+                    <For each={current().items}>
+                        {(item) =>
+                            item === 'separator' ? (
+                                <div role="separator" class="mx-2 my-1 h-px bg-border-strong"/>
+                            ) : (
+                                <button
+                                    type="button"
+                                    role="menuitem"
+                                    tabindex={-1}
+                                    disabled={item.disabled}
+                                    class="flex h-7 w-full flex-none items-center justify-between gap-6 rounded-sm px-2 text-left whitespace-nowrap text-foreground outline-none focus:bg-selected disabled:cursor-default disabled:opacity-40"
+                                    // one highlight at a time, whether from the mouse or the keys
+                                    onPointerMove={(e) => e.currentTarget.focus({preventScroll: true})}
+                                    onClick={() => {
+                                        close(); // first, so the action starts from the opener
+                                        item.run();
+                                    }}
+                                >
+                                    {item.label}
+                                    <Show when={item.shortcut}><span class="type-code-sm text-faint" aria-hidden="true">{item.shortcut}</span></Show>
+                                </button>
+                            )
+                        }
+                    </For>
+                </div>
+            )}
+        </Show>
+    );
+}

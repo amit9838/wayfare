@@ -16,6 +16,8 @@ function TreeNode(props: {node: Node; depth: number; searching: boolean}) {
                 <button
                     type="button"
                     class={[row, pad(), 'aria-[current=true]:bg-selected']}
+                    data-menu="request"
+                    data-target={isFolder(props.node) ? undefined : props.node.file}
                     aria-current={!isFolder(props.node) && active().source?.file === props.node.file ? 'true' : 'false'}
                     onClick={() => !isFolder(props.node) && openNew(props.node)}
                 >

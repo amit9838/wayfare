@@ -50,7 +50,7 @@ The system is ported to Tailwind v4 and SolidJS, in `frontend/src/design-system/
 - Spacing: Tailwind's 4px steps match the scale (`p-4` is `--space-4`)
 - Radius: `rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-full`
 - Focus: `focus-field` for text fields, `focus-ring` for everything else
-- Components: `Button`, `Checkbox`, `Input`, `Field`, `Dropdown`, `MethodDropdown`, `MethodTag`, `Modal`, `Splitter`, `StatusBadge`, `Tabs`, imported from `frontend/src/design-system`
+- Components: `Button`, `Checkbox`, `ContextMenu`, `Input`, `Field`, `Dropdown`, `MethodDropdown`, `MethodTag`, `Modal`, `Splitter`, `StatusBadge`, `Tabs`, imported from `frontend/src/design-system`
 - Theme: `data-theme="dark"` or `"light"` on `<html>`
 - Text selection is off for UI chrome (labels, tabs, buttons, the sidebar). Inputs, `pre` and `code` stay selectable; add `select-text` to any other text a developer would copy.
 
@@ -180,6 +180,16 @@ A single-line text field: params, headers, tool arguments, run settings.
 - **Error:** `danger` outline with a short message below in `danger`, `small` style. Pair the color with the message; never rely on the red border alone.
 - Values that are data (URLs, keys, numbers) render in `font-mono`; the label stays in `font-sans`.
 - A control that belongs to a field, such as the method beside the URL, shares its box: one border, a divider between them, and the box shows the field focus (`focus-field-group`).
+
+### Context menu
+
+The app's own right-click menu, replacing the webview's.
+
+- Looks like a Dropdown's list: `raised`, `border-strong`, `radius-md`, 4px inside; at least 200px wide.
+- Items are 28px high, `radius-sm`, highlighted with `selected` under the mouse or keys. Shortcuts sit on the right in `code-sm`, `text-faint`, with the platform's modifier.
+- Unavailable items stay in place, at 40% opacity. Group with a thin separator.
+- Opens at the pointer and stays inside the window. Arrows, Home, End and letters move; Enter picks; Escape, Tab, scrolling or a click elsewhere close it.
+- Offer only actions that work.
 
 ### Dropdown
 

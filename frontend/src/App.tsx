@@ -1,5 +1,5 @@
 import {createSignal, onSettled} from "solid-js";
-import {Splitter} from "./design-system";
+import {ContextMenu, Splitter} from "./design-system";
 import {RequestPane} from "./components/RequestPane";
 import {RequestTabs} from "./components/RequestTabs";
 import {ResponsePane} from "./components/ResponsePane";
@@ -57,6 +57,7 @@ export function App() {
             </div>
             <StatusBar/>
             <SettingsDialog open={settingsOpen()} onClose={() => setSettingsOpen(false)}/>
+            <ContextMenu/>
         </>
     );
 }

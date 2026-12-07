@@ -34,7 +34,7 @@ export function RequestPane() {
                 <KeyValueTable table="params" rows={active().params} noun="Parameter" descriptions/>
                 <p class="px-2 text-muted">
                     <Show when={active().source} fallback="Not saved yet">
-                        {(source) => <>Saved to <code class="type-code">{source().file}</code></>}
+                        {(source) => <>Saved to <code class="type-code" data-menu="text">{source().file}</code></>}
                     </Show>
                 </p>
             </div>

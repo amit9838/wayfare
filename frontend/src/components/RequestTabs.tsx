@@ -8,7 +8,11 @@ export function RequestTabs() {
             <div class="flex min-w-0 overflow-x-auto" role="tablist" aria-label="Open requests">
                 <For each={state.open}>
                     {(request, index) => (
-                        <div class={['group relative flex flex-none border-t-2 border-r border-r-border', state.activeId === request.id ? [methodBorder[request.method], 'bg-ground'] : 'border-t-transparent']}>
+                        <div
+                            data-menu="tab"
+                            data-target={request.id}
+                            class={['group relative flex flex-none border-t-2 border-r border-r-border', state.activeId === request.id ? [methodBorder[request.method], 'bg-ground'] : 'border-t-transparent']}
+                        >
                             <button
                                 type="button"
                                 role="tab"

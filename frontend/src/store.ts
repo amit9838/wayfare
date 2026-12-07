@@ -74,6 +74,37 @@ export function close(id: number) {
     });
 }
 
+/** Open an unsaved copy of a tab next to it. */
+export function duplicate(id: number) {
+    setState((s) => {
+        const index = s.open.findIndex((r) => r.id === id);
+        const original = s.open[index];
+        if (!original) return;
+        const copy: OpenRequest = {
+            ...newRequest(),
+            name: `${original.name} copy`,
+            method: original.method,
+            url: original.url,
+            params: original.params.map((row) => ({...row})),
+            headers: original.headers.map((row) => ({...row})),
+            body: original.body,
+            auth: original.auth,
+            token: original.token,
+        };
+        s.open.splice(index + 1, 0, copy);
+        s.activeId = copy.id;
+    });
+}
+
+export function closeOthers(id: number) {
+    setState((s) => {
+        const keep = s.open.find((r) => r.id === id);
+        if (!keep) return;
+        s.open.splice(0, s.open.length, keep);
+        s.activeId = id;
+    });
+}
+
 export const setMethod = (method: Method) => edit((r) => { r.method = method; });
 export const setBody = (body: string) => edit((r) => { r.body = body; });
 export const setAuth = (auth: string) => edit((r) => { r.auth = auth; });

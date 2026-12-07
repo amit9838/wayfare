@@ -108,6 +108,7 @@ frontend/
     components/             app components (TopBar, Sidebar, UrlBar, RequestPane, ResponsePane…)
     store.ts                open requests and the actions that change them
     settings.ts             the user's settings, loaded from and saved by Go
+    menus.ts                what each right-click menu offers
     lib/                    pure helpers: url, rows, json, tree, platform (no Solid imports)
     sample.ts               placeholder data (see "Placeholders")
     design-system/          tokens, Tailwind theme and the base components
@@ -144,7 +145,7 @@ Do not approximate or simplify unless asked. Where a design conflicts with `DESI
 The full tokens and component guidelines are in `DESIGN.md`. Always:
 
 - Use the token utilities (`bg-surface`, `text-muted`, `border-border`, `p-4`, `rounded-md`, `type-body`); never hardcode a hex value or font stack. Tailwind's default colours and text sizes are switched off.
-- Use the components in `design-system/`: `Button`, `Checkbox`, `Input`, `Field`, `Dropdown`, `MethodDropdown`, `MethodTag`, `Modal`, `Splitter`, `StatusBadge`, `Tabs`. Reuse before building new.
+- Use the components in `design-system/`: `Button`, `Checkbox`, `ContextMenu`, `Input`, `Field`, `Dropdown`, `MethodDropdown`, `MethodTag`, `Modal`, `Splitter`, `StatusBadge`, `Tabs`. Reuse before building new.
 - One primary button per view.
 - Status is never colour alone: always a label ("200 OK", not a green dot).
 - Method colours are fixed (GET, POST, PUT, PATCH, DELETE); other methods use `text-muted`.
@@ -161,7 +162,7 @@ A new token or component goes into `design-system/` and `DESIGN.md` together.
 - macOS uses a hidden inset title bar: the top bar keeps 88px of left padding for the window buttons.
 - Keyboard first: every action reachable by keyboard, tabs with arrow keys (`role="tablist"`), shortcuts shown with the platform's modifier (⌘ on macOS, Ctrl elsewhere).
 - Start from native elements (`<button>`, `<input>`) for free keyboard and screen-reader support. A custom control, such as `Dropdown`, must provide the keyboard behaviour itself.
-- Native menus, dialogs and file pickers come from Wails, not HTML imitations.
+- File pickers and system dialogs come from Wails. Right-click menus are our own `ContextMenu`; add their items in `menus.ts`.
 
 ### Security in the frontend
 
