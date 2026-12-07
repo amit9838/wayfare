@@ -1,5 +1,5 @@
 import {For} from "solid-js";
-import {MethodTag, tabKey} from "../design-system";
+import {MethodTag, methodBorder, tabKey} from "../design-system";
 import {close, openNew, show, state} from "../store";
 
 export function RequestTabs() {
@@ -8,7 +8,7 @@ export function RequestTabs() {
             <div class="flex min-w-0 overflow-x-auto" role="tablist" aria-label="Open requests">
                 <For each={state.open}>
                     {(request, index) => (
-                        <div class={['group relative flex flex-none border-t-2 border-r border-r-border', state.activeId === request.id ? 'border-t-accent bg-ground' : 'border-t-transparent']}>
+                        <div class={['group relative flex flex-none border-t-2 border-r border-r-border', state.activeId === request.id ? [methodBorder[request.method], 'bg-ground'] : 'border-t-transparent']}>
                             <button
                                 type="button"
                                 role="tab"

@@ -18,11 +18,11 @@
   --warning: #f08a5d; /* 4xx / rate-limit status, pending checks. */
   --danger: #ee6f6f; /* 5xx status, failed checks, destructive actions. */
   --info: #7eb6f2; /* Informational accents: JSON keys, neutral callouts. */
-  --method-get: #7cc98f; /* GET request-method tag. */
-  --method-post: #f2b13c; /* POST request-method tag. */
-  --method-put: #7eb6f2; /* PUT request-method tag. */
-  --method-patch: #c4a2f5; /* PATCH request-method tag. */
-  --method-delete: #ee6f6f; /* DELETE request-method tag. */
+  --method-get: #2ee06f; /* GET request-method tag. */
+  --method-post: #ffb000; /* POST request-method tag. */
+  --method-put: #b47aff; /* PUT request-method tag. */
+  --method-patch: #3d9dff; /* PATCH request-method tag. */
+  --method-delete: #ff4d4f; /* DELETE request-method tag. */
 }
 [data-theme="light"] {
   --ground: #faf8f5;
@@ -43,11 +43,11 @@
   --warning: #b8501c;
   --danger: #b3261e;
   --info: #2f6fb3;
-  --method-get: #237a43;
-  --method-post: #8a5a00;
-  --method-put: #2f6fb3;
-  --method-patch: #7448c2;
-  --method-delete: #b3261e;
+  --method-get: #047a2e;
+  --method-post: #955500;
+  --method-put: #7a1fe0;
+  --method-patch: #0560d6;
+  --method-delete: #c90a0a;
 }
 :root {
   --space-1: 4px; /* Tightest gap: icon to its label. */

@@ -97,11 +97,11 @@ The system is ported to Tailwind v4 and SolidJS, in `frontend/src/design-system/
 | `--warning` | #f08a5d | #b8501c | 4xx / rate-limit status, pending checks. |
 | `--danger` | #ee6f6f | #b3261e | 5xx status, failed checks, destructive actions. |
 | `--info` | #7eb6f2 | #2f6fb3 | Informational accents: JSON keys, neutral callouts. |
-| `--method-get` | #7cc98f | #237a43 | GET request-method tag. |
-| `--method-post` | #f2b13c | #8a5a00 | POST request-method tag. |
-| `--method-put` | #7eb6f2 | #2f6fb3 | PUT request-method tag. |
-| `--method-patch` | #c4a2f5 | #7448c2 | PATCH request-method tag. |
-| `--method-delete` | #ee6f6f | #b3261e | DELETE request-method tag. |
+| `--method-get` | #2ee06f | #047a2e | GET request-method tag. |
+| `--method-post` | #ffb000 | #955500 | POST request-method tag. |
+| `--method-put` | #b47aff | #7a1fe0 | PUT request-method tag. |
+| `--method-patch` | #3d9dff | #0560d6 | PATCH request-method tag. |
+| `--method-delete` | #ff4d4f | #c90a0a | DELETE request-method tag. |
 
 ### Type
 
@@ -207,6 +207,6 @@ A result's state — an HTTP response, a test, a rate-limit check, an MCP server
 
 A row of mutually-exclusive views: request sections, response sections, open request tabs.
 
-- Active tab: `ground`-colored background (so it reads as "lifted" off the `surface` tab bar), `text` color, a 2px `accent` top border.
+- Active tab: `ground`-colored background (so it reads as "lifted" off the `surface` tab bar), `text` color, a 2px `accent` top border. Open request tabs use the request's `method-*` color for that border instead.
 - Inactive tabs: no background, `text-muted`, transparent top border (keep the 2px space reserved so text doesn't shift on selection).
 - Always real `<button role="tab">` elements inside a `role="tablist"` container, with `aria-selected`, so arrow-key navigation and screen readers work.
