@@ -7,11 +7,11 @@
 		"0409": {
 			"FileVersion": "0.1.0",
 			"ProductVersion": "0.1.0",
-			"CompanyName": "My Company",
-			"FileDescription": "A wayfare application",
-			"LegalCopyright": "© 2026, My Company",
-			"ProductName": "My Product",
-			"Comments": "This is a comment"
+			"CompanyName": "Wayfare",
+			"FileDescription": "Desktop API client",
+			"LegalCopyright": "© 2026, Wayfare",
+			"ProductName": "Wayfare",
+			"Comments": "Desktop API client"
 		}
 	}
 }

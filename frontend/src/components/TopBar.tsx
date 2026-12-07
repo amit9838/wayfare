@@ -1,5 +1,5 @@
 import {createSignal, onSettled} from "solid-js";
-import {Button, Dropdown} from "../design-system";
+import {Button, Dropdown, Logo} from "../design-system";
 import {isMac, shortcut} from "../lib/platform";
 import {environments, initialEnvironment, workspace} from "../sample";
 
@@ -21,7 +21,7 @@ export function TopBar(props: {query: string; onQuery: (query: string) => void; 
     return (
         // On macOS the left padding clears the window buttons (hidden inset title bar).
         <header class={['flex h-11 flex-none items-center gap-3 border-b border-border bg-surface pr-4 whitespace-nowrap', isMac ? 'pl-[88px]' : 'pl-4']}>
-            <span class="type-subtitle">Wayfare</span>
+            <Logo/>
             <span class="text-faint" aria-hidden="true">/</span>
             <span>{workspace.name}</span>
             <label class="relative ml-auto flex-[0_1_246px]">

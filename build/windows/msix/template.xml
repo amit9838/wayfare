@@ -10,24 +10,24 @@
     <Installer
         Path="wayfare"
         Arguments=""
-        InstallLocation="C:\Program Files\My Company\My Product">
+        InstallLocation="C:\Program Files\Wayfare\Wayfare">
     </Installer>
     <PackageInformation
-        PackageName="My Product"
-        PackageDisplayName="My Product"
-        PublisherName="CN=My Company"
-        PublisherDisplayName="My Company"
+        PackageName="Wayfare"
+        PackageDisplayName="Wayfare"
+        PublisherName="CN=Wayfare"
+        PublisherDisplayName="Wayfare"
         Version="0.1.0.0"
-        PackageDescription="A wayfare application">
+        PackageDescription="Desktop API client">
         <Capabilities>
             <Capability Name="runFullTrust" />
             
         </Capabilities>
         <Applications>
             <Application
-                Id="com.example.wayfare"
-                Description="A wayfare application"
-                DisplayName="My Product"
+                Id="com.wayfare.app"
+                Description="Desktop API client"
+                DisplayName="Wayfare"
                 ExecutableName="wayfare"
                 EntryPoint="Windows.FullTrustApplication">
                 
@@ -41,9 +41,9 @@
         </Dependencies>
         <Properties>
             <Framework>false</Framework>
-            <DisplayName>My Product</DisplayName>
-            <PublisherDisplayName>My Company</PublisherDisplayName>
-            <Description>A wayfare application</Description>
+            <DisplayName>Wayfare</DisplayName>
+            <PublisherDisplayName>Wayfare</PublisherDisplayName>
+            <Description>Desktop API client</Description>
             <Logo>Assets\AppIcon.png</Logo>
         </Properties>
     </PackageInformation>

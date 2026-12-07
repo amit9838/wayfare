@@ -10,6 +10,7 @@ export * from './Button';
 export * from './Checkbox';
 export * from './ContextMenu';
 export * from './Input';
+export * from './Logo';
 export * from './Dropdown';
 export * from './MethodDropdown';
 export * from './MethodTag';

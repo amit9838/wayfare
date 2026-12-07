@@ -26,8 +26,8 @@ func main() {
 	settings := &SettingsService{path: filepath.Join(configDir, "wayfare", "settings.json")}
 
 	app := application.New(application.Options{
-		Name:        "wayfare",
-		Description: "API client",
+		Name:        "Wayfare",
+		Description: "Desktop API client",
 		Services:    []application.Service{application.NewService(settings)},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),

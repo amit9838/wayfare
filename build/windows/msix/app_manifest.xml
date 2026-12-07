@@ -8,15 +8,15 @@
   IgnorableNamespaces="uap3">
   
   <Identity 
-    Name="com.example.wayfare"
-    Publisher="CN=My Company"
+    Name="com.wayfare.app"
+    Publisher="CN=Wayfare"
     Version="0.1.0.0"
     ProcessorArchitecture="arm64" />
   
   <Properties>
-    <DisplayName>My Product</DisplayName>
-    <PublisherDisplayName>My Company</PublisherDisplayName>
-    <Description>A wayfare application</Description>
+    <DisplayName>Wayfare</DisplayName>
+    <PublisherDisplayName>Wayfare</PublisherDisplayName>
+    <Description>Desktop API client</Description>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
   
@@ -29,10 +29,10 @@
   </Resources>
   
   <Applications>
-    <Application Id="com.example.wayfare" Executable="wayfare" EntryPoint="Windows.FullTrustApplication">
+    <Application Id="com.wayfare.app" Executable="wayfare" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
-        DisplayName="My Product"
-        Description="A wayfare application"
+        DisplayName="Wayfare"
+        Description="Desktop API client"
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"
         Square44x44Logo="Assets\Square44x44Logo.png">

@@ -53,7 +53,11 @@ No icon set yet — the screens use inline stroke SVG (24×24, 1.5–2px stroke,
 
 ## Assets
 
-No logo yet. Until one exists, render the product name as plain type (`display` style, `text` color) rather than inventing a mark.
+The logo is a mark (an arc over a dot: a reduced ping) and the wordmark WAYFARE in Oswald 600, letter-spaced.
+
+- **In the app:** use `Logo`. The arc and wordmark take `text`, the dot takes `accent`, so it works in both themes. The wordmark is a path, so Oswald is not bundled.
+- **App icon:** the mark in its own colours (arc `#2B1709`, dot `#CC7744`) on a `#EEE9E3` tile. The sources are `build/appicon.png` (Windows, Linux, older macOS) and `build/appicon.icon` (current macOS); after changing them run `wails3 task common:generate:icons`.
+- Do not redraw, outline or recolour the mark, or set the name in another typeface beside it.
 
 ## Using it in code
 
@@ -65,7 +69,7 @@ The system is ported to Tailwind v4 and SolidJS, in `frontend/src/design-system/
 - Spacing: Tailwind's 4px steps match the scale (`p-4` is `--space-4`)
 - Radius: `rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-full`
 - Focus: `focus-field` for text fields, `focus-ring` for everything else
-- Components: `Button`, `Checkbox`, `ContextMenu`, `Input`, `Field`, `Dropdown`, `MethodDropdown`, `MethodTag`, `Modal`, `Splitter`, `StatusBadge`, `Tabs`, imported from `frontend/src/design-system`
+- Components: `Button`, `Checkbox`, `ContextMenu`, `Input`, `Field`, `Logo`, `Dropdown`, `MethodDropdown`, `MethodTag`, `Modal`, `Splitter`, `StatusBadge`, `Tabs`, imported from `frontend/src/design-system`
 - HTTP methods: the `Method` enum, not strings
 - Tab panels: give each the id from `panelId(name, tab.id)`
 - Theme: `data-theme="dark"` or `"light"` on `<html>`, set from the Theme setting (System, Dark or Light; dark by default)
