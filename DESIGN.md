@@ -198,6 +198,15 @@ A native `<input type="checkbox">` drawn at 14px with `radius-sm`.
 - **Unchecked:** no fill, a `text-faint` outline that turns `text-muted` on hover.
 - Always has a label or `aria-label`.
 
+### Switch
+
+An on/off setting that takes effect at once, such as Follow redirects. For choosing items in a list, use Checkbox. A native `<input type="checkbox" role="switch">` drawn as a 36×20px pill with a 14px round thumb.
+
+- **On:** `accent` track, `accent-ink` thumb on the right.
+- **Off:** no fill, a `text-faint` outline that turns `text-muted` on hover, `text-muted` thumb on the left.
+- The thumb slides, except with reduced motion.
+- Always has a label or `aria-label`.
+
 ### Input
 
 A single-line text field: params, headers, tool arguments, run settings.

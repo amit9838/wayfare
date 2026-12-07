@@ -19,5 +19,6 @@ export * from './Modal';
 export * from './Segmented';
 export * from './Splitter';
 export * from './StatusBadge';
+export * from './Switch';
 export * from './Tabs';
 export * from './method';
