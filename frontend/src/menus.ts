@@ -89,8 +89,11 @@ const menus: Record<Menu, (element: HTMLElement, target: string) => MenuItem[]> 
         const text = getSelection()?.toString() || element.textContent || '';
         return [{label: 'Copy', shortcut: shortcut('C'), run: () => Clipboard.SetText(text)}];
     },
-    [Menu.Response]: () => {
-        const selected = getSelection()?.toString() ?? '';
+    [Menu.Response]: (element) => {
+        // asked of the editor, which also knows what is scrolled out of the page
+        const view = EditorView.findFromDOM(element);
+        const range = view?.state.selection.main;
+        const selected = view && range ? view.state.sliceDoc(range.from, range.to) : '';
         const response = active().response;
         const body = response?.body ?? '';
         return [

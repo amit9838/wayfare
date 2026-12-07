@@ -1,19 +1,10 @@
 import {For, Show} from "solid-js";
 import {Phase, type Response as HttpResponse} from "../../bindings/wayfare/internal/engine";
 import {formatSize} from "../lib/format";
-import {jsonParts, type JsonPart} from "../lib/json";
+import {CodeEditor} from "../design-system";
+import {formatJson} from "../lib/json";
 import {Menu} from "../menus";
-import {CONTENT_TYPE} from "../store";
-
-// Colouring makes an element per token, which would freeze the window on a large body.
-const COLOUR_LIMIT = 200_000;
-
-const jsonClass: Record<NonNullable<JsonPart['kind']>, string> = {
-    key: 'text-info',
-    string: 'text-success',
-    number: 'text-warning',
-    keyword: 'text-method-patch',
-};
+import {active, CONTENT_TYPE} from "../store";
 
 const phaseClass: Record<Phase, string> = {
     [Phase.$zero]: '',
@@ -27,8 +18,11 @@ const phaseClass: Record<Phase, string> = {
 const isJson = (response: HttpResponse) =>
     response.headers?.some((h) => h.key === CONTENT_TYPE && h.value.includes('json')) ?? false;
 
-function parts(response: HttpResponse): JsonPart[] {
-    return isJson(response) && response.body.length <= COLOUR_LIMIT ? jsonParts(response.body) : [{text: response.body}];
+/** JSON is indented. Anything else, and JSON with a mistake in it, stays as the server sent it. */
+function shownBody(response: HttpResponse) {
+    if (!isJson(response)) return response.body;
+    const {text, problem} = formatJson(response.body);
+    return text && !problem ? text : response.body;
 }
 
 export function ResponseBody(props: {response: HttpResponse}) {
@@ -58,11 +52,16 @@ export function ResponseBody(props: {response: HttpResponse}) {
                 </p>
             </Show>
             <Show when={props.response.body} fallback={<p class="m-auto text-faint">The response has no body.</p>}>
-                <pre class="p-3 type-code break-words whitespace-pre-wrap" data-menu={Menu.Response}>
-                    <For each={parts(props.response)}>
-                        {(part) => <span class={part.kind && jsonClass[part.kind]}>{part.text}</span>}
-                    </For>
-                </pre>
+                <div class="min-h-[120px] flex-1" data-menu={Menu.Response}>
+                    <CodeEditor
+                        class="h-full"
+                        label="Response body"
+                        readOnly
+                        docKey={active().id}
+                        value={shownBody(props.response)}
+                        language={isJson(props.response) ? 'json' : 'text'}
+                    />
+                </div>
             </Show>
         </>
     );

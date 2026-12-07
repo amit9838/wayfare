@@ -1,7 +1,7 @@
 import {closeBrackets, closeBracketsKeymap} from "@codemirror/autocomplete";
 import {defaultKeymap, history, historyKeymap, indentWithTab} from "@codemirror/commands";
 import {json} from "@codemirror/lang-json";
-import {bracketMatching, HighlightStyle, indentOnInput, indentUnit, syntaxHighlighting} from "@codemirror/language";
+import {bracketMatching, foldGutter, foldKeymap, HighlightStyle, indentOnInput, indentUnit, syntaxHighlighting} from "@codemirror/language";
 import {linter} from "@codemirror/lint";
 import {Compartment, EditorState} from "@codemirror/state";
 import {drawSelection, EditorView, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers, placeholder} from "@codemirror/view";
@@ -21,7 +21,10 @@ const look = EditorView.theme({
         boxShadow: '0 0 0 2px color-mix(in srgb, var(--accent-wash) 55%, transparent)',
     },
     '.cm-scroller': {fontFamily: 'inherit', lineHeight: 'inherit'},
-    '.cm-content': {padding: '8px 0', caretColor: 'var(--text)'},
+    // the app's chrome cannot be selected; the editor's text must be
+    '.cm-content': {padding: '8px 0', caretColor: 'var(--text)', userSelect: 'text', WebkitUserSelect: 'text'},
+    '.cm-foldGutter .cm-gutterElement': {cursor: 'pointer', padding: '0 2px'},
+    '.cm-foldPlaceholder': {backgroundColor: 'var(--selected)', color: 'var(--text-muted)', border: 'none', padding: '0 6px'},
     '.cm-cursor': {borderLeftColor: 'var(--text)'},
     '.cm-gutters': {backgroundColor: 'transparent', color: 'var(--text-faint)', border: 'none'},
     '.cm-activeLine': {backgroundColor: 'color-mix(in srgb, var(--selected) 50%, transparent)'},
@@ -30,6 +33,12 @@ const look = EditorView.theme({
     '&.cm-focused .cm-matchingBracket': {backgroundColor: 'var(--accent-wash)', outline: '1px solid var(--accent)'},
     '.cm-placeholder': {color: 'var(--text-faint)'},
     '.cm-tooltip': {backgroundColor: 'var(--raised)', color: 'var(--text)', border: '1px solid var(--border-strong)', borderRadius: 'var(--radius-sm)'},
+});
+
+// For text that is only read: it fills its pane, with no box of its own.
+const bare = EditorView.theme({
+    '&': {backgroundColor: 'transparent', border: 'none', borderRadius: '0'},
+    '&.cm-focused': {outlineOffset: '-1px', boxShadow: 'none'},
 });
 
 const colours = HighlightStyle.define([
@@ -50,8 +59,9 @@ const forLanguage = (language: CodeLanguage, check?: CodeCheck) => [
 ];
 
 /**
- * A code editor. Each `docKey` keeps its own text, cursor and undo history.
- * Tab indents; Escape then Tab moves on to the next control.
+ * A code editor. Each `docKey` keeps its own text, cursor, folds and undo
+ * history. Tab indents; Escape then Tab moves on to the next control.
+ * With `readOnly` it shows text: long lines wrap and Tab moves on at once.
  */
 export function CodeEditor(props: {
     label: string;
@@ -60,7 +70,9 @@ export function CodeEditor(props: {
     language: CodeLanguage;
     check?: CodeCheck;
     placeholder?: string;
-    onChange: (value: string) => void;
+    onChange?: (value: string) => void;
+    /** Fixed for the life of the editor. */
+    readOnly?: boolean;
     class?: string;
 }) {
     let host!: HTMLDivElement;
@@ -69,47 +81,53 @@ export function CodeEditor(props: {
     const states = new Map<number, EditorState>();
     const mode = new Compartment();
 
-    const create = (doc: string, label: string, hint: string) => EditorState.create({
+    const create = (doc: string, label: string, hint: string, readOnly: boolean) => EditorState.create({
         doc,
         extensions: [
             lineNumbers(),
-            highlightActiveLine(),
-            highlightActiveLineGutter(),
-            history(),
+            foldGutter(),
             drawSelection(),
-            indentUnit.of('  '),
-            indentOnInput(),
             bracketMatching(),
-            closeBrackets(),
-            keymap.of([...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap, indentWithTab]),
+            readOnly
+                ? [EditorState.readOnly.of(true), EditorView.lineWrapping, keymap.of([...defaultKeymap, ...foldKeymap]), bare]
+                : [
+                    highlightActiveLine(),
+                    highlightActiveLineGutter(),
+                    history(),
+                    indentUnit.of('  '),
+                    indentOnInput(),
+                    closeBrackets(),
+                    keymap.of([...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap, ...foldKeymap, indentWithTab]),
+                ],
             syntaxHighlighting(colours),
             look,
             placeholder(hint),
             EditorView.contentAttributes.of({'aria-label': label}),
             EditorView.updateListener.of((update) => {
-                if (update.docChanged) props.onChange(update.state.doc.toString());
+                if (update.docChanged) props.onChange?.(update.state.doc.toString());
             }),
             mode.of([]),
         ],
     });
 
     createEffect(
-        () => ({key: props.docKey, value: props.value, language: props.language, check: props.check, label: props.label, hint: props.placeholder ?? ''}),
+        () => ({key: props.docKey, value: props.value, language: props.language, check: props.check, label: props.label, hint: props.placeholder ?? '', readOnly: props.readOnly ?? false}),
         (next) => {
-            const fresh = () => create(next.value, next.label, next.hint);
+            const fresh = () => create(next.value, next.label, next.hint, next.readOnly);
             view ??= new EditorView({parent: host, state: fresh()});
-            if (shown?.key !== next.key) {
-                if (shown) {
-                    states.set(shown.key, view.state);
-                    view.setState(states.get(next.key) ?? fresh());
-                }
+            // Text that is only read starts again when it changes: nothing in it is worth keeping.
+            const replaced = shown?.key !== next.key || (next.readOnly && view.state.doc.toString() !== next.value);
+            if (replaced && shown) {
+                if (!next.readOnly) states.set(shown.key, view.state);
+                view.setState((!next.readOnly && states.get(next.key)) || fresh());
+                if (next.readOnly) view.scrollDOM.scrollTop = 0;
             }
-            if (shown?.key !== next.key || shown.language !== next.language) {
+            if (replaced || shown?.language !== next.language) {
                 view.dispatch({effects: mode.reconfigure(forLanguage(next.language, next.check))});
                 shown = {key: next.key, language: next.language};
             }
             // Changed from outside, for example by Format: an edit that can be undone.
-            if (view.state.doc.toString() !== next.value) {
+            if (!next.readOnly && view.state.doc.toString() !== next.value) {
                 view.dispatch({changes: {from: 0, to: view.state.doc.length, insert: next.value}});
             }
         },

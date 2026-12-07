@@ -205,13 +205,15 @@ A single-line text field: params, headers, tool arguments, run settings.
 
 ### CodeEditor
 
-A multi-line editor for code, such as a request body. Built on CodeMirror 6.
+A multi-line editor for code, such as a request body, and the viewer for a response body. Built on CodeMirror 6.
 
 - Looks like an Input: `field` background, `border-strong` outline, `radius-md`, the muted field focus. Text in `code`.
 - Line numbers in `text-faint`; the current line is lightly `selected`.
 - JSON colours match the response: keys `info`, strings `success`, numbers `warning`, `true`/`false`/`null` `method-patch`.
 - A mistake is underlined, and said in words beside the editor, never by the underline alone.
 - Tab indents; Escape then Tab moves to the next control.
+- Objects and arrays fold from the arrows beside the line numbers, or with the keyboard.
+- Read-only (a response): no box or current-line tint, long lines wrap, and Tab moves on.
 
 ### Context menu
 

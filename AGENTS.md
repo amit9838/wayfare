@@ -174,7 +174,7 @@ A new token or component goes into `design-system/` and `DESIGN.md` together.
 
 ### Security in the frontend
 
-Response bodies, headers and collection files are untrusted. Put them on screen with `textContent` or built DOM nodes, never `innerHTML` (see `jsonParts` in `lib/json.ts` and `ResponseBody.tsx`).
+Response bodies, headers and collection files are untrusted. Put them on screen with `textContent` or built DOM nodes, never `innerHTML` (`CodeEditor` shows a response body as text).
 
 ## Styling rules
 
