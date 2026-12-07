@@ -3,7 +3,7 @@ import type {JSX} from "@solidjs/web";
 
 type Props = JSX.ButtonHTMLAttributes<HTMLButtonElement> & {
     variant?: 'primary' | 'secondary' | 'ghost';
-    size?: 'icon' | 'md' | 'lg';
+    size?: 'icon' | 'md';
 };
 
 const variants = {
@@ -11,7 +11,7 @@ const variants = {
     secondary: 'border-border-strong bg-raised text-foreground',
     ghost: 'border-transparent bg-transparent text-muted',
 };
-const sizes = {icon: 'size-7', md: 'min-h-9 px-4', lg: 'h-[42px] min-w-[76px] px-4'};
+const sizes = {icon: 'size-7', md: 'min-h-9 px-4'};
 
 export function Button(props: Props) {
     const rest = omit(props, 'variant', 'size', 'class');

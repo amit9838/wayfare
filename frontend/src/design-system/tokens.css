@@ -6,7 +6,7 @@
   --selected: #26231f; /* Selected list row, active tab background. */
   --border: #26231f; /* Default hairline between regions. */
   --border-strong: #3d3832; /* Input borders, focus-adjacent dividers. */
-  --text: #eee9e3; /* Primary text and icons. */
+  --text: #d4cec6; /* Primary text and icons. */
   --text-muted: #a59d93; /* Secondary text: labels, metadata, placeholders. */
   --text-faint: #77706a; /* Tertiary text: timestamps, disabled copy. */
   --check: #1877f2; /* Checked checkboxes. */
@@ -31,7 +31,7 @@
   --selected: #efe9e0;
   --border: #e3ddd4;
   --border-strong: #d3cbbf;
-  --text: #1f1c19;
+  --text: #3d3833;
   --text-muted: #6b635a;
   --text-faint: #857d73;
   --check: #1877f2; /* Checked checkboxes. */

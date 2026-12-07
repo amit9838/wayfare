@@ -4,7 +4,7 @@ import {close, openNew, show, state} from "../store";
 
 export function RequestTabs() {
     return (
-        <div class="flex h-[39px] flex-none border-b border-border bg-surface">
+        <div class="flex h-[34px] flex-none border-b border-border bg-surface">
             <div class="flex min-w-0 overflow-x-auto" role="tablist" aria-label="Open requests">
                 <For each={state.open}>
                     {(request, index) => (
@@ -26,7 +26,7 @@ export function RequestTabs() {
                             </button>
                             <button
                                 type="button"
-                                class="focus-ring absolute top-2.5 right-0.5 rounded-sm px-1 leading-none text-faint opacity-0 group-hover:opacity-100 hover:bg-selected hover:text-foreground focus-visible:opacity-100"
+                                class="focus-ring absolute top-1/2 right-0.5 -translate-y-1/2 rounded-sm px-1 leading-none text-faint opacity-0 group-hover:opacity-100 hover:bg-selected hover:text-foreground focus-visible:opacity-100"
                                 aria-label={`Close ${request.name}`}
                                 onClick={() => close(request.id)}
                             >

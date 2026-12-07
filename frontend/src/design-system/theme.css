@@ -88,4 +88,9 @@
     font: var(--text-body);
   }
   button:not(:disabled), summary, select { cursor: pointer; }
+
+  /* UI chrome can't be selected. Content stays selectable: fields and code
+     here, anything else a developer copies with `select-text`. */
+  body { -webkit-user-select: none; user-select: none; }
+  input, textarea, pre, code { -webkit-user-select: text; user-select: text; }
 }

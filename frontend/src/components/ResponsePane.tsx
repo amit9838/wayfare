@@ -13,7 +13,7 @@ export function ResponsePane() {
     return (
         <section class="flex min-h-0 flex-col border-l border-border" aria-label="Response">
             <div class="flex min-h-[45px] flex-none flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-1">
-                <div class="flex items-center gap-4 whitespace-nowrap type-code text-muted" role="status">
+                <div class="flex items-center gap-4 whitespace-nowrap type-code text-muted select-text" role="status">
                     <Show when={active().response}>
                         {(response) => (
                             <>
@@ -38,7 +38,7 @@ export function ResponsePane() {
                 />
             </div>
             <div id="response-body" role="tabpanel" class="flex min-h-0 flex-1 flex-col overflow-auto" hidden={section() !== 'body'}>
-                <Show when={active().response} fallback={<p class="m-auto text-faint">{active().note}</p>}>
+                <Show when={active().response} fallback={<p class="m-auto text-faint select-text">{active().note}</p>}>
                     {(response) => <ResponseBody response={response()}/>}
                 </Show>
             </div>

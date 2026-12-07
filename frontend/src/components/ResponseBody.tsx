@@ -35,7 +35,7 @@ export function ResponseBody(props: {response: SampleResponse}) {
                     )}
                 </For>
             </div>
-            <pre class="p-3 type-code select-text">
+            <pre class="p-3 type-code">
                 <For each={jsonParts(props.response.body)}>
                     {(part) => <span class={part.kind && jsonClass[part.kind]}>{part.text}</span>}
                 </For>

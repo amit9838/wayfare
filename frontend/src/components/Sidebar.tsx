@@ -29,7 +29,9 @@ function TreeNode(props: {node: Node; depth: number; searching: boolean}) {
                 <details class="group" open={!folder().closed || props.searching}>
                     <summary class={[row, pad(), 'list-none gap-1! text-muted [&::-webkit-details-marker]:hidden']}>
                         {/* the arrow reacts to this folder's own details element */}
-                        <span class="w-2 text-[10px] before:content-['▸'] [details[open]>summary>&]:before:content-['▾']" aria-hidden="true"/>
+                        <svg class="size-4 flex-none [details[open]>summary>&]:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m9 6 6 6-6 6"/>
+                        </svg>
                         {folder().name}
                     </summary>
                     <For each={folder().items}>

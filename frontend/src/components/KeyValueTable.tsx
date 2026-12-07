@@ -3,10 +3,10 @@ import {Checkbox} from "../design-system";
 import {isBlank, type Row} from "../lib/rows";
 import {removeRow, setCell, toggleRow} from "../store";
 
-const cellInput = 'focus-field h-[30px] w-full rounded-md px-2 placeholder:text-faint';
+const cellInput = 'focus-field h-[26px] w-full rounded-md px-2 placeholder:text-faint';
 
 export function KeyValueTable(props: {table: 'params' | 'headers'; rows: Row[]; noun: string; descriptions?: boolean}) {
-    const heading = 'h-8 border-b border-border px-2 text-left type-label text-muted';
+    const heading = 'h-7 border-b border-border px-2 text-left type-label text-muted';
     return (
         <table class="w-full table-fixed border-collapse">
             <thead>
@@ -22,7 +22,7 @@ export function KeyValueTable(props: {table: 'params' | 'headers'; rows: Row[]; 
                 {/* keyed by position: editing the URL replaces the row objects */}
                 <For each={props.rows} keyed={false}>
                     {(row, index) => (
-                        <tr class="group h-[37px] border-b border-border last:border-b-0">
+                        <tr class="group h-[30px] border-b border-border last:border-b-0">
                             <td class="text-center">
                                 <Checkbox
                                     aria-label={`Include ${props.noun}`}

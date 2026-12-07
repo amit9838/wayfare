@@ -8,7 +8,6 @@ export function MethodDropdown(props: {value: Method; onChange: (method: Method)
     return (
         <Dropdown
             label="Method"
-            size="lg"
             class={props.class}
             buttonClass="bg-raised"
             value={props.value}

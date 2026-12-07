@@ -34,7 +34,7 @@ A 4px-based spacing scale (`space-1` through `space-8`) and four radius steps. C
 
 ## Iconography
 
-No icon set yet — the screens use inline stroke SVG (24×24, 1.5–2px stroke, `currentColor`) for the handful of icons needed so far (branch, search, settings). Keep new icons in that style: outline, not filled; `currentColor` so they inherit `text` or `text-muted`.
+No icon set yet — the screens use inline stroke SVG (24×24, 1.5–2px stroke, `currentColor`) for the handful of icons needed so far (search, send, chevrons). Keep new icons in that style: outline, not filled; `currentColor` so they inherit `text` or `text-muted`.
 
 ## Assets
 
@@ -52,6 +52,7 @@ The system is ported to Tailwind v4 and SolidJS, in `frontend/src/design-system/
 - Focus: `focus-field` for text fields, `focus-ring` for everything else
 - Components: `Button`, `Checkbox`, `Input`, `Field`, `Dropdown`, `MethodDropdown`, `MethodTag`, `Splitter`, `StatusBadge`, `Tabs`, imported from `frontend/src/design-system`
 - Theme: `data-theme="dark"` or `"light"` on `<html>`
+- Text selection is off for UI chrome (labels, tabs, buttons, the sidebar). Inputs, `pre` and `code` stay selectable; add `select-text` to any other text a developer would copy.
 
 ## Tokens
 
@@ -66,7 +67,7 @@ The system is ported to Tailwind v4 and SolidJS, in `frontend/src/design-system/
 
 | token | dark | light | usage |
 | --- | --- | --- | --- |
-| `--text` | #eee9e3 | #1f1c19 | Primary text and icons. |
+| `--text` | #d4cec6 | #3d3833 | Primary text and icons. |
 | `--text-muted` | #a59d93 | #6b635a | Secondary text: labels, metadata, placeholders. |
 | `--text-faint` | #77706a | #857d73 | Tertiary text: timestamps, disabled copy. |
 
@@ -182,7 +183,7 @@ A single-line text field: params, headers, tool arguments, run settings.
 
 Pick one of a short list: environment, HTTP method, auth type, reason code. It replaces the native `<select>`, so the menu matches the app.
 
-- Same border and radius as Input, in three heights (28, 36, 42px).
+- Same border and radius as Input, in two heights (28, 36px).
 - Menu: `raised` background, `border-strong` outline, 30px options with a 4px gap between them; the chosen one shows a tick.
 - Keyboard is required: Enter, Space or arrows open; arrows, Home, End and letters move; Enter picks; Escape and Tab close.
 - `MethodDropdown` colours the button and each option with its `method-*` token.
