@@ -257,6 +257,15 @@ A request's HTTP method, shown as colored mono text — in the sidebar, request 
 - Color comes from the matching `method-*` token. The five colors are fixed and never reassigned, so a method is recognizable by color alone across the whole app — but always keep the three-to-six-letter word visible too; never color alone.
 - Do not invent a new color for a sixth method (HEAD, OPTIONS): reuse `text-muted` with the word itself carrying the meaning.
 
+### Read-only table
+
+Rows of a response that are only read: its headers, and later its cookies and test results.
+
+- A `label` heading row with a hairline under it; no lines between rows.
+- Every second row is tinted with the sidebar's `surface` at 70%, with `radius-sm` corners. The tint goes on the cells (`border-separate`), as a row cannot be rounded.
+- Text is `text-muted`, in `code`, and can be selected.
+- Tables that are edited, such as Params, keep their lines and are not tinted.
+
 ### Segmented
 
 Pick one of a few choices that should all stay in view, such as the body type.
