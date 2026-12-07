@@ -176,7 +176,7 @@ export function ResponseBody(props: {response: HttpResponse; timingOpen: boolean
                                 fallback={<>{longest().phase} took the longest: {longest().share}% of the round trip.</>}
                             >
                                 Waiting on <code class="type-code-sm text-muted">{props.response.host}</code> accounted
-                                for {longest().share}% of the round trip — the usual place to look first.
+                                for {longest().share}% of the round trip.
                             </Show>
                         </p>
                     )}
