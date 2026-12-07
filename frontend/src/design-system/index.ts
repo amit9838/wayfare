@@ -4,7 +4,12 @@ import '@fontsource/inter/600.css';
 import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/500.css';
 import '@fontsource/jetbrains-mono/600.css';
-import './tokens.css';
-import './components.css';
+import './theme.css';
 
-export * from './components';
+export * from './Button';
+export * from './Input';
+export * from './Select';
+export * from './MethodTag';
+export * from './StatusBadge';
+export * from './Tabs';
+export * from './method';

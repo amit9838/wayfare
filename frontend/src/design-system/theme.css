@@ -1,0 +1,75 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+/*
+ * Exposes tokens.css to Tailwind. "reference" stops Tailwind writing its own
+ * copy of the variables; "inline" makes utilities point at the tokens, so light
+ * and dark switch with data-theme and no dark: variants are needed.
+ */
+@theme inline reference {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-ground: var(--ground);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-selected: var(--selected);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-foreground: var(--text);
+  --color-muted: var(--text-muted);
+  --color-faint: var(--text-faint);
+  --color-accent: var(--accent);
+  --color-accent-wash: var(--accent-wash);
+  --color-accent-ink: var(--accent-ink);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+  --color-method-get: var(--method-get);
+  --color-method-post: var(--method-post);
+  --color-method-put: var(--method-put);
+  --color-method-patch: var(--method-patch);
+  --color-method-delete: var(--method-delete);
+
+  --radius-*: initial;
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+}
+
+@theme {
+  --spacing: 4px; /* the token scale is 4px based; px, not rem */
+  --text-*: initial; /* use the type-* utilities instead */
+}
+
+@utility type-display { font: var(--text-display); }
+@utility type-title { font: var(--text-title); }
+@utility type-subtitle { font: var(--text-subtitle); }
+@utility type-body { font: var(--text-body); }
+@utility type-body-strong { font: var(--text-body-strong); }
+@utility type-small { font: var(--text-small); }
+@utility type-label { font: var(--text-label); letter-spacing: 0.6px; text-transform: uppercase; }
+@utility type-code { font: var(--text-code); }
+@utility type-code-sm { font: var(--text-code-sm); }
+
+/* The one focus style in the system. */
+@utility focus-ring {
+  &:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: -1px;
+    box-shadow: 0 0 0 3px var(--accent-wash);
+  }
+}
+
+@layer base {
+  body {
+    background: var(--ground);
+    color: var(--text);
+    font: var(--text-body);
+  }
+  button:not(:disabled), summary, select { cursor: pointer; }
+}

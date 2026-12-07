@@ -3,6 +3,9 @@
     "allowJs": true,
 
     "noEmit": true,
+    "target": "ESNext",
+    "jsx": "preserve",
+    "jsxImportSource": "@solidjs/web",
     "skipLibCheck": true,
 
     "module": "ESNext",

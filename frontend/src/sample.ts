@@ -1,8 +1,8 @@
 // Everything on screen that is not real yet lives here: the collections, git
 // state, cookie jar and one canned response. Replace as each feature is built.
-import type {Row} from "./keyvalue";
+import type {Method} from "./design-system/method";
+import type {Row} from "./lib/rows";
 
-export type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 export type SampleResponse = {
     status: string;
     time: string;

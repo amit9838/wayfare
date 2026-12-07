@@ -1,4 +1,4 @@
-import type {Row} from "./keyvalue";
+import type {Row} from "./rows";
 
 // The query string is edited as text, not through URLSearchParams, so that
 // {{variables}} are never percent-encoded.
@@ -22,21 +22,13 @@ export function urlWithParams(url: string, rows: Row[]): string {
     return query ? `${base}?${query}` : base;
 }
 
-/** Colours {{variables}} and query values in a copy of the URL drawn behind the input. */
-export function highlightUrl(host: HTMLElement, url: string) {
-    const parts = url.split(/(\{\{[^{}]*\}\}|=[^&{}]+)/);
-    host.replaceChildren(...parts.filter(Boolean).flatMap((part) => {
-        const span = document.createElement('span');
-        if (part.startsWith('{{')) {
-            span.className = 'url-variable';
-            span.textContent = part;
-        } else if (part.startsWith('=') && url.includes('?')) {
-            span.className = 'url-value';
-            span.textContent = part.slice(1);
-            return ['=', span];
-        } else {
-            span.textContent = part;
-        }
-        return [span];
-    }));
+export type UrlPart = {text: string; kind: 'plain' | 'variable' | 'value'};
+
+/** Splits a URL so {{variables}} and query values can be coloured. */
+export function urlParts(url: string): UrlPart[] {
+    return url.split(/(\{\{[^{}]*\}\}|=[^&{}]+)/).filter(Boolean).flatMap((text): UrlPart[] => {
+        if (text.startsWith('{{')) return [{text, kind: 'variable'}];
+        if (text.startsWith('=') && url.includes('?')) return [{text: '=', kind: 'plain'}, {text: text.slice(1), kind: 'value'}];
+        return [{text, kind: 'plain'}];
+    });
 }

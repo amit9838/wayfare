@@ -15,6 +15,6 @@ wails3 package  # installable app for the current OS
 ## Layout
 
 - `main.go`: app and window setup
-- `frontend/src/`: interface; `sample.ts` holds the placeholder data
-- `frontend/src/design-system/`: tokens and components, documented in `DESIGN.md`
+- `frontend/src/`: SolidJS interface styled with Tailwind; `sample.ts` holds the placeholder data
+- `frontend/src/design-system/`: tokens, Tailwind theme and components, documented in `DESIGN.md`
 - `build/`: per-OS packaging for `darwin`, `windows` and `linux`

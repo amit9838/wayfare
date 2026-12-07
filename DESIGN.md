@@ -30,7 +30,7 @@ Three groups: **Display** (page titles, section headings, card headings), **Text
 
 ## Spacing & radius
 
-An 4px-based spacing scale (`space-1` through `space-8`) and four radius steps. Compact controls (tags, inputs) use `radius-sm`/`radius-md`; cards and panels use `radius-lg`; pills and status dots use `radius-full`.
+A 4px-based spacing scale (`space-1` through `space-8`) and four radius steps. Compact controls (tags, inputs) use `radius-sm`/`radius-md`; cards and panels use `radius-lg`; pills and status dots use `radius-full`.
 
 ## Iconography
 
@@ -42,10 +42,15 @@ No logo yet. Until one exists, render the product name as plain type (`display` 
 
 ## Using it in code
 
-- Tokens: `frontend/src/design-system/tokens.css` (source: `tokens.json`)
-- Component classes: `frontend/src/design-system/components.css`
-- Behaviour (tab arrow keys, method select colour): `components.ts`
-- Entry point: import from `frontend/src/design-system`
+The system is ported to Tailwind v4 and SolidJS, in `frontend/src/design-system/`.
+
+- `tokens.css` holds the values (source: `tokens.json`); `theme.css` exposes them to Tailwind
+- Colours: `bg-ground`, `bg-surface`, `bg-raised`, `bg-selected`, `text-foreground` (token `text`), `text-muted`, `text-faint`, `border-border`, `border-border-strong`, `text-accent`, `bg-accent-wash`, `text-success`, `text-method-get` and so on. Tailwind's default palette is switched off
+- Type: `type-display`, `type-title`, `type-subtitle`, `type-body`, `type-body-strong`, `type-small`, `type-label`, `type-code`, `type-code-sm`
+- Spacing: Tailwind's 4px steps match the scale (`p-4` is `--space-4`)
+- Radius: `rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-full`
+- Focus: `focus-ring`
+- Components: `Button`, `Input`, `Field`, `Select`, `MethodSelect`, `MethodTag`, `StatusBadge`, `Tabs`, imported from `frontend/src/design-system`
 - Theme: `data-theme="dark"` or `"light"` on `<html>`
 
 ## Tokens
@@ -123,7 +128,7 @@ No logo yet. Until one exists, render the product name as plain type (`display` 
 
 | token | value | usage |
 | --- | --- | --- |
-| `--space-1` | 0px | Tightest gap: icon to its label. |
+| `--space-1` | 4px | Tightest gap: icon to its label. |
 | `--space-2` | 8px | Gap between related controls. |
 | `--space-3` | 12px | Inner padding of compact controls. |
 | `--space-4` | 16px | Standard card and panel padding. |
@@ -137,7 +142,7 @@ No logo yet. Until one exists, render the product name as plain type (`display` 
 | --- | --- | --- |
 | `--radius-sm` | 4px | Chips, tags, checkboxes. |
 | `--radius-md` | 6px | Buttons, inputs, tabs. |
-| `--radius-lg` | 44px | Cards, panels, dialogs. |
+| `--radius-lg` | 10px | Cards, panels, dialogs. |
 | `--radius-full` | 999px | Pills, status dots, avatars. |
 
 ## Components
