@@ -91,8 +91,6 @@ The system is ported to Tailwind v4 and SolidJS, in `frontend/src/design-system/
 | --- | --- | --- | --- |
 | `--raised` | #1c1a18 | #ffffff | Cards, menus, popovers — one step above surface. |
 | `--selected` | #26231f | #efe9e0 | Selected list row, active tab background. |
-| `--check` | #1877f2 | #1877f2 | Checked checkboxes. |
-| `--check-ink` | #ffffff | #ffffff | Tick, and the box when unchecked. |
 | `--scrim` | rgb(0 0 0 / 0.55) | rgb(31 28 25 / 0.3) | Dims the app behind a modal. |
 | `--accent` | #cc7744 | #a65526 | Primary action: Send button, active tab indicator, links on hover. |
 | `--success` | #7cc98f | #237a43 | 2xx status, passed checks. Always paired with a text label. |
@@ -166,8 +164,8 @@ Minimum touch height 36px. Label in `body-strong` (13px/600). A button with only
 
 A native `<input type="checkbox">` drawn at 14px with `radius-sm`.
 
-- **Checked:** `check` background (blue) with a `check-ink` tick.
-- **Unchecked:** `check-ink` background with a `border-strong` outline.
+- **Checked:** `accent` background with an `accent-ink` tick.
+- **Unchecked:** no fill, a `text-faint` outline that turns `text-muted` on hover.
 - Always has a label or `aria-label`.
 
 ### Input

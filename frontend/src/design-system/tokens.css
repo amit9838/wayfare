@@ -9,8 +9,6 @@
   --text: #d4cec6; /* Primary text and icons. */
   --text-muted: #a59d93; /* Secondary text: labels, metadata, placeholders. */
   --text-faint: #77706a; /* Tertiary text: timestamps, disabled copy. */
-  --check: #1877f2; /* Checked checkboxes. */
-  --check-ink: #ffffff; /* Tick, and the box when unchecked. */
   --scrim: rgb(0 0 0 / 0.55); /* Dims the app behind a modal. */
   --accent: #cc7744; /* Primary action: Send button, active tab indicator, links on hover. */
   --accent-wash: #2b1c11; /* Accent background wash, e.g. a variable token chip. */
@@ -35,8 +33,6 @@
   --text: #3d3833;
   --text-muted: #6b635a;
   --text-faint: #857d73;
-  --check: #1877f2; /* Checked checkboxes. */
-  --check-ink: #ffffff; /* Tick, and the box when unchecked. */
   --scrim: rgb(31 28 25 / 0.3); /* Dims the app behind a modal. */
   --accent: #a65526;
   --accent-wash: #f8e8de;
