@@ -201,6 +201,27 @@ func TestRefusesWhatCannotBeSent(t *testing.T) {
 	}
 }
 
+func TestSaysWhenTheConnectionIsCutShort(t *testing.T) {
+	for name, sent := range map[string]string{
+		"before the response": "",
+		"within the body":     "HTTP/1.1 200 OK\r\nContent-Length: 10\r\n\r\nhalf",
+	} {
+		server := serve(t, func(w http.ResponseWriter, r *http.Request) {
+			conn, _, err := w.(http.Hijacker).Hijack()
+			if err != nil {
+				t.Error(err)
+				return
+			}
+			io.WriteString(conn, sent)
+			conn.Close()
+		})
+		_, err := Send(context.Background(), Request{URL: server.URL})
+		if err == nil || !strings.HasPrefix(err.Error(), "the connection closed") {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+}
+
 func TestStopsWhenCancelledOrOutOfTime(t *testing.T) {
 	release := make(chan struct{})
 	server := serve(t, func(w http.ResponseWriter, r *http.Request) { <-release })

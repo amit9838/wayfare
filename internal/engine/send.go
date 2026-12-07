@@ -194,10 +194,13 @@ func escapeQuery(query string) string {
 	return b.String()
 }
 
-// explain puts a timeout in plain words.
+// explain puts a timeout, or a connection cut short, in plain words.
 func explain(err error) error {
-	if errors.Is(err, context.DeadlineExceeded) {
+	switch {
+	case errors.Is(err, context.DeadlineExceeded):
 		return fmt.Errorf("timed out: %w", err)
+	case errors.Is(err, io.EOF), errors.Is(err, io.ErrUnexpectedEOF):
+		return fmt.Errorf("the connection closed before a complete response arrived: %w", err)
 	}
 	return err
 }
