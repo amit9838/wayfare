@@ -1,7 +1,7 @@
-import {For, onSettled} from "solid-js";
+import {For, onSettled, Show} from "solid-js";
 import {Button, MethodDropdown} from "../design-system";
 import {urlParts, type UrlPart} from "../lib/url";
-import {active, send, setMethod, setUrl} from "../store";
+import {active, cancel, send, setMethod, setUrl} from "../store";
 
 const partClass: Record<UrlPart['kind'], string> = {
     plain: '',
@@ -23,7 +23,7 @@ export function UrlBar() {
     });
 
     return (
-        <form class="flex flex-none gap-2 border-b border-border p-3" onSubmit={(e) => { e.preventDefault(); send(); }}>
+        <div class="flex flex-none gap-2 border-b border-border p-3">
             {/* method and URL read as one field */}
             <div class="focus-field-group flex h-9 min-w-0 flex-1 rounded-md border border-border-strong bg-surface">
                 <MethodDropdown joined value={active().method} onChange={setMethod} class="min-w-[100px] flex-none"/>
@@ -41,15 +41,24 @@ export function UrlBar() {
                         value={active().url}
                         onInput={(e) => setUrl(e.currentTarget.value)}
                         onScroll={follow}
+                        // Enter only ever sends; it never cancels.
+                        onKeyDown={(e) => { if (e.key === 'Enter' && !e.isComposing) send(); }}
                     />
                 </div>
             </div>
-            <Button type="submit" variant="primary" disabled={active().sending}>
-                <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/>
-                </svg>
-                {active().sending ? 'Sending…' : 'Send'}
+            {/* one button, so that it keeps the focus when its job changes */}
+            <Button
+                variant={active().sending ? 'secondary' : 'primary'}
+                class="min-w-[92px]"
+                onClick={() => (active().sending ? cancel(active().id) : send())}
+            >
+                <Show when={!active().sending} fallback="Cancel">
+                    <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/>
+                    </svg>
+                    Send
+                </Show>
             </Button>
-        </form>
+        </div>
     );
 }

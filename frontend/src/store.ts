@@ -1,3 +1,4 @@
+import {CancelError, type CancellablePromise} from "@wailsio/runtime";
 import {createMemo, createRoot, createStore} from "solid-js";
 import {RequestService} from "../bindings/wayfare";
 import type {Request as HttpRequest, Response as HttpResponse} from "../bindings/wayfare/internal/engine";
@@ -21,6 +22,7 @@ const UNTITLED_NAME = 'Untitled request';
 const NOT_SENT_NOTE = 'Send a request to see the response.';
 const SENDING_NOTE = 'Sending…';
 const FAILED_NOTE = 'Could not send the request.';
+const CANCELLED_NOTE = 'Request cancelled.';
 
 export type OpenRequest = {
     id: number;
@@ -40,6 +42,9 @@ export type OpenRequest = {
 };
 
 let lastId = 0;
+
+// The call in flight for each tab. Not in the store, as nothing draws it.
+const calls = new Map<number, CancellablePromise<HttpResponse>>();
 
 function newRequest(source?: SavedRequest): OpenRequest {
     const url = source?.url ?? '';
@@ -94,6 +99,7 @@ export function openNew(source?: SavedRequest) {
 }
 
 export function close(id: number) {
+    cancel(id);
     setState((s) => {
         const index = s.open.findIndex((r) => r.id === id);
         s.open.splice(index, 1);
@@ -125,6 +131,9 @@ export function duplicate(id: number) {
 }
 
 export function closeOthers(id: number) {
+    for (const other of calls.keys()) {
+        if (other !== id) cancel(other);
+    }
     setState((s) => {
         const keep = s.open.find((r) => r.id === id);
         if (!keep) return;
@@ -194,8 +203,10 @@ export async function send() {
         r.response = undefined;
         r.note = SENDING_NOTE;
     });
+    const call = RequestService.Send(message);
+    calls.set(id, call);
     try {
-        const response = await RequestService.Send(message);
+        const response = await call;
         update(id, (r) => {
             r.sending = false;
             r.response = response;
@@ -203,7 +214,14 @@ export async function send() {
     } catch (error) {
         update(id, (r) => {
             r.sending = false;
-            r.note = `${FAILED_NOTE} ${error instanceof Error ? error.message : error}`;
+            r.note = error instanceof CancelError ? CANCELLED_NOTE : `${FAILED_NOTE} ${error instanceof Error ? error.message : error}`;
         });
+    } finally {
+        calls.delete(id);
     }
+}
+
+/** Stop a tab's request, if one is in flight. */
+export function cancel(id: number) {
+    calls.get(id)?.cancel();
 }

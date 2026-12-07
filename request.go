@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 
 	"wayfare/internal/engine"
 )
@@ -12,5 +13,11 @@ type RequestService struct{}
 // Send sends a request and returns the response. Cancelling the call in the
 // frontend cancels ctx, which stops the request.
 func (s *RequestService) Send(ctx context.Context, request engine.Request) (engine.Response, error) {
-	return engine.Send(ctx, request)
+	response, err := engine.Send(ctx, request)
+	// The frontend has stopped listening, and an error returned now would be
+	// logged on both sides as a failure.
+	if errors.Is(ctx.Err(), context.Canceled) {
+		return engine.Response{}, nil
+	}
+	return response, err
 }
