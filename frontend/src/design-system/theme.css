@@ -68,6 +68,15 @@
   }
 }
 
+/* A box around several controls: it takes the field focus of the input inside. */
+@utility focus-field-group {
+  &:has(input:focus-visible) {
+    outline: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border-strong));
+    outline-offset: -1px;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-wash) 55%, transparent);
+  }
+}
+
 /* Buttons and other controls: the full ring, so keyboard focus is easy to find. */
 @utility focus-ring {
   &:focus-visible {

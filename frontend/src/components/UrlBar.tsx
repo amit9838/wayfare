@@ -24,22 +24,25 @@ export function UrlBar() {
 
     return (
         <form class="flex flex-none gap-2 border-b border-border p-3" onSubmit={(e) => { e.preventDefault(); send(); }}>
-            <MethodDropdown value={active().method} onChange={setMethod} class="min-w-[100px]"/>
-            <div class="relative min-w-0 flex-1 rounded-md bg-surface">
-                <div ref={highlight} class={['pointer-events-none absolute inset-px overflow-hidden leading-[34px]! whitespace-pre', text]} aria-hidden="true">
-                    <For each={urlParts(active().url)} keyed={false}>{(part) => <span class={partClass[part().kind]}>{part().text}</span>}</For>
+            {/* method and URL read as one field */}
+            <div class="focus-field-group flex h-9 min-w-0 flex-1 rounded-md border border-border-strong bg-surface">
+                <MethodDropdown joined value={active().method} onChange={setMethod} class="min-w-[100px] flex-none"/>
+                <div class="relative min-w-0 flex-1">
+                    <div ref={highlight} class={['pointer-events-none absolute inset-0 overflow-hidden leading-[34px]! whitespace-pre', text]} aria-hidden="true">
+                        <For each={urlParts(active().url)} keyed={false}>{(part) => <span class={partClass[part().kind]}>{part().text}</span>}</For>
+                    </div>
+                    <input
+                        ref={input}
+                        class={['relative h-full w-full bg-transparent text-transparent caret-foreground outline-none placeholder:text-faint', text]}
+                        placeholder="Enter request URL"
+                        aria-label="URL"
+                        autocomplete="off"
+                        spellcheck="false"
+                        value={active().url}
+                        onInput={(e) => setUrl(e.currentTarget.value)}
+                        onScroll={follow}
+                    />
                 </div>
-                <input
-                    ref={input}
-                    class={['focus-field relative h-9 w-full rounded-md border border-border-strong bg-transparent text-transparent caret-foreground placeholder:text-faint', text]}
-                    placeholder="https://api.example.com or {{baseUrl}}/path"
-                    aria-label="URL"
-                    autocomplete="off"
-                    spellcheck="false"
-                    value={active().url}
-                    onInput={(e) => setUrl(e.currentTarget.value)}
-                    onScroll={follow}
-                />
             </div>
             <Button type="submit" variant="primary">
                 <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

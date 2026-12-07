@@ -15,6 +15,8 @@ export function Dropdown<T extends string>(props: {
     options: Option<T>[];
     onChange: (value: T) => void;
     size?: keyof typeof sizes;
+    /** The left part of a field that draws the border: full height, divider on the right. */
+    joined?: boolean;
     class?: string;
     buttonClass?: string;
 }) {
@@ -84,7 +86,11 @@ export function Dropdown<T extends string>(props: {
             <button
                 ref={trigger}
                 type="button"
-                class={['focus-ring flex w-full items-center justify-between gap-2 rounded-md border border-border-strong px-3 text-left', sizes[props.size ?? 'md'], props.buttonClass ?? 'bg-surface']}
+                class={[
+                    'focus-ring flex w-full items-center justify-between gap-2 border-border-strong px-3 text-left',
+                    props.joined ? 'h-full rounded-l-[5px] border-r' : ['rounded-md border', sizes[props.size ?? 'md']],
+                    props.buttonClass ?? (props.joined ? 'bg-transparent' : 'bg-surface'),
+                ]}
                 aria-label={`${props.label}: ${props.value}`}
                 aria-haspopup="listbox"
                 aria-expanded={menu() ? 'true' : 'false'}
