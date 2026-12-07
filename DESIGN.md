@@ -20,6 +20,7 @@ Colors are organized by role, not by hue, so a screen is built from what each co
 - **Text:** `text` (primary), `text-muted` (secondary — labels, metadata), `text-faint` (tertiary — timestamps, disabled copy).
 - **Accent:** `accent` is the one brand color: primary buttons, checked boxes, `{{variables}}`, focus rings and the divider being dragged. `accent-ink` is the text color to use *on* a solid accent background. `accent-wash` is a tinted background for things like variable chips.
 - **Status:** `success`, `warning`, `danger`, `info` — used for request results, test results and rate-limit findings. Always shown with a label ("200 OK", not just a green dot).
+- **Timing:** `timing-dns/tcp/tls/waiting/download`, one hue for each phase of a send, in the order browser tools have made familiar. Each bar has its phase name and time beside it.
 - **Request methods:** `method-get/post/put/patch/delete` — a fixed color per HTTP method, used for method tags in the sidebar, tabs and the URL bar, so a method is recognizable by color before you read the word.
 
 ## Typography
@@ -126,6 +127,11 @@ The system is ported to Tailwind v4 and SolidJS, in `frontend/src/design-system/
 | `--method-put` | #ffb000 | #955500 | PUT request-method tag. |
 | `--method-patch` | #b47aff | #7a1fe0 | PATCH request-method tag. |
 | `--method-delete` | #ff4d4f | #c90a0a | DELETE request-method tag. |
+| `--timing-dns` | #4fb8ab | #12796d | DNS lookup bar in the timing chart. |
+| `--timing-tcp` | #e0985a | #b4641c | TCP connect bar. |
+| `--timing-tls` | #b394e8 | #7650b8 | TLS handshake bar. |
+| `--timing-waiting` | #6fc383 | #2e8a4e | Waiting for the first byte. |
+| `--timing-download` | #6ca9ee | #2f6fb3 | Downloading the body. |
 
 ### Type
 

@@ -77,6 +77,10 @@ func TestSendsWhatWasAsked(t *testing.T) {
 		t.Errorf("host %q", got.Host)
 	}
 
+	// who answered is the address, whatever the Host header asked for
+	if want := strings.TrimPrefix(server.URL, "http://"); response.Host != want {
+		t.Errorf("answered by %q, want %q", response.Host, want)
+	}
 	if response.Line != "201 Created" || response.Body != "made" || response.Size != 4 || response.Truncated {
 		t.Errorf("response %+v", response)
 	}

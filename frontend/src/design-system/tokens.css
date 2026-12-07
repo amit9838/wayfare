@@ -25,6 +25,11 @@
   --method-put: #ffb000; /* PUT request-method tag. */
   --method-patch: #b47aff; /* PATCH request-method tag. */
   --method-delete: #ff4d4f; /* DELETE request-method tag. */
+  --timing-dns: #4fb8ab; /* DNS lookup bar in the timing chart. */
+  --timing-tcp: #e0985a; /* TCP connect bar. */
+  --timing-tls: #b394e8; /* TLS handshake bar. */
+  --timing-waiting: #6fc383; /* Waiting for the first byte. */
+  --timing-download: #6ca9ee; /* Downloading the body. */
 }
 [data-theme="light"] {
   --ground: #faf8f5;
@@ -52,6 +57,11 @@
   --method-put: #955500;
   --method-patch: #7a1fe0;
   --method-delete: #c90a0a;
+  --timing-dns: #12796d;
+  --timing-tcp: #b4641c;
+  --timing-tls: #7650b8;
+  --timing-waiting: #2e8a4e;
+  --timing-download: #2f6fb3;
 }
 :root {
   --space-1: 4px; /* Tightest gap: icon to its label. */

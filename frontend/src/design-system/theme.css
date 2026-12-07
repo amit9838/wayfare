@@ -35,6 +35,11 @@
   --color-method-put: var(--method-put);
   --color-method-patch: var(--method-patch);
   --color-method-delete: var(--method-delete);
+  --color-timing-dns: var(--timing-dns);
+  --color-timing-tcp: var(--timing-tcp);
+  --color-timing-tls: var(--timing-tls);
+  --color-timing-waiting: var(--timing-waiting);
+  --color-timing-download: var(--timing-download);
 
   --radius-*: initial;
   --radius-sm: var(--radius-sm);
