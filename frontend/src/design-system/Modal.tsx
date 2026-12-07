@@ -1,36 +1,60 @@
 import {createEffect} from "solid-js";
 import type {JSX} from "@solidjs/web";
-import {Button} from "./Button";
 
 /**
  * A dialog over the app, built on <dialog> so that focus stays inside it,
  * Escape closes it and focus returns to where it was.
  */
-export function Modal(props: {open: boolean; title: string; onClose: () => void; children: JSX.Element}) {
+export function Modal(props: {
+    open: boolean;
+    title: string;
+    onClose: () => void;
+    /** `full` fills the window but for a margin, and its content is laid out edge to edge. */
+    size?: 'md' | 'full';
+    children: JSX.Element;
+}) {
     let dialog!: HTMLDialogElement;
+    let heading!: HTMLHeadingElement;
 
     createEffect(
         () => props.open,
         (open) => {
-            if (open && !dialog.open) dialog.showModal();
-            else if (!open && dialog.open) dialog.close();
+            if (open && !dialog.open) {
+                dialog.showModal();
+                // showModal picks the close button. Start on the title, so that nothing looks chosen.
+                heading.focus();
+            } else if (!open && dialog.open) dialog.close();
         },
     );
 
     return (
         <dialog
             ref={dialog}
-            class="m-auto w-[460px] rounded-lg border border-border-strong bg-raised text-foreground backdrop:bg-scrim"
+            class={[
+                'm-auto rounded-lg border border-border-strong bg-raised text-foreground backdrop:bg-scrim',
+                // flex only while open: a closed dialog must stay undisplayed
+                props.size === 'full' ? 'h-[calc(100vh-64px)] max-h-none w-[calc(100vw-64px)] max-w-none flex-col overflow-hidden open:flex' : 'w-[460px]',
+            ]}
             aria-label={props.title}
             onClose={() => props.onClose()}
             // The dialog has no padding, so only a press on the backdrop targets it.
             onPointerDown={(e) => { if (e.target === dialog) dialog.close(); }}
         >
-            <div class="flex items-center justify-between border-b border-border py-2 pr-2 pl-4">
-                <h2 class="type-subtitle">{props.title}</h2>
-                <Button variant="ghost" size="icon" aria-label="Close" onClick={() => dialog.close()}>×</Button>
+            <div class="flex h-9 flex-none items-center justify-between border-b border-border pl-4">
+                <h2 ref={heading} tabindex={-1} class="type-body-strong outline-none">{props.title}</h2>
+                {/* fills the header's corner; its own corner follows the dialog's, inside the border */}
+                <button
+                    type="button"
+                    class="focus-ring flex h-full w-10 flex-none items-center justify-center rounded-tr-[9px] text-muted hover:bg-selected hover:text-foreground"
+                    aria-label="Close"
+                    onClick={() => dialog.close()}
+                >
+                    <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                        <path d="M18 6 6 18M6 6l12 12"/>
+                    </svg>
+                </button>
             </div>
-            <div class="p-4">{props.children}</div>
+            <div class={props.size === 'full' ? 'flex min-h-0 flex-1 flex-col' : 'p-4'}>{props.children}</div>
         </dialog>
     );
 }

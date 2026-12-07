@@ -245,8 +245,9 @@ Pick one of a short list: environment, HTTP method, auth type, reason code. It r
 A short task over the app that doesn't need the screen behind it, such as Settings.
 
 - Centred, 460px wide, `raised` background, `radius-lg`, over a `scrim`.
-- A title and a close button; Escape and a click on the scrim also close it.
-- Built on `<dialog>`, so focus stays inside and returns to the opener.
+- The `full` size fills the window but for a 32px margin, for reading something large, such as a response body. Its content runs edge to edge.
+- A 36px header with the title in `body-strong` and a close button that fills its right corner, 40px wide; Escape and a click on the scrim also close it.
+- Built on `<dialog>`, so focus stays inside and returns to the opener. It opens with the focus on its title, so no control looks chosen; Tab moves to the first one.
 - Changes apply as they are made, so there is no Save button.
 
 ### MethodTag
