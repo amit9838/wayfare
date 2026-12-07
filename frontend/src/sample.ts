@@ -25,7 +25,6 @@ const listPayments: SavedRequest = {
     file: 'collections/payments/list-payments.yaml',
     descriptions: {status: 'Filter by state', limit: 'Page size'},
     headers: [
-        {on: true, key: 'Accept', value: 'application/json'},
         {on: true, key: 'Content-Type', value: 'application/json'},
         {on: true, key: 'User-Agent', value: 'Wayfare'},
     ],
