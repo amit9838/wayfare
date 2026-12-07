@@ -1,0 +1,94 @@
+package main
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"sync"
+)
+
+// Theme is the colour theme the user picked.
+type Theme string
+
+const (
+	ThemeSystem Theme = "system"
+	ThemeDark   Theme = "dark"
+	ThemeLight  Theme = "light"
+)
+
+// Settings is everything the user can change in the Settings dialog.
+type Settings struct {
+	Theme Theme `json:"theme"`
+}
+
+func defaultSettings() Settings {
+	return Settings{Theme: ThemeDark}
+}
+
+// SettingsService keeps the settings in a JSON file on the user's machine.
+type SettingsService struct {
+	path string
+	mu   sync.Mutex
+}
+
+// Load returns the saved settings, or the defaults if none were saved yet.
+func (s *SettingsService) Load() (Settings, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	data, err := os.ReadFile(s.path)
+	if errors.Is(err, fs.ErrNotExist) {
+		return defaultSettings(), nil
+	}
+	if err != nil {
+		return defaultSettings(), fmt.Errorf("read settings: %w", err)
+	}
+
+	// Start from the defaults, so a setting missing from the file keeps its own.
+	settings := defaultSettings()
+	if err := json.Unmarshal(data, &settings); err != nil {
+		return defaultSettings(), fmt.Errorf("parse %s: %w", s.path, err)
+	}
+	if err := settings.validate(); err != nil {
+		return defaultSettings(), fmt.Errorf("%s: %w", s.path, err)
+	}
+	return settings, nil
+}
+
+// Save writes the settings, replacing the file in one step so that a crash
+// cannot leave half of it behind.
+func (s *SettingsService) Save(settings Settings) error {
+	if err := settings.validate(); err != nil {
+		return err
+	}
+	data, err := json.MarshalIndent(settings, "", "  ")
+	if err != nil {
+		return fmt.Errorf("encode settings: %w", err)
+	}
+
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	if err := os.MkdirAll(filepath.Dir(s.path), 0o700); err != nil {
+		return fmt.Errorf("create settings folder: %w", err)
+	}
+	temp := s.path + ".tmp"
+	if err := os.WriteFile(temp, data, 0o600); err != nil {
+		return fmt.Errorf("write settings: %w", err)
+	}
+	if err := os.Rename(temp, s.path); err != nil {
+		return fmt.Errorf("replace settings: %w", err)
+	}
+	return nil
+}
+
+func (s Settings) validate() error {
+	switch s.Theme {
+	case ThemeSystem, ThemeDark, ThemeLight:
+		return nil
+	}
+	return fmt.Errorf("unknown theme %q", s.Theme)
+}

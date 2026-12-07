@@ -107,6 +107,7 @@ frontend/
     App.tsx                 the screen's layout
     components/             app components (TopBar, Sidebar, UrlBar, RequestPane, ResponsePane…)
     store.ts                open requests and the actions that change them
+    settings.ts             the user's settings, loaded from and saved by Go
     lib/                    pure helpers: url, rows, json, tree, platform (no Solid imports)
     sample.ts               placeholder data (see "Placeholders")
     design-system/          tokens, Tailwind theme and the base components
@@ -143,7 +144,7 @@ Do not approximate or simplify unless asked. Where a design conflicts with `DESI
 The full tokens and component guidelines are in `DESIGN.md`. Always:
 
 - Use the token utilities (`bg-surface`, `text-muted`, `border-border`, `p-4`, `rounded-md`, `type-body`); never hardcode a hex value or font stack. Tailwind's default colours and text sizes are switched off.
-- Use the components in `design-system/`: `Button`, `Checkbox`, `Input`, `Field`, `Dropdown`, `MethodDropdown`, `MethodTag`, `Splitter`, `StatusBadge`, `Tabs`. Reuse before building new.
+- Use the components in `design-system/`: `Button`, `Checkbox`, `Input`, `Field`, `Dropdown`, `MethodDropdown`, `MethodTag`, `Modal`, `Splitter`, `StatusBadge`, `Tabs`. Reuse before building new.
 - One primary button per view.
 - Status is never colour alone: always a label ("200 OK", not a green dot).
 - Method colours are fixed (GET, POST, PUT, PATCH, DELETE); other methods use `text-muted`.

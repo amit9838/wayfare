@@ -1,8 +1,9 @@
-import {createSignal} from "solid-js";
+import {createSignal, onSettled} from "solid-js";
 import {Splitter} from "./design-system";
 import {RequestPane} from "./components/RequestPane";
 import {RequestTabs} from "./components/RequestTabs";
 import {ResponsePane} from "./components/ResponsePane";
+import {SettingsDialog} from "./components/SettingsDialog";
 import {Sidebar} from "./components/Sidebar";
 import {StatusBar} from "./components/StatusBar";
 import {TopBar} from "./components/TopBar";
@@ -17,10 +18,22 @@ export function App() {
     const [sidebar, setSidebar] = createSignal(SIDEBAR);
     const [share, setShare] = createSignal(REQUEST_SHARE);
     let panes!: HTMLDivElement;
+    const [settingsOpen, setSettingsOpen] = createSignal(false);
+
+    onSettled(() => {
+        const openSettings = (e: KeyboardEvent) => {
+            if ((e.metaKey || e.ctrlKey) && e.key === ',') {
+                e.preventDefault();
+                setSettingsOpen(true);
+            }
+        };
+        document.addEventListener('keydown', openSettings);
+        return () => document.removeEventListener('keydown', openSettings);
+    });
 
     return (
         <>
-            <TopBar query={query()} onQuery={setQuery}/>
+            <TopBar query={query()} onQuery={setQuery} onSettings={() => setSettingsOpen(true)}/>
             <div
                 class="grid min-h-0 flex-1"
                 // The upper limit keeps the work area usable when the window shrinks.
@@ -43,6 +56,7 @@ export function App() {
                 </main>
             </div>
             <StatusBar/>
+            <SettingsDialog open={settingsOpen()} onClose={() => setSettingsOpen(false)}/>
         </>
     );
 }

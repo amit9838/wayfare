@@ -3,6 +3,8 @@ package main
 import (
 	"embed"
 	"log"
+	"os"
+	"path/filepath"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
@@ -17,9 +19,16 @@ func main() {
 	titleBar := application.MacTitleBarHiddenInset
 	titleBar.ToolbarStyle = application.MacToolbarStyleUnifiedCompact
 
+	configDir, err := os.UserConfigDir()
+	if err != nil {
+		log.Fatal(err)
+	}
+	settings := &SettingsService{path: filepath.Join(configDir, "wayfare", "settings.json")}
+
 	app := application.New(application.Options{
 		Name:        "wayfare",
 		Description: "API client",
+		Services:    []application.Service{application.NewService(settings)},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),
 		},

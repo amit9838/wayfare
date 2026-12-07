@@ -50,7 +50,7 @@ The system is ported to Tailwind v4 and SolidJS, in `frontend/src/design-system/
 - Spacing: Tailwind's 4px steps match the scale (`p-4` is `--space-4`)
 - Radius: `rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-full`
 - Focus: `focus-field` for text fields, `focus-ring` for everything else
-- Components: `Button`, `Checkbox`, `Input`, `Field`, `Dropdown`, `MethodDropdown`, `MethodTag`, `Splitter`, `StatusBadge`, `Tabs`, imported from `frontend/src/design-system`
+- Components: `Button`, `Checkbox`, `Input`, `Field`, `Dropdown`, `MethodDropdown`, `MethodTag`, `Modal`, `Splitter`, `StatusBadge`, `Tabs`, imported from `frontend/src/design-system`
 - Theme: `data-theme="dark"` or `"light"` on `<html>`
 - Text selection is off for UI chrome (labels, tabs, buttons, the sidebar). Inputs, `pre` and `code` stay selectable; add `select-text` to any other text a developer would copy.
 
@@ -93,6 +93,7 @@ The system is ported to Tailwind v4 and SolidJS, in `frontend/src/design-system/
 | `--selected` | #26231f | #efe9e0 | Selected list row, active tab background. |
 | `--check` | #1877f2 | #1877f2 | Checked checkboxes. |
 | `--check-ink` | #ffffff | #ffffff | Tick, and the box when unchecked. |
+| `--scrim` | rgb(0 0 0 / 0.55) | rgb(31 28 25 / 0.3) | Dims the app behind a modal. |
 | `--accent` | #cc7744 | #a65526 | Primary action: Send button, active tab indicator, links on hover. |
 | `--success` | #7cc98f | #237a43 | 2xx status, passed checks. Always paired with a text label. |
 | `--warning` | #f08a5d | #b8501c | 4xx / rate-limit status, pending checks. |
@@ -187,6 +188,15 @@ Pick one of a short list: environment, HTTP method, auth type, reason code. It r
 - Menu: `raised` background, `border-strong` outline, 30px options with a 4px gap between them; the chosen one shows a tick.
 - Keyboard is required: Enter, Space or arrows open; arrows, Home, End and letters move; Enter picks; Escape and Tab close.
 - `MethodDropdown` colours the button and each option with its `method-*` token.
+
+### Modal
+
+A short task over the app that doesn't need the screen behind it, such as Settings.
+
+- Centred, 460px wide, `raised` background, `radius-lg`, over a `scrim`.
+- A title and a close button; Escape and a click on the scrim also close it.
+- Built on `<dialog>`, so focus stays inside and returns to the opener.
+- Changes apply as they are made, so there is no Save button.
 
 ### MethodTag
 
