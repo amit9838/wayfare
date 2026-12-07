@@ -69,7 +69,7 @@ The system is ported to Tailwind v4 and SolidJS, in `frontend/src/design-system/
 - Spacing: Tailwind's 4px steps match the scale (`p-4` is `--space-4`)
 - Radius: `rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-full`
 - Focus: `focus-field` for text fields, `focus-ring` for everything else
-- Components: `Button`, `Checkbox`, `ContextMenu`, `Input`, `Field`, `Logo`, `Dropdown`, `MethodDropdown`, `MethodTag`, `Modal`, `Splitter`, `StatusBadge`, `Tabs`, imported from `frontend/src/design-system`
+- Components: `Button`, `Checkbox`, `CodeEditor`, `ContextMenu`, `Input`, `Field`, `Logo`, `Dropdown`, `MethodDropdown`, `MethodTag`, `Modal`, `Splitter`, `StatusBadge`, `Tabs`, imported from `frontend/src/design-system`
 - HTTP methods: the `Method` enum, not strings
 - Tab panels: give each the id from `panelId(name, tab.id)`
 - Theme: `data-theme="dark"` or `"light"` on `<html>`, set from the Theme setting (System, Dark or Light; dark by default)
@@ -199,6 +199,16 @@ A single-line text field: params, headers, tool arguments, run settings.
 - **Error:** `danger` outline with a short message below in `danger`, `small` style. Pair the color with the message; never rely on the red border alone.
 - Values that are data (URLs, keys, numbers) render in `font-mono`; the label stays in `font-sans`.
 - A control that belongs to a field, such as the method beside the URL, shares its box: one border, a divider between them, and the box shows the field focus (`focus-field-group`).
+
+### CodeEditor
+
+A multi-line editor for code, such as a request body. Built on CodeMirror 6.
+
+- Looks like an Input: `surface` background, `border-strong` outline, `radius-md`, the muted field focus. Text in `code`.
+- Line numbers in `text-faint`; the current line is lightly `selected`.
+- JSON colours match the response: keys `info`, strings `success`, numbers `warning`, `true`/`false`/`null` `method-patch`.
+- A mistake is underlined, and said in words beside the editor, never by the underline alone.
+- Tab indents; Escape then Tab moves to the next control.
 
 ### Context menu
 

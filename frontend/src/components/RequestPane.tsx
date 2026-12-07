@@ -2,7 +2,8 @@ import {createSignal, Show} from "solid-js";
 import {Dropdown, Field, Input, panelId, Tabs} from "../design-system";
 import {countRows} from "../lib/rows";
 import {Menu} from "../menus";
-import {active, AuthType, setAuth, setBody, setToken, Table} from "../store";
+import {active, AuthType, setAuth, setToken, Table} from "../store";
+import {BodyEditor} from "./BodyEditor";
 import {KeyValueTable} from "./KeyValueTable";
 
 enum Section {
@@ -52,14 +53,7 @@ export function RequestPane() {
                 <KeyValueTable table={Table.Headers} rows={active().headers} noun="Header"/>
             </div>
             <div id={panelId(TABS, Section.Body)} role="tabpanel" class={panel} hidden={section() !== Section.Body}>
-                <textarea
-                    class="focus-field w-full flex-1 resize-none rounded-md border border-border-strong bg-surface p-3 type-code placeholder:text-faint"
-                    aria-label="Request body"
-                    placeholder="Request body"
-                    spellcheck="false"
-                    value={active().body}
-                    onInput={(e) => setBody(e.currentTarget.value)}
-                />
+                <BodyEditor/>
             </div>
             <div id={panelId(TABS, Section.Auth)} role="tabpanel" class={panel} hidden={section() !== Section.Auth}>
                 <div class="flex flex-col gap-2">

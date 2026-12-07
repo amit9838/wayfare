@@ -20,9 +20,10 @@ Its screens follow the sample design: a collections sidebar, request tabs, a URL
 - Frontend: SolidJS 2 + TypeScript + Vite
 - Tailwind CSS v4, themed by the design system's tokens
 - Fonts bundled with `@fontsource/inter` and `@fontsource/jetbrains-mono`
+- CodeMirror 6 for code editing, used only through `design-system/CodeEditor`
 - npm (`frontend/package-lock.json`)
 
-Planned in the roadmap, not installed yet: CodeMirror 6 (Phase 1), TanStack Virtual (Phase 3).
+Planned in the roadmap, not installed yet: TanStack Virtual (Phase 3).
 
 `frontend/.npmrc` asks for releases at least 7 days old. npm ignores that setting, so check the publish date (`npm view <pkg> time`) before installing.
 
@@ -89,7 +90,7 @@ If something is unclear or could be better, suggest the better approach.
 
 If a library would significantly simplify the work, recommend it, say why, and **ask before installing it**. Example:
 
-> "This could be done by hand, but CodeMirror would give the body editor syntax highlighting and folding. Do you want me to add it?"
+> "This could be done by hand, but TanStack Virtual would keep long lists fast. Do you want me to add it?"
 
 Prefer the Go standard library and Wails' own runtime over third-party packages.
 
@@ -148,7 +149,7 @@ Do not approximate or simplify unless asked. Where a design conflicts with `DESI
 The full tokens and component guidelines are in `DESIGN.md`. Always:
 
 - Use the token utilities (`bg-surface`, `text-muted`, `border-border`, `p-4`, `rounded-md`, `type-body`); never hardcode a hex value or font stack. Tailwind's default colours and text sizes are switched off.
-- Use the components in `design-system/`: `Button`, `Checkbox`, `ContextMenu`, `Input`, `Field`, `Logo`, `Dropdown`, `MethodDropdown`, `MethodTag`, `Modal`, `Splitter`, `StatusBadge`, `Tabs`. Reuse before building new.
+- Use the components in `design-system/`: `Button`, `Checkbox`, `CodeEditor`, `ContextMenu`, `Input`, `Field`, `Logo`, `Dropdown`, `MethodDropdown`, `MethodTag`, `Modal`, `Splitter`, `StatusBadge`, `Tabs`. Reuse before building new.
 - One primary button per view.
 - Status is never colour alone: always a label ("200 OK", not a green dot).
 - Method colours are fixed (GET, POST, PUT, PATCH, DELETE); other methods use `text-muted`.

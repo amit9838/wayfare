@@ -12,6 +12,18 @@ export enum AuthType {
     Bearer = 'Bearer token',
 }
 
+export enum BodyType {
+    Json = 'JSON',
+    Text = 'Text',
+}
+
+export const CONTENT_TYPE = 'Content-Type';
+
+const mediaType: Record<BodyType, string> = {
+    [BodyType.Json]: 'application/json',
+    [BodyType.Text]: 'text/plain',
+};
+
 /** The key/value tables of a request; each value names its field. */
 export enum Table {
     Params = 'params',
@@ -33,6 +45,7 @@ export type OpenRequest = {
     params: Row[];
     headers: Row[];
     body: string;
+    bodyType: BodyType;
     auth: AuthType;
     token: string;
     sending: boolean;
@@ -57,6 +70,7 @@ function newRequest(source?: SavedRequest): OpenRequest {
         params: withBlank(paramsFromUrl(url, [], source?.descriptions)),
         headers: withBlank((source?.headers ?? []).map((row) => ({...row}))),
         body: '',
+        bodyType: BodyType.Json,
         auth: AuthType.None,
         token: '',
         sending: false,
@@ -122,6 +136,7 @@ export function duplicate(id: number) {
             params: original.params.map((row) => ({...row})),
             headers: original.headers.map((row) => ({...row})),
             body: original.body,
+            bodyType: original.bodyType,
             auth: original.auth,
             token: original.token,
         };
@@ -144,6 +159,7 @@ export function closeOthers(id: number) {
 
 export const setMethod = (method: Method) => edit((r) => { r.method = method; });
 export const setBody = (body: string) => edit((r) => { r.body = body; });
+export const setBodyType = (type: BodyType) => edit((r) => { r.bodyType = type; });
 export const setAuth = (auth: AuthType) => edit((r) => { r.auth = auth; });
 export const setToken = (token: string) => edit((r) => { r.token = token; });
 
@@ -182,14 +198,23 @@ export function removeRow(table: Table, index: number) {
     });
 }
 
-/** What the engine is asked to send: the ticked headers, and the token if it is used. */
-const toSend = (request: OpenRequest): HttpRequest => ({
-    method: request.method,
-    url: request.url,
-    headers: request.headers.filter((r) => r.on && r.key).map((r) => ({key: r.key, value: r.value})),
-    body: request.body,
-    token: request.auth === AuthType.Bearer ? request.token : '',
-});
+/**
+ * What the engine is asked to send: the ticked headers, a Content-Type for a
+ * body that has none, and the token if it is used.
+ */
+function toSend(request: OpenRequest): HttpRequest {
+    const headers = request.headers.filter((r) => r.on && r.key).map((r) => ({key: r.key, value: r.value}));
+    if (request.body && !headers.some((h) => h.key.toLowerCase() === CONTENT_TYPE.toLowerCase())) {
+        headers.push({key: CONTENT_TYPE, value: mediaType[request.bodyType]});
+    }
+    return {
+        method: request.method,
+        url: request.url,
+        headers,
+        body: request.body,
+        token: request.auth === AuthType.Bearer ? request.token : '',
+    };
+}
 
 /** Send the active request. The answer goes to its tab, whichever is active by then. */
 export async function send() {

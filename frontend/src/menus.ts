@@ -1,5 +1,6 @@
 // What each right-click menu offers. An element picks one with data-menu (and
 // data-target); text fields get theirs without asking.
+import {EditorView} from "@codemirror/view";
 import {Clipboard} from "@wailsio/runtime";
 import {openContextMenu, SEPARATOR, type MenuItem} from "./design-system";
 import {shortcut} from "./lib/platform";
@@ -13,29 +14,65 @@ export enum Menu {
     Response = 'response',
     Tab = 'tab',
     Request = 'request',
+    Editor = 'editor',
 }
 
 type Field = HTMLInputElement | HTMLTextAreaElement;
+
+/** Cut, copy, paste and select all, for anything that holds editable text. */
+function editMenu(of: {
+    selected: string;
+    empty: boolean;
+    secret?: boolean;
+    readOnly?: boolean;
+    replace: (text: string) => void;
+    selectAll: () => void;
+}): MenuItem[] {
+    const {selected, secret, readOnly, replace} = of;
+    return [
+        {label: 'Cut', shortcut: shortcut('X'), disabled: !selected || secret || readOnly, run: () => Clipboard.SetText(selected).then(() => replace(''))},
+        {label: 'Copy', shortcut: shortcut('C'), disabled: !selected || secret, run: () => Clipboard.SetText(selected)},
+        {label: 'Paste', shortcut: shortcut('V'), disabled: readOnly, run: () => Clipboard.Text().then((text) => { if (text) replace(text); })},
+        SEPARATOR,
+        {label: 'Select All', shortcut: shortcut('A'), disabled: of.empty, run: of.selectAll},
+    ];
+}
 
 function fieldMenu(field: Field): MenuItem[] {
     // Taken now: the menu takes the focus.
     const start = field.selectionStart ?? 0;
     const end = field.selectionEnd ?? 0;
-    const selected = field.value.slice(start, end);
-    const secret = field.type === 'password';
-    // execCommand keeps the field's undo history and fires its input event.
-    const edit = (command: 'delete' | 'insertText', text?: string) => {
-        field.focus();
-        field.setSelectionRange(start, end);
-        document.execCommand(command, false, text);
-    };
-    return [
-        {label: 'Cut', shortcut: shortcut('X'), disabled: !selected || secret || field.readOnly, run: () => Clipboard.SetText(selected).then(() => edit('delete'))},
-        {label: 'Copy', shortcut: shortcut('C'), disabled: !selected || secret, run: () => Clipboard.SetText(selected)},
-        {label: 'Paste', shortcut: shortcut('V'), disabled: field.readOnly, run: () => Clipboard.Text().then((text) => { if (text) edit('insertText', text); })},
-        SEPARATOR,
-        {label: 'Select All', shortcut: shortcut('A'), disabled: !field.value, run: () => { field.focus(); field.select(); }},
-    ];
+    return editMenu({
+        selected: field.value.slice(start, end),
+        empty: !field.value,
+        secret: field.type === 'password',
+        readOnly: field.readOnly,
+        // execCommand keeps the field's undo history and fires its input event.
+        replace: (text) => {
+            field.focus();
+            field.setSelectionRange(start, end);
+            document.execCommand(text ? 'insertText' : 'delete', false, text);
+        },
+        selectAll: () => { field.focus(); field.select(); },
+    });
+}
+
+function editorMenu(element: HTMLElement): MenuItem[] {
+    const view = EditorView.findFromDOM(element);
+    if (!view) return [];
+    const {from, to} = view.state.selection.main;
+    return editMenu({
+        selected: view.state.sliceDoc(from, to),
+        empty: !view.state.doc.length,
+        replace: (text) => {
+            view.focus();
+            view.dispatch(view.state.replaceSelection(text));
+        },
+        selectAll: () => {
+            view.focus();
+            view.dispatch({selection: {anchor: 0, head: view.state.doc.length}});
+        },
+    });
 }
 
 function findRequest(nodes: Node[], file: string): Extract<Node, {file: string}> | undefined {
@@ -71,6 +108,7 @@ const menus: Record<Menu, (element: HTMLElement, target: string) => MenuItem[]> 
             {label: 'Close Other Tabs', disabled: state.open.length < 2, run: () => closeOthers(id)},
         ];
     },
+    [Menu.Editor]: editorMenu,
     [Menu.Request]: (_, file) => [
         {label: 'Open', run: () => openNew(findRequest(collections, file))},
         {label: 'Copy File Path', run: () => Clipboard.SetText(file)},

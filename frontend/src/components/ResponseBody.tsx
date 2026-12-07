@@ -3,6 +3,7 @@ import {Phase, type Response as HttpResponse} from "../../bindings/wayfare/inter
 import {formatSize} from "../lib/format";
 import {jsonParts, type JsonPart} from "../lib/json";
 import {Menu} from "../menus";
+import {CONTENT_TYPE} from "../store";
 
 // Colouring makes an element per token, which would freeze the window on a large body.
 const COLOUR_LIMIT = 200_000;
@@ -24,7 +25,7 @@ const phaseClass: Record<Phase, string> = {
 };
 
 const isJson = (response: HttpResponse) =>
-    response.headers?.some((h) => h.key === 'Content-Type' && h.value.includes('json')) ?? false;
+    response.headers?.some((h) => h.key === CONTENT_TYPE && h.value.includes('json')) ?? false;
 
 function parts(response: HttpResponse): JsonPart[] {
     return isJson(response) && response.body.length <= COLOUR_LIMIT ? jsonParts(response.body) : [{text: response.body}];

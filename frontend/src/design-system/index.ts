@@ -8,6 +8,7 @@ import './theme.css';
 
 export * from './Button';
 export * from './Checkbox';
+export * from './CodeEditor';
 export * from './ContextMenu';
 export * from './Input';
 export * from './Logo';

@@ -6,7 +6,7 @@ A desktop API client for macOS, Windows and Linux, built with Go and [Wails v3](
 
 Early development. The request screen is in place: collections sidebar, request tabs, URL bar and parameter editor, response pane, resizable panes, right-click menus, and a Settings dialog with a saved light or dark theme.
 
-Requests can be sent and cancelled, showing status, time, size, timing, headers and body. `{{variables}}` are not filled in yet, so a request containing one is refused. The collections on screen are placeholder data, and edits to requests are not saved.
+Request bodies are JSON or text, in a code editor that checks and formats JSON. Requests can be sent and cancelled, showing status, time, size, timing, headers and body. `{{variables}}` are not filled in yet, so a request containing one is refused. The collections on screen are placeholder data, and edits to requests are not saved.
 
 ## Develop
 
