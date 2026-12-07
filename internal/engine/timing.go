@@ -3,6 +3,7 @@ package engine
 import (
 	"crypto/tls"
 	"net/http/httptrace"
+	"slices"
 	"sync"
 	"time"
 )
@@ -34,6 +35,7 @@ type recorder struct {
 	mu     sync.Mutex
 	begun  map[Phase]time.Time
 	timing []Timing
+	reused bool
 }
 
 func newRecorder() *recorder {
@@ -87,11 +89,19 @@ func (r *recorder) reset() {
 	defer r.mu.Unlock()
 	clear(r.begun)
 	r.timing = nil
+	r.reused = false
+}
+
+func (r *recorder) got(info httptrace.GotConnInfo) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.reused = info.Reused
 }
 
 func (r *recorder) hooks() *httptrace.ClientTrace {
 	return &httptrace.ClientTrace{
 		GetConn:  func(string) { r.reset() },
+		GotConn:  r.got,
 		DNSStart: func(httptrace.DNSStartInfo) { r.begin(PhaseDNS) },
 		DNSDone:  func(httptrace.DNSDoneInfo) { r.end(PhaseDNS) },
 		ConnectStart: func(string, string) {
@@ -112,11 +122,20 @@ func (r *recorder) hooks() *httptrace.ClientTrace {
 	}
 }
 
-// finish ends the download and returns the phases and the total time.
-func (r *recorder) finish() ([]Timing, float64) {
+// finish ends the download and returns the phases, the total time and whether
+// the connection was an old one.
+func (r *recorder) finish() ([]Timing, float64, bool) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	now := time.Now()
 	r.endLocked(PhaseDownload, now)
-	return append([]Timing{}, r.timing...), r.since(now)
+	timing := append([]Timing{}, r.timing...)
+	// A new connection may have been started while an old one came free; what it
+	// did was no part of this send.
+	if r.reused {
+		timing = slices.DeleteFunc(timing, func(t Timing) bool {
+			return t.Phase == PhaseDNS || t.Phase == PhaseTCP || t.Phase == PhaseTLS
+		})
+	}
+	return timing, r.since(now), r.reused
 }

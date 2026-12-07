@@ -14,6 +14,11 @@ export interface Settings {
     "retries": number;
 
     /**
+     * ReuseConnections keeps a server's connection for the next request.
+     */
+    "reuseConnections": boolean;
+
+    /**
      * Collection is the one the sidebar shows; empty, or gone, means the first.
      */
     "collection": string;

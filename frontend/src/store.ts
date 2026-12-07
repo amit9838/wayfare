@@ -590,6 +590,7 @@ function toSend(request: OpenRequest): HttpRequest {
         token: request.auth === AuthType.Bearer ? request.token : '',
         noRedirects: !settings().followRedirects,
         retries: settings().retries,
+        reuse: settings().reuseConnections,
     };
 }
 

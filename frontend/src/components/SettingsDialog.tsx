@@ -63,6 +63,15 @@ export function SettingsDialog(props: {open: boolean; onClose: () => void}) {
                             </span>
                             <Switch class="flex-none" checked={settings().followRedirects} onChange={(e) => changeSettings({followRedirects: e.currentTarget.checked})}/>
                         </label>
+                        <label class="mt-3 flex items-center justify-between gap-4 border-t border-border pt-3">
+                            <span class="flex flex-col">
+                                Reuse connections
+                                <span class="type-small text-muted">
+                                    Keeps a server's connection open for the next request, as browsers do. DNS, TCP and TLS then do not happen, so are not timed.
+                                </span>
+                            </span>
+                            <Switch class="flex-none" checked={settings().reuseConnections} onChange={(e) => changeSettings({reuseConnections: e.currentTarget.checked})}/>
+                        </label>
                         <div class="mt-3 flex items-center justify-between gap-4 border-t border-border pt-3">
                             <div>
                                 <p>Retries</p>

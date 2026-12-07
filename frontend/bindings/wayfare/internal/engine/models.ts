@@ -103,6 +103,12 @@ export interface Request {
      * response, or a status of 429, 502, 503 or 504.
      */
     "retries": number;
+
+    /**
+     * Reuse sends over a connection kept open from an earlier request to the same
+     * server, if there is one, and keeps this one's for the next.
+     */
+    "reuse": boolean;
 }
 
 /**
@@ -140,6 +146,12 @@ export interface Response {
      */
     "duration": number;
     "timing": Timing[] | null;
+
+    /**
+     * Reused says the connection was already open, so DNS, TCP and TLS did not
+     * happen and are not in Timing.
+     */
+    "reused": boolean;
 
     /**
      * Attempts is how many times the request was sent. Duration and Timing are

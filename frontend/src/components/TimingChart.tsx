@@ -76,6 +76,11 @@ export function TimingChart(props: {response?: HttpResponse; fresh?: boolean; hi
                     );
                 }}
             </For>
+            <Show when={props.response?.reused}>
+                <p class={['pt-2 text-muted', {'motion-safe:animate-reveal': props.fresh}]} style={delay(PHASES.length)}>
+                    Sent over a connection already open.
+                </p>
+            </Show>
             <Show when={props.response && slowest(props.response)}>
                 {(longest) => (
                     <p class={['pt-2 text-faint select-text', {'motion-safe:animate-reveal': props.fresh}]} style={delay(PHASES.length)} data-menu={Menu.Text}>

@@ -23,7 +23,7 @@ func serve(t *testing.T, handler http.HandlerFunc) *httptest.Server {
 
 func mustSend(t *testing.T, r Request) Response {
 	t.Helper()
-	response, err := Send(context.Background(), r)
+	response, err := new(Sender).Send(context.Background(), r)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -138,7 +138,7 @@ func TestEncodesForms(t *testing.T) {
 		{URL: server.URL, Encoding: EncodingFile, File: path + ".gone"},
 		{URL: server.URL, Encoding: EncodingMultipart, Fields: []Field{{Key: "doc", Value: path + ".gone", IsFile: true}}},
 	} {
-		if _, err := Send(context.Background(), r); err == nil {
+		if _, err := new(Sender).Send(context.Background(), r); err == nil {
 			t.Errorf("sent %+v", r)
 		}
 	}
@@ -214,7 +214,7 @@ func TestGivesUpAfterTheRetries(t *testing.T) {
 	server := httptest.NewServer(http.NotFoundHandler())
 	server.Close() // nothing listens now
 
-	_, err := Send(context.Background(), Request{URL: server.URL, Retries: 1})
+	_, err := new(Sender).Send(context.Background(), Request{URL: server.URL, Retries: 1})
 	if err == nil || !strings.HasPrefix(err.Error(), "after 2 attempts: ") {
 		t.Errorf("error %v", err)
 	}
@@ -239,7 +239,7 @@ func TestRefusesWhatCannotBeSent(t *testing.T) {
 		"the URL has no host":              {URL: "http:///path"},
 		"invalid request: net/http: inval": {URL: "localhost", Method: "NOT OK"},
 	} {
-		_, err := Send(context.Background(), r)
+		_, err := new(Sender).Send(context.Background(), r)
 		if err == nil || !strings.HasPrefix(err.Error(), want) {
 			t.Errorf("%q: got %v, want %s", r.URL, err, want)
 		}
@@ -260,7 +260,7 @@ func TestSaysWhenTheConnectionIsCutShort(t *testing.T) {
 			io.WriteString(conn, sent)
 			conn.Close()
 		})
-		_, err := Send(context.Background(), Request{URL: server.URL})
+		_, err := new(Sender).Send(context.Background(), Request{URL: server.URL})
 		if err == nil || !strings.HasPrefix(err.Error(), "the connection closed") {
 			t.Errorf("%s: %v", name, err)
 		}
@@ -274,14 +274,38 @@ func TestStopsWhenCancelledOrOutOfTime(t *testing.T) {
 
 	cancelled, cancel := context.WithCancel(context.Background())
 	time.AfterFunc(20*time.Millisecond, cancel)
-	if _, err := Send(cancelled, Request{URL: server.URL}); !errors.Is(err, context.Canceled) {
+	if _, err := new(Sender).Send(cancelled, Request{URL: server.URL}); !errors.Is(err, context.Canceled) {
 		t.Errorf("cancel: %v", err)
 	}
 
 	late, stop := context.WithTimeout(context.Background(), 20*time.Millisecond)
 	defer stop()
-	_, err := Send(late, Request{URL: server.URL})
+	_, err := new(Sender).Send(late, Request{URL: server.URL})
 	if !errors.Is(err, context.DeadlineExceeded) || !strings.HasPrefix(err.Error(), "timed out") {
 		t.Errorf("timeout: %v", err)
+	}
+}
+
+func TestReusesAConnectionOnlyWhenAsked(t *testing.T) {
+	server := serve(t, func(w http.ResponseWriter, r *http.Request) { io.WriteString(w, r.RemoteAddr) })
+	sender := new(Sender)
+	send := func(reuse bool) Response {
+		t.Helper()
+		response, err := sender.Send(context.Background(), Request{URL: server.URL, Reuse: reuse})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return response
+	}
+
+	first, second := send(true), send(true)
+	if first.Reused || !second.Reused || first.Body != second.Body {
+		t.Errorf("reused %v then %v, from %s and %s", first.Reused, second.Reused, first.Body, second.Body)
+	}
+	if want := []Phase{PhaseWaiting, PhaseDownload}; !slices.Equal(phases(second.Timing), want) {
+		t.Errorf("phases %v, want %v", phases(second.Timing), want)
+	}
+	if fresh := send(false); fresh.Reused || fresh.Body == first.Body || !slices.Contains(phases(fresh.Timing), PhaseTCP) {
+		t.Errorf("not a new connection: %+v", fresh)
 	}
 }

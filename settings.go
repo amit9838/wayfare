@@ -27,6 +27,8 @@ type Settings struct {
 	FollowRedirects bool  `json:"followRedirects"`
 	// Retries is how many times a failed request is sent again.
 	Retries int `json:"retries"`
+	// ReuseConnections keeps a server's connection for the next request.
+	ReuseConnections bool `json:"reuseConnections"`
 	// Collection is the one the sidebar shows; empty, or gone, means the first.
 	Collection string `json:"collection"`
 }

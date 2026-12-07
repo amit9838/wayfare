@@ -14,6 +14,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -53,6 +54,9 @@ type Request struct {
 	// Retries is how many more times to send after a failure: no complete
 	// response, or a status of 429, 502, 503 or 504.
 	Retries int `json:"retries"`
+	// Reuse sends over a connection kept open from an earlier request to the same
+	// server, if there is one, and keeps this one's for the next.
+	Reuse bool `json:"reuse"`
 }
 
 // Response is what came back. Any status counts, 404 and 500 included.
@@ -71,18 +75,36 @@ type Response struct {
 	// Duration is in milliseconds, from the start until the body was read.
 	Duration float64  `json:"duration"`
 	Timing   []Timing `json:"timing"`
+	// Reused says the connection was already open, so DNS, TCP and TLS did not
+	// happen and are not in Timing.
+	Reused bool `json:"reused"`
 	// Attempts is how many times the request was sent. Duration and Timing are
 	// those of the last one.
 	Attempts int `json:"attempts"`
 }
 
+// Sender sends requests, and holds the connections kept for those that ask to
+// reuse one. The zero value is ready to use.
+type Sender struct {
+	once sync.Once
+	kept *http.Transport
+}
+
 // Send sends the request, again if it fails and retries were asked for, and
 // reads the response. The error means that no complete response arrived.
-func Send(ctx context.Context, r Request) (Response, error) {
-	transport := http.DefaultTransport.(*http.Transport).Clone()
+func (s *Sender) Send(ctx context.Context, r Request) (Response, error) {
+	if r.Reuse {
+		s.once.Do(func() { s.kept = newTransport() })
+		return send(ctx, r, s.kept)
+	}
+	transport := newTransport()
 	// A new connection every time, so that each send times every phase.
 	transport.DisableKeepAlives = true
 	return send(ctx, r, transport)
+}
+
+func newTransport() *http.Transport {
+	return http.DefaultTransport.(*http.Transport).Clone()
 }
 
 func send(ctx context.Context, r Request, transport http.RoundTripper) (Response, error) {
@@ -134,7 +156,7 @@ func sendOnce(ctx context.Context, r Request, transport http.RoundTripper) (_ Re
 	if err != nil {
 		return Response{}, true, explain(fmt.Errorf("read response: %w", err))
 	}
-	timing, duration := trace.finish()
+	timing, duration, reused := trace.finish()
 
 	answered := *res.Request.URL
 	answered.User = nil
@@ -150,6 +172,7 @@ func sendOnce(ctx context.Context, r Request, transport http.RoundTripper) (_ Re
 		Truncated: rest > 0,
 		Duration:  duration,
 		Timing:    timing,
+		Reused:    reused,
 	}
 	for _, key := range slices.Sorted(maps.Keys(res.Header)) {
 		for _, value := range res.Header[key] {

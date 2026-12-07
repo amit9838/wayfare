@@ -99,7 +99,7 @@ Prefer the Go standard library and Wails' own runtime over third-party packages.
 
 ```
 main.go                     app and window setup; registers services
-settings.go                 the settings service (theme, redirects, retries, collection), saved as JSON in the user's config folder
+settings.go                 the settings service (theme, redirects, retries, connection reuse, collection), saved as JSON in the user's config folder
 request.go                  the request service: hands a request to the engine
 collections.go              the collection service: saved requests
 transfer.go                 its export and import

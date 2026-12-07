@@ -16,7 +16,7 @@ func TestTimesWaitingWhenTheReplyComesEarly(t *testing.T) {
 	hooks.WroteHeaders()
 	hooks.GotFirstResponseByte() // the body is still being sent
 	hooks.WroteRequest(httptrace.WroteRequestInfo{})
-	timing, _ := recorder.finish()
+	timing, _, _ := recorder.finish()
 
 	want := []Phase{PhaseWaiting, PhaseDownload}
 	if got := phases(timing); !slices.Equal(got, want) {
@@ -32,7 +32,7 @@ func TestWaitingLeavesOutTheUpload(t *testing.T) {
 	time.Sleep(20 * time.Millisecond) // sending the body
 	hooks.WroteRequest(httptrace.WroteRequestInfo{})
 	hooks.GotFirstResponseByte()
-	timing, _ := recorder.finish()
+	timing, _, _ := recorder.finish()
 
 	if len(timing) == 0 || timing[0].Phase != PhaseWaiting || timing[0].Start < 20 {
 		t.Errorf("waiting should start after the body was sent: %+v", timing)

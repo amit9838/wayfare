@@ -10,12 +10,14 @@ import (
 )
 
 // RequestService sends the user's requests.
-type RequestService struct{}
+type RequestService struct {
+	sender engine.Sender
+}
 
 // Send sends a request and returns the response. Cancelling the call in the
 // frontend cancels ctx, which stops the request.
 func (s *RequestService) Send(ctx context.Context, request engine.Request) (engine.Response, error) {
-	response, err := engine.Send(ctx, request)
+	response, err := s.sender.Send(ctx, request)
 	// The frontend has stopped listening, and an error returned now would be
 	// logged on both sides as a failure.
 	if errors.Is(ctx.Err(), context.Canceled) {
