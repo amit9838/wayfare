@@ -2,14 +2,14 @@
 
 A dark-first interface for a developer tool: a request client, a load-test runner and an MCP client. Warm charcoal grounds with a burnt orange accent, while keeping the layout conventions (sidebar, tabs, request/response split) that people already know from those tools.
 
-This system was built from scratch for the three screen designs in this project, not converted from an existing codebase. It covers what those screens use today: colors, type, spacing, radius and six core components. Extend it as new screens need new pieces, rather than inventing tokens ahead of need.
+This system was built from scratch for this project's screen designs, not converted from an existing codebase. It covers what the app uses today: colors, type, spacing, radius, layout sizes and its components. Extend it as new screens need new pieces, rather than inventing tokens ahead of need.
 
 ## Principles
 
 - **Status is never color alone.** Every success, warning or danger state pairs its color with a text label or icon — colorblind users and screenshots both depend on it.
 - **Dark first, light derived.** The dark theme is the primary surface for long work sessions. The light theme reuses the same roles with the same contrast ratios, not just inverted lightness.
 - **Monospace for anything a developer copies.** URLs, headers, JSON, IDs and code snippets always render in the mono family, so they're unambiguous and easy to scan.
-- **Warm, not loud.** One accent color, used sparingly: the primary action, the active tab, a selected row. Status colors (success/warning/danger/info) are separate from the accent so they never compete with it.
+- **Warm, not loud.** One accent color, used sparingly: the primary action, checked boxes, variables and focus. Status colors (success/warning/danger/info) are separate from the accent so they never compete with it.
 
 ## Color
 
@@ -18,7 +18,7 @@ Colors are organized by role, not by hue, so a screen is built from what each co
 - **Grounds:** `ground` → `surface` → `raised` is the back-to-front stack — page background, then panels, then cards and menus on top of those.
 - **Borders:** `border` for ordinary hairlines, `border-strong` for inputs and anything that needs to read clearly against its surface.
 - **Text:** `text` (primary), `text-muted` (secondary — labels, metadata), `text-faint` (tertiary — timestamps, disabled copy).
-- **Accent:** `accent` is the one brand color: primary buttons, the active tab's top border, links on hover. `accent-ink` is the text color to use *on* a solid accent background. `accent-wash` is a tinted background for things like variable chips.
+- **Accent:** `accent` is the one brand color: primary buttons, checked boxes, `{{variables}}`, focus rings and the divider being dragged. `accent-ink` is the text color to use *on* a solid accent background. `accent-wash` is a tinted background for things like variable chips.
 - **Status:** `success`, `warning`, `danger`, `info` — used for request results, test results and rate-limit findings. Always shown with a label ("200 OK", not just a green dot).
 - **Request methods:** `method-get/post/put/patch/delete` — a fixed color per HTTP method, used for method tags in the sidebar, tabs and the URL bar, so a method is recognizable by color before you read the word.
 
@@ -32,9 +32,24 @@ Three groups: **Display** (page titles, section headings, card headings), **Text
 
 A 4px-based spacing scale (`space-1` through `space-8`) and four radius steps. Compact controls (tags, inputs) use `radius-sm`/`radius-md`; cards and panels use `radius-lg`; pills and status dots use `radius-full`.
 
+## Layout
+
+The window is dense: it favors seeing more of a request and its response over roomy controls.
+
+| region | size |
+| --- | --- |
+| Window | at least 960 × 600 |
+| Top bar | 44px |
+| Sidebar | 257px, resizable from 180px to 480px |
+| Request tab bar | 34px |
+| URL row | 36px field and button, 12px around them |
+| Request and response panes | about half each, resizable, at least 280px |
+| Parameter table | 28px header, 30px rows |
+| Status bar | 26px |
+
 ## Iconography
 
-No icon set yet — the screens use inline stroke SVG (24×24, 1.5–2px stroke, `currentColor`) for the handful of icons needed so far (search, send, chevrons). Keep new icons in that style: outline, not filled; `currentColor` so they inherit `text` or `text-muted`.
+No icon set yet — the screens use inline stroke SVG (24×24, 1.5–2px stroke, `currentColor`) for the handful of icons needed so far (settings, send, chevrons, ticks). Keep new icons in that style: outline, not filled; `currentColor` so they inherit `text` or `text-muted`.
 
 ## Assets
 
@@ -51,7 +66,7 @@ The system is ported to Tailwind v4 and SolidJS, in `frontend/src/design-system/
 - Radius: `rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-full`
 - Focus: `focus-field` for text fields, `focus-ring` for everything else
 - Components: `Button`, `Checkbox`, `ContextMenu`, `Input`, `Field`, `Dropdown`, `MethodDropdown`, `MethodTag`, `Modal`, `Splitter`, `StatusBadge`, `Tabs`, imported from `frontend/src/design-system`
-- Theme: `data-theme="dark"` or `"light"` on `<html>`
+- Theme: `data-theme="dark"` or `"light"` on `<html>`, set from the Theme setting (System, Dark or Light; dark by default)
 - Text selection is off for UI chrome (labels, tabs, buttons, the sidebar). Inputs, `pre` and `code` stay selectable; add `select-text` to any other text a developer would copy.
 
 ## Tokens
@@ -92,7 +107,7 @@ The system is ported to Tailwind v4 and SolidJS, in `frontend/src/design-system/
 | `--raised` | #1c1a18 | #ffffff | Cards, menus, popovers — one step above surface. |
 | `--selected` | #26231f | #efe9e0 | Selected list row, active tab background. |
 | `--scrim` | rgb(0 0 0 / 0.55) | rgb(31 28 25 / 0.3) | Dims the app behind a modal. |
-| `--accent` | #cc7744 | #a65526 | Primary action: Send button, active tab indicator, links on hover. |
+| `--accent` | #cc7744 | #a65526 | Primary action (Send), checked boxes, variables, focus rings. |
 | `--success` | #7cc98f | #237a43 | 2xx status, passed checks. Always paired with a text label. |
 | `--warning` | #f08a5d | #b8501c | 4xx / rate-limit status, pending checks. |
 | `--danger` | #ee6f6f | #b3261e | 5xx status, failed checks, destructive actions. |
@@ -158,7 +173,7 @@ The action a screen wants you to take, in three weights of emphasis.
 - **Ghost** (no background or border): the least important action, usually Cancel, or a toolbar icon button.
 - **Disabled:** 40% opacity, `cursor: not-allowed`. Never gray out text to below 40% — it should still be readable as a label, not vanish.
 
-Minimum touch height 36px. Label in `body-strong` (13px/600). A button with only an icon needs an `aria-label`.
+36px high; icon buttons are 28px square. Label in `body-strong` (13px/600), with an optional 14px icon before it (Send). A button with only an icon needs an `aria-label`.
 
 ### Checkbox
 
@@ -233,8 +248,8 @@ A draggable divider between two side-by-side regions: sidebar and work area, req
 
 ### Tabs
 
-A row of mutually-exclusive views: request sections, response sections, open request tabs.
+A row of mutually-exclusive views. Two looks:
 
-- Active tab: `ground`-colored background (so it reads as "lifted" off the `surface` tab bar), `text` color, a 2px `accent` top border. Open request tabs use the request's `method-*` color at 50% for that border instead.
-- Inactive tabs: no background, `text-muted`, transparent top border (keep the 2px space reserved so text doesn't shift on selection).
+- **Section tabs** (Params, Headers… and the response's): the active one has a `selected` background with `radius-md` and `text` color; the others are `text-muted` with no background.
+- **Open request tabs:** the active one has a `ground` background (so it reads as "lifted" off the `surface` tab bar), `text` color and a 2px top border in the request's `method-*` color at 50%. The others are `text-muted` with a transparent border, so text doesn't shift on selection.
 - Always real `<button role="tab">` elements inside a `role="tablist"` container, with `aria-selected`, so arrow-key navigation and screen readers work.
