@@ -181,14 +181,17 @@ The system is ported to Tailwind v4 and SolidJS, in `frontend/src/design-system/
 
 ### Button
 
-The action a screen wants you to take, in three weights of emphasis.
+The action a screen wants you to take, in four weights of emphasis (`variant`), and one for loss.
 
 - **Primary** (`accent` background, `accent-ink` text): one per view at most — Send, Save, Call tool. Never two primaries side by side.
-- **Secondary** (`raised` background, `border-strong` outline): supporting actions that still matter — Save to collection, Add test.
+- **Secondary** (the default: solid `selected` background, no outline): supporting actions that still matter — Cancel, Choose file, Format.
+- **Outline** (`raised` background, `border-strong` outline): a quieter bordered action, where a fill would be too heavy.
 - **Ghost** (no background or border): the least important action, usually Cancel, or a toolbar icon button.
+- **Danger** (`raised` background, `danger` text, outline of `danger` at 40%): an action that loses something, such as Delete. The label says what it does; never rely on the colour.
+- **Hover:** primary brightens by 10%; secondary turns `border-strong`; outline turns `selected`; ghost turns `selected` with `text`; danger takes a 10% `danger` tint and a stronger outline. A disabled button does not change.
 - **Disabled:** 40% opacity, `cursor: not-allowed`. Never gray out text to below 40% — it should still be readable as a label, not vanish.
 
-36px high; the small size, for a pane's toolbar, is 28px; icon buttons are 28px square. Label in `body-strong` (13px/600), or `small` (12px/400) on a ghost button, with an optional 14px icon before it (Send). A button with only an icon needs an `aria-label`.
+36px high; the small size, for a pane's toolbar, is 28px; icon buttons are 28px square. Label in `body-strong` (13px/600), or `small` (12px/400) on a ghost button, with an optional 14px icon before it (Send). A button with only an icon needs an `aria-label`. `regular` sets the label in `small` instead, for a button among regular-weight controls, such as Format beside the body types.
 
 ### Checkbox
 
@@ -288,6 +291,7 @@ Pick one of a few choices that should all stay in view, such as the body type.
 - Native radio buttons, so arrow keys move between them. Focus shows as an `accent` outline.
 - Wraps onto a second line in a narrow pane.
 - **Grouped** (Pretty/Raw): one 28px box with a `border-strong` outline around two or three short choices; the chosen one is filled with `selected`, with `radius-sm`.
+- **Solid** (the body type): the chosen one looks like a secondary button (`selected` background, in the regular weight like the rest); the others stay plain, turning `selected` under the pointer.
 - Disabled: 40% opacity.
 - For switching between a pane's sections use Tabs; for a longer list use Dropdown.
 

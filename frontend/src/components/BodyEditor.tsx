@@ -26,7 +26,7 @@ export function BodyEditor() {
     return (
         <>
             <div class="flex flex-none flex-wrap items-center gap-2">
-                <Segmented name="body-type" label="Body type" value={type()} options={Object.values(BodyType)} onChange={setBodyType}/>
+                <Segmented name="body-type" label="Body type" value={type()} options={Object.values(BodyType)} solid onChange={setBodyType}/>
                 <div class="ml-auto flex items-center gap-2">
                     <Show when={type() === BodyType.Raw}>
                         <Dropdown
@@ -38,7 +38,8 @@ export function BodyEditor() {
                         />
                     </Show>
                     <Show when={isJson()}>
-                        <Button size="sm" disabled={!result()?.text} onClick={() => setBody(result()!.text!)}>Format</Button>
+                        {/* never faded: with nothing it can format it does nothing, and the line below says why */}
+                        <Button size="sm" regular onClick={() => { const text = result()?.text; if (text) setBody(text); }}>Format</Button>
                     </Show>
                 </div>
             </div>
@@ -67,7 +68,7 @@ export function BodyEditor() {
                     </Match>
                     <Match when={type() === BodyType.Binary}>
                         <div class="flex items-center gap-2">
-                            <Button size="sm" class="flex-none" onClick={chooseBodyFile}>Choose file…</Button>
+                            <Button size="sm" regular class="flex-none" onClick={chooseBodyFile}>Choose file…</Button>
                             <Show when={active().file} fallback={<span class="text-faint">No file chosen</span>}>
                                 <code class="min-w-0 truncate type-code" title={active().file} data-menu={Menu.Text}>{fileName(active().file)}</code>
                                 <Button variant="ghost" size="sm" class="flex-none" onClick={() => setFile('')}>Remove</Button>
