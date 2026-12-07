@@ -2,7 +2,7 @@ import {createSignal, For, Match, onSettled, Show, Switch, untrack} from "solid-
 import {currentCollection, library} from "../collections";
 import {Button, Field, Input, Modal} from "../design-system";
 import {closeDialog, dialog, type RequestQuestion} from "../dialogs";
-import {close, closeOthers, createCollection, createFolder, move, remove, removeCollection, removeFolder, rename, renameCollection, renameFolder, saveAndClose, saveNew} from "../store";
+import {close, closeOthers, createCollection, createFolder, move, remove, removeCollection, removeFolder, rename, renameCollection, renameFolder, saveAndClose, saveNew, destination, state} from "../store";
 import {createFolderChoice, FolderPicker} from "./FolderPicker";
 
 const titles: Record<Exclude<RequestQuestion['kind'], 'notice'>, string> = {
@@ -31,7 +31,11 @@ function NameForm(props: {question: Question<'save'> | Question<'rename'>}) {
     let input!: HTMLInputElement;
     // The form is built anew each time it opens, so these are read once.
     const [name, setName] = createSignal(untrack(() => props.question.name));
-    const folder = createFolderChoice();
+    const folder = createFolderChoice(untrack(() => {
+        const question = props.question;
+        const request = question.kind === 'save' ? state.open.find((r) => r.id === question.id) : undefined;
+        return request && destination(request)?.folder;
+    }));
     const [error, setError] = createSignal('');
     const [busy, setBusy] = createSignal(false);
     const saving = () => props.question.kind === 'save';

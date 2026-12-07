@@ -3,7 +3,7 @@ import {createMemo, createRoot, createSignal, createStore} from "solid-js";
 import {CollectionService, RequestService} from "../bindings/wayfare";
 import {Encoding, type Request as HttpRequest, type Response as HttpResponse} from "../bindings/wayfare/internal/engine";
 import type {Saved} from "../bindings/wayfare/internal/storage";
-import {currentCollection, library, loadCollections} from "./collections";
+import {currentCollection, foldersOf, library, loadCollections} from "./collections";
 import {Method} from "./design-system/method";
 import {closeDialog, openDialog} from "./dialogs";
 import {blankRow, withBlank, type Row} from "./lib/rows";
@@ -44,6 +44,8 @@ export type OpenRequest = {
     name: string;
     /** Where it is saved; none until it first is. */
     path?: string;
+    /** Until then, where it was started from: collection or collection/folder. */
+    place?: string;
     /** What the file holds, to tell whether the tab has changed since. */
     snapshot?: string;
     saveError?: string;
@@ -121,12 +123,27 @@ function update(id: number, change: (request: OpenRequest) => void) {
 
 export const show = (id: number) => setState((s) => { s.activeId = id; });
 
+/** The directory of a tab's request, saved or not. */
+const placeOf = (request: OpenRequest) => request.path?.split('/').slice(0, -1).join('/') ?? request.place;
+
+/** Open an empty tab, to be saved beside the request that was selected. */
 export function openNew() {
+    const place = placeOf(active());
     setState((s) => {
-        const request = newRequest();
+        const request = {...newRequest(), place};
         s.open.push(request);
         s.activeId = request.id;
     });
+}
+
+/**
+ * Where a tab not saved yet would go, if it was started in the collection that is
+ * showing; saves always go into that one.
+ */
+export function destination(request: OpenRequest) {
+    const [collection, folder = ''] = request.place?.split('/') ?? [];
+    if (collection !== currentCollection()) return undefined;
+    return {collection, folder: foldersOf(collection).includes(folder) ? folder : ''};
 }
 
 /** Show a saved request, in the tab it already has if there is one. */
@@ -249,6 +266,7 @@ export async function renameFolder(folder: string, name: string) {
     setState((s) => {
         for (const request of s.open) {
             if (request.path?.startsWith(`${folder}/`)) request.path = next + request.path.slice(folder.length);
+            if (request.place === folder || request.place?.startsWith(`${folder}/`)) request.place = next + request.place.slice(folder.length);
         }
     });
     await loadCollections();
@@ -311,6 +329,7 @@ export async function renameCollection(collection: string, name: string) {
     setState((s) => {
         for (const request of s.open) {
             if (request.path?.startsWith(`${collection}/`)) request.path = next + request.path.slice(collection.length);
+            if (request.place === collection || request.place?.startsWith(`${collection}/`)) request.place = next + request.place.slice(collection.length);
         }
     });
     await loadCollections();
@@ -362,6 +381,18 @@ export async function importCollection() {
     }
 }
 
+/** Save an empty request in a folder, given as collection/folder, and open it. */
+export async function newInFolder(path: string) {
+    const [collection, folder] = path.split('/');
+    try {
+        const saved = await CollectionService.Create(collection, folder, toFile(newRequest()));
+        await loadCollections();
+        openSaved(saved);
+    } catch (error) {
+        failed('New request failed')(error);
+    }
+}
+
 /** Make a collection and switch the sidebar to it. */
 export async function createCollection(name: string) {
     const made = await CollectionService.CreateCollection(name);
@@ -399,6 +430,7 @@ export function duplicate(id: number) {
         const copy: OpenRequest = {
             ...newRequest(),
             name: `${original.name} copy`,
+            place: placeOf(original),
             method: original.method,
             url: original.url,
             params: original.params.map((row) => ({...row})),

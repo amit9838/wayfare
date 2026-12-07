@@ -1,5 +1,6 @@
 import {createSignal, onSettled} from "solid-js";
 import {ContextMenu, Splitter} from "./design-system";
+import {Breadcrumb} from "./components/Breadcrumb";
 import {RequestDialog} from "./components/RequestDialog";
 import {RequestPane} from "./components/RequestPane";
 import {RequestTabs} from "./components/RequestTabs";
@@ -50,6 +51,7 @@ export function App() {
                 <Splitter label="Resize sidebar" min={180} max={480} reserve={600} onResize={setSidebar} onReset={() => setSidebar(SIDEBAR)}/>
                 <main class="flex min-h-0 min-w-0 flex-col">
                     <RequestTabs/>
+                    <Breadcrumb/>
                     <UrlBar/>
                     <div
                         ref={panes}

@@ -23,7 +23,7 @@ export function UrlBar() {
     });
 
     return (
-        <div class="flex flex-none flex-wrap gap-2 border-b border-border bg-pane p-3">
+        <div class="flex flex-none flex-wrap gap-2 border-b border-border bg-pane px-3 pt-1.5 pb-3">
             {/* method and URL read as one field */}
             <div class="focus-field-group flex h-9 min-w-0 flex-1 rounded-md border border-border-strong bg-field">
                 <MethodDropdown joined value={active().method} onChange={setMethod} class="min-w-[100px] flex-none"/>

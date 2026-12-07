@@ -44,7 +44,8 @@ The window is dense: it favors seeing more of a request and its response over ro
 | Sidebar | 257px, resizable from 180px to 480px |
 | Sidebar rows | saved requests and folders 26px with `radius-sm`; the tools below them 30px with `radius-md`. |
 | Request tab bar | 34px |
-| URL row | 36px field and button, 12px around them |
+| Breadcrumb | 20px row of `small` text, 8px above it: collection > folder > request (for a tab not saved yet, where it would go), the request in `text` and the rest in `text-faint` |
+| URL row | 36px field and button, 6px above and 12px around the rest |
 | Request and response panes | about half each, resizable, at least 280px |
 | Parameter table | 28px header, 30px rows |
 | Status bar | 26px |

@@ -6,7 +6,7 @@ import {currentCollection, library} from "./collections";
 import {openContextMenu, SEPARATOR, type MenuItem} from "./design-system";
 import {openDialog} from "./dialogs";
 import {shortcut} from "./lib/platform";
-import {active, askClose, askCloseOthers, askMove, askRename, duplicate, exportCollection, importCollection, openNew, openSaved, save, state} from "./store";
+import {active, askClose, askCloseOthers, askMove, askRename, duplicate, exportCollection, importCollection, newInFolder, openNew, openSaved, save, state} from "./store";
 
 /** The menus an element can ask for with data-menu. */
 export enum Menu {
@@ -110,9 +110,12 @@ const menus: Record<Menu, (element: HTMLElement, target: string) => MenuItem[]> 
         ];
     },
     [Menu.Editor]: editorMenu,
-    [Menu.Folder]: (_, path) => {
+    [Menu.Folder]: (element, path) => {
         const name = path.slice(path.lastIndexOf('/') + 1);
         return [
+            // a closed folder opens, to show what was added
+            {label: 'New Request', run: () => newInFolder(path).then(() => { element.closest('details')!.open = true; })},
+            SEPARATOR,
             {label: 'Rename…', shortcut: 'F2', run: () => openDialog({kind: 'renameFolder', path, name})},
             {label: 'Copy Folder Path', run: () => Clipboard.SetText(`${library().dir}/${path}`)},
             SEPARATOR,
