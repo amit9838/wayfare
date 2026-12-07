@@ -11,6 +11,8 @@ export type RequestQuestion =
     | {kind: 'newCollection'}
     | {kind: 'renameCollection'; name: string}
     | {kind: 'deleteCollection'; name: string}
+    /** Nothing to decide: what an export or an import did. */
+    | {kind: 'notice'; title: string; message: string; notes: string[]}
     | {kind: 'newFolder'; collection: string}
     /** A folder, by its path (collection/folder) and its name. */
     | {kind: 'renameFolder'; path: string; name: string}

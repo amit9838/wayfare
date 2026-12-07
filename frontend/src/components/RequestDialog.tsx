@@ -1,11 +1,11 @@
-import {createSignal, Match, onSettled, Show, Switch, untrack} from "solid-js";
+import {createSignal, For, Match, onSettled, Show, Switch, untrack} from "solid-js";
 import {currentCollection, library} from "../collections";
 import {Button, Field, Input, Modal} from "../design-system";
 import {closeDialog, dialog, type RequestQuestion} from "../dialogs";
 import {close, closeOthers, createCollection, createFolder, move, remove, removeCollection, removeFolder, rename, renameCollection, renameFolder, saveAndClose, saveNew} from "../store";
 import {createFolderChoice, FolderPicker} from "./FolderPicker";
 
-const titles: Record<RequestQuestion['kind'], string> = {
+const titles: Record<Exclude<RequestQuestion['kind'], 'notice'>, string> = {
     save: 'Save request',
     rename: 'Rename request',
     move: 'Move request',
@@ -199,6 +199,22 @@ function TextForm(props: {label: string; initial?: string; action: string; run: 
     );
 }
 
+function Notice(props: {question: Question<'notice'>}) {
+    return (
+        <div class="flex flex-col gap-3">
+            <p class="break-words select-text">{props.question.message}</p>
+            <Show when={props.question.notes.length}>
+                <ul class="flex list-disc flex-col gap-1 pl-4 type-small break-words text-warning select-text">
+                    <For each={props.question.notes}>{(note) => <li>{note}</li>}</For>
+                </ul>
+            </Show>
+            <div class="flex justify-end">
+                <Button variant="primary" data-autofocus onClick={closeDialog}>OK</Button>
+            </div>
+        </div>
+    );
+}
+
 function CloseQuestion(props: {question: Question<'close'>}) {
     const one = () => props.question.ids.length === 1;
 
@@ -241,10 +257,12 @@ export function RequestDialog() {
     const deletingFolder = () => { const q = dialog(); return q?.kind === 'deleteFolder' ? q : undefined; };
     const renamingCollection = () => { const q = dialog(); return q?.kind === 'renameCollection' ? q : undefined; };
     const deletingCollection = () => { const q = dialog(); return q?.kind === 'deleteCollection' ? q : undefined; };
+    const notice = () => { const q = dialog(); return q?.kind === 'notice' ? q : undefined; };
+    const title = () => { const q = dialog(); return q?.kind === 'notice' ? q.title : titles[q?.kind ?? 'save']; };
     const closing = () => { const q = dialog(); return q?.kind === 'close' ? q : undefined; };
 
     return (
-        <Modal title={titles[dialog()?.kind ?? 'save']} open={dialog() !== null} onClose={closeDialog}>
+        <Modal title={title()} open={dialog() !== null} onClose={closeDialog}>
             <Switch>
                 <Match when={naming()}>{(question) => <NameForm question={question()}/>}</Match>
                 <Match when={moving()}>{(question) => <MoveForm question={question()}/>}</Match>
@@ -288,6 +306,7 @@ export function RequestDialog() {
                 <Match when={deletingCollection()}>
                     {(question) => <ConfirmDelete message={deleteCollectionMessage(question().name)} run={() => removeCollection(question().name)}/>}
                 </Match>
+                <Match when={notice()}>{(question) => <Notice question={question()}/>}</Match>
                 <Match when={closing()}>{(question) => <CloseQuestion question={question()}/>}</Match>
             </Switch>
         </Modal>

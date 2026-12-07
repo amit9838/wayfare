@@ -24,11 +24,11 @@ export function Modal(props: {
         (open) => {
             if (open && !dialog.open) {
                 dialog.showModal();
-                // showModal picks the close button. Start on the field that asks for typing,
-                // or else on the title, so that nothing looks chosen.
-                const field = dialog.querySelector<HTMLInputElement>('[data-autofocus]');
-                if (field) field.select();
-                else heading.focus();
+                // showModal picks the close button. Start where the content asks to, its
+                // text selected if it is a field, or else on the title, so that nothing looks chosen.
+                const start = dialog.querySelector<HTMLElement>('[data-autofocus]') ?? heading;
+                start.focus();
+                if (start instanceof HTMLInputElement) start.select();
             } else if (!open && dialog.open) dialog.close();
         },
     );

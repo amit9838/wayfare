@@ -6,7 +6,7 @@ import {currentCollection, library} from "./collections";
 import {openContextMenu, SEPARATOR, type MenuItem} from "./design-system";
 import {openDialog} from "./dialogs";
 import {shortcut} from "./lib/platform";
-import {active, askClose, askCloseOthers, askMove, askRename, duplicate, openNew, openSaved, save, state} from "./store";
+import {active, askClose, askCloseOthers, askMove, askRename, duplicate, exportCollection, importCollection, openNew, openSaved, save, state} from "./store";
 
 /** The menus an element can ask for with data-menu. */
 export enum Menu {
@@ -140,11 +140,13 @@ export function openLibraryMenu(button: HTMLElement) {
     openContextMenu(box.left, box.bottom + 4, [
         {heading: 'Collection'},
         {label: 'Rename', disabled: !name, run: () => openDialog({kind: 'renameCollection', name})},
+        {label: 'Export', disabled: !name, run: () => exportCollection(name)},
         {label: 'Delete', danger: true, disabled: !name, run: () => openDialog({kind: 'deleteCollection', name})},
         SEPARATOR,
         {heading: 'Add'},
         {label: 'New Folder', disabled: !name, run: () => openDialog({kind: 'newFolder', collection: name})},
         {label: 'New Collection', run: () => openDialog({kind: 'newCollection'})},
+        {label: 'Import', run: importCollection},
     ]);
 }
 

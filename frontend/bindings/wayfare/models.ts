@@ -32,3 +32,18 @@ export enum Theme {
     ThemeDark = "dark",
     ThemeLight = "light",
 };
+
+/**
+ * Transfer is what an export or an import did. Collection is "" if the user
+ * chose no file.
+ */
+export interface Transfer {
+    "collection": string;
+    "requests": number;
+    "path": string;
+
+    /**
+     * what could not be brought over
+     */
+    "notes": string[] | null;
+}

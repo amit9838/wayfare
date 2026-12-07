@@ -323,6 +323,45 @@ export async function removeCollection(collection: string) {
     await loadCollections();
 }
 
+const requestCount = (count: number) => (count === 1 ? '1 request' : `${count} requests`);
+
+/** Say what went wrong where there is no form to say it in. */
+const failed = (title: string) => (error: unknown) =>
+    openDialog({kind: 'notice', title, message: error instanceof Error ? error.message : String(error), notes: []});
+
+export async function exportCollection(collection: string) {
+    try {
+        const done = await CollectionService.Export(collection);
+        if (!done.collection) return; // no file was chosen
+        openDialog({
+            kind: 'notice',
+            title: 'Collection exported',
+            message: `${requestCount(done.requests)} from “${done.collection}” written to ${done.path}. Tokens are not included.`,
+            notes: done.notes ?? [],
+        });
+    } catch (error) {
+        failed('Export failed')(error);
+    }
+}
+
+/** Bring in a Postman collection and switch the sidebar to it. */
+export async function importCollection() {
+    try {
+        const done = await CollectionService.Import();
+        if (!done.collection) return;
+        await loadCollections();
+        changeSettings({collection: done.collection});
+        openDialog({
+            kind: 'notice',
+            title: 'Collection imported',
+            message: `${requestCount(done.requests)} imported into “${done.collection}”.`,
+            notes: done.notes ?? [],
+        });
+    } catch (error) {
+        failed('Import failed')(error);
+    }
+}
+
 /** Make a collection and switch the sidebar to it. */
 export async function createCollection(name: string) {
     const made = await CollectionService.CreateCollection(name);

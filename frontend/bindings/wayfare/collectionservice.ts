@@ -14,6 +14,10 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 // @ts-ignore: Unused imports
 import * as storage$0 from "./internal/storage/models.js";
 
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import * as $models from "./models.js";
+
 /**
  * Create saves a new request in a collection; folder "" is its top.
  */
@@ -55,6 +59,20 @@ export function DeleteCollection(collection: string): $CancellablePromise<void> 
  */
 export function DeleteFolder(folder: string): $CancellablePromise<void> {
     return $Call.ByID(2537809074, folder);
+}
+
+/**
+ * Export asks where, and writes a collection there for Postman and others.
+ */
+export function Export(collection: string): $CancellablePromise<$models.Transfer> {
+    return $Call.ByID(2532193011, collection);
+}
+
+/**
+ * Import asks for a Postman collection and saves it as a new collection.
+ */
+export function Import(): $CancellablePromise<$models.Transfer> {
+    return $Call.ByID(2161223188);
 }
 
 /**

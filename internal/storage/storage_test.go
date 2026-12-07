@@ -334,3 +334,34 @@ func TestCollectionRenameAndDelete(t *testing.T) {
 		t.Errorf("%+v", all.Collections)
 	}
 }
+
+func TestAddAndRead(t *testing.T) {
+	s := store(t)
+	tree := Tree{
+		Name:     col,
+		Requests: []Request{example("same"), example("same"), example(" ")},
+		Folders:  []Folder{{Name: "../a/b", Requests: []Request{example("in")}}, {Name: "CON"}, {Name: "..."}},
+	}
+	name, err := s.Add(tree)
+	if err != nil || name != col+" 2" {
+		t.Fatal(name, err)
+	}
+	got, problems, err := s.Read(name)
+	if err != nil || len(problems) != 0 {
+		t.Fatal(problems, err)
+	}
+	folders := []string{}
+	for _, f := range got.Folders {
+		folders = append(folders, f.Name)
+	}
+	slices.Sort(folders)
+	if want := []string{"-a-b", "Folder", "_CON"}; !slices.Equal(folders, want) {
+		t.Errorf("folders %q", folders)
+	}
+	if len(got.Requests) != 3 {
+		t.Errorf("requests %+v", got.Requests)
+	}
+	if _, _, err := s.Read("missing"); err == nil {
+		t.Error("read a collection that is not there")
+	}
+}

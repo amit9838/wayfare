@@ -15,5 +15,6 @@ export {
 } from "./models.js";
 
 export type {
-    Settings
+    Settings,
+    Transfer
 } from "./models.js";
