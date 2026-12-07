@@ -44,11 +44,19 @@ export enum BodyType {
 };
 
 /**
- * Collections is everything that has been saved.
+ * Collection is a collection and the folders in it.
  */
-export interface Collections {
-    "dir": string;
+export interface Collection {
+    "name": string;
     "folders": string[] | null;
+}
+
+/**
+ * Library is everything that has been saved.
+ */
+export interface Library {
+    "dir": string;
+    "collections": Collection[] | null;
     "requests": Saved[] | null;
 
     /**
@@ -113,9 +121,10 @@ export interface Saved {
      * Path is relative to the collections folder, with forward slashes.
      */
     "path": string;
+    "collection": string;
 
     /**
-     * empty at the top
+     * its name; empty at the collection's top
      */
     "folder": string;
     "request": Request;

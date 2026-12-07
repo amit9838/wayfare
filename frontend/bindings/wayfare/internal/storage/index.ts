@@ -9,7 +9,8 @@ export {
 
 export type {
     Body,
-    Collections,
+    Collection,
+    Library,
     Request,
     Row,
     Saved

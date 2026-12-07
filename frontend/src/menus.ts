@@ -2,7 +2,7 @@
 // data-target); text fields get theirs without asking.
 import {EditorView} from "@codemirror/view";
 import {Clipboard} from "@wailsio/runtime";
-import {collections} from "./collections";
+import {currentCollection, library} from "./collections";
 import {openContextMenu, SEPARATOR, type MenuItem} from "./design-system";
 import {openDialog} from "./dialogs";
 import {shortcut} from "./lib/platform";
@@ -110,25 +110,43 @@ const menus: Record<Menu, (element: HTMLElement, target: string) => MenuItem[]> 
         ];
     },
     [Menu.Editor]: editorMenu,
-    [Menu.Folder]: (_, folder) => [
-        {label: 'Rename…', shortcut: 'F2', run: () => openDialog({kind: 'renameFolder', folder})},
-        {label: 'Copy Folder Path', run: () => Clipboard.SetText(`${collections().dir}/${folder}`)},
-        SEPARATOR,
-        {label: 'Delete…', run: () => openDialog({kind: 'deleteFolder', folder})},
-    ],
+    [Menu.Folder]: (_, path) => {
+        const name = path.slice(path.lastIndexOf('/') + 1);
+        return [
+            {label: 'Rename…', shortcut: 'F2', run: () => openDialog({kind: 'renameFolder', path, name})},
+            {label: 'Copy Folder Path', run: () => Clipboard.SetText(`${library().dir}/${path}`)},
+            SEPARATOR,
+            {label: 'Delete…', run: () => openDialog({kind: 'deleteFolder', path, name})},
+        ];
+    },
     [Menu.Request]: (_, path) => {
-        const saved = collections().requests?.find((r) => r.path === path);
+        const saved = library().requests?.find((r) => r.path === path);
         if (!saved) return [];
         return [
             {label: 'Open', run: () => openSaved(saved)},
             {label: 'Rename…', shortcut: 'F2', run: () => openDialog({kind: 'rename', path, name: saved.request.name})},
             {label: 'Move to…', shortcut: 'M', run: () => askMove(path)},
-            {label: 'Copy File Path', run: () => Clipboard.SetText(`${collections().dir}/${path}`)},
+            {label: 'Copy File Path', run: () => Clipboard.SetText(`${library().dir}/${path}`)},
             SEPARATOR,
             {label: 'Delete…', run: () => openDialog({kind: 'delete', path, name: saved.request.name})},
         ];
     },
 };
+
+/** The menu of the button beside the collection's name, shown under it: first what acts on that collection. */
+export function openLibraryMenu(button: HTMLElement) {
+    const box = button.getBoundingClientRect();
+    const name = currentCollection();
+    openContextMenu(box.left, box.bottom + 4, [
+        {heading: 'Collection'},
+        {label: 'Rename', disabled: !name, run: () => openDialog({kind: 'renameCollection', name})},
+        {label: 'Delete', danger: true, disabled: !name, run: () => openDialog({kind: 'deleteCollection', name})},
+        SEPARATOR,
+        {heading: 'Add'},
+        {label: 'New Folder', disabled: !name, run: () => openDialog({kind: 'newFolder', collection: name})},
+        {label: 'New Collection', run: () => openDialog({kind: 'newCollection'})},
+    ]);
+}
 
 const textField = 'input:is([type="text"], [type="search"], [type="password"], :not([type])), textarea';
 

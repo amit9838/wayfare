@@ -1,5 +1,6 @@
 // Package storage keeps saved requests as YAML files, one each, in a folder the
-// user owns. It knows nothing about the app.
+// user owns: collection/request.yaml, or collection/folder/request.yaml. It knows
+// nothing about the app.
 package storage
 
 import (
@@ -22,6 +23,9 @@ const (
 	extension = ".yaml"
 	maxName   = 60 // runes of a request's name that go into its file name
 	maxFile   = 10 << 20
+
+	// DefaultCollection is made when there is none, so that there is always one.
+	DefaultCollection = "My Collection"
 )
 
 type file struct {
@@ -32,18 +36,34 @@ type file struct {
 // Saved is a request and where it is kept.
 type Saved struct {
 	// Path is relative to the collections folder, with forward slashes.
-	Path    string  `json:"path"`
-	Folder  string  `json:"folder"` // empty at the top
-	Request Request `json:"request"`
+	Path       string  `json:"path"`
+	Collection string  `json:"collection"`
+	Folder     string  `json:"folder"` // its name; empty at the collection's top
+	Request    Request `json:"request"`
 }
 
-// Collections is everything that has been saved.
-type Collections struct {
-	Dir      string   `json:"dir"`
-	Folders  []string `json:"folders"`
-	Requests []Saved  `json:"requests"`
+// Collection is a collection and the folders in it.
+type Collection struct {
+	Name    string   `json:"name"`
+	Folders []string `json:"folders"`
+}
+
+// Library is everything that has been saved.
+type Library struct {
+	Dir         string       `json:"dir"`
+	Collections []Collection `json:"collections"`
+	Requests    []Saved      `json:"requests"`
 	// Problems names the files that could not be read.
 	Problems []string `json:"problems"`
+}
+
+func savedAt(at string, r Request) Saved {
+	parts := strings.Split(at, "/")
+	s := Saved{Path: at, Collection: parts[0], Request: r}
+	if len(parts) == 3 {
+		s.Folder = parts[1]
+	}
+	return s
 }
 
 // Store reads and writes the files under Dir. Everything goes through os.Root,
@@ -59,45 +79,63 @@ func (s Store) open() (*os.Root, error) {
 	return os.OpenRoot(s.Dir)
 }
 
-// List returns the saved requests, those in folders one level down included. A
-// file that cannot be read is reported and does not hide the others.
-func (s Store) List() (Collections, error) {
-	all := Collections{Dir: s.Dir, Folders: []string{}, Requests: []Saved{}, Problems: []string{}}
+// List returns the saved requests. A file that cannot be read is reported and
+// does not hide the others.
+func (s Store) List() (Library, error) {
+	all := Library{Dir: s.Dir, Collections: []Collection{}, Requests: []Saved{}, Problems: []string{}}
 	root, err := s.open()
 	if err != nil {
 		return all, err
 	}
 	defer root.Close()
 
-	var read func(folder string) error
-	read = func(folder string) error {
-		entries, err := fs.ReadDir(root.FS(), path.Join(".", folder))
+	// read takes in the requests of one directory and returns the folders in it.
+	read := func(dir string) ([]string, error) {
+		folders := []string{}
+		entries, err := fs.ReadDir(root.FS(), dir)
 		if err != nil {
-			return fmt.Errorf("list requests: %w", err)
+			return folders, fmt.Errorf("list requests: %w", err)
 		}
 		for _, entry := range entries {
 			name := entry.Name()
 			switch {
 			case strings.HasPrefix(name, "."):
-			case entry.IsDir() && folder == "":
-				all.Folders = append(all.Folders, name)
-				if err := read(name); err != nil {
-					all.Problems = append(all.Problems, fmt.Sprintf("%s: %v", name, err))
-				}
-			case entry.Type().IsRegular() && strings.HasSuffix(name, extension):
-				at := path.Join(folder, name)
+			case entry.IsDir():
+				folders = append(folders, name)
+			case dir != "." && entry.Type().IsRegular() && strings.HasSuffix(name, extension):
+				at := path.Join(dir, name)
 				request, err := load(root, at)
 				if err != nil {
 					all.Problems = append(all.Problems, fmt.Sprintf("%s: %v", at, err))
 					continue
 				}
-				all.Requests = append(all.Requests, Saved{at, folder, request})
+				all.Requests = append(all.Requests, savedAt(at, request))
 			}
 		}
-		return nil
+		return folders, nil
 	}
-	if err := read(""); err != nil {
+
+	names, err := read(".")
+	if err != nil {
 		return all, err
+	}
+	if len(names) == 0 {
+		if err := root.Mkdir(DefaultCollection, 0o700); err != nil {
+			return all, fmt.Errorf("create collection: %w", err)
+		}
+		names = []string{DefaultCollection}
+	}
+	for _, name := range names {
+		folders, err := read(name)
+		if err != nil {
+			all.Problems = append(all.Problems, fmt.Sprintf("%s: %v", name, err))
+		}
+		for _, folder := range folders {
+			if _, err := read(path.Join(name, folder)); err != nil {
+				all.Problems = append(all.Problems, fmt.Sprintf("%s/%s: %v", name, folder, err))
+			}
+		}
+		all.Collections = append(all.Collections, Collection{name, folders})
 	}
 	slices.SortStableFunc(all.Requests, func(a, b Saved) int {
 		return strings.Compare(strings.ToLower(a.Request.Name), strings.ToLower(b.Request.Name))
@@ -105,14 +143,71 @@ func (s Store) List() (Collections, error) {
 	return all, nil
 }
 
-// Create saves a new request in a folder, made if need be; "" is the top.
-func (s Store) Create(folder string, r Request) (Saved, error) {
-	folder = strings.TrimSpace(folder)
-	if folder != "" {
-		if err := checkFolder(folder); err != nil {
-			return Saved{}, err
-		}
+// CreateCollection makes an empty collection and returns its name.
+func (s Store) CreateCollection(name string) (string, error) {
+	name = strings.TrimSpace(name)
+	if err := checkFolder(name); err != nil {
+		return "", err
 	}
+	root, err := s.open()
+	if err != nil {
+		return "", err
+	}
+	defer root.Close()
+	return name, makeNew(root, name, name)
+}
+
+// CreateFolder makes an empty folder in a collection.
+func (s Store) CreateFolder(collection, name string) error {
+	name = strings.TrimSpace(name)
+	if err := checkFolder(name); err != nil {
+		return err
+	}
+	root, err := s.open()
+	if err != nil {
+		return err
+	}
+	defer root.Close()
+	if _, err := dirInfo(root, collection, 1); err != nil {
+		return err
+	}
+	return makeNew(root, path.Join(collection, name), name)
+}
+
+// makeNew makes a directory that must not be there yet.
+func makeNew(root *os.Root, at, name string) error {
+	err := root.Mkdir(at, 0o700)
+	if errors.Is(err, fs.ErrExist) {
+		return fmt.Errorf("there is already a folder or file named %q", name)
+	}
+	if err != nil {
+		return fmt.Errorf("create %q: %w", name, err)
+	}
+	return nil
+}
+
+// destination is the directory for a request: in a collection, which must exist,
+// and in a folder of it, made if need be, or "" for the collection's top.
+func destination(root *os.Root, collection, folder string) (string, error) {
+	if _, err := dirInfo(root, collection, 1); err != nil {
+		return "", err
+	}
+	folder = strings.TrimSpace(folder)
+	if folder == "" {
+		return collection, nil
+	}
+	if err := checkFolder(folder); err != nil {
+		return "", err
+	}
+	dir := path.Join(collection, folder)
+	if err := root.MkdirAll(dir, 0o700); err != nil {
+		return "", fmt.Errorf("create folder: %w", err)
+	}
+	return dir, nil
+}
+
+// Create saves a new request in a collection, in a folder of it or at its top.
+func (s Store) Create(collection, folder string, r Request) (Saved, error) {
 	if err := clean(&r); err != nil {
 		return Saved{}, err
 	}
@@ -122,16 +217,15 @@ func (s Store) Create(folder string, r Request) (Saved, error) {
 	}
 	defer root.Close()
 
-	if folder != "" {
-		if err := root.MkdirAll(folder, 0o700); err != nil {
-			return Saved{}, fmt.Errorf("create folder: %w", err)
-		}
-	}
-	at, err := freePath(root, folder, r.Name)
+	dir, err := destination(root, collection, folder)
 	if err != nil {
 		return Saved{}, err
 	}
-	return Saved{at, folder, r}, write(root, at, r)
+	at, err := freePath(root, dir, r.Name)
+	if err != nil {
+		return Saved{}, err
+	}
+	return savedAt(at, r), write(root, at, r)
 }
 
 // Update writes over a saved request, keeping its name and its place.
@@ -150,7 +244,7 @@ func (s Store) Update(at string, r Request) (Saved, error) {
 	if err := clean(&r); err != nil {
 		return Saved{}, err
 	}
-	return Saved{at, folderOf(at), r}, write(root, at, r)
+	return savedAt(at, r), write(root, at, r)
 }
 
 // Rename changes a saved request's name, and its file's name to match.
@@ -169,11 +263,10 @@ func (s Store) Rename(at, name string) (Saved, error) {
 	if err := clean(&r); err != nil {
 		return Saved{}, err
 	}
-	folder := folderOf(at)
 	next := at
 	// Only a change that shows in the file name moves the file.
 	if slug(r.Name)+extension != path.Base(at) {
-		if next, err = freePath(root, folder, r.Name); err != nil {
+		if next, err = freePath(root, path.Dir(at), r.Name); err != nil {
 			return Saved{}, err
 		}
 	}
@@ -185,18 +278,12 @@ func (s Store) Rename(at, name string) (Saved, error) {
 			return Saved{}, fmt.Errorf("remove the old file: %w", err)
 		}
 	}
-	return Saved{next, folder, r}, nil
+	return savedAt(next, r), nil
 }
 
-// Move puts a saved request in another folder, made if need be; "" is the top. A
-// folder that is left empty is removed.
+// Move puts a saved request in another folder of its collection, made if need
+// be; "" is the collection's top.
 func (s Store) Move(at, folder string) (Saved, error) {
-	folder = strings.TrimSpace(folder)
-	if folder != "" {
-		if err := checkFolder(folder); err != nil {
-			return Saved{}, err
-		}
-	}
 	root, err := s.open()
 	if err != nil {
 		return Saved{}, err
@@ -207,16 +294,14 @@ func (s Store) Move(at, folder string) (Saved, error) {
 	if err != nil {
 		return Saved{}, fmt.Errorf("%s: %w", at, err)
 	}
-	old := folderOf(at)
-	if folder == old {
-		return Saved{at, old, r}, nil
+	dir, err := destination(root, savedAt(at, r).Collection, folder)
+	if err != nil {
+		return Saved{}, err
 	}
-	if folder != "" {
-		if err := root.MkdirAll(folder, 0o700); err != nil {
-			return Saved{}, fmt.Errorf("create folder: %w", err)
-		}
+	if dir == path.Dir(at) {
+		return savedAt(at, r), nil
 	}
-	next, err := freePath(root, folder, r.Name)
+	next, err := freePath(root, dir, r.Name)
 	if err != nil {
 		return Saved{}, err
 	}
@@ -224,13 +309,10 @@ func (s Store) Move(at, folder string) (Saved, error) {
 	if err := root.Rename(at, next); err != nil {
 		return Saved{}, fmt.Errorf("move request: %w", err)
 	}
-	if old != "" {
-		_ = root.Remove(old) // fails, as it should, while anything else is in there
-	}
-	return Saved{next, folder, r}, nil
+	return savedAt(next, r), nil
 }
 
-// Delete removes a saved request, and its folder if that leaves it empty.
+// Delete removes a saved request.
 func (s Store) Delete(at string) error {
 	if !strings.HasSuffix(at, extension) {
 		return fmt.Errorf("%s: not a request file", at)
@@ -244,15 +326,22 @@ func (s Store) Delete(at string) error {
 	if err := root.Remove(at); err != nil {
 		return fmt.Errorf("delete request: %w", err)
 	}
-	if folder := folderOf(at); folder != "" {
-		// fails, as it should, while anything else is in there
-		_ = root.Remove(folder)
-	}
 	return nil
 }
 
-// RenameFolder renames a folder, which must not take another's name.
+// RenameCollection renames a collection and returns its new name. It must not
+// take another's.
+func (s Store) RenameCollection(old, name string) (string, error) {
+	return s.renameDir(old, name, 1)
+}
+
+// RenameFolder renames a folder, given as collection/folder, and returns its new
+// path. It must not take another's name.
 func (s Store) RenameFolder(old, name string) (string, error) {
+	return s.renameDir(old, name, 2)
+}
+
+func (s Store) renameDir(old, name string, depth int) (string, error) {
 	name = strings.TrimSpace(name)
 	if err := checkFolder(name); err != nil {
 		return "", err
@@ -263,80 +352,105 @@ func (s Store) RenameFolder(old, name string) (string, error) {
 	}
 	defer root.Close()
 
-	was, err := folderInfo(root, old)
+	was, err := dirInfo(root, old, depth)
 	if err != nil {
 		return "", err
 	}
+	next := path.Join(path.Dir(old), name)
 	// Where capitals do not count, a change of them finds the folder itself.
-	if taken, err := root.Lstat(name); err == nil && !os.SameFile(was, taken) {
+	if taken, err := root.Lstat(next); err == nil && !os.SameFile(was, taken) {
 		return "", fmt.Errorf("there is already a folder or file named %q", name)
 	} else if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return "", fmt.Errorf("check %s: %w", name, err)
 	}
-	if err := root.Rename(old, name); err != nil {
+	if err := root.Rename(old, next); err != nil {
 		return "", fmt.Errorf("rename folder: %w", err)
 	}
-	return name, nil
+	return next, nil
+}
+
+// DeleteCollection removes the request files in a collection and its folders,
+// and then the directories, unless the user keeps something else in them.
+func (s Store) DeleteCollection(name string) error {
+	return s.deleteDir(name, 1)
 }
 
 // DeleteFolder removes the request files in a folder, and then the folder, unless
 // the user keeps something else in it.
 func (s Store) DeleteFolder(name string) error {
+	return s.deleteDir(name, 2)
+}
+
+func (s Store) deleteDir(name string, depth int) error {
 	root, err := s.open()
 	if err != nil {
 		return err
 	}
 	defer root.Close()
 
-	if _, err := folderInfo(root, name); err != nil {
+	if _, err := dirInfo(root, name, depth); err != nil {
 		return err
 	}
-	entries, err := fs.ReadDir(root.FS(), name)
+	// a collection has one level of folders under it, a folder none
+	_, err = removeRequests(root, name, 2-depth)
+	return err
+}
+
+// removeRequests deletes the request files in a directory and the levels of
+// folders under it, and says whether the directory could go too.
+func removeRequests(root *os.Root, dir string, levels int) (bool, error) {
+	entries, err := fs.ReadDir(root.FS(), dir)
 	if err != nil {
-		return fmt.Errorf("list folder: %w", err)
+		return false, fmt.Errorf("list folder: %w", err)
 	}
 	others := false
 	for _, entry := range entries {
 		file := entry.Name()
-		request := entry.Type().IsRegular() && strings.HasSuffix(file, extension) && !strings.HasPrefix(file, ".")
+		hidden := strings.HasPrefix(file, ".")
+		if entry.IsDir() && !hidden && levels > 0 {
+			gone, err := removeRequests(root, path.Join(dir, file), levels-1)
+			if err != nil {
+				return false, err
+			}
+			others = others || !gone
+			continue
+		}
+		request := entry.Type().IsRegular() && strings.HasSuffix(file, extension) && !hidden
 		// .DS_Store is the Mac's own, and would keep every folder alive
 		if !request && file != ".DS_Store" {
 			others = true
 			continue
 		}
-		if err := root.Remove(path.Join(name, file)); err != nil {
-			return fmt.Errorf("delete %s: %w", file, err)
+		if err := root.Remove(path.Join(dir, file)); err != nil {
+			return false, fmt.Errorf("delete %s: %w", file, err)
 		}
 	}
 	if others {
-		return nil
+		return false, nil
 	}
-	if err := root.Remove(name); err != nil {
-		return fmt.Errorf("delete folder: %w", err)
+	if err := root.Remove(dir); err != nil {
+		return false, fmt.Errorf("delete folder: %w", err)
 	}
-	return nil
+	return true, nil
 }
 
-// folderInfo finds a folder of the collections: one level down, and no link.
-func folderInfo(root *os.Root, name string) (fs.FileInfo, error) {
-	if strings.ContainsAny(name, `/\`) || strings.HasPrefix(name, ".") {
-		return nil, fmt.Errorf("%q is not a folder here", name)
+// dirInfo finds a collection (one deep) or a folder (two deep), which must be a
+// directory of its own and no link.
+func dirInfo(root *os.Root, at string, depth int) (fs.FileInfo, error) {
+	parts := strings.Split(at, "/")
+	if len(parts) != depth || slices.ContainsFunc(parts, func(part string) bool {
+		return part == "" || strings.HasPrefix(part, ".") || strings.Contains(part, `\`)
+	}) {
+		return nil, fmt.Errorf("%q is not a folder here", at)
 	}
-	info, err := root.Lstat(name)
+	info, err := root.Lstat(at)
 	if err != nil {
-		return nil, fmt.Errorf("find folder: %w", err)
+		return nil, fmt.Errorf("find %q: %w", at, err)
 	}
 	if !info.IsDir() {
-		return nil, fmt.Errorf("%q is not a folder", name)
+		return nil, fmt.Errorf("%q is not a folder", at)
 	}
 	return info, nil
-}
-
-func folderOf(at string) string {
-	if dir := path.Dir(at); dir != "." {
-		return dir
-	}
-	return ""
 }
 
 func clean(r *Request) error {

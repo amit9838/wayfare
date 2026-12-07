@@ -1,11 +1,22 @@
 // The saved requests. Go keeps them on disk; this holds the last listing.
 import {createSignal} from "solid-js";
 import {CollectionService} from "../bindings/wayfare";
-import type {Collections} from "../bindings/wayfare/internal/storage";
+import type {Library} from "../bindings/wayfare/internal/storage";
+import {settings} from "./settings";
 
-const [collections, show] = createSignal<Collections>({dir: '', folders: [], requests: [], problems: []});
-const [collectionsError, setError] = createSignal('');
-export {collections, collectionsError};
+const [library, show] = createSignal<Library>({dir: '', collections: [], requests: [], problems: []});
+const [libraryError, setError] = createSignal('');
+export {library, libraryError};
+
+export const collectionNames = () => (library().collections ?? []).map((c) => c.name);
+
+/** The collection the sidebar shows: the one picked, or else the first. */
+export function currentCollection() {
+    const names = collectionNames();
+    return names.includes(settings().collection) ? settings().collection : names[0] ?? '';
+}
+
+export const foldersOf = (collection: string) => library().collections?.find((c) => c.name === collection)?.folders ?? [];
 
 export async function loadCollections() {
     try {

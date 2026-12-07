@@ -15,10 +15,24 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 import * as storage$0 from "./internal/storage/models.js";
 
 /**
- * Create saves a new request in a folder; "" is the top.
+ * Create saves a new request in a collection; folder "" is its top.
  */
-export function Create(folder: string, request: storage$0.Request): $CancellablePromise<storage$0.Saved> {
-    return $Call.ByID(2799329693, folder, request);
+export function Create(collection: string, folder: string, request: storage$0.Request): $CancellablePromise<storage$0.Saved> {
+    return $Call.ByID(2799329693, collection, folder, request);
+}
+
+/**
+ * CreateCollection makes an empty collection and returns its name.
+ */
+export function CreateCollection(name: string): $CancellablePromise<string> {
+    return $Call.ByID(3893820841, name);
+}
+
+/**
+ * CreateFolder makes an empty folder in a collection.
+ */
+export function CreateFolder(collection: string, name: string): $CancellablePromise<void> {
+    return $Call.ByID(1447735573, collection, name);
 }
 
 /**
@@ -26,6 +40,14 @@ export function Create(folder: string, request: storage$0.Request): $Cancellable
  */
 export function Delete(path: string): $CancellablePromise<void> {
     return $Call.ByID(3189548170, path);
+}
+
+/**
+ * DeleteCollection removes a collection's requests, and the collection if that
+ * empties it.
+ */
+export function DeleteCollection(collection: string): $CancellablePromise<void> {
+    return $Call.ByID(3352778394, collection);
 }
 
 /**
@@ -38,12 +60,12 @@ export function DeleteFolder(folder: string): $CancellablePromise<void> {
 /**
  * List returns everything that has been saved.
  */
-export function List(): $CancellablePromise<storage$0.Collections> {
+export function List(): $CancellablePromise<storage$0.Library> {
     return $Call.ByID(571316673);
 }
 
 /**
- * Move puts a saved request in another folder; "" is the top.
+ * Move puts a saved request in another folder of its collection; "" is its top.
  */
 export function Move(path: string, folder: string): $CancellablePromise<storage$0.Saved> {
     return $Call.ByID(295052116, path, folder);
@@ -57,7 +79,14 @@ export function Rename(path: string, name: string): $CancellablePromise<storage$
 }
 
 /**
- * RenameFolder renames a folder and returns its new name.
+ * RenameCollection renames a collection.
+ */
+export function RenameCollection(collection: string, name: string): $CancellablePromise<string> {
+    return $Call.ByID(2615649835, collection, name);
+}
+
+/**
+ * RenameFolder renames a folder, given as collection/folder.
  */
 export function RenameFolder(folder: string, name: string): $CancellablePromise<string> {
     return $Call.ByID(1711089655, folder, name);

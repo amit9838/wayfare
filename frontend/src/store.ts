@@ -3,14 +3,14 @@ import {createMemo, createRoot, createSignal, createStore} from "solid-js";
 import {CollectionService, RequestService} from "../bindings/wayfare";
 import {Encoding, type Request as HttpRequest, type Response as HttpResponse} from "../bindings/wayfare/internal/engine";
 import type {Saved} from "../bindings/wayfare/internal/storage";
-import {collections, loadCollections} from "./collections";
+import {currentCollection, library, loadCollections} from "./collections";
 import {Method} from "./design-system/method";
 import {closeDialog, openDialog} from "./dialogs";
 import {blankRow, withBlank, type Row} from "./lib/rows";
 import {paramsFromUrl, urlWithParams} from "./lib/url";
 import {AuthType, BodyType, RawFormat} from "./request";
 import {fromFile, snapshot, toFile} from "./saved";
-import {settings} from "./settings";
+import {changeSettings, settings} from "./settings";
 
 export {AuthType, BodyType, RawFormat};
 
@@ -260,7 +260,7 @@ export async function saveNew(id: number, name: string, folder: string) {
     const request = state.open.find((r) => r.id === id);
     if (!request) return;
     const written = snapshot(request);
-    const saved = await CollectionService.Create(folder, {...toFile(request), name});
+    const saved = await CollectionService.Create(currentCollection(), folder, {...toFile(request), name});
     update(id, (r) => {
         r.name = saved.request.name;
         r.path = saved.path;
@@ -301,8 +301,38 @@ export async function move(path: string, folder: string) {
 
 /** Ask where a saved request should go. */
 export function askMove(path: string) {
-    const saved = collections().requests?.find((r) => r.path === path);
-    if (saved) openDialog({kind: 'move', path, name: saved.request.name, folder: saved.folder});
+    const saved = library().requests?.find((r) => r.path === path);
+    if (saved) openDialog({kind: 'move', path, name: saved.request.name, collection: saved.collection, folder: saved.folder});
+}
+
+/** Rename a collection, and move the open tabs with it. */
+export async function renameCollection(collection: string, name: string) {
+    const next = await CollectionService.RenameCollection(collection, name);
+    setState((s) => {
+        for (const request of s.open) {
+            if (request.path?.startsWith(`${collection}/`)) request.path = next + request.path.slice(collection.length);
+        }
+    });
+    await loadCollections();
+    changeSettings({collection: next});
+}
+
+export async function removeCollection(collection: string) {
+    await CollectionService.DeleteCollection(collection);
+    forget((p) => p.startsWith(`${collection}/`));
+    await loadCollections();
+}
+
+/** Make a collection and switch the sidebar to it. */
+export async function createCollection(name: string) {
+    const made = await CollectionService.CreateCollection(name);
+    await loadCollections();
+    changeSettings({collection: made});
+}
+
+export async function createFolder(collection: string, name: string) {
+    await CollectionService.CreateFolder(collection, name);
+    await loadCollections();
 }
 
 /** Ask for a tab's new name. */

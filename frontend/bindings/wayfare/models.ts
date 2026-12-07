@@ -12,6 +12,11 @@ export interface Settings {
      * Retries is how many times a failed request is sent again.
      */
     "retries": number;
+
+    /**
+     * Collection is the one the sidebar shows; empty, or gone, means the first.
+     */
+    "collection": string;
 }
 
 /**

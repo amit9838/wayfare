@@ -3,7 +3,10 @@ import {createEffect, createSignal, flush, For, Show} from "solid-js";
 export const SEPARATOR = 'separator';
 
 export type MenuItem =
-    | {label: string; shortcut?: string; disabled?: boolean; run: () => void}
+    /** `danger` marks an action that destroys something. */
+    | {label: string; shortcut?: string; disabled?: boolean; danger?: boolean; run: () => void}
+    /** Names the group of items under it; it cannot be picked. */
+    | {heading: string}
     | typeof SEPARATOR;
 
 const [menu, setMenu] = createSignal<{x: number; y: number; items: MenuItem[]} | null>(null);
@@ -84,13 +87,18 @@ export function ContextMenu() {
                         {(item) =>
                             item === SEPARATOR ? (
                                 <div role="separator" class="mx-2 my-1 h-px bg-border-strong"/>
+                            ) : 'heading' in item ? (
+                                <div role="presentation" class="max-w-[240px] truncate px-2 py-1 type-label text-[10px]! font-normal! text-muted">{item.heading}</div>
                             ) : (
                                 <button
                                     type="button"
                                     role="menuitem"
                                     tabindex={-1}
                                     disabled={item.disabled}
-                                    class="flex h-7 w-full flex-none items-center justify-between gap-6 rounded-sm px-2 text-left whitespace-nowrap text-foreground outline-none focus:bg-selected disabled:cursor-default disabled:opacity-40"
+                                    class={[
+                                        'flex h-7 w-full flex-none items-center justify-between gap-6 rounded-sm px-2 text-left whitespace-nowrap outline-none focus:bg-selected disabled:cursor-default disabled:opacity-40',
+                                        item.danger ? 'text-danger' : 'text-foreground',
+                                    ]}
                                     // one highlight at a time, whether from the mouse or the keys
                                     onPointerMove={(e) => e.currentTarget.focus({preventScroll: true})}
                                     onClick={() => {

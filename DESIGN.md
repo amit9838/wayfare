@@ -42,6 +42,7 @@ The window is dense: it favors seeing more of a request and its response over ro
 | Window | at least 960 × 600 |
 | Top bar | 44px |
 | Sidebar | 257px, resizable from 180px to 480px |
+| Sidebar rows | saved requests and folders 26px with `radius-sm`; the tools below them 30px with `radius-md`. |
 | Request tab bar | 34px |
 | URL row | 36px field and button, 12px around them |
 | Request and response panes | about half each, resizable, at least 280px |
@@ -242,7 +243,8 @@ The app's own right-click menu, replacing the webview's.
 
 - Looks like a Dropdown's list: `raised`, `border-strong`, `radius-md`, 4px inside; at least 200px wide.
 - Items are 28px high, `radius-sm`, highlighted with `selected` under the mouse or keys. Shortcuts sit on the right in `code-sm`, `text-faint`, with the platform's modifier.
-- Unavailable items stay in place, at 40% opacity. Group with a thin separator.
+- Unavailable items stay in place, at 40% opacity. Group with a thin separator; a group may have a heading in uppercase `label` at 10px and the regular weight, `text-muted`, which lets its items drop the repeated noun.
+- An action that destroys something is written in `danger` and comes last in its group.
 - Opens at the pointer and stays inside the window. Arrows, Home, End and letters move; Enter picks; Escape, Tab, scrolling or a click elsewhere close it.
 - Offer only actions that work.
 
@@ -251,6 +253,7 @@ The app's own right-click menu, replacing the webview's.
 Pick one of a short list: environment, HTTP method, auth type, reason code. It replaces the native `<select>`, so the menu matches the app.
 
 - Same border and radius as Input, in two heights (28, 36px).
+- `ghost` has no border or fill, only a `selected` ground under the pointer and while open. The sidebar's collection switcher is one, filling the row beside its actions button.
 - Menu: `raised` background, `border-strong` outline, 30px options with a 4px gap between them; the chosen one shows a tick.
 - Keyboard is required: Enter, Space or arrows open; arrows, Home, End and letters move; Enter picks; Escape and Tab close.
 - `MethodDropdown` colours the button and each option with its `method-*` token.

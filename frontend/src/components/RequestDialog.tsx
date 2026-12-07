@@ -1,8 +1,8 @@
 import {createSignal, Match, onSettled, Show, Switch, untrack} from "solid-js";
-import {collections} from "../collections";
+import {currentCollection, library} from "../collections";
 import {Button, Field, Input, Modal} from "../design-system";
 import {closeDialog, dialog, type RequestQuestion} from "../dialogs";
-import {close, closeOthers, move, remove, removeFolder, rename, renameFolder, saveAndClose, saveNew} from "../store";
+import {close, closeOthers, createCollection, createFolder, move, remove, removeCollection, removeFolder, rename, renameCollection, renameFolder, saveAndClose, saveNew} from "../store";
 import {createFolderChoice, FolderPicker} from "./FolderPicker";
 
 const titles: Record<RequestQuestion['kind'], string> = {
@@ -11,6 +11,10 @@ const titles: Record<RequestQuestion['kind'], string> = {
     move: 'Move request',
     delete: 'Delete request',
     close: 'Unsaved changes',
+    newCollection: 'New collection',
+    renameCollection: 'Rename collection',
+    deleteCollection: 'Delete collection',
+    newFolder: 'New folder',
     renameFolder: 'Rename folder',
     deleteFolder: 'Delete folder',
 };
@@ -67,7 +71,7 @@ function NameForm(props: {question: Question<'save'> | Question<'rename'>}) {
                 <Input ref={input} data-autofocus value={name()} onInput={(e) => setName(e.currentTarget.value)}/>
             </Field>
             <Show when={saving()}>
-                <FolderPicker value={folder}/>
+                <FolderPicker value={folder} collection={currentCollection()}/>
             </Show>
             <Show when={error()}>
                 <p class="type-small break-words text-danger select-text" role="alert">{error()}</p>
@@ -105,7 +109,7 @@ function MoveForm(props: {question: Question<'move'>}) {
     return (
         <form class="flex flex-col gap-3" onSubmit={submit}>
             <p class="break-words">Move “{props.question.name}” to:</p>
-            <FolderPicker value={folder}/>
+            <FolderPicker value={folder} collection={props.question.collection}/>
             <Show when={error()}>
                 <p class="type-small break-words text-danger select-text" role="alert">{error()}</p>
             </Show>
@@ -148,26 +152,31 @@ function ConfirmDelete(props: {message: string; run: () => Promise<void>}) {
     );
 }
 
-function deleteFolderMessage(folder: string) {
-    const count = collections().requests?.filter((r) => r.folder === folder).length ?? 0;
+function deleteFolderMessage(path: string, name: string) {
+    const count = library().requests?.filter((r) => r.path.startsWith(`${path}/`)).length ?? 0;
     const inside = count === 0 ? '' : count === 1 ? ' and the request in it' : ` and the ${count} requests in it`;
-    return `Delete the folder “${folder}”${inside}? Request files are removed for good; any other files in the folder are kept.`;
+    return `Delete the folder “${name}”${inside}? Request files are removed for good; any other files in the folder are kept.`;
 }
 
-function FolderForm(props: {question: Question<'renameFolder'>}) {
-    const [name, setName] = createSignal(untrack(() => props.question.folder));
+function deleteCollectionMessage(name: string) {
+    const count = library().requests?.filter((r) => r.collection === name).length ?? 0;
+    const inside = count === 0 ? '' : count === 1 ? ' and the request in it' : ` and the ${count} requests in it`;
+    return `Delete the collection “${name}”${inside}? Request files are removed for good; any other files in it are kept.`;
+}
+
+/** Asks for one name: of a new collection or folder, or the new one of either. */
+function TextForm(props: {label: string; initial?: string; action: string; run: (name: string) => Promise<void>}) {
+    const [name, setName] = createSignal(untrack(() => props.initial ?? ''));
     const [error, setError] = createSignal('');
     const [busy, setBusy] = createSignal(false);
-    const missing = () => !name().trim() || name().trim() === props.question.folder;
+    const missing = () => !name().trim() || name().trim() === props.initial;
 
     const submit = async (e: SubmitEvent) => {
         e.preventDefault();
         if (busy() || missing()) return;
         setBusy(true);
         try {
-            const next = await renameFolder(props.question.folder, name().trim());
-            closeDialog();
-            focusAfter(`aside summary[data-target="${CSS.escape(next)}"]`);
+            await props.run(name().trim());
         } catch (failure) {
             setError(failure instanceof Error ? failure.message : String(failure));
             setBusy(false);
@@ -176,7 +185,7 @@ function FolderForm(props: {question: Question<'renameFolder'>}) {
 
     return (
         <form class="flex flex-col gap-3" onSubmit={submit}>
-            <Field label="Folder name">
+            <Field label={props.label}>
                 <Input data-autofocus value={name()} onInput={(e) => setName(e.currentTarget.value)}/>
             </Field>
             <Show when={error()}>
@@ -184,7 +193,7 @@ function FolderForm(props: {question: Question<'renameFolder'>}) {
             </Show>
             <div class="flex justify-end gap-2">
                 <Button onClick={closeDialog}>Cancel</Button>
-                <Button type="submit" variant="primary" disabled={busy() || missing()}>Rename</Button>
+                <Button type="submit" variant="primary" disabled={busy() || missing()}>{props.action}</Button>
             </div>
         </form>
     );
@@ -226,8 +235,12 @@ export function RequestDialog() {
     const naming = () => { const q = dialog(); return q?.kind === 'save' || q?.kind === 'rename' ? q : undefined; };
     const moving = () => { const q = dialog(); return q?.kind === 'move' ? q : undefined; };
     const deleting = () => { const q = dialog(); return q?.kind === 'delete' ? q : undefined; };
+    const newCollection = () => dialog()?.kind === 'newCollection';
+    const newFolder = () => { const q = dialog(); return q?.kind === 'newFolder' ? q : undefined; };
     const renamingFolder = () => { const q = dialog(); return q?.kind === 'renameFolder' ? q : undefined; };
     const deletingFolder = () => { const q = dialog(); return q?.kind === 'deleteFolder' ? q : undefined; };
+    const renamingCollection = () => { const q = dialog(); return q?.kind === 'renameCollection' ? q : undefined; };
+    const deletingCollection = () => { const q = dialog(); return q?.kind === 'deleteCollection' ? q : undefined; };
     const closing = () => { const q = dialog(); return q?.kind === 'close' ? q : undefined; };
 
     return (
@@ -238,9 +251,42 @@ export function RequestDialog() {
                 <Match when={deleting()}>
                     {(question) => <ConfirmDelete message={`Delete “${question().name}”? Its file is removed for good.`} run={() => remove(question().path)}/>}
                 </Match>
-                <Match when={renamingFolder()}>{(question) => <FolderForm question={question()}/>}</Match>
+                <Match when={newCollection()}>
+                    <TextForm label="Collection name" action="Create" run={async (name) => {
+                        await createCollection(name);
+                        closeDialog();
+                    }}/>
+                </Match>
+                <Match when={newFolder()}>
+                    {(question) => (
+                        <TextForm label={`Folder name, in ${question().collection}`} action="Create" run={async (name) => {
+                            await createFolder(question().collection, name);
+                            closeDialog();
+                        }}/>
+                    )}
+                </Match>
+                <Match when={renamingFolder()}>
+                    {(question) => (
+                        <TextForm label="Folder name" initial={question().name} action="Rename" run={async (name) => {
+                            const next = await renameFolder(question().path, name);
+                            closeDialog();
+                            focusAfter(`aside summary[data-target="${CSS.escape(next)}"]`);
+                        }}/>
+                    )}
+                </Match>
                 <Match when={deletingFolder()}>
-                    {(question) => <ConfirmDelete message={deleteFolderMessage(question().folder)} run={() => removeFolder(question().folder)}/>}
+                    {(question) => <ConfirmDelete message={deleteFolderMessage(question().path, question().name)} run={() => removeFolder(question().path)}/>}
+                </Match>
+                <Match when={renamingCollection()}>
+                    {(question) => (
+                        <TextForm label="Collection name" initial={question().name} action="Rename" run={async (name) => {
+                            await renameCollection(question().name, name);
+                            closeDialog();
+                        }}/>
+                    )}
+                </Match>
+                <Match when={deletingCollection()}>
+                    {(question) => <ConfirmDelete message={deleteCollectionMessage(question().name)} run={() => removeCollection(question().name)}/>}
                 </Match>
                 <Match when={closing()}>{(question) => <CloseQuestion question={question()}/>}</Match>
             </Switch>

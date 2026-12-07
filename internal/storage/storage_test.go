@@ -9,6 +9,8 @@ import (
 	"testing"
 )
 
+const col = DefaultCollection
+
 func example(name string) Request {
 	return Request{
 		Name:    name,
@@ -21,7 +23,7 @@ func example(name string) Request {
 	}
 }
 
-func list(t *testing.T, s Store) Collections {
+func list(t *testing.T, s Store) Library {
 	t.Helper()
 	all, err := s.List()
 	if err != nil {
@@ -30,74 +32,115 @@ func list(t *testing.T, s Store) Collections {
 	return all
 }
 
-func paths(all Collections) []string {
-	found := []string{}
-	for _, r := range all.Requests {
-		found = append(found, r.Path)
-	}
-	return found
+// store is a new one, with its first collection made.
+func store(t *testing.T) Store {
+	t.Helper()
+	s := Store{filepath.Join(t.TempDir(), "collections")}
+	list(t, s)
+	return s
 }
 
-func TestKeepsWhatWasSaved(t *testing.T) {
-	s := Store{filepath.Join(t.TempDir(), "collections")}
-	if all := list(t, s); len(all.Requests) != 0 || len(all.Problems) != 0 {
-		t.Fatalf("not empty: %+v", all)
-	}
-
-	want := example("List users!")
-	saved, err := s.Create("users", want)
+func create(t *testing.T, s Store, folder, name string) Saved {
+	t.Helper()
+	saved, err := s.Create(col, folder, example(name))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if saved.Path != "users/list-users.yaml" || saved.Folder != "users" {
+	return saved
+}
+
+func paths(all Library) []string {
+	found := []string{}
+	for _, r := range all.Requests {
+		found = append(found, strings.TrimPrefix(r.Path, col+"/"))
+	}
+	slices.Sort(found)
+	return found
+}
+
+func folders(all Library) []string {
+	return all.Collections[0].Folders
+}
+
+func TestThereIsAlwaysACollection(t *testing.T) {
+	all := list(t, Store{filepath.Join(t.TempDir(), "collections")})
+	want := []Collection{{DefaultCollection, []string{}}}
+	if !reflect.DeepEqual(all.Collections, want) || len(all.Requests) != 0 || len(all.Problems) != 0 {
+		t.Fatalf("got %+v", all)
+	}
+}
+
+func TestKeepsWhatWasSaved(t *testing.T) {
+	s := store(t)
+	want := example("List users!")
+	saved := create(t, s, "users", "List users!")
+	if saved.Path != col+"/users/list-users.yaml" || saved.Collection != col || saved.Folder != "users" {
 		t.Fatalf("saved at %+v", saved)
 	}
 	all := list(t, s)
-	if len(all.Requests) != 1 || !reflect.DeepEqual(all.Requests[0].Request, want) {
+	if len(all.Requests) != 1 || !reflect.DeepEqual(all.Requests[0], Saved{saved.Path, col, "users", want}) {
 		t.Fatalf("got %+v, want %+v", all.Requests, want)
 	}
-	if !slices.Equal(all.Folders, []string{"users"}) {
-		t.Errorf("folders %v", all.Folders)
+	if !slices.Equal(folders(all), []string{"users"}) {
+		t.Errorf("folders %v", folders(all))
+	}
+}
+
+func TestMakesCollectionsAndFolders(t *testing.T) {
+	s := store(t)
+	if _, err := s.CreateCollection(" payments "); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.CreateFolder("payments", "refunds"); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"payments", "", "..", "a/b"} {
+		if _, err := s.CreateCollection(name); err == nil {
+			t.Errorf("made collection %q", name)
+		}
+	}
+	for _, at := range [][2]string{{"payments", "refunds"}, {"payments", "../x"}, {"none", "x"}, {"..", "x"}} {
+		if err := s.CreateFolder(at[0], at[1]); err == nil {
+			t.Errorf("made folder %q", at)
+		}
+	}
+	if _, err := s.Create("none", "", example("x")); err == nil {
+		t.Error("saved into a collection that is not there")
+	}
+	all := list(t, s)
+	want := []Collection{{col, []string{}}, {"payments", []string{"refunds"}}}
+	if !reflect.DeepEqual(all.Collections, want) {
+		t.Errorf("got %+v, want %+v", all.Collections, want)
 	}
 }
 
 func TestNeverWritesOverAnotherRequest(t *testing.T) {
-	s := Store{t.TempDir()}
+	s := store(t)
 	for range 2 {
-		if _, err := s.Create("", example("Ping")); err != nil {
-			t.Fatal(err)
-		}
+		create(t, s, "", "Ping")
 	}
-	other, err := s.Create("", example("Other"))
-	if err != nil {
-		t.Fatal(err)
-	}
+	other := create(t, s, "", "Other")
 	renamed, err := s.Rename(other.Path, "ping")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if renamed.Path != "ping-3.yaml" {
+	if renamed.Path != col+"/ping-3.yaml" {
 		t.Errorf("renamed to %s", renamed.Path)
 	}
 	want := []string{"ping-2.yaml", "ping-3.yaml", "ping.yaml"}
-	got := paths(list(t, s))
-	slices.Sort(got)
-	if !slices.Equal(got, want) {
+	if got := paths(list(t, s)); !slices.Equal(got, want) {
 		t.Errorf("files %v, want %v", got, want)
 	}
 }
 
 func TestRenameAndUpdate(t *testing.T) {
-	s := Store{t.TempDir()}
-	saved, err := s.Create("a", example("Old"))
+	s := store(t)
+	saved := create(t, s, "a", "Old")
+	saved, err := s.Rename(saved.Path, "  New name ")
 	if err != nil {
 		t.Fatal(err)
 	}
-	saved, err = s.Rename(saved.Path, "  New name ")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if saved.Path != "a/new-name.yaml" || saved.Request.Name != "New name" {
+	if saved.Path != col+"/a/new-name.yaml" || saved.Request.Name != "New name" {
 		t.Fatalf("renamed to %+v", saved)
 	}
 	// a change of capitals keeps the file
@@ -116,51 +159,25 @@ func TestRenameAndUpdate(t *testing.T) {
 	}
 }
 
-func TestDeleteRemovesAFolderOnceEmpty(t *testing.T) {
-	s := Store{t.TempDir()}
-	for _, name := range []string{"one", "two"} {
-		if _, err := s.Create("f", example(name)); err != nil {
-			t.Fatal(err)
-		}
-	}
-	if err := s.Delete("f/one.yaml"); err != nil {
-		t.Fatal(err)
-	}
-	if all := list(t, s); !slices.Equal(paths(all), []string{"f/two.yaml"}) || len(all.Folders) != 1 {
-		t.Fatalf("after one: %+v", all)
-	}
-	if err := s.Delete("f/two.yaml"); err != nil {
-		t.Fatal(err)
-	}
-	if all := list(t, s); len(all.Requests) != 0 || len(all.Folders) != 0 {
-		t.Fatalf("after both: %+v", all)
-	}
-}
-
 func TestMoveBetweenFolders(t *testing.T) {
-	s := Store{t.TempDir()}
-	saved, err := s.Create("a", example("Ping"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := s.Create("", example("Ping")); err != nil {
-		t.Fatal(err)
-	}
+	s := store(t)
+	saved := create(t, s, "a", "Ping")
+	create(t, s, "", "Ping")
 
-	// to the top, where the name is taken; the folder left empty goes
+	// to the top, where the name is taken; the folder stays, empty
 	moved, err := s.Move(saved.Path, "")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if moved.Path != "ping-2.yaml" || moved.Folder != "" {
+	if moved.Path != col+"/ping-2.yaml" || moved.Folder != "" {
 		t.Fatalf("moved to %+v", moved)
 	}
-	if all := list(t, s); len(all.Folders) != 0 || len(all.Requests) != 2 {
+	if all := list(t, s); !slices.Equal(folders(all), []string{"a"}) || len(all.Requests) != 2 {
 		t.Fatalf("after: %+v", all)
 	}
 
 	moved, err = s.Move(moved.Path, "b")
-	if err != nil || moved.Path != "b/ping.yaml" {
+	if err != nil || moved.Path != col+"/b/ping.yaml" {
 		t.Fatalf("%+v, %v", moved, err)
 	}
 	if same, err := s.Move(moved.Path, "b"); err != nil || same.Path != moved.Path {
@@ -171,70 +188,76 @@ func TestMoveBetweenFolders(t *testing.T) {
 	}
 }
 
-func TestRenameFolder(t *testing.T) {
-	s := Store{t.TempDir()}
-	for _, folder := range []string{"a", "b"} {
-		if _, err := s.Create(folder, example("x")); err != nil {
-			t.Fatal(err)
-		}
+func TestDeleteKeepsTheFolder(t *testing.T) {
+	s := store(t)
+	saved := create(t, s, "f", "one")
+	if err := s.Delete(saved.Path); err != nil {
+		t.Fatal(err)
 	}
+	if all := list(t, s); len(all.Requests) != 0 || !slices.Equal(folders(all), []string{"f"}) {
+		t.Fatalf("after: %+v", all)
+	}
+}
+
+func TestRenameFolder(t *testing.T) {
+	s := store(t)
+	create(t, s, "a", "x")
+	create(t, s, "b", "x")
 	for _, name := range []string{"b", "../c", ""} {
-		if _, err := s.RenameFolder("a", name); err == nil {
+		if _, err := s.RenameFolder(col+"/a", name); err == nil {
 			t.Errorf("renamed to %q", name)
 		}
 	}
+	if _, err := s.RenameFolder(col, "c"); err == nil {
+		t.Error("renamed a collection as a folder")
+	}
 	for _, name := range []string{"A", "c"} {
-		old := list(t, s).Folders[0]
-		if _, err := s.RenameFolder(old, name); err != nil {
-			t.Fatal(err)
+		old := col + "/" + folders(list(t, s))[0]
+		if next, err := s.RenameFolder(old, name); err != nil || next != col+"/"+name {
+			t.Fatalf("%s: %s, %v", name, next, err)
 		}
 	}
-	got := paths(list(t, s))
-	slices.Sort(got)
-	if !slices.Equal(got, []string{"b/x.yaml", "c/x.yaml"}) {
+	if got := paths(list(t, s)); !slices.Equal(got, []string{"b/x.yaml", "c/x.yaml"}) {
 		t.Errorf("files %v", got)
 	}
 }
 
 func TestDeleteFolderKeepsWhatIsNotARequest(t *testing.T) {
-	s := Store{t.TempDir()}
-	for _, folder := range []string{"plain", "mixed"} {
-		if _, err := s.Create(folder, example("x")); err != nil {
-			t.Fatal(err)
-		}
-	}
+	s := store(t)
+	create(t, s, "plain", "x")
+	create(t, s, "mixed", "x")
 	for _, name := range []string{"plain/.DS_Store", "mixed/notes.txt"} {
-		if err := os.WriteFile(filepath.Join(s.Dir, name), nil, 0o600); err != nil {
+		if err := os.WriteFile(filepath.Join(s.Dir, col, name), nil, 0o600); err != nil {
 			t.Fatal(err)
 		}
 	}
-	for _, name := range []string{"..", ".", "", "plain/x.yaml"} {
+	for _, name := range []string{"..", ".", "", col, col + "/..", col + "/plain/x.yaml"} {
 		if err := s.DeleteFolder(name); err == nil {
 			t.Errorf("deleted %q", name)
 		}
 	}
 	for _, folder := range []string{"plain", "mixed"} {
-		if err := s.DeleteFolder(folder); err != nil {
+		if err := s.DeleteFolder(col + "/" + folder); err != nil {
 			t.Fatal(err)
 		}
 	}
 	all := list(t, s)
-	if len(all.Requests) != 0 || !slices.Equal(all.Folders, []string{"mixed"}) {
+	if len(all.Requests) != 0 || !slices.Equal(folders(all), []string{"mixed"}) {
 		t.Errorf("left %+v", all)
 	}
-	if _, err := os.Stat(filepath.Join(s.Dir, "mixed", "notes.txt")); err != nil {
+	if _, err := os.Stat(filepath.Join(s.Dir, col, "mixed", "notes.txt")); err != nil {
 		t.Error(err)
 	}
 }
 
 func TestStaysInsideItsFolder(t *testing.T) {
-	outside := t.TempDir()
-	s := Store{filepath.Join(outside, "collections")}
+	s := store(t)
 	for _, folder := range []string{"..", "../x", "a/b", `a\b`, ".git", "con"} {
-		if _, err := s.Create(folder, example("x")); err == nil {
+		if _, err := s.Create(col, folder, example("x")); err == nil {
 			t.Errorf("created in %q", folder)
 		}
 	}
+	outside := filepath.Dir(s.Dir)
 	if err := os.WriteFile(filepath.Join(outside, "secret.yaml"), []byte("version: 1\nname: s\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -250,12 +273,10 @@ func TestStaysInsideItsFolder(t *testing.T) {
 }
 
 func TestReportsAFileItCannotRead(t *testing.T) {
-	s := Store{t.TempDir()}
-	if _, err := s.Create("", example("Good")); err != nil {
-		t.Fatal(err)
-	}
+	s := store(t)
+	create(t, s, "", "Good")
 	for name, content := range map[string]string{"broken.yaml": "{", "newer.yaml": "version: 2\nname: n\n"} {
-		if err := os.WriteFile(filepath.Join(s.Dir, name), []byte(content), 0o600); err != nil {
+		if err := os.WriteFile(filepath.Join(s.Dir, col, name), []byte(content), 0o600); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -266,16 +287,50 @@ func TestReportsAFileItCannotRead(t *testing.T) {
 }
 
 func TestWritesNoToken(t *testing.T) {
-	s := Store{t.TempDir()}
-	saved, err := s.Create("", example("x"))
-	if err != nil {
-		t.Fatal(err)
-	}
+	s := store(t)
+	saved := create(t, s, "", "x")
 	data, err := os.ReadFile(filepath.Join(s.Dir, saved.Path))
 	if err != nil {
 		t.Fatal(err)
 	}
 	if !strings.Contains(string(data), "version: 1\n") || strings.Contains(string(data), "token") {
 		t.Errorf("file:\n%s", data)
+	}
+}
+
+func TestCollectionRenameAndDelete(t *testing.T) {
+	s := store(t)
+	create(t, s, "", "top")
+	create(t, s, "users", "list")
+	if _, err := s.CreateCollection("other"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.RenameCollection(col, "other"); err == nil {
+		t.Error("took another's name")
+	}
+	for _, bad := range []string{"", ".", "..", col + "/users", "missing"} {
+		if err := s.DeleteCollection(bad); err == nil {
+			t.Errorf("deleted %q", bad)
+		}
+	}
+	next, err := s.RenameCollection(col, "api")
+	if err != nil || next != "api" {
+		t.Fatal(next, err)
+	}
+	if err := os.WriteFile(filepath.Join(s.Dir, "api", "users", "notes.txt"), nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.DeleteCollection("api"); err != nil {
+		t.Fatal(err)
+	}
+	// the user's own file keeps its folder, and so the collection
+	if all := list(t, s); len(all.Requests) != 0 || len(all.Collections) != 2 {
+		t.Errorf("%+v", all)
+	}
+	if err := s.DeleteCollection("other"); err != nil {
+		t.Fatal(err)
+	}
+	if all := list(t, s); len(all.Collections) != 1 {
+		t.Errorf("%+v", all.Collections)
 	}
 }

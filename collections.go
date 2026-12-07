@@ -13,17 +13,46 @@ type CollectionService struct {
 }
 
 // List returns everything that has been saved.
-func (s *CollectionService) List() (storage.Collections, error) {
+func (s *CollectionService) List() (storage.Library, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return s.store.List()
 }
 
-// Create saves a new request in a folder; "" is the top.
-func (s *CollectionService) Create(folder string, request storage.Request) (storage.Saved, error) {
+// CreateCollection makes an empty collection and returns its name.
+func (s *CollectionService) CreateCollection(name string) (string, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return s.store.Create(folder, request)
+	return s.store.CreateCollection(name)
+}
+
+// RenameCollection renames a collection.
+func (s *CollectionService) RenameCollection(collection, name string) (string, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.store.RenameCollection(collection, name)
+}
+
+// DeleteCollection removes a collection's requests, and the collection if that
+// empties it.
+func (s *CollectionService) DeleteCollection(collection string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.store.DeleteCollection(collection)
+}
+
+// CreateFolder makes an empty folder in a collection.
+func (s *CollectionService) CreateFolder(collection, name string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.store.CreateFolder(collection, name)
+}
+
+// Create saves a new request in a collection; folder "" is its top.
+func (s *CollectionService) Create(collection, folder string, request storage.Request) (storage.Saved, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.store.Create(collection, folder, request)
 }
 
 // Update writes over a saved request. Its name is left as it is.
@@ -40,6 +69,13 @@ func (s *CollectionService) Rename(path, name string) (storage.Saved, error) {
 	return s.store.Rename(path, name)
 }
 
+// Move puts a saved request in another folder of its collection; "" is its top.
+func (s *CollectionService) Move(path, folder string) (storage.Saved, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.store.Move(path, folder)
+}
+
 // Delete removes a saved request.
 func (s *CollectionService) Delete(path string) error {
 	s.mu.Lock()
@@ -47,14 +83,7 @@ func (s *CollectionService) Delete(path string) error {
 	return s.store.Delete(path)
 }
 
-// Move puts a saved request in another folder; "" is the top.
-func (s *CollectionService) Move(path, folder string) (storage.Saved, error) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	return s.store.Move(path, folder)
-}
-
-// RenameFolder renames a folder and returns its new name.
+// RenameFolder renames a folder, given as collection/folder.
 func (s *CollectionService) RenameFolder(folder, name string) (string, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()

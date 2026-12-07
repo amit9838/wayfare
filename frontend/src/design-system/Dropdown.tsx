@@ -1,4 +1,5 @@
 import {createEffect, createSignal, flush, For, Show} from "solid-js";
+import type {JSX} from "@solidjs/web";
 
 export type Option<T extends string> = {value: T; class?: string};
 
@@ -17,8 +18,12 @@ export function Dropdown<T extends string>(props: {
     size?: keyof typeof sizes;
     /** The left part of a field that draws the border: full height, divider on the right. */
     joined?: boolean;
+    /** No border or fill until the pointer is on it, for a choice that doubles as a heading. */
+    ghost?: boolean;
     class?: string;
     buttonClass?: string;
+    /** Drawn before the chosen value, on the button only. */
+    icon?: JSX.Element;
 }) {
     // Where the menu is drawn. Fixed to the window, so a scrolling pane cannot clip it.
     const [menu, setMenu] = createSignal<{left: string; top: string; 'min-width': string} | null>(null);
@@ -87,9 +92,10 @@ export function Dropdown<T extends string>(props: {
                 ref={trigger}
                 type="button"
                 class={[
-                    'focus-ring flex w-full items-center justify-between gap-2 border-border-strong px-3 text-left',
-                    props.joined ? 'h-full rounded-l-[5px] border-r' : ['rounded-md border', sizes[props.size ?? 'md']],
-                    props.buttonClass ?? (props.joined ? 'bg-transparent' : 'bg-field'),
+                    'focus-ring flex w-full items-center justify-between gap-2 text-left',
+                    props.joined ? 'h-full rounded-l-[5px] border-r border-border-strong px-3'
+                        : ['rounded-md border', sizes[props.size ?? 'md'], props.ghost ? 'border-transparent bg-transparent px-2 hover:bg-selected aria-expanded:bg-selected' : 'border-border-strong px-3'],
+                    props.buttonClass ?? (props.joined ? 'bg-transparent' : !props.ghost && 'bg-field'),
                 ]}
                 aria-label={`${props.label}: ${props.value}`}
                 aria-haspopup="listbox"
@@ -102,7 +108,8 @@ export function Dropdown<T extends string>(props: {
                     }
                 }}
             >
-                <span class={selectedClass()}>{props.value}</span>
+                {props.icon}
+                <span class={['min-w-0 flex-1 truncate', selectedClass()]}>{props.value}</span>
                 <svg class="size-3 flex-none text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
                     <path d="m6 9 6 6 6-6"/>
                 </svg>

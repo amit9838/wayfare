@@ -7,9 +7,14 @@ export type RequestQuestion =
     /** Rename a saved request, by its path, or a tab that has none. */
     | {kind: 'rename'; id?: number; path?: string; name: string}
     | {kind: 'delete'; path: string; name: string}
-    | {kind: 'move'; path: string; name: string; folder: string}
-    | {kind: 'renameFolder'; folder: string}
-    | {kind: 'deleteFolder'; folder: string}
+    | {kind: 'move'; path: string; name: string; collection: string; folder: string}
+    | {kind: 'newCollection'}
+    | {kind: 'renameCollection'; name: string}
+    | {kind: 'deleteCollection'; name: string}
+    | {kind: 'newFolder'; collection: string}
+    /** A folder, by its path (collection/folder) and its name. */
+    | {kind: 'renameFolder'; path: string; name: string}
+    | {kind: 'deleteFolder'; path: string; name: string}
     /** Close tabs that hold unsaved work; `keep` is the tab that Close Other Tabs leaves. */
     | {kind: 'close'; ids: number[]; name: string; keep?: number};
 

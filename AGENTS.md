@@ -99,7 +99,7 @@ Prefer the Go standard library and Wails' own runtime over third-party packages.
 
 ```
 main.go                     app and window setup; registers services
-settings.go                 the settings service (theme), saved as JSON in the user's config folder
+settings.go                 the settings service (theme, redirects, retries, collection), saved as JSON in the user's config folder
 request.go                  the request service: hands a request to the engine
 collections.go              the collection service: saved requests
 *.go                        Go services (one per area: requests, collections, environments…)
@@ -137,7 +137,7 @@ When a file grows past one clear job, split it by area (for example `components/
 
 ### Saved requests
 
-Each is a YAML file in `wayfare/collections/` under the user's config folder, at most one folder deep. The files have a `version`; change it, and add a migration, when the format changes. Tokens are never written to them.
+Each is a YAML file under `wayfare/collections/` in the user's config folder: `<collection>/<request>.yaml`, or `<collection>/<folder>/<request>.yaml`. There is always at least one collection, and the sidebar shows one at a time. The files have a `version`; change it, and add a migration, when the format changes. Tokens are never written to them.
 
 ### Placeholders
 

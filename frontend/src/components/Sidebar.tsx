@@ -1,20 +1,24 @@
 import {createMemo, For, Show} from "solid-js";
 import type {Saved} from "../../bindings/wayfare/internal/storage";
-import {collections, collectionsError} from "../collections";
-import {Button, MethodTag, type Method} from "../design-system";
+import {collectionNames, currentCollection, library, libraryError} from "../collections";
+import {Button, Dropdown, MethodTag, type Method} from "../design-system";
 import {openDialog} from "../dialogs";
 import {shortcut} from "../lib/platform";
 import {toTree} from "../lib/tree";
-import {Menu} from "../menus";
-import {active, askMove, openNew, openSaved} from "../store";
+import {Menu, openLibraryMenu} from "../menus";
+import {changeSettings} from "../settings";
+import {active, askMove, openSaved} from "../store";
 
-const row = 'focus-ring flex min-h-[30px] w-full items-center gap-2 rounded-md px-2 text-left hover:bg-raised';
+const row = 'focus-ring flex w-full items-center gap-2 px-2 text-left hover:bg-raised';
+// the saved requests and their folders are tighter than the tools below them
+const treeRow = [row, 'min-h-[26px] rounded-sm'];
+const toolRow = [row, 'min-h-[30px] rounded-md'];
 
 function SavedRow(props: {saved: Saved; nested?: boolean}) {
     return (
         <button
             type="button"
-            class={[row, {'pl-5': props.nested}, 'aria-[current=true]:bg-selected']}
+            class={[treeRow, {'pl-7': props.nested}, 'aria-[current=true]:bg-selected']}
             data-menu={Menu.Request}
             data-target={props.saved.path}
             aria-current={active().path === props.saved.path ? 'true' : 'false'}
@@ -38,27 +42,54 @@ function SavedRow(props: {saved: Saved; nested?: boolean}) {
 
 export function Sidebar(props: {query: string}) {
     const query = () => props.query.trim().toLowerCase();
-    const tree = createMemo(() => toTree(collections(), query()));
+    const tree = createMemo(() => toTree(library(), currentCollection(), query()));
     const empty = () => !tree().folders.length && !tree().loose.length;
 
     return (
         <aside class="min-h-0 overflow-auto border-r border-border bg-surface px-2 py-3">
-            <div class="flex items-center justify-between px-2 pb-2">
-                <h2 class="type-label text-muted">Collections</h2>
-                <Button size="icon" aria-label="New request" onClick={() => openNew()}>+</Button>
+            <div class="flex items-center gap-1 pb-2">
+                <Dropdown
+                    label="Collection"
+                    size="sm"
+                    ghost
+                    class="min-w-0 flex-1"
+                    buttonClass="type-body-strong"
+                    icon={
+                        // books on a shelf
+                        <svg class="size-4 flex-none text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M4 5v15M8 8v12M12 5v15M15 6l4.5 14M3 20h18"/>
+                        </svg>
+                    }
+                    value={currentCollection()}
+                    options={collectionNames().map((value) => ({value}))}
+                    onChange={(collection) => changeSettings({collection})}
+                />
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    class="flex-none"
+                    aria-label="Collection actions"
+                    aria-haspopup="menu"
+                    title="Collection actions"
+                    onClick={(e) => openLibraryMenu(e.currentTarget)}
+                >
+                    <svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <circle cx="5" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="19" cy="12" r="1.75"/>
+                    </svg>
+                </Button>
             </div>
             {/* keyed by name and path, so that a new listing keeps folders closed and the focus in place */}
             <For each={tree().folders} keyed={(folder) => folder.name}>
                 {(folder) => (
                     <details open>
                         <summary
-                            class={[row, 'list-none gap-1! text-muted [&::-webkit-details-marker]:hidden']}
+                            class={[treeRow, 'list-none gap-1! text-muted [&::-webkit-details-marker]:hidden']}
                             data-menu={Menu.Folder}
-                            data-target={folder().name}
+                            data-target={folder().path}
                             aria-keyshortcuts="F2 Delete"
                             onKeyDown={(e) => {
-                                if (e.key === 'F2') openDialog({kind: 'renameFolder', folder: folder().name});
-                                else if (e.key === 'Delete' || e.key === 'Backspace') openDialog({kind: 'deleteFolder', folder: folder().name});
+                                if (e.key === 'F2') openDialog({kind: 'renameFolder', path: folder().path, name: folder().name});
+                                else if (e.key === 'Delete' || e.key === 'Backspace') openDialog({kind: 'deleteFolder', path: folder().path, name: folder().name});
                                 else return;
                                 e.preventDefault();
                             }}
@@ -66,6 +97,9 @@ export function Sidebar(props: {query: string}) {
                             {/* the arrow reacts to this folder's own details element */}
                             <svg class="size-4 flex-none [details[open]>summary>&]:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="m9 6 6 6-6 6"/>
+                            </svg>
+                            <svg class="size-4 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"/>
                             </svg>
                             <span class="min-w-0 truncate">{folder().name}</span>
                         </summary>
@@ -81,15 +115,15 @@ export function Sidebar(props: {query: string}) {
             <Show when={empty()}>
                 <p class="px-2 text-muted">{query() ? 'No matching requests' : `No saved requests yet. Press ${shortcut('S')} to save one.`}</p>
             </Show>
-            <Show when={collectionsError()}>
-                <p class="px-2 pt-2 type-small break-words text-danger select-text" role="alert">{collectionsError()}</p>
+            <Show when={libraryError()}>
+                <p class="px-2 pt-2 type-small break-words text-danger select-text" role="alert">{libraryError()}</p>
             </Show>
-            <For each={collections().problems ?? []}>
+            <For each={library().problems ?? []}>
                 {(problem) => <p class="px-2 pt-2 type-small break-words text-warning select-text">Could not read {problem}</p>}
             </For>
             <nav class="mt-3 border-t border-border pt-3 text-muted" aria-label="Tools">
                 <For each={['History', 'Environments', 'Load tests', 'MCP servers']}>
-                    {(name) => <button type="button" class={row}>{name}</button>}
+                    {(name) => <button type="button" class={toolRow}>{name}</button>}
                 </For>
             </nav>
         </aside>
