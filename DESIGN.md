@@ -50,7 +50,7 @@ The system is ported to Tailwind v4 and SolidJS, in `frontend/src/design-system/
 - Spacing: Tailwind's 4px steps match the scale (`p-4` is `--space-4`)
 - Radius: `rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-full`
 - Focus: `focus-field` for text fields, `focus-ring` for everything else
-- Components: `Button`, `Checkbox`, `Input`, `Field`, `Dropdown`, `MethodDropdown`, `MethodTag`, `StatusBadge`, `Tabs`, imported from `frontend/src/design-system`
+- Components: `Button`, `Checkbox`, `Input`, `Field`, `Dropdown`, `MethodDropdown`, `MethodTag`, `Splitter`, `StatusBadge`, `Tabs`, imported from `frontend/src/design-system`
 - Theme: `data-theme="dark"` or `"light"` on `<html>`
 
 ## Tokens
@@ -202,6 +202,14 @@ A result's state — an HTTP response, a test, a rate-limit check, an MCP server
 - A small dot (`radius-full`, 8px) in the status color, plus a text label in the same color, `body-strong` (13px/600). The dot and the label are never shown without each other.
 - `success` / `warning` / `danger` map to 2xx / 4xx-and-rate-limited / 5xx-or-failed. `info` is for neutral state (protocol version, connection info), shown as a pill on `selected` background when it needs to stand out in a crowded header.
 - Keep the label specific ("200 OK", "429 Too Many Requests") rather than generic ("Success", "Error") wherever the real text is known — it's one of the first things a developer scans for.
+
+### Splitter
+
+A draggable divider between two side-by-side regions: sidebar and work area, request and response.
+
+- No width of its own: an 8px grab area sits over the existing hairline, with a `col-resize` cursor. A 2px line shows on hover (`border-strong`) and while dragging (`accent`).
+- A focusable `role="separator"`: arrow keys move it 16px, Home and End jump to the limits, Enter or a double-click restores the default.
+- Always set limits, so neither side can be squeezed away.
 
 ### Tabs
 
