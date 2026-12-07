@@ -42,7 +42,7 @@ The window is dense: it favors seeing more of a request and its response over ro
 | Window | at least 960 × 600 |
 | Top bar | 44px |
 | Sidebar | 257px, resizable from 180px to 480px |
-| Sidebar rows | saved requests and folders 26px with `radius-sm`; the tools below them 30px with `radius-md`. |
+| Sidebar rows | saved requests and folders 26px with `radius-sm`; the tools below them 30px with `radius-md`. Under the pointer a row takes `selected` at 60% |
 | Request tab bar | 34px |
 | Breadcrumb | 20px row of `small` text, 8px above it: collection > folder > request (for a tab not saved yet, where it would go), the request in `text` and the rest in `text-faint` |
 | URL row | 36px field and button, 6px above and 12px around the rest |
@@ -117,7 +117,8 @@ The system is ported to Tailwind v4 and SolidJS, in `frontend/src/design-system/
 | token | dark | light | usage |
 | --- | --- | --- | --- |
 | `--raised` | #1c1a18 | #ffffff | Cards, menus, popovers — one step above surface. |
-| `--selected` | #26231f | #efe9e0 | Selected list row, active tab background. |
+| `--selected` | #262523 | #ebe6de | Selected list row, active tab background, secondary button. In the dark theme a grey only slightly warm; in the light a shade of the sidebar. |
+| `--selected-hover` | #32302d | #e2dcd2 | A secondary button under the pointer. |
 | `--scrim` | rgb(0 0 0 / 0.55) | rgb(31 28 25 / 0.3) | Dims the app behind a modal. |
 | `--accent` | #cc7744 | #a65526 | Primary action (Send), checked boxes, variables, focus rings. |
 | `--success` | #7cc98f | #237a43 | 2xx status, passed checks. Always paired with a text label. |
@@ -190,7 +191,7 @@ The action a screen wants you to take, in four weights of emphasis (`variant`), 
 - **Outline** (`raised` background, `border-strong` outline): a quieter bordered action, where a fill would be too heavy.
 - **Ghost** (no background or border): the least important action, usually Cancel, or a toolbar icon button.
 - **Danger** (`raised` background, `danger` text, outline of `danger` at 40%): an action that loses something, such as Delete. The label says what it does; never rely on the colour.
-- **Hover:** primary brightens by 10%; secondary turns `border-strong`; outline turns `selected`; ghost turns `selected` with `text`; danger takes a 10% `danger` tint and a stronger outline. A disabled button does not change.
+- **Hover:** primary brightens by 10%; secondary turns `selected-hover`; outline turns `selected`; ghost turns `selected` with `text`; danger takes a 10% `danger` tint and a stronger outline. A disabled button does not change.
 - **Disabled:** 40% opacity, `cursor: not-allowed`. Never gray out text to below 40% — it should still be readable as a label, not vanish.
 
 36px high; the small size, for a pane's toolbar, is 28px; icon buttons are 28px square. Label in `body-strong` (13px/600), or `small` (12px/400) on a ghost button, with an optional 14px icon before it (Send). A button with only an icon needs an `aria-label`. `regular` sets the label in `small` instead, for a button among regular-weight controls, such as Format beside the body types.

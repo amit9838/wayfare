@@ -6,7 +6,8 @@
   --field: #181715; /* Text fields, the URL field, the code editor and dropdown buttons. */
   --surface: #181715; /* Sidebars, toolbars, panels sitting on ground. */
   --raised: #1c1a18; /* Cards, menus, popovers — one step above surface. */
-  --selected: #26231f; /* Selected list row, active tab background. */
+  --selected: #262523; /* Selected list row, active tab background, secondary button. Dark: a grey only slightly warm. Light: a shade of the sidebar. */
+  --selected-hover: #32302d; /* A secondary button under the pointer. */
   --border: #26231f; /* Default hairline between regions. */
   --border-strong: #3d3832; /* Input borders, focus-adjacent dividers. */
   --text: #d4cec6; /* Primary text and icons. */
@@ -38,7 +39,8 @@
   --field: #ffffff;
   --surface: #f3f0eb;
   --raised: #ffffff;
-  --selected: #efe9e0;
+  --selected: #ebe6de;
+  --selected-hover: #e2dcd2;
   --border: #e3ddd4;
   --border-strong: #d3cbbf;
   --text: #3d3833;

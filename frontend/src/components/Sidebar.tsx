@@ -9,7 +9,7 @@ import {Menu, openLibraryMenu} from "../menus";
 import {changeSettings} from "../settings";
 import {active, askMove, openSaved} from "../store";
 
-const row = 'focus-ring flex w-full items-center gap-2 px-2 text-left hover:bg-raised';
+const row = 'focus-ring flex w-full items-center gap-2 px-2 text-left hover:bg-selected/60';
 // the saved requests and their folders are tighter than the tools below them
 const treeRow = [row, 'min-h-[26px] rounded-sm'];
 const toolRow = [row, 'min-h-[30px] rounded-md'];
@@ -18,7 +18,7 @@ function SavedRow(props: {saved: Saved; nested?: boolean}) {
     return (
         <button
             type="button"
-            class={[treeRow, {'pl-7': props.nested}, 'aria-[current=true]:bg-selected']}
+            class={[treeRow, {'pl-7': props.nested}, 'aria-[current=true]:bg-selected aria-[current=true]:hover:bg-selected']}
             data-menu={Menu.Request}
             data-target={props.saved.path}
             aria-current={active().path === props.saved.path ? 'true' : 'false'}

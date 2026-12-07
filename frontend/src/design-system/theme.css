@@ -17,6 +17,7 @@
   --color-surface: var(--surface);
   --color-raised: var(--raised);
   --color-selected: var(--selected);
+  --color-selected-hover: var(--selected-hover);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
   --color-foreground: var(--text);
