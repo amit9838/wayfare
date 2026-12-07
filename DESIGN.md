@@ -69,7 +69,7 @@ The system is ported to Tailwind v4 and SolidJS, in `frontend/src/design-system/
 - Spacing: Tailwind's 4px steps match the scale (`p-4` is `--space-4`)
 - Radius: `rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-full`
 - Focus: `focus-field` for text fields, `focus-ring` for everything else
-- Components: `Button`, `Checkbox`, `CodeEditor`, `ContextMenu`, `Input`, `Field`, `Logo`, `Dropdown`, `MethodDropdown`, `MethodTag`, `Modal`, `Splitter`, `StatusBadge`, `Tabs`, imported from `frontend/src/design-system`
+- Components: `Button`, `Checkbox`, `CodeEditor`, `ContextMenu`, `Input`, `Field`, `Logo`, `Dropdown`, `MethodDropdown`, `MethodTag`, `Modal`, `Segmented`, `Splitter`, `StatusBadge`, `Tabs`, imported from `frontend/src/design-system`
 - HTTP methods: the `Method` enum, not strings
 - Tab panels: give each the id from `panelId(name, tab.id)`
 - Theme: `data-theme="dark"` or `"light"` on `<html>`, set from the Theme setting (System, Dark or Light; dark by default)
@@ -182,7 +182,7 @@ The action a screen wants you to take, in three weights of emphasis.
 - **Ghost** (no background or border): the least important action, usually Cancel, or a toolbar icon button.
 - **Disabled:** 40% opacity, `cursor: not-allowed`. Never gray out text to below 40% — it should still be readable as a label, not vanish.
 
-36px high; icon buttons are 28px square. Label in `body-strong` (13px/600), with an optional 14px icon before it (Send). A button with only an icon needs an `aria-label`.
+36px high; the small size, for a pane's toolbar, is 28px; icon buttons are 28px square. Label in `body-strong` (13px/600), with an optional 14px icon before it (Send). A button with only an icon needs an `aria-label`.
 
 ### Checkbox
 
@@ -250,6 +250,15 @@ A request's HTTP method, shown as colored mono text — in the sidebar, request 
 - `font-mono`, `code-sm` size (11.5px), weight 600, no background or border — it's a label, not a button.
 - Color comes from the matching `method-*` token. The five colors are fixed and never reassigned, so a method is recognizable by color alone across the whole app — but always keep the three-to-six-letter word visible too; never color alone.
 - Do not invent a new color for a sixth method (HEAD, OPTIONS): reuse `text-muted` with the word itself carrying the meaning.
+
+### Segmented
+
+Pick one of a few choices that should all stay in view, such as the body type.
+
+- A row of 28px items in `small`, with no box around the group. The chosen one has a `selected` background, a `border-strong` outline and `text` color; the others are `text-muted`.
+- Native radio buttons, so arrow keys move between them. Focus shows as an `accent` outline.
+- Wraps onto a second line in a narrow pane.
+- For switching between views use Tabs; for a longer list use Dropdown.
 
 ### StatusBadge
 

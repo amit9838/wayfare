@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 
+	"github.com/wailsapp/wails/v3/pkg/application"
+
 	"wayfare/internal/engine"
 )
 
@@ -20,4 +22,13 @@ func (s *RequestService) Send(ctx context.Context, request engine.Request) (engi
 		return engine.Response{}, nil
 	}
 	return response, err
+}
+
+// ChooseFile asks the user for a file to send and returns its path, or "" if
+// they chose none.
+func (s *RequestService) ChooseFile() (string, error) {
+	return application.Get().Dialog.OpenFile().
+		SetTitle("Choose a file to send").
+		CanChooseFiles(true).
+		PromptForSingleSelection()
 }

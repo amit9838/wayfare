@@ -6,6 +6,8 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -80,6 +82,58 @@ func TestSendsWhatWasAsked(t *testing.T) {
 	}
 	if !slices.Contains(response.Headers, Header{"X-Two", "a"}) || !slices.Contains(response.Headers, Header{"X-Two", "b"}) {
 		t.Errorf("headers %v", response.Headers)
+	}
+}
+
+func TestEncodesForms(t *testing.T) {
+	var got *http.Request
+	var body []byte
+	server := serve(t, func(w http.ResponseWriter, r *http.Request) {
+		got = r
+		if strings.HasPrefix(r.Header.Get("Content-Type"), "multipart/") {
+			if err := r.ParseMultipartForm(1 << 20); err != nil {
+				t.Error(err)
+			}
+			return
+		}
+		body, _ = io.ReadAll(r.Body)
+	})
+
+	mustSend(t, Request{Method: "POST", URL: server.URL, Encoding: EncodingURL, Fields: []Field{{Key: "z", Value: "a b&c"}, {Key: "a", Value: "1"}}})
+	if string(body) != "z=a+b%26c&a=1" || got.Header.Get("Content-Type") != formType {
+		t.Errorf("sent %q as %q", body, got.Header.Get("Content-Type"))
+	}
+
+	path := filepath.Join(t.TempDir(), "note.json")
+	if err := os.WriteFile(path, []byte(`{"n":1}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	mustSend(t, Request{
+		Method:   "POST",
+		URL:      server.URL,
+		Headers:  []Header{{"Content-Type", "multipart/form-data"}}, // has no boundary
+		Encoding: EncodingMultipart,
+		Fields:   []Field{{Key: "title", Value: "hello"}, {Key: "doc", Value: path, IsFile: true}},
+	})
+	files := got.MultipartForm.File["doc"]
+	if got.FormValue("title") != "hello" || len(files) != 1 || files[0].Filename != "note.json" || files[0].Size != 7 {
+		t.Errorf("form %+v", got.MultipartForm)
+	}
+
+	mustSend(t, Request{Method: "PUT", URL: server.URL, Encoding: EncodingFile, File: path})
+	if string(body) != `{"n":1}` || got.Header.Get("Content-Type") != "application/json" || got.ContentLength != 7 {
+		t.Errorf("sent %q as %q", body, got.Header.Get("Content-Type"))
+	}
+
+	for _, r := range []Request{
+		{URL: server.URL, Encoding: EncodingFile},
+		{URL: server.URL, Encoding: EncodingFile, File: path + ".gone"},
+		{URL: server.URL, Encoding: EncodingMultipart, Fields: []Field{{Key: "doc", Value: path + ".gone", IsFile: true}}},
+	} {
+		if _, err := Send(context.Background(), r); err == nil {
+			t.Errorf("sent %+v", r)
+		}
 	}
 }
 

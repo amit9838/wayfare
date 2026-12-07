@@ -1,7 +1,7 @@
 import {CancelError, type CancellablePromise} from "@wailsio/runtime";
 import {createMemo, createRoot, createStore} from "solid-js";
 import {RequestService} from "../bindings/wayfare";
-import type {Request as HttpRequest, Response as HttpResponse} from "../bindings/wayfare/internal/engine";
+import {Encoding, type Request as HttpRequest, type Response as HttpResponse} from "../bindings/wayfare/internal/engine";
 import {Method} from "./design-system/method";
 import {blankRow, withBlank, type Row} from "./lib/rows";
 import {paramsFromUrl, urlWithParams} from "./lib/url";
@@ -13,21 +13,38 @@ export enum AuthType {
 }
 
 export enum BodyType {
+    None = 'None',
     Json = 'JSON',
+    Raw = 'Raw',
+    UrlEncoded = 'URL encoded',
+    Multipart = 'Form-data',
+    Binary = 'Binary',
+}
+
+export enum RawFormat {
     Text = 'Text',
+    Xml = 'XML',
+    Html = 'HTML',
+    JavaScript = 'JavaScript',
 }
 
 export const CONTENT_TYPE = 'Content-Type';
 
-const mediaType: Record<BodyType, string> = {
-    [BodyType.Json]: 'application/json',
-    [BodyType.Text]: 'text/plain',
+const rawType: Record<RawFormat, string> = {
+    [RawFormat.Text]: 'text/plain',
+    [RawFormat.Xml]: 'application/xml',
+    [RawFormat.Html]: 'text/html',
+    [RawFormat.JavaScript]: 'application/javascript',
 };
 
 /** The key/value tables of a request; each value names its field. */
 export enum Table {
     Params = 'params',
     Headers = 'headers',
+    /** The fields of a URL-encoded body. */
+    Form = 'form',
+    /** The fields of a form-data body. */
+    Multipart = 'multipart',
 }
 
 const UNTITLED_NAME = 'Untitled request';
@@ -46,6 +63,11 @@ export type OpenRequest = {
     headers: Row[];
     body: string;
     bodyType: BodyType;
+    rawFormat: RawFormat;
+    form: Row[];
+    multipart: Row[];
+    /** The path of a binary body, or empty. */
+    file: string;
     auth: AuthType;
     token: string;
     sending: boolean;
@@ -71,6 +93,10 @@ function newRequest(source?: SavedRequest): OpenRequest {
         headers: withBlank((source?.headers ?? []).map((row) => ({...row}))),
         body: '',
         bodyType: BodyType.Json,
+        rawFormat: RawFormat.Text,
+        form: withBlank([]),
+        multipart: withBlank([]),
+        file: '',
         auth: AuthType.None,
         token: '',
         sending: false,
@@ -137,6 +163,10 @@ export function duplicate(id: number) {
             headers: original.headers.map((row) => ({...row})),
             body: original.body,
             bodyType: original.bodyType,
+            rawFormat: original.rawFormat,
+            form: original.form.map((row) => ({...row})),
+            multipart: original.multipart.map((row) => ({...row})),
+            file: original.file,
             auth: original.auth,
             token: original.token,
         };
@@ -160,6 +190,8 @@ export function closeOthers(id: number) {
 export const setMethod = (method: Method) => edit((r) => { r.method = method; });
 export const setBody = (body: string) => edit((r) => { r.body = body; });
 export const setBodyType = (type: BodyType) => edit((r) => { r.bodyType = type; });
+export const setRawFormat = (format: RawFormat) => edit((r) => { r.rawFormat = format; });
+export const setFile = (path: string) => edit((r) => { r.file = path; });
 export const setAuth = (auth: AuthType) => edit((r) => { r.auth = auth; });
 export const setToken = (token: string) => edit((r) => { r.token = token; });
 
@@ -172,17 +204,45 @@ const syncUrl = (request: OpenRequest, table: Table) => {
     if (table === Table.Params) request.url = urlWithParams(request.url, request.params);
 };
 
+/** Writing in the blank last row ticks it and adds another. */
+function grow(rows: Row[], index: number) {
+    if (index !== rows.length - 1) return;
+    rows[index].on = true;
+    rows.push(blankRow());
+}
+
 export function setCell(table: Table, index: number, field: 'key' | 'value' | 'description', text: string) {
     edit((r) => {
-        const rows = r[table];
-        rows[index][field] = text;
-        if (index === rows.length - 1) {
-            rows[index].on = true;
-            rows.push(blankRow());
-        }
+        r[table][index][field] = text;
+        grow(r[table], index);
         syncUrl(r, table);
     });
 }
+
+/** Turn a file field back into an empty text field. */
+export function clearRowFile(index: number) {
+    edit((r) => {
+        r.multipart[index].isFile = false;
+        r.multipart[index].value = '';
+    });
+}
+
+/** Ask for a file; the answer goes to the tab that asked, whichever is active by then. */
+async function chooseFile(change: (request: OpenRequest, path: string) => void) {
+    const id = active().id;
+    const path = await RequestService.ChooseFile();
+    if (path) update(id, (r) => change(r, path));
+}
+
+export const chooseBodyFile = () => chooseFile((r, path) => { r.file = path; });
+
+export const chooseRowFile = (index: number) => chooseFile((r, path) => {
+    const row = r.multipart[index];
+    if (!row) return;
+    row.value = path;
+    row.isFile = true;
+    grow(r.multipart, index);
+});
 
 export function toggleRow(table: Table, index: number, on: boolean) {
     edit((r) => {
@@ -198,20 +258,48 @@ export function removeRow(table: Table, index: number) {
     });
 }
 
+/** The Content-Type that goes with the body's type, if the type alone decides it. */
+export function bodyContentType(request: OpenRequest): string | undefined {
+    switch (request.bodyType) {
+        case BodyType.Json: return 'application/json';
+        case BodyType.Raw: return rawType[request.rawFormat];
+        case BodyType.UrlEncoded: return 'application/x-www-form-urlencoded';
+        case BodyType.Multipart: return 'multipart/form-data';
+        default: return undefined;
+    }
+}
+
+const ticked = (rows: Row[]) => rows.filter((r) => r.on && r.key);
+
+function bodyToSend(request: OpenRequest): Pick<HttpRequest, 'encoding' | 'body' | 'fields' | 'file'> {
+    const none = {encoding: Encoding.EncodingRaw, body: '', fields: [], file: ''};
+    const fields = (rows: Row[]) => ticked(rows).map((r) => ({key: r.key, value: r.value, isFile: r.isFile ?? false}));
+    switch (request.bodyType) {
+        case BodyType.None: return none;
+        case BodyType.UrlEncoded: return {...none, encoding: Encoding.EncodingURL, fields: fields(request.form)};
+        case BodyType.Multipart: return {...none, encoding: Encoding.EncodingMultipart, fields: fields(request.multipart)};
+        case BodyType.Binary: return {...none, encoding: Encoding.EncodingFile, file: request.file};
+        default: return {...none, body: request.body};
+    }
+}
+
 /**
- * What the engine is asked to send: the ticked headers, a Content-Type for a
- * body that has none, and the token if it is used.
+ * What the engine is asked to send: the ticked headers, the body of the chosen
+ * type, and the token if it is used. A text body with no Content-Type is given
+ * one here; the engine does it for forms and files.
  */
 function toSend(request: OpenRequest): HttpRequest {
-    const headers = request.headers.filter((r) => r.on && r.key).map((r) => ({key: r.key, value: r.value}));
-    if (request.body && !headers.some((h) => h.key.toLowerCase() === CONTENT_TYPE.toLowerCase())) {
-        headers.push({key: CONTENT_TYPE, value: mediaType[request.bodyType]});
+    const headers = ticked(request.headers).map((r) => ({key: r.key, value: r.value}));
+    const body = bodyToSend(request);
+    const type = bodyContentType(request);
+    if (body.body && type && !headers.some((h) => h.key.toLowerCase() === CONTENT_TYPE.toLowerCase())) {
+        headers.push({key: CONTENT_TYPE, value: type});
     }
     return {
         method: request.method,
         url: request.url,
         headers,
-        body: request.body,
+        ...body,
         token: request.auth === AuthType.Bearer ? request.token : '',
     };
 }

@@ -15,6 +15,14 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 import * as engine$0 from "./internal/engine/models.js";
 
 /**
+ * ChooseFile asks the user for a file to send and returns its path, or "" if
+ * they chose none.
+ */
+export function ChooseFile(): $CancellablePromise<string> {
+    return $Call.ByID(2232471011);
+}
+
+/**
  * Send sends a request and returns the response. Cancelling the call in the
  * frontend cancels ctx, which stops the request.
  */

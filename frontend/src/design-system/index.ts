@@ -16,6 +16,7 @@ export * from './Dropdown';
 export * from './MethodDropdown';
 export * from './MethodTag';
 export * from './Modal';
+export * from './Segmented';
 export * from './Splitter';
 export * from './StatusBadge';
 export * from './Tabs';

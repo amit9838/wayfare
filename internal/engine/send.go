@@ -37,7 +37,11 @@ type Request struct {
 	Method  string   `json:"method"`
 	URL     string   `json:"url"`
 	Headers []Header `json:"headers"`
-	Body    string   `json:"body"`
+	// Encoding picks which of Body, Fields and File is sent. Empty means Body.
+	Encoding Encoding `json:"encoding"`
+	Body     string   `json:"body"`
+	Fields   []Field  `json:"fields"`
+	File     string   `json:"file"` // a path
 	// Token, if set, is sent as a bearer token.
 	Token string `json:"token"`
 }
@@ -144,9 +148,9 @@ func build(ctx context.Context, r Request) (*http.Request, error) {
 	}
 	u.RawQuery = escapeQuery(u.RawQuery)
 
-	var body io.Reader
-	if r.Body != "" {
-		body = strings.NewReader(r.Body)
+	body, contentType, err := encodeBody(r)
+	if err != nil {
+		return nil, err
 	}
 	req, err := http.NewRequestWithContext(ctx, r.Method, u.String(), body)
 	if err != nil {
@@ -161,6 +165,11 @@ func build(ctx context.Context, r Request) (*http.Request, error) {
 		default:
 			req.Header.Add(h.Key, h.Value)
 		}
+	}
+	// A multipart body can only be read with the boundary it was built with, so
+	// its type replaces any the headers give.
+	if contentType != "" && (r.Encoding == EncodingMultipart || req.Header.Get("Content-Type") == "") {
+		req.Header.Set("Content-Type", contentType)
 	}
 	if req.Header.Get("User-Agent") == "" {
 		req.Header.Set("User-Agent", userAgent)

@@ -1,0 +1,113 @@
+package engine
+
+import (
+	"bytes"
+	"fmt"
+	"io"
+	"mime"
+	"mime/multipart"
+	"net/textproto"
+	"net/url"
+	"os"
+	"path/filepath"
+	"strings"
+)
+
+// Encoding says what a request's body is made from.
+type Encoding string
+
+const (
+	EncodingRaw       Encoding = "raw"        // Body, as it is written
+	EncodingURL       Encoding = "urlencoded" // Fields, as a URL-encoded form
+	EncodingMultipart Encoding = "multipart"  // Fields, as multipart/form-data
+	EncodingFile      Encoding = "file"       // the contents of File
+)
+
+// Field is one field of a form.
+type Field struct {
+	Key   string `json:"key"`
+	Value string `json:"value"`
+	// IsFile says that Value is the path of a file to attach.
+	IsFile bool `json:"isFile"`
+}
+
+const (
+	formType    = "application/x-www-form-urlencoded"
+	unknownType = "application/octet-stream"
+)
+
+// encodeBody returns the body to send, nil for none, and the Content-Type that
+// goes with it, empty if the request's headers decide. Files are read whole, so
+// that a redirect can send them again.
+func encodeBody(r Request) (io.Reader, string, error) {
+	switch r.Encoding {
+	case EncodingURL:
+		if len(r.Fields) == 0 {
+			return nil, "", nil
+		}
+		// not url.Values, which would sort the fields
+		pairs := make([]string, len(r.Fields))
+		for i, f := range r.Fields {
+			pairs[i] = url.QueryEscape(f.Key) + "=" + url.QueryEscape(f.Value)
+		}
+		return strings.NewReader(strings.Join(pairs, "&")), formType, nil
+	case EncodingMultipart:
+		return encodeMultipart(r.Fields)
+	case EncodingFile:
+		if r.File == "" {
+			return nil, "", fmt.Errorf("choose a file to send")
+		}
+		data, err := os.ReadFile(r.File)
+		if err != nil {
+			return nil, "", fmt.Errorf("read body: %w", err)
+		}
+		return bytes.NewReader(data), typeOf(r.File), nil
+	default:
+		if r.Body == "" {
+			return nil, "", nil
+		}
+		return strings.NewReader(r.Body), "", nil
+	}
+}
+
+func encodeMultipart(fields []Field) (io.Reader, string, error) {
+	if len(fields) == 0 {
+		return nil, "", nil
+	}
+	var buffer bytes.Buffer
+	w := multipart.NewWriter(&buffer)
+	for _, f := range fields {
+		if !f.IsFile {
+			if err := w.WriteField(f.Key, f.Value); err != nil {
+				return nil, "", fmt.Errorf("field %q: %w", f.Key, err)
+			}
+			continue
+		}
+		data, err := os.ReadFile(f.Value)
+		if err != nil {
+			return nil, "", fmt.Errorf("field %q: %w", f.Key, err)
+		}
+		header := textproto.MIMEHeader{}
+		header.Set("Content-Disposition", multipart.FileContentDisposition(f.Key, filepath.Base(f.Value)))
+		header.Set("Content-Type", typeOf(f.Value))
+		part, err := w.CreatePart(header)
+		if err != nil {
+			return nil, "", fmt.Errorf("field %q: %w", f.Key, err)
+		}
+		if _, err := part.Write(data); err != nil {
+			return nil, "", fmt.Errorf("field %q: %w", f.Key, err)
+		}
+	}
+	if err := w.Close(); err != nil {
+		return nil, "", fmt.Errorf("form: %w", err)
+	}
+	return &buffer, w.FormDataContentType(), nil
+}
+
+// typeOf guesses a file's media type from its name.
+func typeOf(path string) string {
+	if t := mime.TypeByExtension(filepath.Ext(path)); t != "" {
+		return t
+	}
+	return unknownType
+}
