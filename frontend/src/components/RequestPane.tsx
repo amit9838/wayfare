@@ -5,6 +5,7 @@ import {Menu} from "../menus";
 import {active, AuthType, setAuth, setToken, Table} from "../store";
 import {BodyEditor} from "./BodyEditor";
 import {KeyValueTable} from "./KeyValueTable";
+import {RequestSettings} from "./RequestSettings";
 
 enum Section {
     Params = 'params',
@@ -74,8 +75,8 @@ export function RequestPane() {
             <div id={panelId(TABS, Section.Scripts)} role="tabpanel" class={[panel, 'items-center justify-center text-faint']} hidden={section() !== Section.Scripts}>
                 <p>Scripts are not implemented yet.</p>
             </div>
-            <div id={panelId(TABS, Section.Settings)} role="tabpanel" class={[panel, 'items-center justify-center text-faint']} hidden={section() !== Section.Settings}>
-                <p>Request settings are not implemented yet.</p>
+            <div id={panelId(TABS, Section.Settings)} role="tabpanel" class={panel} hidden={section() !== Section.Settings}>
+                <RequestSettings/>
             </div>
         </section>
     );
