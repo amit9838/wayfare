@@ -35,7 +35,8 @@ export function Splitter(props: {
         <div
             ref={el}
             role="separator"
-            tabindex={0}
+            // out of the Tab order, which goes from field to field
+            tabindex={-1}
             aria-orientation="vertical"
             aria-label={props.label}
             aria-valuenow={size().now}
@@ -45,7 +46,7 @@ export function Splitter(props: {
             onPointerDown={(e) => {
                 if (e.button !== 0) return;
                 // No text selection, and no focus: a mouse drag must not leave the
-                // divider highlighted. Keyboard users reach it with Tab.
+                // divider highlighted.
                 e.preventDefault();
                 el.setPointerCapture(e.pointerId);
                 drag = {x: e.clientX, width: width()};

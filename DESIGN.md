@@ -312,7 +312,7 @@ A result's state — an HTTP response, a test, a rate-limit check, an MCP server
 A draggable divider between two side-by-side regions: sidebar and work area, request and response.
 
 - No width of its own: an 8px grab area sits over the existing hairline, with a `col-resize` cursor. A 2px line shows on hover (`border-strong`) and while dragging (`accent`).
-- A focusable `role="separator"`: arrow keys move it 16px, Home and End jump to the limits, Enter or a double-click restores the default.
+- A `role="separator"` left out of the Tab order, so that Tab goes from field to field. A double-click restores the default; if given the focus (by a screen reader), arrow keys move it 16px, Home and End jump to the limits and Enter restores.
 - Always set limits, so neither side can be squeezed away.
 
 ### Tabs
