@@ -3,8 +3,9 @@ import {For} from "solid-js";
 export type Tab<T extends string> = {id: T; label: string; count?: string};
 
 /** Arrow, Home and End navigation for a role="tablist". Returns the next index. */
-export function tabKey(e: KeyboardEvent, index: number, length: number): number | undefined {
-    const next = {ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: length - 1}[e.key];
+export function tabKey(e: KeyboardEvent, index: number, length: number, vertical = false): number | undefined {
+    const [back, forward] = vertical ? ['ArrowUp', 'ArrowDown'] : ['ArrowLeft', 'ArrowRight'];
+    const next = {[forward]: index + 1, [back]: index - 1, Home: 0, End: length - 1}[e.key];
     if (next === undefined) return undefined;
     e.preventDefault();
     const target = (next + length) % length;
@@ -23,21 +24,28 @@ export function Tabs<T extends string>(props: {
     tabs: Tab<T>[];
     value: T;
     onChange: (id: T) => void;
+    /** A column down the side, moved through with the up and down arrows. */
+    vertical?: boolean;
 }) {
     return (
-        <div class="flex flex-wrap" role="tablist" aria-label={props.label}>
+        <div
+            class={['flex', props.vertical ? 'flex-col gap-1' : 'flex-wrap']}
+            role="tablist"
+            aria-label={props.label}
+            aria-orientation={props.vertical ? 'vertical' : 'horizontal'}
+        >
             <For each={props.tabs} keyed={(tab) => tab.id}>
                 {(tab, index) => (
                     <button
                         type="button"
                         role="tab"
-                        class="focus-ring rounded-md px-2.5 py-1 text-muted aria-selected:bg-selected aria-selected:text-foreground"
+                        class={['focus-ring rounded-md px-2.5 py-1 text-muted aria-selected:bg-selected aria-selected:text-foreground', {'text-left': props.vertical}]}
                         aria-selected={props.value === tab().id ? 'true' : 'false'}
                         aria-controls={panelId(props.name, tab().id)}
                         tabindex={props.value === tab().id ? 0 : -1}
                         onClick={() => props.onChange(tab().id)}
                         onKeyDown={(e) => {
-                            const next = tabKey(e, index(), props.tabs.length);
+                            const next = tabKey(e, index(), props.tabs.length, props.vertical);
                             if (next !== undefined) props.onChange(props.tabs[next].id);
                         }}
                     >

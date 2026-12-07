@@ -9,8 +9,11 @@ export function Modal(props: {
     open: boolean;
     title: string;
     onClose: () => void;
-    /** `full` fills the window but for a margin, and its content is laid out edge to edge. */
-    size?: 'md' | 'full';
+    /**
+     * `lg` is wider, for content with its own sidebar. `full` fills the window but
+     * for a margin. Both lay their content out edge to edge.
+     */
+    size?: 'md' | 'lg' | 'full';
     children: JSX.Element;
 }) {
     let dialog!: HTMLDialogElement;
@@ -33,7 +36,7 @@ export function Modal(props: {
             class={[
                 'm-auto rounded-lg border border-border-strong bg-raised text-foreground backdrop:bg-scrim',
                 // flex only while open: a closed dialog must stay undisplayed
-                props.size === 'full' ? 'h-[calc(100vh-64px)] max-h-none w-[calc(100vw-64px)] max-w-none flex-col overflow-hidden open:flex' : 'w-[460px]',
+                props.size === 'full' ? 'h-[calc(100vh-64px)] max-h-none w-[calc(100vw-64px)] max-w-none flex-col overflow-hidden open:flex' : props.size === 'lg' ? 'w-[640px]' : 'w-[460px]',
             ]}
             aria-label={props.title}
             onClose={() => props.onClose()}
@@ -54,7 +57,7 @@ export function Modal(props: {
                     </svg>
                 </button>
             </div>
-            <div class={props.size === 'full' ? 'flex min-h-0 flex-1 flex-col' : 'p-4'}>{props.children}</div>
+            <div class={props.size === 'full' ? 'flex min-h-0 flex-1 flex-col' : {'p-4': props.size !== 'lg'}}>{props.children}</div>
         </dialog>
     );
 }
