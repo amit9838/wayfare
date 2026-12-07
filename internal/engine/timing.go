@@ -53,6 +53,15 @@ func (r *recorder) begin(p Phase) {
 	}
 }
 
+// restart moves the start of a phase that is still running to now.
+func (r *recorder) restart(p Phase) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if _, ok := r.begun[p]; ok {
+		r.begun[p] = time.Now()
+	}
+}
+
 func (r *recorder) end(p Phase) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
@@ -93,9 +102,12 @@ func (r *recorder) hooks() *httptrace.ClientTrace {
 				r.end(PhaseTCP)
 			}
 		},
-		TLSHandshakeStart:    func() { r.begin(PhaseTLS) },
-		TLSHandshakeDone:     func(tls.ConnectionState, error) { r.end(PhaseTLS) },
-		WroteRequest:         func(httptrace.WroteRequestInfo) { r.begin(PhaseWaiting) },
+		TLSHandshakeStart: func() { r.begin(PhaseTLS) },
+		TLSHandshakeDone:  func(tls.ConnectionState, error) { r.end(PhaseTLS) },
+		// A server may reply before the whole body is sent, so waiting starts
+		// with the headers and moves up once the body has gone.
+		WroteHeaders:         func() { r.begin(PhaseWaiting) },
+		WroteRequest:         func(httptrace.WroteRequestInfo) { r.restart(PhaseWaiting) },
 		GotFirstResponseByte: func() { r.end(PhaseWaiting); r.begin(PhaseDownload) },
 	}
 }
