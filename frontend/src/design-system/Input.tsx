@@ -5,7 +5,7 @@ const control = 'focus-field rounded-md border border-border-strong px-3 aria-in
 
 export function Input(props: JSX.InputHTMLAttributes<HTMLInputElement>) {
     const rest = omit(props, 'class');
-    return <input autocomplete="off" {...rest} class={[control, 'min-h-9 bg-surface type-code placeholder:text-faint', props.class]}/>;
+    return <input autocomplete="off" {...rest} class={[control, 'min-h-9 bg-field type-code placeholder:text-faint', props.class]}/>;
 }
 
 /** A label above its control. */

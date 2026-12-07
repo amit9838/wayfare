@@ -15,7 +15,7 @@ This system was built from scratch for this project's screen designs, not conver
 
 Colors are organized by role, not by hue, so a screen is built from what each color *means* (`surface`, `accent`, `method-get`) rather than a specific hex. Both themes share the same token names; only the values differ.
 
-- **Grounds:** `ground` → `surface` → `raised` is the back-to-front stack — page background, then panels, then cards and menus on top of those.
+- **Grounds:** `ground` → `surface` → `raised` is the back-to-front stack — page background, then panels, then cards and menus on top of those. The work area has two tones in both themes: `pane`, a tint of the sidebar's `surface`, for the request side (selected tab, URL row, request editor), and `well` for the response: darker than `pane` in the dark theme, white in the light.
 - **Borders:** `border` for ordinary hairlines, `border-strong` for inputs and anything that needs to read clearly against its surface.
 - **Text:** `text` (primary), `text-muted` (secondary — labels, metadata), `text-faint` (tertiary — timestamps, disabled copy).
 - **Accent:** `accent` is the one brand color: primary buttons, checked boxes, `{{variables}}`, focus rings and the divider being dragged. `accent-ink` is the text color to use *on* a solid accent background. `accent-wash` is a tinted background for things like variable chips.
@@ -64,7 +64,7 @@ The logo is a mark (an arc over a dot: a reduced ping) and the wordmark WAYFARE 
 The system is ported to Tailwind v4 and SolidJS, in `frontend/src/design-system/`.
 
 - `tokens.css` holds the values (source: `tokens.json`); `theme.css` exposes them to Tailwind
-- Colours: `bg-ground`, `bg-surface`, `bg-raised`, `bg-selected`, `text-foreground` (token `text`), `text-muted`, `text-faint`, `border-border`, `border-border-strong`, `text-accent`, `bg-accent-wash`, `text-success`, `text-method-get` and so on. Tailwind's default palette is switched off
+- Colours: `bg-ground`, `bg-pane`, `bg-field`, `bg-well`, `bg-surface`, `bg-raised`, `bg-selected`, `text-foreground` (token `text`), `text-muted`, `text-faint`, `border-border`, `border-border-strong`, `text-accent`, `bg-accent-wash`, `text-success`, `text-method-get` and so on. Tailwind's default palette is switched off
 - Type: `type-display`, `type-title`, `type-subtitle`, `type-body`, `type-body-strong`, `type-small`, `type-label`, `type-code`, `type-code-sm`
 - Spacing: Tailwind's 4px steps match the scale (`p-4` is `--space-4`)
 - Radius: `rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-full`
@@ -82,6 +82,9 @@ The system is ported to Tailwind v4 and SolidJS, in `frontend/src/design-system/
 | token | dark | light | usage |
 | --- | --- | --- | --- |
 | `--ground` | #131211 | #faf8f5 | Page background, the furthest-back surface. |
+| `--pane` | #151412 | #fbf9f6 | The request side: selected tab, URL row and request editor. A tint of the sidebar's colour. |
+| `--well` | #131210 | #ffffff | The response pane: darker than the request side in the dark theme, whiter in the light. |
+| `--field` | #181715 | #ffffff | Text fields, the URL field, the code editor and dropdown buttons. |
 | `--surface` | #181715 | #f3f0eb | Sidebars, toolbars, panels sitting on ground. |
 
 ### Color · Text
@@ -194,7 +197,7 @@ A native `<input type="checkbox">` drawn at 14px with `radius-sm`.
 A single-line text field: params, headers, tool arguments, run settings.
 
 - **Label** above the field, `small` style (12px), `text-muted` — never inside the field as the only cue (placeholders disappear once a value is typed).
-- **Default:** `border-strong` outline, `surface` background so it reads against `raised` cards.
+- **Default:** `border-strong` outline, `field` background so it reads against its pane.
 - **Focus:** a muted outline (`accent` mixed 45% into `border-strong`) plus a faint 2px `accent-wash` glow (`focus-field`). Buttons and other controls use the full ring: `accent` outline plus 3px `accent-wash` (`focus-ring`). Never remove `outline` without replacing it.
 - **Error:** `danger` outline with a short message below in `danger`, `small` style. Pair the color with the message; never rely on the red border alone.
 - Values that are data (URLs, keys, numbers) render in `font-mono`; the label stays in `font-sans`.
@@ -204,7 +207,7 @@ A single-line text field: params, headers, tool arguments, run settings.
 
 A multi-line editor for code, such as a request body. Built on CodeMirror 6.
 
-- Looks like an Input: `surface` background, `border-strong` outline, `radius-md`, the muted field focus. Text in `code`.
+- Looks like an Input: `field` background, `border-strong` outline, `radius-md`, the muted field focus. Text in `code`.
 - Line numbers in `text-faint`; the current line is lightly `selected`.
 - JSON colours match the response: keys `info`, strings `success`, numbers `warning`, `true`/`false`/`null` `method-patch`.
 - A mistake is underlined, and said in words beside the editor, never by the underline alone.
@@ -267,5 +270,5 @@ A draggable divider between two side-by-side regions: sidebar and work area, req
 A row of mutually-exclusive views. Two looks:
 
 - **Section tabs** (Params, Headers… and the response's): the active one has a `selected` background with `radius-md` and `text` color; the others are `text-muted` with no background.
-- **Open request tabs:** the active one has a `ground` background (so it reads as "lifted" off the `surface` tab bar), `text` color and a 2px top border in the request's `method-*` color at 50%. The others are `text-muted` with a transparent border, so text doesn't shift on selection.
+- **Open request tabs:** the active one has a `pane` background (so it joins the URL row below, apart from the `surface` tab bar), `text` color and a 2px top border in the request's `method-*` color at 50%. The others are `text-muted` with a transparent border, so text doesn't shift on selection.
 - Always real `<button role="tab">` elements inside a `role="tablist"` container, with `aria-selected`, so arrow-key navigation and screen readers work.

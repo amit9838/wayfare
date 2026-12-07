@@ -89,7 +89,7 @@ export function Dropdown<T extends string>(props: {
                 class={[
                     'focus-ring flex w-full items-center justify-between gap-2 border-border-strong px-3 text-left',
                     props.joined ? 'h-full rounded-l-[5px] border-r' : ['rounded-md border', sizes[props.size ?? 'md']],
-                    props.buttonClass ?? (props.joined ? 'bg-transparent' : 'bg-surface'),
+                    props.buttonClass ?? (props.joined ? 'bg-transparent' : 'bg-field'),
                 ]}
                 aria-label={`${props.label}: ${props.value}`}
                 aria-haspopup="listbox"

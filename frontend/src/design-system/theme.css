@@ -11,6 +11,9 @@
   --color-transparent: transparent;
   --color-current: currentColor;
   --color-ground: var(--ground);
+  --color-pane: var(--pane);
+  --color-well: var(--well);
+  --color-field: var(--field);
   --color-surface: var(--surface);
   --color-raised: var(--raised);
   --color-selected: var(--selected);

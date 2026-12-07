@@ -23,7 +23,7 @@ export function RequestPane() {
     const [section, setSection] = createSignal(Section.Params);
 
     return (
-        <section class="flex min-h-0 flex-col" aria-label="Request">
+        <section class="flex min-h-0 flex-col bg-pane" aria-label="Request">
             <div class="flex min-h-[45px] flex-none items-center border-b border-border px-3 py-1">
                 <Tabs
                     name={TABS}

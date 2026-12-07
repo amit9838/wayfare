@@ -23,9 +23,9 @@ export function UrlBar() {
     });
 
     return (
-        <div class="flex flex-none gap-2 border-b border-border p-3">
+        <div class="flex flex-none gap-2 border-b border-border bg-pane p-3">
             {/* method and URL read as one field */}
-            <div class="focus-field-group flex h-9 min-w-0 flex-1 rounded-md border border-border-strong bg-surface">
+            <div class="focus-field-group flex h-9 min-w-0 flex-1 rounded-md border border-border-strong bg-field">
                 <MethodDropdown joined value={active().method} onChange={setMethod} class="min-w-[100px] flex-none"/>
                 <div class="relative min-w-0 flex-1">
                     <div ref={highlight} class={['pointer-events-none absolute inset-0 overflow-hidden leading-[34px]! whitespace-pre', text]} aria-hidden="true">

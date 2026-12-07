@@ -12,7 +12,7 @@ export function RequestTabs() {
                         <div
                             data-menu={Menu.Tab}
                             data-target={request.id}
-                            class={['group relative flex flex-none border-t-2 border-r border-r-border', state.activeId === request.id ? [methodBorder[request.method], 'bg-ground'] : 'border-t-transparent']}
+                            class={['group relative flex flex-none border-t-2 border-r border-r-border', state.activeId === request.id ? [methodBorder[request.method], 'bg-pane'] : 'border-t-transparent']}
                         >
                             <button
                                 type="button"

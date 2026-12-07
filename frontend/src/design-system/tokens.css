@@ -1,6 +1,9 @@
 /* API Client — generated from tokens.json */
 :root, [data-theme="dark"] {
   --ground: #131211; /* Page background, the furthest-back surface. */
+  --pane: #151412; /* The request side: selected tab, URL row and request editor. A tint of the sidebar's colour. */
+  --well: #131210; /* The response pane: darker than the request side in the dark theme, whiter in the light. */
+  --field: #181715; /* Text fields, the URL field, the code editor and dropdown buttons. */
   --surface: #181715; /* Sidebars, toolbars, panels sitting on ground. */
   --raised: #1c1a18; /* Cards, menus, popovers — one step above surface. */
   --selected: #26231f; /* Selected list row, active tab background. */
@@ -25,6 +28,9 @@
 }
 [data-theme="light"] {
   --ground: #faf8f5;
+  --pane: #fbf9f6;
+  --well: #ffffff;
+  --field: #ffffff;
   --surface: #f3f0eb;
   --raised: #ffffff;
   --selected: #efe9e0;
