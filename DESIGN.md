@@ -54,6 +54,16 @@ The window is dense: it favors seeing more of a request and its response over ro
 
 No icon set yet — the screens use inline stroke SVG (24×24, 1.5–2px stroke, `currentColor`) for the handful of icons needed so far (settings, send, chevrons, ticks). Keep new icons in that style: outline, not filled; `currentColor` so they inherit `text` or `text-muted`.
 
+## Motion
+
+Short, and only where it shows what has changed. Everything takes `--motion` (120ms), and nothing moves when the system asks for reduced motion.
+
+- Hover and selection colours ease in on buttons and folders, but not in menus and dropdown lists.
+- Menus and dropdown lists fade in from 4px above (`animate-pop`); dialogs fade in and grow from 97%, over a fading scrim (`animate-dialog`, `animate-fade`).
+- A folder's arrow turns and its requests grow into place (`expand`).
+- "Saved" and the copy tick fade in (`animate-fade`).
+- Closing is instant. Switching tabs, showing a response and dragging a divider never animate.
+
 ## Assets
 
 The logo is a mark (an arc over a dot: a reduced ping) and the wordmark WAYFARE in Oswald 600, letter-spaced.

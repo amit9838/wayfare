@@ -1,7 +1,7 @@
 import {createMemo, For, Show} from "solid-js";
 import type {Saved} from "../../bindings/wayfare/internal/storage";
 import {collectionNames, currentCollection, library, libraryError} from "../collections";
-import {Button, Dropdown, MethodTag, type Method} from "../design-system";
+import {Button, Dropdown, expand, MethodTag, type Method} from "../design-system";
 import {openDialog} from "../dialogs";
 import {shortcut} from "../lib/platform";
 import {toTree} from "../lib/tree";
@@ -87,6 +87,11 @@ export function Sidebar(props: {query: string}) {
                             data-menu={Menu.Folder}
                             data-target={folder().path}
                             aria-keyshortcuts="F2 Delete"
+                            onClick={(e) => {
+                                // not open yet: the click opens it after this
+                                const details = e.currentTarget.parentElement as HTMLDetailsElement;
+                                if (!details.open) requestAnimationFrame(() => expand(details.lastElementChild!));
+                            }}
                             onKeyDown={(e) => {
                                 if (e.key === 'F2') openDialog({kind: 'renameFolder', path: folder().path, name: folder().name});
                                 else if (e.key === 'Delete' || e.key === 'Backspace') openDialog({kind: 'deleteFolder', path: folder().path, name: folder().name});
@@ -95,7 +100,7 @@ export function Sidebar(props: {query: string}) {
                             }}
                         >
                             {/* the arrow reacts to this folder's own details element */}
-                            <svg class="size-4 flex-none [details[open]>summary>&]:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <svg class="size-4 flex-none motion-safe:transition-transform [details[open]>summary>&]:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="m9 6 6 6-6 6"/>
                             </svg>
                             <svg class="size-4 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -103,9 +108,11 @@ export function Sidebar(props: {query: string}) {
                             </svg>
                             <span class="min-w-0 truncate">{folder().name}</span>
                         </summary>
-                        <For each={folder().requests} keyed={(saved) => saved.path}>
-                            {(saved) => <SavedRow saved={saved()} nested/>}
-                        </For>
+                        <div>
+                            <For each={folder().requests} keyed={(saved) => saved.path}>
+                                {(saved) => <SavedRow saved={saved()} nested/>}
+                            </For>
+                        </div>
                     </details>
                 )}
             </For>

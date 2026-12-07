@@ -38,6 +38,7 @@ export function Modal(props: {
             ref={dialog}
             class={[
                 'm-auto rounded-lg border border-border-strong bg-raised text-foreground backdrop:bg-scrim',
+                'motion-safe:open:animate-dialog motion-safe:backdrop:animate-fade',
                 // flex only while open: a closed dialog must stay undisplayed
                 props.size === 'full' ? 'h-[calc(100vh-64px)] max-h-none w-[calc(100vw-64px)] max-w-none flex-col overflow-hidden open:flex' : props.size === 'lg' ? 'w-[760px]' : 'w-[460px]',
             ]}

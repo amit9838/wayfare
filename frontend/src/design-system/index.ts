@@ -22,3 +22,4 @@ export * from './StatusBadge';
 export * from './Switch';
 export * from './Tabs';
 export * from './method';
+export * from './motion';

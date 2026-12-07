@@ -54,6 +54,16 @@
 @theme {
   --spacing: 4px; /* the token scale is 4px based; px, not rem */
   --text-*: initial; /* use the type-* utilities instead */
+
+  /* Motion: short, and only where it shows what has changed. Use with motion-safe:. */
+  --default-transition-duration: var(--motion);
+  --animate-fade: fade var(--motion) ease-out;
+  --animate-pop: pop var(--motion) ease-out; /* menus, from just above */
+  --animate-dialog: dialog var(--motion) ease-out;
+
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes pop { from { opacity: 0; translate: 0 -4px; } }
+  @keyframes dialog { from { opacity: 0; scale: 0.97; } }
 }
 
 @utility type-display { font: var(--text-display); }
@@ -105,6 +115,15 @@
     font: var(--text-body);
   }
   button:not(:disabled), summary, select { cursor: pointer; }
+
+  /* Hover and selection colours ease in. Not in menus, where the highlight must
+     keep up with the pointer and the arrow keys. */
+  @media (prefers-reduced-motion: no-preference) {
+    button:not([role="menuitem"], [role="option"]), summary {
+      transition-property: color, background-color, border-color, filter, opacity;
+      transition-duration: var(--motion);
+    }
+  }
 
   /* UI chrome can't be selected. Content stays selectable: fields and code
      here, anything else a developer copies with `select-text`. */

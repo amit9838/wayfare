@@ -63,14 +63,14 @@ function CopyBody(props: {response: HttpResponse; words?: boolean}) {
                 <Button variant="ghost" size="icon" aria-label={label()} title={label()} onClick={copy}>
                     <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <Show when={copied()} fallback={<><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2"/></>}>
-                            <path d="M19 7 10 17l-5-5"/>
+                            <path class="motion-safe:animate-fade" d="M19 7 10 17l-5-5"/>
                         </Show>
                     </svg>
                 </Button>
             }
         >
             <Button variant="ghost" size="sm" title={label()} onClick={copy}>
-                {copied() ? 'Copied' : 'Copy'}
+                <Show when={copied()} fallback="Copy"><span class="motion-safe:animate-fade">Copied</span></Show>
             </Button>
         </Show>
     );

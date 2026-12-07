@@ -80,7 +80,7 @@ export function ContextMenu() {
                     ref={(el) => { box = el; }}
                     role="menu"
                     tabindex={-1}
-                    class="fixed z-50 flex min-w-[200px] flex-col rounded-md border border-border-strong bg-raised p-1 outline-none"
+                    class="fixed z-50 flex min-w-[200px] flex-col rounded-md border border-border-strong bg-raised p-1 outline-none motion-safe:animate-pop"
                     onKeyDown={onKey}
                 >
                     <For each={current().items}>

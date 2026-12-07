@@ -116,7 +116,7 @@ export function Dropdown<T extends string>(props: {
             </button>
             <Show when={menu()}>
                 {(position) => (
-                    <div role="listbox" aria-label={props.label} class="fixed z-50 flex flex-col gap-1 rounded-md border border-border-strong bg-raised p-1" style={position()} onKeyDown={onMenuKey}>
+                    <div role="listbox" aria-label={props.label} class="fixed z-50 flex flex-col gap-1 rounded-md border border-border-strong bg-raised p-1 motion-safe:animate-pop" style={position()} onKeyDown={onMenuKey}>
                         <For each={props.options}>
                             {(option) => (
                                 <button
