@@ -44,8 +44,9 @@ export function Splitter(props: {
             class="focus-ring relative z-10 -mx-1 w-2 flex-none cursor-col-resize touch-none after:absolute after:inset-y-0 after:left-[3px] after:w-0.5 hover:after:bg-border-strong active:after:bg-accent"
             onPointerDown={(e) => {
                 if (e.button !== 0) return;
-                e.preventDefault(); // no text selection while dragging
-                el.focus();
+                // No text selection, and no focus: a mouse drag must not leave the
+                // divider highlighted. Keyboard users reach it with Tab.
+                e.preventDefault();
                 el.setPointerCapture(e.pointerId);
                 drag = {x: e.clientX, width: width()};
             }}
