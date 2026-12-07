@@ -1,8 +1,9 @@
 import {For, Show} from "solid-js";
+import {Checkbox} from "../design-system";
 import {isBlank, type Row} from "../lib/rows";
 import {removeRow, setCell, toggleRow} from "../store";
 
-const cellInput = 'focus-ring h-[30px] w-full rounded-md px-2 placeholder:text-faint';
+const cellInput = 'focus-field h-[30px] w-full rounded-md px-2 placeholder:text-faint';
 
 export function KeyValueTable(props: {table: 'params' | 'headers'; rows: Row[]; noun: string; descriptions?: boolean}) {
     const heading = 'h-8 border-b border-border px-2 text-left type-label text-muted';
@@ -23,9 +24,7 @@ export function KeyValueTable(props: {table: 'params' | 'headers'; rows: Row[]; 
                     {(row, index) => (
                         <tr class="group h-[37px] border-b border-border last:border-b-0">
                             <td class="text-center">
-                                <input
-                                    type="checkbox"
-                                    class="focus-ring accent-accent"
+                                <Checkbox
                                     aria-label={`Include ${props.noun}`}
                                     checked={row().on}
                                     onChange={(e) => toggleRow(props.table, index, e.currentTarget.checked)}

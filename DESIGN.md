@@ -49,8 +49,8 @@ The system is ported to Tailwind v4 and SolidJS, in `frontend/src/design-system/
 - Type: `type-display`, `type-title`, `type-subtitle`, `type-body`, `type-body-strong`, `type-small`, `type-label`, `type-code`, `type-code-sm`
 - Spacing: Tailwind's 4px steps match the scale (`p-4` is `--space-4`)
 - Radius: `rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-full`
-- Focus: `focus-ring`
-- Components: `Button`, `Input`, `Field`, `Select`, `MethodSelect`, `MethodTag`, `StatusBadge`, `Tabs`, imported from `frontend/src/design-system`
+- Focus: `focus-field` for text fields, `focus-ring` for everything else
+- Components: `Button`, `Checkbox`, `Input`, `Field`, `Dropdown`, `MethodDropdown`, `MethodTag`, `StatusBadge`, `Tabs`, imported from `frontend/src/design-system`
 - Theme: `data-theme="dark"` or `"light"` on `<html>`
 
 ## Tokens
@@ -90,6 +90,8 @@ The system is ported to Tailwind v4 and SolidJS, in `frontend/src/design-system/
 | --- | --- | --- | --- |
 | `--raised` | #1c1a18 | #ffffff | Cards, menus, popovers — one step above surface. |
 | `--selected` | #26231f | #efe9e0 | Selected list row, active tab background. |
+| `--check` | #1877f2 | #1877f2 | Checked checkboxes. |
+| `--check-ink` | #ffffff | #ffffff | Tick, and the box when unchecked. |
 | `--accent` | #f2b13c | #f2b13c | Primary action: Send button, active tab indicator, links on hover. |
 | `--success` | #7cc98f | #237a43 | 2xx status, passed checks. Always paired with a text label. |
 | `--warning` | #f08a5d | #b8501c | 4xx / rate-limit status, pending checks. |
@@ -158,23 +160,32 @@ The action a screen wants you to take, in three weights of emphasis.
 
 Minimum touch height 36px. Label in `body-strong` (13px/600). A button with only an icon needs an `aria-label`.
 
+### Checkbox
+
+A native `<input type="checkbox">` drawn at 14px with `radius-sm`.
+
+- **Checked:** `check` background (blue) with a `check-ink` tick.
+- **Unchecked:** `check-ink` background with a `border-strong` outline.
+- Always has a label or `aria-label`.
+
 ### Input
 
 A single-line text field: params, headers, tool arguments, run settings.
 
 - **Label** above the field, `small` style (12px), `text-muted` — never inside the field as the only cue (placeholders disappear once a value is typed).
 - **Default:** `border-strong` outline, `surface` background so it reads against `raised` cards.
-- **Focus:** `accent` outline plus a 3px `accent-wash` ring — this ring is the only focus style in the system; never remove `outline` without replacing it.
+- **Focus:** a muted outline (`accent` mixed 45% into `border-strong`) plus a faint 2px `accent-wash` glow (`focus-field`). Buttons and other controls use the full ring: `accent` outline plus 3px `accent-wash` (`focus-ring`). Never remove `outline` without replacing it.
 - **Error:** `danger` outline with a short message below in `danger`, `small` style. Pair the color with the message; never rely on the red border alone.
 - Values that are data (URLs, keys, numbers) render in `font-mono`; the label stays in `font-sans`.
 
-### Select
+### Dropdown
 
-A native `<select>` styled to match Input, used for environment, HTTP method and short enumerated choices (auth type, reason code).
+Pick one of a short list: environment, HTTP method, auth type, reason code. It replaces the native `<select>`, so the menu matches the app.
 
-- Same height, border and radius as Input, so a row mixing both lines up.
-- The method select is a special case: text color switches to the chosen method's token (`method-get`, `method-post`, …) so the method is visible at a glance, not just inside the open menu.
-- Keep native `<select>` rather than a custom listbox — it gives keyboard and screen-reader support for free, which matters for a tool built for fast keyboard use.
+- Same border and radius as Input, in three heights (28, 36, 42px).
+- Menu: `raised` background, `border-strong` outline, 30px options with a 4px gap between them; the chosen one shows a tick.
+- Keyboard is required: Enter, Space or arrows open; arrows, Home, End and letters move; Enter picks; Escape and Tab close.
+- `MethodDropdown` colours the button and each option with its `method-*` token.
 
 ### MethodTag
 

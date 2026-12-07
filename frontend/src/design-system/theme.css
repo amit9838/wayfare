@@ -19,6 +19,8 @@
   --color-foreground: var(--text);
   --color-muted: var(--text-muted);
   --color-faint: var(--text-faint);
+  --color-check: var(--check);
+  --color-check-ink: var(--check-ink);
   --color-accent: var(--accent);
   --color-accent-wash: var(--accent-wash);
   --color-accent-ink: var(--accent-ink);
@@ -56,7 +58,16 @@
 @utility type-code { font: var(--text-code); }
 @utility type-code-sm { font: var(--text-code-sm); }
 
-/* The one focus style in the system. */
+/* Text fields: a muted accent, since the field you type in holds focus all the time. */
+@utility focus-field {
+  &:focus-visible {
+    outline: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border-strong));
+    outline-offset: -1px;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-wash) 55%, transparent);
+  }
+}
+
+/* Buttons and other controls: the full ring, so keyboard focus is easy to find. */
 @utility focus-ring {
   &:focus-visible {
     outline: 1px solid var(--accent);

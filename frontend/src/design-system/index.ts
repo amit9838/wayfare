@@ -7,8 +7,10 @@ import '@fontsource/jetbrains-mono/600.css';
 import './theme.css';
 
 export * from './Button';
+export * from './Checkbox';
 export * from './Input';
-export * from './Select';
+export * from './Dropdown';
+export * from './MethodDropdown';
 export * from './MethodTag';
 export * from './StatusBadge';
 export * from './Tabs';

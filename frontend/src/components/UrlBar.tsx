@@ -1,5 +1,5 @@
 import {For, onSettled} from "solid-js";
-import {Button, MethodSelect} from "../design-system";
+import {Button, MethodDropdown} from "../design-system";
 import {urlParts, type UrlPart} from "../lib/url";
 import {active, send, setMethod, setUrl} from "../store";
 
@@ -24,14 +24,14 @@ export function UrlBar() {
 
     return (
         <form class="flex flex-none gap-2 border-b border-border p-4" onSubmit={(e) => { e.preventDefault(); send(); }}>
-            <MethodSelect value={active().method} onChange={setMethod} class="min-w-[86px]"/>
+            <MethodDropdown value={active().method} onChange={setMethod} class="min-w-[100px]"/>
             <div class="relative min-w-0 flex-1 rounded-md bg-surface">
                 <div ref={highlight} class={['pointer-events-none absolute inset-px overflow-hidden leading-10! whitespace-pre', text]} aria-hidden="true">
                     <For each={urlParts(active().url)} keyed={false}>{(part) => <span class={partClass[part().kind]}>{part().text}</span>}</For>
                 </div>
                 <input
                     ref={input}
-                    class={['focus-ring relative h-[42px] w-full rounded-md border border-border-strong bg-transparent text-transparent caret-foreground placeholder:text-faint', text]}
+                    class={['focus-field relative h-[42px] w-full rounded-md border border-border-strong bg-transparent text-transparent caret-foreground placeholder:text-faint', text]}
                     placeholder="https://api.example.com or {{baseUrl}}/path"
                     aria-label="URL"
                     autocomplete="off"

@@ -1,8 +1,7 @@
 import {omit, type ParentProps} from "solid-js";
 import type {JSX} from "@solidjs/web";
 
-/** Look shared by Input and Select, so a row mixing both lines up. */
-export const control = 'focus-ring rounded-md border border-border-strong px-3 aria-invalid:border-danger';
+const control = 'focus-field rounded-md border border-border-strong px-3 aria-invalid:border-danger';
 
 export function Input(props: JSX.InputHTMLAttributes<HTMLInputElement>) {
     const rest = omit(props, 'class');

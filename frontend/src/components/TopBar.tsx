@@ -1,10 +1,11 @@
-import {onSettled} from "solid-js";
-import {Select} from "../design-system";
+import {createSignal, onSettled} from "solid-js";
+import {Dropdown} from "../design-system";
 import {isMac} from "../lib/platform";
 import {workspace} from "../sample";
 
 export function TopBar(props: {query: string; onQuery: (query: string) => void}) {
     let search!: HTMLInputElement;
+    const [environment, setEnvironment] = createSignal('staging');
 
     onSettled(() => {
         const focusSearch = (e: KeyboardEvent) => {
@@ -33,7 +34,7 @@ export function TopBar(props: {query: string; onQuery: (query: string) => void})
                 <input
                     ref={search}
                     type="search"
-                    class="focus-ring h-8 w-full rounded-md border border-border-strong bg-ground pr-14 pl-3 placeholder:text-muted"
+                    class="focus-field h-8 w-full rounded-md border border-border-strong bg-ground pr-14 pl-3 placeholder:text-muted"
                     placeholder="Search or run a command"
                     aria-label="Search or run a command"
                     autocomplete="off"
@@ -44,14 +45,18 @@ export function TopBar(props: {query: string; onQuery: (query: string) => void})
                     {isMac ? '⌘ K' : 'Ctrl K'}
                 </kbd>
             </label>
-            <label class="flex items-center gap-2 text-muted">
+            <div class="flex items-center gap-2 text-muted">
                 Environment
-                <Select size_="sm" class="min-w-[100px]" tone="bg-ground text-foreground">
-                    <option>local</option>
-                    <option selected>staging</option>
-                    <option>production</option>
-                </Select>
-            </label>
+                <Dropdown
+                    label="Environment"
+                    size="sm"
+                    class="min-w-[100px] text-foreground"
+                    buttonClass="bg-ground"
+                    value={environment()}
+                    options={[{value: 'local'}, {value: 'staging'}, {value: 'production'}]}
+                    onChange={setEnvironment}
+                />
+            </div>
         </header>
     );
 }

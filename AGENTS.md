@@ -143,13 +143,13 @@ Do not approximate or simplify unless asked. Where a design conflicts with `DESI
 The full tokens and component guidelines are in `DESIGN.md`. Always:
 
 - Use the token utilities (`bg-surface`, `text-muted`, `border-border`, `p-4`, `rounded-md`, `type-body`); never hardcode a hex value or font stack. Tailwind's default colours and text sizes are switched off.
-- Use the components in `design-system/`: `Button`, `Input`, `Field`, `Select`, `MethodSelect`, `MethodTag`, `StatusBadge`, `Tabs`. Reuse before building new.
+- Use the components in `design-system/`: `Button`, `Checkbox`, `Input`, `Field`, `Dropdown`, `MethodDropdown`, `MethodTag`, `StatusBadge`, `Tabs`. Reuse before building new.
 - One primary button per view.
 - Status is never colour alone: always a label ("200 OK", not a green dot).
 - Method colours are fixed (GET, POST, PUT, PATCH, DELETE); other methods use `text-muted`.
 - Monospace (`--font-mono`) for anything a developer copies: URLs, headers, JSON, IDs, file paths.
 - Dark first; every screen must also work with `data-theme="light"` on `<html>`.
-- The focus style is the accent outline plus a 3px `accent-wash` ring. Never remove an outline without replacing it.
+- Focus: `focus-field` (muted) on text fields, `focus-ring` (full accent ring) on everything else. Never remove an outline without replacing it.
 - Icons: inline stroke SVG, 24×24 viewBox, 1.5–2px stroke, `currentColor`.
 
 A new token or component goes into `design-system/` and `DESIGN.md` together.
@@ -159,7 +159,7 @@ A new token or component goes into `design-system/` and `DESIGN.md` together.
 - Minimum window 960×600 (set in `main.go`); the layout must hold from there up.
 - macOS uses a hidden inset title bar: the top bar keeps 88px of left padding for the window buttons.
 - Keyboard first: every action reachable by keyboard, tabs with arrow keys (`role="tablist"`), shortcuts shown with the platform's modifier (⌘ on macOS, Ctrl elsewhere).
-- Use native controls where they work (`<select>`, checkboxes) for free keyboard and screen-reader support.
+- Start from native elements (`<button>`, `<input>`) for free keyboard and screen-reader support. A custom control, such as `Dropdown`, must provide the keyboard behaviour itself.
 - Native menus, dialogs and file pickers come from Wails, not HTML imitations.
 
 ### Security in the frontend

@@ -9,6 +9,8 @@
   --text: #eee9e3; /* Primary text and icons. */
   --text-muted: #a59d93; /* Secondary text: labels, metadata, placeholders. */
   --text-faint: #77706a; /* Tertiary text: timestamps, disabled copy. */
+  --check: #1877f2; /* Checked checkboxes. */
+  --check-ink: #ffffff; /* Tick, and the box when unchecked. */
   --accent: #f2b13c; /* Primary action: Send button, active tab indicator, links on hover. */
   --accent-wash: #2e2410; /* Accent background wash, e.g. a variable token chip. */
   --accent-ink: #231803; /* Text or icons placed on a solid accent background. */
@@ -32,6 +34,8 @@
   --text: #1f1c19;
   --text-muted: #6b635a;
   --text-faint: #857d73;
+  --check: #1877f2; /* Checked checkboxes. */
+  --check-ink: #ffffff; /* Tick, and the box when unchecked. */
   --accent: #f2b13c;
   --accent-wash: #fbefd5;
   --accent-ink: #231803;

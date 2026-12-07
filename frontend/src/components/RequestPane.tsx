@@ -1,5 +1,5 @@
 import {createSignal, Show} from "solid-js";
-import {Field, Input, Select, Tabs} from "../design-system";
+import {Dropdown, Field, Input, Tabs} from "../design-system";
 import {countRows} from "../lib/rows";
 import {active, setAuth, setBody, setToken} from "../store";
 import {KeyValueTable} from "./KeyValueTable";
@@ -43,7 +43,7 @@ export function RequestPane() {
             </div>
             <div id="request-body" role="tabpanel" class={panel} hidden={section() !== 'body'}>
                 <textarea
-                    class="focus-ring w-full flex-1 resize-none rounded-md border border-border-strong bg-surface p-3 type-code placeholder:text-faint"
+                    class="focus-field w-full flex-1 resize-none rounded-md border border-border-strong bg-surface p-3 type-code placeholder:text-faint"
                     aria-label="Request body"
                     placeholder="Request body"
                     spellcheck="false"
@@ -52,12 +52,15 @@ export function RequestPane() {
                 />
             </div>
             <div id="request-auth" role="tabpanel" class={panel} hidden={section() !== 'auth'}>
-                <Field label="Type">
-                    <Select value={active().auth} onChange={(e) => setAuth(e.currentTarget.value)}>
-                        <option>No auth</option>
-                        <option>Bearer token</option>
-                    </Select>
-                </Field>
+                <div class="flex flex-col gap-2">
+                    <span class="type-small text-muted">Type</span>
+                    <Dropdown
+                        label="Auth type"
+                        value={active().auth}
+                        options={[{value: 'No auth'}, {value: 'Bearer token'}]}
+                        onChange={setAuth}
+                    />
+                </div>
                 <Show when={active().auth === 'Bearer token'}>
                     <Field label="Token">
                         <Input type="password" value={active().token} onInput={(e) => setToken(e.currentTarget.value)}/>
