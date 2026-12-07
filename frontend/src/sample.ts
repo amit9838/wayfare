@@ -1,5 +1,5 @@
-// Everything on screen that is not real yet lives here: the collections, git
-// state, cookie jar and one canned response. Replace as each feature is built.
+// Everything on screen that is not real yet lives here: the collections, cookie
+// jar and one canned response. Replace as each feature is built.
 import type {Method} from "./design-system/method";
 import type {Row} from "./lib/rows";
 
@@ -22,7 +22,7 @@ export type SavedRequest = {
 };
 export type Folder = { name: string; closed?: boolean; items: Array<Folder | SavedRequest> };
 
-export const workspace = {name: 'payments-service', branch: 'main · clean', changes: '3 files changed since last commit', cookies: 'Cookie jar: 2 cookies'};
+export const workspace = {name: 'payments-service', cookies: 'Cookie jar: 2 cookies'};
 
 const listPayments: SavedRequest = {
     name: 'List payments',

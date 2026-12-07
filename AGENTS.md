@@ -117,7 +117,7 @@ When a file grows past one clear job, split it by area (for example `components/
 
 ### Go ↔ frontend
 
-- Go does the work: HTTP requests, timing, file and git access, persistence. The frontend draws and handles input.
+- Go does the work: HTTP requests, timing, file access, persistence. The frontend draws and handles input.
 - **Requests to the APIs being tested are sent from Go, never with `fetch` from the webview.** The webview would apply CORS and could not report DNS, TCP and TLS timings.
 - Expose Go to the frontend as a service: a struct registered with `application.NewService(...)` in `main.go`. The frontend calls it through `frontend/bindings`.
 - Go to frontend pushes (progress, file changes) use Wails events; register each with `application.RegisterEvent[T]` so its type reaches TypeScript.
@@ -125,7 +125,7 @@ When a file grows past one clear job, split it by area (for example `components/
 
 ### Placeholders
 
-Everything on screen that isn't real yet comes from `frontend/src/sample.ts`: collections, git state, cookie jar, the canned response. When a feature becomes real, delete its sample data rather than keeping both. Never present sample data as the result of a user action (Send clears the canned response).
+Everything on screen that isn't real yet comes from `frontend/src/sample.ts`: collections, cookie jar, the canned response. When a feature becomes real, delete its sample data rather than keeping both. Never present sample data as the result of a user action (Send clears the canned response).
 
 ## UI implementation rules (very important)
 
