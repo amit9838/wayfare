@@ -1,19 +1,27 @@
 import {createSignal, Show} from "solid-js";
-import {StatusBadge, Tabs} from "../design-system";
+import {panelId, StatusBadge, Tabs} from "../design-system";
+import {Menu} from "../menus";
 import {active} from "../store";
 import {ResponseBody} from "./ResponseBody";
 
-type Section = 'body' | 'headers' | 'cookies' | 'tests';
+enum Section {
+    Body = 'body',
+    Headers = 'headers',
+    Cookies = 'cookies',
+    Tests = 'tests',
+}
+
+const TABS = 'response';
 
 const empty = 'flex min-h-0 flex-1 flex-col items-center justify-center text-faint';
 
 export function ResponsePane() {
-    const [section, setSection] = createSignal<Section>('body');
+    const [section, setSection] = createSignal(Section.Body);
 
     return (
         <section class="flex min-h-0 flex-col border-l border-border" aria-label="Response">
             <div class="flex min-h-[45px] flex-none flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-1">
-                <div class="flex items-center gap-4 whitespace-nowrap type-code text-muted select-text" role="status" data-menu="text">
+                <div class="flex items-center gap-4 whitespace-nowrap type-code text-muted select-text" role="status" data-menu={Menu.Text}>
                     <Show when={active().response}>
                         {(response) => (
                             <>
@@ -25,26 +33,26 @@ export function ResponsePane() {
                     </Show>
                 </div>
                 <Tabs
-                    name="response"
+                    name={TABS}
                     label="Response sections"
                     value={section()}
                     onChange={setSection}
                     tabs={[
-                        {id: 'body', label: 'Body'},
-                        {id: 'headers', label: 'Headers'},
-                        {id: 'cookies', label: 'Cookies'},
-                        {id: 'tests', label: 'Tests', count: active().response?.tests},
+                        {id: Section.Body, label: 'Body'},
+                        {id: Section.Headers, label: 'Headers'},
+                        {id: Section.Cookies, label: 'Cookies'},
+                        {id: Section.Tests, label: 'Tests', count: active().response?.tests},
                     ]}
                 />
             </div>
-            <div id="response-body" role="tabpanel" class="flex min-h-0 flex-1 flex-col overflow-auto" hidden={section() !== 'body'}>
-                <Show when={active().response} fallback={<p class="m-auto text-faint select-text" data-menu="text">{active().note}</p>}>
+            <div id={panelId(TABS, Section.Body)} role="tabpanel" class="flex min-h-0 flex-1 flex-col overflow-auto" hidden={section() !== Section.Body}>
+                <Show when={active().response} fallback={<p class="m-auto text-faint select-text" data-menu={Menu.Text}>{active().note}</p>}>
                     {(response) => <ResponseBody response={response()}/>}
                 </Show>
             </div>
-            <div id="response-headers" role="tabpanel" class={empty} hidden={section() !== 'headers'}><p>No response headers to show.</p></div>
-            <div id="response-cookies" role="tabpanel" class={empty} hidden={section() !== 'cookies'}><p>No cookies to show.</p></div>
-            <div id="response-tests" role="tabpanel" class={empty} hidden={section() !== 'tests'}><p>No test details to show.</p></div>
+            <div id={panelId(TABS, Section.Headers)} role="tabpanel" class={empty} hidden={section() !== Section.Headers}><p>No response headers to show.</p></div>
+            <div id={panelId(TABS, Section.Cookies)} role="tabpanel" class={empty} hidden={section() !== Section.Cookies}><p>No cookies to show.</p></div>
+            <div id={panelId(TABS, Section.Tests)} role="tabpanel" class={empty} hidden={section() !== Section.Tests}><p>No test details to show.</p></div>
         </section>
     );
 }

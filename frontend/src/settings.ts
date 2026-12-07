@@ -17,7 +17,7 @@ let chosen = Theme.ThemeDark; // readable at once, unlike the signal
 function apply(next: Theme) {
     chosen = next;
     const isDark = next === Theme.ThemeSystem ? systemDark.matches : next === Theme.ThemeDark;
-    document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+    document.documentElement.dataset.theme = isDark ? Theme.ThemeDark : Theme.ThemeLight;
     showTheme(next);
     setDark(isDark);
 }

@@ -1,11 +1,11 @@
 import {For, Show} from "solid-js";
 import {Checkbox} from "../design-system";
 import {isBlank, type Row} from "../lib/rows";
-import {removeRow, setCell, toggleRow} from "../store";
+import {removeRow, setCell, toggleRow, type Table} from "../store";
 
 const cellInput = 'focus-field h-[26px] w-full rounded-md px-2 placeholder:text-faint';
 
-export function KeyValueTable(props: {table: 'params' | 'headers'; rows: Row[]; noun: string; descriptions?: boolean}) {
+export function KeyValueTable(props: {table: Table; rows: Row[]; noun: string; descriptions?: boolean}) {
     const heading = 'h-7 border-b border-border px-2 text-left type-label text-muted';
     return (
         <table class="w-full table-fixed border-collapse">

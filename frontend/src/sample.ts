@@ -1,14 +1,22 @@
 // Everything on screen that is not real yet lives here: the collections, cookie
 // jar and one canned response. Replace as each feature is built.
-import type {Method} from "./design-system/method";
+import {Method} from "./design-system/method";
 import type {Row} from "./lib/rows";
+
+export enum Phase {
+    Dns = 'DNS',
+    Tcp = 'TCP',
+    Tls = 'TLS',
+    Waiting = 'Waiting',
+    Download = 'Download',
+}
 
 export type SampleResponse = {
     status: string;
     time: string;
     size: string;
     tests: string;
-    timing: Array<{phase: string; start: number; end: number}>; // percent of total
+    timing: Array<{phase: Phase; start: number; end: number}>; // percent of total
     body: string;
 };
 export type SavedRequest = {
@@ -24,9 +32,12 @@ export type Folder = { name: string; closed?: boolean; items: Array<Folder | Sav
 
 export const workspace = {name: 'payments-service', cookies: 'Cookie jar: 2 cookies'};
 
+export const environments = ['local', 'staging', 'production'];
+export const initialEnvironment = 'staging';
+
 const listPayments: SavedRequest = {
     name: 'List payments',
-    method: 'GET',
+    method: Method.Get,
     url: '{{baseUrl}}/v1/payments?status=succeeded&limit=50',
     file: 'collections/payments/list-payments.yaml',
     descriptions: {status: 'Filter by state', limit: 'Page size'},
@@ -42,11 +53,11 @@ const listPayments: SavedRequest = {
         size: '18.4 KB',
         tests: '3/3',
         timing: [
-            {phase: 'DNS', start: 0, end: 6},
-            {phase: 'TCP', start: 6, end: 16},
-            {phase: 'TLS', start: 16, end: 34},
-            {phase: 'Waiting', start: 34, end: 86},
-            {phase: 'Download', start: 86, end: 100},
+            {phase: Phase.Dns, start: 0, end: 6},
+            {phase: Phase.Tcp, start: 6, end: 16},
+            {phase: Phase.Tls, start: 16, end: 34},
+            {phase: Phase.Waiting, start: 34, end: 86},
+            {phase: Phase.Download, start: 86, end: 100},
         ],
         body: `{
   "data": [
@@ -63,7 +74,7 @@ const listPayments: SavedRequest = {
     },
 };
 
-const createPayment: SavedRequest = {name: 'Create payment', method: 'POST', url: '{{baseUrl}}/v1/payments', file: 'collections/payments/create-payment.yaml'};
+const createPayment: SavedRequest = {name: 'Create payment', method: Method.Post, url: '{{baseUrl}}/v1/payments', file: 'collections/payments/create-payment.yaml'};
 
 export const initiallyOpen = [listPayments, createPayment];
 
@@ -71,17 +82,17 @@ export const collections: Folder[] = [
     {
         name: workspace.name,
         items: [
-            {name: 'auth', items: [{name: 'Get token', method: 'POST', url: '{{baseUrl}}/oauth/token', file: 'collections/auth/get-token.yaml'}]},
+            {name: 'auth', items: [{name: 'Get token', method: Method.Post, url: '{{baseUrl}}/oauth/token', file: 'collections/auth/get-token.yaml'}]},
             {
                 name: 'payments',
                 items: [
                     listPayments,
                     createPayment,
-                    {name: 'Refund payment', method: 'PATCH', url: '{{baseUrl}}/v1/payments/{{paymentId}}/refund', file: 'collections/payments/refund-payment.yaml'},
+                    {name: 'Refund payment', method: Method.Patch, url: '{{baseUrl}}/v1/payments/{{paymentId}}/refund', file: 'collections/payments/refund-payment.yaml'},
                 ],
             },
-            {name: 'webhooks', closed: true, items: [{name: 'Register webhook', method: 'POST', url: '{{baseUrl}}/v1/webhooks', file: 'collections/webhooks/register-webhook.yaml'}]},
-            {name: 'mcp-tools', closed: true, items: [{name: 'List tools', method: 'POST', url: '{{baseUrl}}/mcp', file: 'collections/mcp-tools/list-tools.yaml'}]},
+            {name: 'webhooks', closed: true, items: [{name: 'Register webhook', method: Method.Post, url: '{{baseUrl}}/v1/webhooks', file: 'collections/webhooks/register-webhook.yaml'}]},
+            {name: 'mcp-tools', closed: true, items: [{name: 'List tools', method: Method.Post, url: '{{baseUrl}}/mcp', file: 'collections/mcp-tools/list-tools.yaml'}]},
         ],
     },
 ];

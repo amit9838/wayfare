@@ -1,5 +1,6 @@
 import {For} from "solid-js";
 import {MethodTag, methodBorder, tabKey} from "../design-system";
+import {Menu} from "../menus";
 import {close, openNew, show, state} from "../store";
 
 export function RequestTabs() {
@@ -9,7 +10,7 @@ export function RequestTabs() {
                 <For each={state.open}>
                     {(request, index) => (
                         <div
-                            data-menu="tab"
+                            data-menu={Menu.Tab}
                             data-target={request.id}
                             class={['group relative flex flex-none border-t-2 border-r border-r-border', state.activeId === request.id ? [methodBorder[request.method], 'bg-ground'] : 'border-t-transparent']}
                         >

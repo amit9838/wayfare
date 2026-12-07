@@ -66,6 +66,8 @@ The system is ported to Tailwind v4 and SolidJS, in `frontend/src/design-system/
 - Radius: `rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-full`
 - Focus: `focus-field` for text fields, `focus-ring` for everything else
 - Components: `Button`, `Checkbox`, `ContextMenu`, `Input`, `Field`, `Dropdown`, `MethodDropdown`, `MethodTag`, `Modal`, `Splitter`, `StatusBadge`, `Tabs`, imported from `frontend/src/design-system`
+- HTTP methods: the `Method` enum, not strings
+- Tab panels: give each the id from `panelId(name, tab.id)`
 - Theme: `data-theme="dark"` or `"light"` on `<html>`, set from the Theme setting (System, Dark or Light; dark by default)
 - Text selection is off for UI chrome (labels, tabs, buttons, the sidebar). Inputs, `pre` and `code` stay selectable; add `select-text` to any other text a developer would copy.
 

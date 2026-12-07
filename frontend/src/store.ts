@@ -1,8 +1,23 @@
 import {createMemo, createRoot, createStore} from "solid-js";
-import type {Method} from "./design-system/method";
+import {Method} from "./design-system/method";
 import {blankRow, withBlank, type Row} from "./lib/rows";
 import {paramsFromUrl, urlWithParams} from "./lib/url";
 import {initiallyOpen, type SampleResponse, type SavedRequest} from "./sample";
+
+export enum AuthType {
+    None = 'No auth',
+    Bearer = 'Bearer token',
+}
+
+/** The key/value tables of a request; each value names its field. */
+export enum Table {
+    Params = 'params',
+    Headers = 'headers',
+}
+
+const UNTITLED_NAME = 'Untitled request';
+const NOT_SENT_NOTE = 'Send a request to see the response.';
+const NO_SEND_NOTE = 'Sending requests is not implemented yet.';
 
 export type OpenRequest = {
     id: number;
@@ -13,7 +28,7 @@ export type OpenRequest = {
     params: Row[];
     headers: Row[];
     body: string;
-    auth: string;
+    auth: AuthType;
     token: string;
     response?: SampleResponse;
     note: string;
@@ -25,17 +40,17 @@ function newRequest(source?: SavedRequest): OpenRequest {
     const url = source?.url ?? '';
     return {
         id: ++lastId,
-        name: source?.name ?? 'Untitled request',
+        name: source?.name ?? UNTITLED_NAME,
         source,
-        method: source?.method ?? 'GET',
+        method: source?.method ?? Method.Get,
         url,
         params: withBlank(paramsFromUrl(url, [], source?.descriptions)),
         headers: withBlank((source?.headers ?? []).map((row) => ({...row}))),
         body: '',
-        auth: 'No auth',
+        auth: AuthType.None,
         token: '',
         response: source?.response,
-        note: source?.response ? '' : 'Send a request to see the response.',
+        note: source?.response ? '' : NOT_SENT_NOTE,
     };
 }
 
@@ -107,7 +122,7 @@ export function closeOthers(id: number) {
 
 export const setMethod = (method: Method) => edit((r) => { r.method = method; });
 export const setBody = (body: string) => edit((r) => { r.body = body; });
-export const setAuth = (auth: string) => edit((r) => { r.auth = auth; });
+export const setAuth = (auth: AuthType) => edit((r) => { r.auth = auth; });
 export const setToken = (token: string) => edit((r) => { r.token = token; });
 
 export const setUrl = (url: string) => edit((r) => {
@@ -115,10 +130,8 @@ export const setUrl = (url: string) => edit((r) => {
     r.params = withBlank(paramsFromUrl(url, r.params, r.source?.descriptions));
 });
 
-type Table = 'params' | 'headers';
-
 const syncUrl = (request: OpenRequest, table: Table) => {
-    if (table === 'params') request.url = urlWithParams(request.url, request.params);
+    if (table === Table.Params) request.url = urlWithParams(request.url, request.params);
 };
 
 export function setCell(table: Table, index: number, field: 'key' | 'value' | 'description', text: string) {
@@ -150,5 +163,5 @@ export function removeRow(table: Table, index: number) {
 export const send = () => edit((r) => {
     // drop any sample response, so it is never mistaken for the result of this send
     r.response = undefined;
-    r.note = 'Sending requests is not implemented yet.';
+    r.note = NO_SEND_NOTE;
 });

@@ -1,8 +1,10 @@
 import {createEffect, createSignal, flush, For, Show} from "solid-js";
 
+export const SEPARATOR = 'separator';
+
 export type MenuItem =
     | {label: string; shortcut?: string; disabled?: boolean; run: () => void}
-    | 'separator';
+    | typeof SEPARATOR;
 
 const [menu, setMenu] = createSignal<{x: number; y: number; items: MenuItem[]} | null>(null);
 
@@ -80,7 +82,7 @@ export function ContextMenu() {
                 >
                     <For each={current().items}>
                         {(item) =>
-                            item === 'separator' ? (
+                            item === SEPARATOR ? (
                                 <div role="separator" class="mx-2 my-1 h-px bg-border-strong"/>
                             ) : (
                                 <button

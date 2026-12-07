@@ -13,7 +13,10 @@ export function tabKey(e: KeyboardEvent, index: number, length: number): number 
     return target;
 }
 
-/** Panels are the caller's: give each one id={`${name}-${tab.id}`}. */
+/** The id that ties a tab to its panel. */
+export const panelId = (name: string, id: string) => `${name}-${id}`;
+
+/** Panels are the caller's: give each one id={panelId(name, tab.id)}. */
 export function Tabs<T extends string>(props: {
     name: string;
     label: string;
@@ -30,7 +33,7 @@ export function Tabs<T extends string>(props: {
                         role="tab"
                         class="focus-ring rounded-md px-2.5 py-1 text-muted aria-selected:bg-selected aria-selected:text-foreground"
                         aria-selected={props.value === tab().id ? 'true' : 'false'}
-                        aria-controls={`${props.name}-${tab().id}`}
+                        aria-controls={panelId(props.name, tab().id)}
                         tabindex={props.value === tab().id ? 0 : -1}
                         onClick={() => props.onChange(tab().id)}
                         onKeyDown={(e) => {

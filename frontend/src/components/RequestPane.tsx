@@ -1,47 +1,57 @@
 import {createSignal, Show} from "solid-js";
-import {Dropdown, Field, Input, Tabs} from "../design-system";
+import {Dropdown, Field, Input, panelId, Tabs} from "../design-system";
 import {countRows} from "../lib/rows";
-import {active, setAuth, setBody, setToken} from "../store";
+import {Menu} from "../menus";
+import {active, AuthType, setAuth, setBody, setToken, Table} from "../store";
 import {KeyValueTable} from "./KeyValueTable";
 
-type Section = 'params' | 'headers' | 'body' | 'auth' | 'scripts' | 'settings';
+enum Section {
+    Params = 'params',
+    Headers = 'headers',
+    Body = 'body',
+    Auth = 'auth',
+    Scripts = 'scripts',
+    Settings = 'settings',
+}
+
+const TABS = 'request';
 
 const panel = 'flex min-h-0 flex-1 flex-col gap-3 overflow-auto p-3';
 
 export function RequestPane() {
-    const [section, setSection] = createSignal<Section>('params');
+    const [section, setSection] = createSignal(Section.Params);
 
     return (
         <section class="flex min-h-0 flex-col" aria-label="Request">
             <div class="flex min-h-[45px] flex-none items-center border-b border-border px-3 py-1">
                 <Tabs
-                    name="request"
+                    name={TABS}
                     label="Request sections"
                     value={section()}
                     onChange={setSection}
                     tabs={[
-                        {id: 'params', label: 'Params', count: countRows(active().params)},
-                        {id: 'headers', label: 'Headers', count: countRows(active().headers)},
-                        {id: 'body', label: 'Body'},
-                        {id: 'auth', label: 'Auth'},
-                        {id: 'scripts', label: 'Scripts'},
-                        {id: 'settings', label: 'Settings'},
+                        {id: Section.Params, label: 'Params', count: countRows(active().params)},
+                        {id: Section.Headers, label: 'Headers', count: countRows(active().headers)},
+                        {id: Section.Body, label: 'Body'},
+                        {id: Section.Auth, label: 'Auth'},
+                        {id: Section.Scripts, label: 'Scripts'},
+                        {id: Section.Settings, label: 'Settings'},
                     ]}
                 />
             </div>
 
-            <div id="request-params" role="tabpanel" class={panel} hidden={section() !== 'params'}>
-                <KeyValueTable table="params" rows={active().params} noun="Parameter" descriptions/>
+            <div id={panelId(TABS, Section.Params)} role="tabpanel" class={panel} hidden={section() !== Section.Params}>
+                <KeyValueTable table={Table.Params} rows={active().params} noun="Parameter" descriptions/>
                 <p class="px-2 text-muted">
                     <Show when={active().source} fallback="Not saved yet">
-                        {(source) => <>Saved to <code class="type-code" data-menu="text">{source().file}</code></>}
+                        {(source) => <>Saved to <code class="type-code" data-menu={Menu.Text}>{source().file}</code></>}
                     </Show>
                 </p>
             </div>
-            <div id="request-headers" role="tabpanel" class={panel} hidden={section() !== 'headers'}>
-                <KeyValueTable table="headers" rows={active().headers} noun="Header"/>
+            <div id={panelId(TABS, Section.Headers)} role="tabpanel" class={panel} hidden={section() !== Section.Headers}>
+                <KeyValueTable table={Table.Headers} rows={active().headers} noun="Header"/>
             </div>
-            <div id="request-body" role="tabpanel" class={panel} hidden={section() !== 'body'}>
+            <div id={panelId(TABS, Section.Body)} role="tabpanel" class={panel} hidden={section() !== Section.Body}>
                 <textarea
                     class="focus-field w-full flex-1 resize-none rounded-md border border-border-strong bg-surface p-3 type-code placeholder:text-faint"
                     aria-label="Request body"
@@ -51,26 +61,26 @@ export function RequestPane() {
                     onInput={(e) => setBody(e.currentTarget.value)}
                 />
             </div>
-            <div id="request-auth" role="tabpanel" class={panel} hidden={section() !== 'auth'}>
+            <div id={panelId(TABS, Section.Auth)} role="tabpanel" class={panel} hidden={section() !== Section.Auth}>
                 <div class="flex flex-col gap-2">
                     <span class="type-small text-muted">Type</span>
                     <Dropdown
                         label="Auth type"
                         value={active().auth}
-                        options={[{value: 'No auth'}, {value: 'Bearer token'}]}
+                        options={Object.values(AuthType).map((value) => ({value}))}
                         onChange={setAuth}
                     />
                 </div>
-                <Show when={active().auth === 'Bearer token'}>
+                <Show when={active().auth === AuthType.Bearer}>
                     <Field label="Token">
                         <Input type="password" value={active().token} onInput={(e) => setToken(e.currentTarget.value)}/>
                     </Field>
                 </Show>
             </div>
-            <div id="request-scripts" role="tabpanel" class={[panel, 'items-center justify-center text-faint']} hidden={section() !== 'scripts'}>
+            <div id={panelId(TABS, Section.Scripts)} role="tabpanel" class={[panel, 'items-center justify-center text-faint']} hidden={section() !== Section.Scripts}>
                 <p>Scripts are not implemented yet.</p>
             </div>
-            <div id="request-settings" role="tabpanel" class={[panel, 'items-center justify-center text-faint']} hidden={section() !== 'settings'}>
+            <div id={panelId(TABS, Section.Settings)} role="tabpanel" class={[panel, 'items-center justify-center text-faint']} hidden={section() !== Section.Settings}>
                 <p>Request settings are not implemented yet.</p>
             </div>
         </section>

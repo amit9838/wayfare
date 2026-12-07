@@ -1,6 +1,7 @@
 import {For} from "solid-js";
 import {jsonParts, type JsonPart} from "../lib/json";
-import type {SampleResponse} from "../sample";
+import {Menu} from "../menus";
+import {Phase, type SampleResponse} from "../sample";
 
 const jsonClass: Record<NonNullable<JsonPart['kind']>, string> = {
     key: 'text-info',
@@ -9,12 +10,12 @@ const jsonClass: Record<NonNullable<JsonPart['kind']>, string> = {
     keyword: 'text-method-patch',
 };
 
-const phaseClass: Record<string, string> = {
-    DNS: 'bg-faint',
-    TCP: 'bg-faint',
-    TLS: 'bg-muted',
-    Waiting: 'bg-accent',
-    Download: 'bg-info',
+const phaseClass: Record<Phase, string> = {
+    [Phase.Dns]: 'bg-faint',
+    [Phase.Tcp]: 'bg-faint',
+    [Phase.Tls]: 'bg-muted',
+    [Phase.Waiting]: 'bg-accent',
+    [Phase.Download]: 'bg-info',
 };
 
 export function ResponseBody(props: {response: SampleResponse}) {
@@ -35,7 +36,7 @@ export function ResponseBody(props: {response: SampleResponse}) {
                     )}
                 </For>
             </div>
-            <pre class="p-3 type-code" data-menu="response">
+            <pre class="p-3 type-code" data-menu={Menu.Response}>
                 <For each={jsonParts(props.response.body)}>
                     {(part) => <span class={part.kind && jsonClass[part.kind]}>{part.text}</span>}
                 </For>

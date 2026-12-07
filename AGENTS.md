@@ -192,6 +192,12 @@ Response bodies, headers and collection files are untrusted. Put them on screen 
 ## TypeScript and Go rules
 
 - TypeScript strictly; no `any`. Keep types next to the code that owns them until they are shared.
+- No bare strings that code depends on:
+  - A fixed set of values shared between files, or listed at runtime, is a string `enum` (`Method`, `AuthType`, `Table`, `Menu`). Export it from the file that owns it.
+  - A single value (a message, a default, a marker) is a named constant (`UNTITLED_NAME`, `SEPARATOR`).
+  - Build a repeated string with one helper (`panelId`, `shortcut`).
+  - Leave as written: UI text used once, class names, DOM names (events, keys, roles) and literal unions TypeScript already checks, such as `variant="primary"`.
+- A value that comes from Go uses the generated binding (`Theme`); do not declare it again.
 - Go: `gofmt`, handle every error, return errors to the frontend rather than panicking, no global mutable state outside services.
 - Never put secret keys in the app. Tokens a user enters stay on their machine.
 
