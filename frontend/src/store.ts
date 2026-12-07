@@ -177,6 +177,19 @@ function announceSaved(id: number) {
     savedTimer = setTimeout(() => setJustSaved(undefined), SAVED_FOR);
 }
 
+const ARRIVING_FOR = 800; // ms, longer than the entrance of a response
+
+/** The tab whose response has just come in. Only then is it animated, not each time it is shown. */
+const [justAnswered, setJustAnswered] = createSignal<number>();
+export {justAnswered};
+let answeredTimer: number | undefined;
+
+function announceAnswer(id: number) {
+    clearTimeout(answeredTimer);
+    setJustAnswered(id);
+    answeredTimer = setTimeout(() => setJustAnswered(undefined), ARRIVING_FOR);
+}
+
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 /** Write a tab to its file, or ask for a name if it has none. */
@@ -596,6 +609,7 @@ export async function send() {
     calls.set(id, call);
     try {
         const response = await call;
+        announceAnswer(id);
         update(id, (r) => {
             r.sending = false;
             r.response = response;

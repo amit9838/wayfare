@@ -2,9 +2,10 @@ import {createSignal, Show} from "solid-js";
 import {panelId, StatusBadge, Tabs} from "../design-system";
 import {formatSize, formatTime} from "../lib/format";
 import {Menu} from "../menus";
-import {active} from "../store";
+import {active, justAnswered} from "../store";
 import {ResponseBody} from "./ResponseBody";
 import {ResponseHeaders} from "./ResponseHeaders";
+import {TimingChart} from "./TimingChart";
 
 enum Section {
     Body = 'body',
@@ -24,21 +25,28 @@ export function ResponsePane() {
     const [section, setSection] = createSignal(Section.Body);
     // Kept here so that it lasts from one response to the next.
     const [timingOpen, setTimingOpen] = createSignal(true);
+    const fresh = () => justAnswered() === active().id;
 
     return (
-        <section class="flex min-h-0 flex-col border-l border-border bg-well" aria-label="Response">
+        <section class="relative flex min-h-0 flex-col border-l border-border bg-well" aria-label="Response">
+            <Show when={active().sending}>
+                {/* a line along the top while waiting; the words below say the same */}
+                <div class="pointer-events-none absolute inset-x-0 top-0 h-0.5 overflow-hidden motion-safe:animate-fade-late motion-reduce:hidden" aria-hidden="true">
+                    <div class="h-full w-1/3 bg-accent motion-safe:animate-progress"/>
+                </div>
+            </Show>
             <div class="flex min-h-[45px] flex-none flex-wrap items-center justify-between gap-2 border-b border-border bg-surface/15 px-3 py-1">
                 <div class="flex items-center gap-4 whitespace-nowrap type-code text-muted select-text" role="status" data-menu={Menu.Text}>
                     <Show when={active().response}>
                         {(response) => (
-                            <>
+                            <div class={['flex items-center gap-4', {'motion-safe:animate-fade': fresh()}]}>
                                 <StatusBadge tone={tone(response().status)} label={response().line}/>
                                 <span>{formatTime(response().duration)}</span>
                                 <span>{formatSize(response().size)}</span>
                                 <Show when={response().attempts > 1}>
                                     <span>{response().attempts} attempts</span>
                                 </Show>
-                            </>
+                            </div>
                         )}
                     </Show>
                 </div>
@@ -56,8 +64,26 @@ export function ResponsePane() {
                 />
             </div>
             <div id={panelId(TABS, Section.Body)} role="tabpanel" class="flex min-h-0 flex-1 flex-col overflow-auto" hidden={section() !== Section.Body}>
-                <Show when={active().response} fallback={<p class="m-auto px-3 text-center break-words text-faint select-text" data-menu={Menu.Text}>{active().note}</p>}>
-                    {(response) => <ResponseBody response={response()} timingOpen={timingOpen()} onToggleTiming={() => setTimingOpen((open) => !open)}/>}
+                <Show
+                    when={active().response}
+                    fallback={
+                        <>
+                            <Show when={active().sending && timingOpen()}>
+                                {/* the rows to be filled in, held back so that a quick answer does not flash them */}
+                                <TimingChart class="motion-safe:animate-fade-late"/>
+                            </Show>
+                            <p class="m-auto flex items-center gap-2 px-3 text-center break-words text-faint select-text" data-menu={Menu.Text}>
+                                <Show when={active().sending}>
+                                    <svg class="size-4 flex-none motion-safe:animate-spin motion-reduce:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                                        <path d="M21 12a9 9 0 1 1-6.2-8.56"/>
+                                    </svg>
+                                </Show>
+                                {active().note}
+                            </p>
+                        </>
+                    }
+                >
+                    {(response) => <ResponseBody response={response()} fresh={fresh()} timingOpen={timingOpen()} onToggleTiming={() => setTimingOpen((open) => !open)}/>}
                 </Show>
             </div>
             <div id={panelId(TABS, Section.Headers)} role="tabpanel" class="flex min-h-0 flex-1 flex-col overflow-auto p-3" hidden={section() !== Section.Headers}>

@@ -1,21 +1,13 @@
 import {Clipboard} from "@wailsio/runtime";
-import {createMemo, createSignal, For, Show} from "solid-js";
-import {Phase, type Response as HttpResponse} from "../../bindings/wayfare/internal/engine";
-import {formatPhase, formatSize} from "../lib/format";
+import {createMemo, createSignal, Show} from "solid-js";
+import type {Response as HttpResponse} from "../../bindings/wayfare/internal/engine";
+import {formatSize} from "../lib/format";
 import {Button, CodeEditor, Modal, Segmented, type CodeControls, type CodeLanguage} from "../design-system";
 import {isJsonType, prettify} from "../lib/pretty";
 import {Menu} from "../menus";
 import {active, CONTENT_TYPE} from "../store";
 import {HtmlPreview} from "./HtmlPreview";
-
-const phaseClass: Record<Phase, string> = {
-    [Phase.$zero]: '',
-    [Phase.PhaseDNS]: 'bg-timing-dns',
-    [Phase.PhaseTCP]: 'bg-timing-tcp',
-    [Phase.PhaseTLS]: 'bg-timing-tls',
-    [Phase.PhaseWaiting]: 'bg-timing-waiting',
-    [Phase.PhaseDownload]: 'bg-timing-download',
-};
+import {TimingChart, TIMING_DONE, TIMING_ID} from "./TimingChart";
 
 /** The Content-Type without its parameters, such as the charset. */
 const mediaType = (response: HttpResponse) =>
@@ -28,17 +20,6 @@ enum View {
     Pretty = 'Pretty',
     Raw = 'Raw',
     Preview = 'Preview',
-}
-
-const TIMING_ID = 'response-timing';
-
-/** The phase that took longest, and its share of the whole send. */
-function slowest(response: HttpResponse) {
-    const length = (t: {start: number; end: number}) => t.end - t.start;
-    const [first, ...rest] = response.timing ?? [];
-    if (!first) return undefined;
-    const found = rest.reduce((a, b) => (length(b) > length(a) ? b : a), first);
-    return {phase: found.phase, share: Math.round((length(found) / response.duration) * 100)};
 }
 
 const COPIED_FOR = 1500; // ms the tick stays
@@ -130,7 +111,7 @@ function FullBody(props: {
     );
 }
 
-export function ResponseBody(props: {response: HttpResponse; timingOpen: boolean; onToggleTiming: () => void}) {
+export function ResponseBody(props: {response: HttpResponse; fresh: boolean; timingOpen: boolean; onToggleTiming: () => void}) {
     const pretty = createMemo(() => prettify(props.response.body, mediaType(props.response)));
     const [picked, setView] = createSignal(View.Pretty);
     const views = () => (mediaType(props.response).includes('html')
@@ -145,50 +126,23 @@ export function ResponseBody(props: {response: HttpResponse; timingOpen: boolean
     const language = (): CodeLanguage =>
         indented()?.language ?? (view() === View.Pretty && isJson(props.response) ? 'json' : 'text');
     const [full, setFull] = createSignal(false);
-    const percent = (ms: number) => (ms / props.response.duration) * 100;
     // The button is in the body's bar, so with no body the chart stays.
     const timingHidden = () => !props.timingOpen && props.response.body !== '';
     const toggleLabel = () => (props.timingOpen ? 'Hide timing' : 'Show timing');
+    // the body follows the status line in, and waits for the timing chart if that is showing
+    const entrance = () => (props.fresh ? 'motion-safe:animate-fade-late' : '');
+    const after = () => (props.fresh && !timingHidden() ? {'animation-delay': TIMING_DONE} : {});
 
     return (
         <>
-            <div id={TIMING_ID} class="flex-none border-b border-border p-3 type-small text-muted" aria-label="Timing" hidden={timingHidden()}>
-                <For each={props.response.timing ?? []}>
-                    {(timing) => (
-                        <div class="grid h-[19px] grid-cols-[66px_1fr_64px] items-center">
-                            <span>{timing.phase}</span>
-                            <span class="relative h-1.5 rounded-full bg-selected/60">
-                                <span
-                                    // at least 2px, so that a very short phase can still be seen
-                                    class={['absolute h-full min-w-0.5 rounded-full', phaseClass[timing.phase]]}
-                                    style={{left: `${percent(timing.start)}%`, width: `${percent(timing.end - timing.start)}%`}}
-                                />
-                            </span>
-                            <span class="text-right type-code-sm select-text">{formatPhase(timing.end - timing.start)}</span>
-                        </div>
-                    )}
-                </For>
-                <Show when={slowest(props.response)}>
-                    {(longest) => (
-                        <p class="pt-2 text-faint select-text" data-menu={Menu.Text}>
-                            <Show
-                                when={longest().phase === Phase.PhaseWaiting}
-                                fallback={<>{longest().phase} took the longest: {longest().share}% of the round trip.</>}
-                            >
-                                Waiting on <code class="type-code-sm text-muted">{props.response.host}</code> accounted
-                                for {longest().share}% of the round trip.
-                            </Show>
-                        </p>
-                    )}
-                </Show>
-            </div>
+            <TimingChart response={props.response} fresh={props.fresh} hidden={timingHidden()}/>
             <Show when={props.response.truncated}>
                 <p class="flex-none border-b border-border px-3 py-1 type-small text-warning">
                     Only the start of this {formatSize(props.response.size)} body is shown.
                 </p>
             </Show>
-            <Show when={props.response.body} fallback={<p class="m-auto text-faint">The response has no body.</p>}>
-                <div class="flex h-9 flex-none items-center justify-between gap-2 border-b border-border/50 bg-surface/15 px-3">
+            <Show when={props.response.body} fallback={<p class={['m-auto text-faint', entrance()]} style={after()}>The response has no body.</p>}>
+                <div class={['flex h-9 flex-none items-center justify-between gap-2 border-b border-border/50 bg-surface/15 px-3', entrance()]} style={after()}>
                     <div class="flex min-w-0 items-center gap-2">
                         <Button
                             variant="ghost"
@@ -221,7 +175,7 @@ export function ResponseBody(props: {response: HttpResponse; timingOpen: boolean
                 <Show
                     when={view() === View.Preview}
                     fallback={
-                        <div class="min-h-[120px] flex-1" data-menu={Menu.Response}>
+                        <div class={['min-h-[120px] flex-1', entrance()]} style={after()} data-menu={Menu.Response}>
                             <CodeEditor
                                 class="h-full"
                                 label="Response body"
@@ -233,7 +187,7 @@ export function ResponseBody(props: {response: HttpResponse; timingOpen: boolean
                         </div>
                     }
                 >
-                    <div class="min-h-[120px] flex-1">
+                    <div class={['min-h-[120px] flex-1', entrance()]} style={after()}>
                         <HtmlPreview html={props.response.body} url={props.response.url}/>
                     </div>
                 </Show>

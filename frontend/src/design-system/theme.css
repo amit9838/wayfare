@@ -60,10 +60,20 @@
   --animate-fade: fade var(--motion) ease-out;
   --animate-pop: pop var(--motion) ease-out; /* menus, from just above */
   --animate-dialog: dialog var(--motion) ease-out;
+  /* held back a beat, so that what is over in an instant does not flash */
+  --animate-fade-late: fade var(--motion) ease-out var(--motion) backwards;
+  --animate-reveal: fade calc(var(--motion) * 2) ease-out backwards; /* one of a series, each given its delay */
+  --animate-undim: undim calc(var(--motion) * 2) ease-out backwards; /* from dimmed to full */
+  --animate-leave: leave calc(var(--motion) * 2) ease-out backwards; /* a dimmed placeholder going, on an element left clear */
+  --animate-progress: progress calc(var(--motion) * 10) ease-in-out infinite;
 
   @keyframes fade { from { opacity: 0; } }
   @keyframes pop { from { opacity: 0; translate: 0 -4px; } }
   @keyframes dialog { from { opacity: 0; scale: 0.97; } }
+  /* a bar a third of the width, from off one side to off the other */
+  @keyframes undim { from { opacity: 0.4; } }
+  @keyframes leave { from { opacity: 0.4; } }
+  @keyframes progress { from { translate: -100% 0; } to { translate: 300% 0; } }
 }
 
 @utility type-display { font: var(--text-display); }

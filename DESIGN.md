@@ -62,7 +62,10 @@ Short, and only where it shows what has changed. Everything takes `--motion` (12
 - Menus and dropdown lists fade in from 4px above (`animate-pop`); dialogs fade in and grow from 97%, over a fading scrim (`animate-dialog`, `animate-fade`).
 - A folder's arrow turns and its requests grow into place (`expand`).
 - "Saved" and the copy tick fade in (`animate-fade`).
-- Closing is instant. Switching tabs, showing a response and dragging a divider never animate.
+- While a request is out, a 2px `accent` line runs along the top of the response pane (`animate-progress`) and a spinner sits beside "Sending…". The line waits a beat, so that a quick answer does not flash it.
+- The timing chart always has all five rows. While a request is out, and for a phase a send did not have, a row is dimmed to 40% with a centred dot for its time.
+- A response that has just come in fades in, the status line first (`animate-fade`) and the body once the timing chart is in, or straight after if the chart is put away (`animate-fade-late`), and its timing rows light up one after another, in the order of the phases: the name from dimmed (`animate-undim`), the bar and time fading in (`animate-reveal`) as the dot goes (`animate-leave`). One already there appears at once.
+- Closing is instant. Switching tabs and dragging a divider never animate.
 
 ## Assets
 
