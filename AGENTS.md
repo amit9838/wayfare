@@ -273,6 +273,7 @@ Be concise. Say what changed and how to test it.
 ## Git
 
 - Never commit until asked.
+- Build every new feature on its own branch, `feature/<short-name>`, created from an up-to-date `main` before the first change. Merge into `main` only when asked.
 - Commit phase by phase.
 - Do not add Claude as a co-author.
 - Name plan documents with the `-plan.md` suffix (for example `docs/requests-plan.md`) so `.gitignore` catches them.
