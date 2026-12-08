@@ -1,12 +1,16 @@
 import {For} from "solid-js";
 import {Button} from "../design-system";
 import {openSettings, SettingId} from "../dialogs";
+import {formatLimit} from "../lib/format";
 import {settings} from "../settings";
 
-/** How this request will be sent. Each is a setting of the app, changed in Settings. */
+/**
+ * The settings of the app that most change what a request gets back. Each is
+ * changed in Settings.
+ */
 export function RequestSettings() {
     const rows = () => {
-        const {followRedirects, reuseConnections, cookies, retries} = settings();
+        const {followRedirects, timeout, verifyTls} = settings();
         return [
             {
                 id: SettingId.FollowRedirects,
@@ -16,25 +20,18 @@ export function RequestSettings() {
                 value: followRedirects ? 'On' : 'Off',
             },
             {
-                id: SettingId.ReuseConnections,
-                name: 'Reuse connections',
-                about: reuseConnections ? 'An open connection is used again.' : 'Every send opens a new connection.',
-                on: reuseConnections,
-                value: reuseConnections ? 'On' : 'Off',
+                id: SettingId.Timeout,
+                name: 'Timeout',
+                about: timeout ? 'A send that takes longer is given up.' : 'A send is waited for until you cancel it.',
+                on: timeout > 0,
+                value: formatLimit(timeout),
             },
             {
-                id: SettingId.Cookies,
-                name: 'Cookies',
-                about: cookies ? 'Stored cookies are sent, and new ones are kept.' : 'Cookies are neither sent nor kept.',
-                on: cookies,
-                value: cookies ? 'On' : 'Off',
-            },
-            {
-                id: SettingId.Retries,
-                name: 'Retries',
-                about: retries ? 'A failed send is tried again.' : 'A failed send is not tried again.',
-                on: retries > 0,
-                value: retries ? String(retries) : 'Off',
+                id: SettingId.VerifyTls,
+                name: 'Verify TLS certificates',
+                about: verifyTls ? 'A server with a certificate that cannot be trusted is refused.' : 'Any certificate is accepted.',
+                on: verifyTls,
+                value: verifyTls ? 'On' : 'Off',
             },
         ];
     };
@@ -50,7 +47,7 @@ export function RequestSettings() {
                                 <Button variant="link" aria-label={`Change ${row().name} in settings`} onClick={() => openSettings(row().id)}>
                                     Change
                                 </Button>
-                                <span class={['ml-auto min-w-9 flex-none rounded-full px-2 text-center type-small', row().on ? 'bg-success/20 text-success' : 'bg-selected text-muted']}>
+                                <span class={['ml-auto min-w-9 flex-none rounded-full whitespace-nowrap px-2 text-center type-small', row().on ? 'bg-success/20 text-success' : 'bg-selected text-muted']}>
                                     {row().value}
                                 </span>
                             </div>

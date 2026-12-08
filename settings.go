@@ -12,6 +12,9 @@ import (
 	"wayfare/internal/engine"
 )
 
+// The longest limit that can be set on a request, in seconds.
+const maxTimeout = 60 * 60
+
 // Theme is the colour theme the user picked.
 type Theme string
 
@@ -29,6 +32,10 @@ type Settings struct {
 	FollowRedirects bool `json:"followRedirects"`
 	// Retries is how many times a failed request is sent again.
 	Retries int `json:"retries"`
+	// Timeout is how many seconds a request may take; zero sets no limit.
+	Timeout int `json:"timeout"`
+	// VerifyTLS checks a server's certificate before sending to it.
+	VerifyTLS bool `json:"verifyTls"`
 	// ReuseConnections keeps a server's connection for the next request.
 	ReuseConnections bool `json:"reuseConnections"`
 	// Cookies keeps the cookies servers set and sends them back.
@@ -38,7 +45,7 @@ type Settings struct {
 }
 
 func defaultSettings() Settings {
-	return Settings{Theme: ThemeDark, Animations: true, FollowRedirects: true, Cookies: true}
+	return Settings{Theme: ThemeDark, Animations: true, FollowRedirects: true, Cookies: true, Timeout: 30, VerifyTLS: true}
 }
 
 // SettingsService keeps the settings in a JSON file on the user's machine.
@@ -106,6 +113,9 @@ func (s Settings) validate() error {
 	}
 	if s.Retries < 0 || s.Retries > engine.MaxRetries {
 		return fmt.Errorf("retries must be from 0 to %d", engine.MaxRetries)
+	}
+	if s.Timeout < 0 || s.Timeout > maxTimeout {
+		return fmt.Errorf("the timeout must be from 0 to %d seconds", maxTimeout)
 	}
 	return nil
 }

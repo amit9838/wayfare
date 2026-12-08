@@ -207,7 +207,7 @@ func (p *parser) option(name, value string) {
 	case "--head":
 		p.method = "HEAD"
 	case "--insecure":
-		p.note("--insecure was left out: certificates are still checked.")
+		p.note("--insecure was left out: certificate checks are turned off in Settings.")
 	default:
 		if !slices.Contains(ignored, name) {
 			p.note("%s was left out.", name)

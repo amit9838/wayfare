@@ -68,6 +68,9 @@ func Format(r engine.Request) (string, error) {
 	if !r.NoRedirects {
 		lines = append(lines, "--location")
 	}
+	if r.SkipVerify {
+		lines = append(lines, "--insecure")
+	}
 
 	typed := false
 	for _, h := range r.Headers {

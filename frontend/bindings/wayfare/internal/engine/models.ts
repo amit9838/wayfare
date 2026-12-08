@@ -59,6 +59,54 @@ export enum Encoding {
 };
 
 /**
+ * Failure says why no complete response arrived, in plain words.
+ */
+export interface Failure {
+    "kind": FailureKind;
+    "title": string;
+    "message": string;
+
+    /**
+     * Detail is the technical reason, if it adds something.
+     */
+    "detail": string;
+
+    /**
+     * Attempts is how many times the request was sent.
+     */
+    "attempts": number;
+}
+
+/**
+ * FailureKind is the way a send failed, for what to suggest about it.
+ */
+export enum FailureKind {
+    /**
+     * The Go zero value for the underlying type of the enum.
+     */
+    $zero = "",
+
+    FailureTimeout = "timeout",
+    FailureCertificate = "certificate",
+
+    /**
+     * no server by that name
+     */
+    FailureHost = "host",
+
+    /**
+     * it could not be reached
+     */
+    FailureConnect = "connect",
+
+    /**
+     * cut short
+     */
+    FailureClosed = "closed",
+    FailureOther = "other",
+};
+
+/**
  * Field is one field of a form.
  */
 export interface Field {
@@ -132,6 +180,18 @@ export interface Request {
     "retries": number;
 
     /**
+     * Timeout is how many seconds one attempt may take, redirects and body
+     * included. Zero sets no limit.
+     */
+    "timeout": number;
+
+    /**
+     * SkipVerify accepts any TLS certificate, such as a self-signed one. Anyone
+     * on the way can then pose as the server.
+     */
+    "skipVerify": boolean;
+
+    /**
      * Reuse sends over a connection kept open from an earlier request to the same
      * server, if there is one, and keeps this one's for the next.
      */
@@ -196,6 +256,12 @@ export interface Response {
      * those of the last one.
      */
     "attempts": number;
+
+    /**
+     * Failure is never set by Send, which returns it as its error. It is here
+     * for a caller that passes on one value.
+     */
+    "failure"?: Failure | null;
 }
 
 /**

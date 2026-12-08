@@ -30,6 +30,11 @@ func (s *RequestService) Send(ctx context.Context, collection string, request en
 	if errors.Is(ctx.Err(), context.Canceled) {
 		return engine.Response{}, nil
 	}
+	// returned as a value, so that the screen gets its parts and not one line
+	var failure *engine.Failure
+	if errors.As(err, &failure) {
+		return engine.Response{Failure: failure}, nil
+	}
 	return response, err
 }
 

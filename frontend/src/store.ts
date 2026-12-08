@@ -1,7 +1,7 @@
 import {CancelError, Clipboard, type CancellablePromise} from "@wailsio/runtime";
 import {createEffect, createMemo, createRoot, createSignal, createStore} from "solid-js";
 import {CollectionService, RequestService, type StoredCookies} from "../bindings/wayfare";
-import {Encoding, type Request as HttpRequest, type Response as HttpResponse} from "../bindings/wayfare/internal/engine";
+import {Encoding, FailureKind, type Failure, type Request as HttpRequest, type Response as HttpResponse} from "../bindings/wayfare/internal/engine";
 import type {Saved} from "../bindings/wayfare/internal/storage";
 import {currentCollection, foldersOf, library, loadCollections} from "./collections";
 import {Method} from "./design-system/method";
@@ -36,7 +36,7 @@ export enum Table {
 const NEW_NAME = 'New Request';
 const NOT_SENT_NOTE = 'Send a request to see the response.';
 const SENDING_NOTE = 'Sending…';
-const FAILED_NOTE = 'Could not send the request.';
+const NOT_SENT_TITLE = 'Could not send the request';
 const CANCELLED_NOTE = 'Request cancelled.';
 
 export type OpenRequest = {
@@ -64,7 +64,9 @@ export type OpenRequest = {
     token: string;
     sending: boolean;
     response?: HttpResponse;
-    /** Shown while there is no response. */
+    /** Why the last send brought no response. */
+    failure?: Failure;
+    /** Shown while there is no response and no failure. */
     note: string;
 };
 
@@ -213,6 +215,12 @@ function announceAnswer(id: number) {
 }
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
+
+/** An error from Go, which starts in lower case, as a sentence. */
+const sentence = (error: unknown) => {
+    const text = message(error);
+    return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
+};
 
 /** Write a tab to its file, or ask for a name if it has none. */
 export async function save(id: number = active().id) {
@@ -638,6 +646,8 @@ function toSend(request: OpenRequest): HttpRequest {
         retries: settings().retries,
         reuse: settings().reuseConnections,
         noCookies: !settings().cookies,
+        timeout: settings().timeout,
+        skipVerify: !settings().verifyTls,
     };
 }
 
@@ -740,27 +750,34 @@ export async function send() {
     update(id, (r) => {
         r.sending = true;
         r.response = undefined;
+        r.failure = undefined;
         r.note = SENDING_NOTE;
     });
     const call = RequestService.Send(collection, outgoing);
     calls.set(id, call);
     try {
         const response = await call;
-        announceAnswer(id);
+        if (!response.failure) announceAnswer(id);
         update(id, (r) => {
             r.sending = false;
-            r.response = response;
+            if (response.failure) r.failure = response.failure;
+            else r.response = response;
         });
     } catch (error) {
         update(id, (r) => {
             r.sending = false;
-            r.note = error instanceof CancelError ? CANCELLED_NOTE : `${FAILED_NOTE} ${error instanceof Error ? error.message : error}`;
+            if (error instanceof CancelError) r.note = CANCELLED_NOTE;
+            // refused before it was sent: a URL or a variable to put right
+            else r.failure = {kind: FailureKind.FailureOther, title: NOT_SENT_TITLE, message: sentence(error), detail: '', attempts: 0};
         });
     } finally {
         calls.delete(id);
         cookiesChanged();
     }
 }
+
+/** The tab has been neither sent nor stopped. */
+export const isUnsent = (request: OpenRequest) => !request.sending && !request.response && !request.failure && request.note === NOT_SENT_NOTE;
 
 /** Stop a tab's request, if one is in flight. */
 export function cancel(id: number) {

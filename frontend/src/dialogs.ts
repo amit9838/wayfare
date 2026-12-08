@@ -37,6 +37,8 @@ export enum SettingId {
     ReuseConnections = 'setting-reuse-connections',
     Retries = 'setting-retries',
     Cookies = 'setting-cookies',
+    Timeout = 'setting-timeout',
+    VerifyTls = 'setting-verify-tls',
 }
 
 // null while Settings is closed

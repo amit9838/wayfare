@@ -3,11 +3,13 @@
 
 export {
     Encoding,
+    FailureKind,
     Phase
 } from "./models.js";
 
 export type {
     Cookie,
+    Failure,
     Field,
     Header,
     Request,

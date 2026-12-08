@@ -136,6 +136,7 @@ func TestWritesEachKindOfBody(t *testing.T) {
 		want    []string
 	}{
 		{engine.Request{Method: "GET"}, []string{"curl 'api.test'", "--location"}},
+		{engine.Request{Method: "GET", NoRedirects: true, SkipVerify: true}, []string{"curl 'api.test'", "--insecure"}},
 		{engine.Request{Method: "POST", NoRedirects: true, Encoding: engine.EncodingURL, Fields: []engine.Field{{Key: "a", Value: "x y"}}},
 			[]string{"curl 'api.test'", "--data-raw 'a=x+y'"}},
 		{engine.Request{Method: "POST", NoRedirects: true, Encoding: engine.EncodingMultipart,

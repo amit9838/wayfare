@@ -55,6 +55,20 @@ func TestSettingsRejectTooManyRetries(t *testing.T) {
 	}
 }
 
+func TestSettingsKeepTheDefaultsAnOldFileLacks(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "settings.json")
+	if err := os.WriteFile(path, []byte(`{"theme":"light"}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	got, err := (&SettingsService{path: path}).Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !got.VerifyTLS || got.Timeout != 30 {
+		t.Fatalf("got %+v", got)
+	}
+}
+
 func TestSettingsReportADamagedFile(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "settings.json")
 	for _, content := range []string{"{", `{"theme":"neon"}`} {

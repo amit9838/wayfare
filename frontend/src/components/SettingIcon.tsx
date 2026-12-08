@@ -8,6 +8,8 @@ const paths: Record<SettingId, string> = {
     [SettingId.ReuseConnections]: 'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7',
     [SettingId.Retries]: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5',
     [SettingId.Cookies]: 'M12 3a9 9 0 1 0 9 9a4 4 0 0 1-4-4a4 4 0 0 1-5-5M8.5 9h.01M8 14.5h.01M12.5 12.5h.01M14.5 17h.01',
+    [SettingId.Timeout]: 'M12 5a8 8 0 1 0 0 16a8 8 0 1 0 0-16M12 9v4l2.5 2M9 2h6',
+    [SettingId.VerifyTls]: 'M12 3l7 3v5c0 4.5-3 8.3-7 10c-4-1.7-7-5.5-7-10V6zM9 12l2 2l4-4',
 };
 
 export function SettingIcon(props: {id: SettingId}) {

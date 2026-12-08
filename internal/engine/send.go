@@ -4,6 +4,7 @@ package engine
 
 import (
 	"context"
+	"crypto/tls"
 	"errors"
 	"fmt"
 	"io"
@@ -19,8 +20,6 @@ import (
 )
 
 const (
-	// Timeout is how long one attempt may take, redirects and body included.
-	Timeout = 30 * time.Second
 	// MaxBody is the most of a response body that is kept.
 	MaxBody = 5 << 20
 	// MaxRetries is the most times a request is sent again.
@@ -54,6 +53,12 @@ type Request struct {
 	// Retries is how many more times to send after a failure: no complete
 	// response, or a status of 429, 502, 503 or 504.
 	Retries int `json:"retries"`
+	// Timeout is how many seconds one attempt may take, redirects and body
+	// included. Zero sets no limit.
+	Timeout int `json:"timeout"`
+	// SkipVerify accepts any TLS certificate, such as a self-signed one. Anyone
+	// on the way can then pose as the server.
+	SkipVerify bool `json:"skipVerify"`
 	// Reuse sends over a connection kept open from an earlier request to the same
 	// server, if there is one, and keeps this one's for the next.
 	Reuse bool `json:"reuse"`
@@ -89,30 +94,50 @@ type Response struct {
 	// Attempts is how many times the request was sent. Duration and Timing are
 	// those of the last one.
 	Attempts int `json:"attempts"`
+	// Failure is never set by Send, which returns it as its error. It is here
+	// for a caller that passes on one value.
+	Failure *Failure `json:"failure,omitempty"`
 }
 
 // Sender sends requests, and holds the connections kept for those that ask to
 // reuse one. The zero value is ready to use.
 type Sender struct {
-	once sync.Once
-	kept *http.Transport
+	mu sync.Mutex
+	// by SkipVerify: a connection opened without checking the certificate must
+	// never carry a request that asked for the check
+	kept map[bool]*http.Transport
 }
 
 // Send sends the request, again if it fails and retries were asked for, and
 // reads the response. The error means that no complete response arrived.
 func (s *Sender) Send(ctx context.Context, r Request) (Response, error) {
 	if r.Reuse {
-		s.once.Do(func() { s.kept = newTransport() })
-		return send(ctx, r, s.kept)
+		return send(ctx, r, s.keptFor(r.SkipVerify))
 	}
-	transport := newTransport()
+	transport := newTransport(r.SkipVerify)
 	// A new connection every time, so that each send times every phase.
 	transport.DisableKeepAlives = true
 	return send(ctx, r, transport)
 }
 
-func newTransport() *http.Transport {
-	return http.DefaultTransport.(*http.Transport).Clone()
+func (s *Sender) keptFor(skipVerify bool) *http.Transport {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.kept == nil {
+		s.kept = map[bool]*http.Transport{}
+	}
+	if s.kept[skipVerify] == nil {
+		s.kept[skipVerify] = newTransport(skipVerify)
+	}
+	return s.kept[skipVerify]
+}
+
+func newTransport(skipVerify bool) *http.Transport {
+	transport := http.DefaultTransport.(*http.Transport).Clone()
+	if skipVerify {
+		transport.TLSClientConfig = &tls.Config{InsecureSkipVerify: true}
+	}
+	return transport
 }
 
 func send(ctx context.Context, r Request, transport http.RoundTripper) (Response, error) {
@@ -120,8 +145,9 @@ func send(ctx context.Context, r Request, transport http.RoundTripper) (Response
 	for attempt := 1; ; attempt++ {
 		response, retry, err := sendOnce(ctx, r, transport)
 		if !retry || attempt > retries {
-			if err != nil && attempt > 1 {
-				err = fmt.Errorf("after %d attempts: %w", attempt, err)
+			var failure *Failure
+			if errors.As(err, &failure) {
+				failure.Attempts = attempt
 			}
 			response.Attempts = attempt
 			return response, err
@@ -136,8 +162,11 @@ func send(ctx context.Context, r Request, transport http.RoundTripper) (Response
 
 // sendOnce makes one attempt. retry says that another one might do better.
 func sendOnce(ctx context.Context, r Request, transport http.RoundTripper) (_ Response, retry bool, _ error) {
-	ctx, cancel := context.WithTimeout(ctx, Timeout)
-	defer cancel()
+	if r.Timeout > 0 {
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(ctx, time.Duration(r.Timeout)*time.Second)
+		defer cancel()
+	}
 
 	trace := newRecorder()
 	req, err := build(httptrace.WithClientTrace(ctx, trace.hooks()), r)
@@ -155,18 +184,20 @@ func sendOnce(ctx context.Context, r Request, transport http.RoundTripper) (_ Re
 	}
 	res, err := client.Do(req)
 	if err != nil {
-		return Response{}, true, explain(err)
+		failure := explain(ctx, err, r.Timeout)
+		// the same certificate would come again
+		return Response{}, failure.Kind != FailureCertificate, failure
 	}
 	defer res.Body.Close()
 
 	body, err := io.ReadAll(io.LimitReader(res.Body, MaxBody))
 	if err != nil {
-		return Response{}, true, explain(fmt.Errorf("read response: %w", err))
+		return Response{}, true, explain(ctx, fmt.Errorf("read response: %w", err), r.Timeout)
 	}
 	// Count what is not kept, so that Size is the real size.
 	rest, err := io.Copy(io.Discard, res.Body)
 	if err != nil {
-		return Response{}, true, explain(fmt.Errorf("read response: %w", err))
+		return Response{}, true, explain(ctx, fmt.Errorf("read response: %w", err), r.Timeout)
 	}
 	timing, duration, reused := trace.finish()
 
@@ -290,15 +321,4 @@ func EscapeQuery(query string) string {
 		}
 	}
 	return b.String()
-}
-
-// explain puts a timeout, or a connection cut short, in plain words.
-func explain(err error) error {
-	switch {
-	case errors.Is(err, context.DeadlineExceeded):
-		return fmt.Errorf("timed out: %w", err)
-	case errors.Is(err, io.EOF), errors.Is(err, io.ErrUnexpectedEOF):
-		return fmt.Errorf("the connection closed before a complete response arrived: %w", err)
-	}
-	return err
 }

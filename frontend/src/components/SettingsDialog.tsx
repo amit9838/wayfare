@@ -2,6 +2,7 @@ import {createSignal, Show} from "solid-js";
 import type {JSX} from "@solidjs/web";
 import {Dropdown, Modal, panelId, Switch, Tabs} from "../design-system";
 import {SettingId} from "../dialogs";
+import {formatLimit} from "../lib/format";
 import {changeSettings, settings, settingsError, Theme} from "../settings";
 import {AboutSettings} from "./AboutSettings";
 import {SettingIcon} from "./SettingIcon";
@@ -21,6 +22,8 @@ const sectionOf: Record<SettingId, Section> = {
     [SettingId.ReuseConnections]: Section.Requests,
     [SettingId.Retries]: Section.Requests,
     [SettingId.Cookies]: Section.Requests,
+    [SettingId.Timeout]: Section.Requests,
+    [SettingId.VerifyTls]: Section.Requests,
 };
 
 const TABS = 'settings';
@@ -29,6 +32,7 @@ const themeNames = {System: Theme.ThemeSystem, Dark: Theme.ThemeDark, Light: The
 type ThemeName = keyof typeof themeNames;
 const names = Object.keys(themeNames) as ThemeName[];
 const RETRY_CHOICES = ['0', '1', '2', '3', '5'];
+const TIMEOUT_CHOICES = [10, 30, 60, 300, 0]; // seconds; 0 is no limit
 
 /** One setting. When pointed at, it blinks, stays highlighted and its control takes the focus. */
 function Setting(props: {id: SettingId; pointed?: SettingId; children: JSX.Element}) {
@@ -127,6 +131,32 @@ export function SettingsDialog(props: {open: boolean; setting?: SettingId; onClo
                                     </span>
                                 </span>
                                 <Switch class="flex-none" checked={settings().cookies} onChange={(e) => changeSettings({cookies: e.currentTarget.checked})}/>
+                            </label>
+                        </Setting>
+                        <Setting id={SettingId.Timeout} pointed={props.setting}>
+                            <div class="flex items-center justify-between gap-4">
+                                <div>
+                                    <p>Timeout</p>
+                                    <p class="type-small text-muted">How long one send may take, redirects and body included.</p>
+                                </div>
+                                <Dropdown
+                                    label="Timeout"
+                                    class="min-w-[104px] flex-none"
+                                    value={formatLimit(settings().timeout)}
+                                    options={TIMEOUT_CHOICES.map((seconds) => ({value: formatLimit(seconds)}))}
+                                    onChange={(shown) => changeSettings({timeout: TIMEOUT_CHOICES.find((seconds) => formatLimit(seconds) === shown)!})}
+                                />
+                            </div>
+                        </Setting>
+                        <Setting id={SettingId.VerifyTls} pointed={props.setting}>
+                            <label class="flex items-center justify-between gap-4">
+                                <span class="flex flex-col">
+                                    Verify TLS certificates
+                                    <span class="type-small text-muted">
+                                        Turn off only to reach a server with a self-signed certificate. Anyone on the way can then read what you send, tokens included.
+                                    </span>
+                                </span>
+                                <Switch class="flex-none" checked={settings().verifyTls} onChange={(e) => changeSettings({verifyTls: e.currentTarget.checked})}/>
                             </label>
                         </Setting>
                         <Setting id={SettingId.Retries} pointed={props.setting}>

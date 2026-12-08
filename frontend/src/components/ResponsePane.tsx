@@ -2,11 +2,12 @@ import {createSignal, Show} from "solid-js";
 import {panelId, StatusBadge, Tabs} from "../design-system";
 import {formatSize, formatTime} from "../lib/format";
 import {Menu} from "../menus";
-import {active, justAnswered} from "../store";
+import {active, isUnsent, justAnswered} from "../store";
 import {EmptyResponse} from "./EmptyResponse";
 import {ResponseBody} from "./ResponseBody";
 import {ResponseCookies} from "./ResponseCookies";
 import {ResponseHeaders} from "./ResponseHeaders";
+import {SendFailure} from "./SendFailure";
 import {TimingChart} from "./TimingChart";
 
 enum Section {
@@ -69,12 +70,12 @@ export function ResponsePane() {
                 <Show
                     when={active().response}
                     fallback={
-                        <>
+                        <Show when={!active().failure} fallback={<SendFailure failure={active().failure!}/>}>
                             <Show when={active().sending && timingOpen()}>
                                 {/* the rows to be filled in, held back so that a quick answer does not flash them */}
                                 <TimingChart class="motion-safe:animate-fade-late"/>
                             </Show>
-                            <EmptyResponse icon={!active().sending}>
+                            <EmptyResponse icon={isUnsent(active())}>
                                 <p class="flex max-w-full items-center gap-2 text-center break-words text-faint select-text" data-menu={Menu.Text}>
                                     <Show when={active().sending}>
                                         <svg class="size-4 flex-none motion-safe:animate-spin motion-reduce:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
@@ -84,7 +85,7 @@ export function ResponsePane() {
                                     {active().note}
                                 </p>
                             </EmptyResponse>
-                        </>
+                        </Show>
                     }
                 >
                     {(response) => <ResponseBody response={response()} fresh={fresh()} timingOpen={timingOpen()} onToggleTiming={() => setTimingOpen((open) => !open)}/>}

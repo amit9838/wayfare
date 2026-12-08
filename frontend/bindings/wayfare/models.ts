@@ -19,6 +19,16 @@ export interface Settings {
     "retries": number;
 
     /**
+     * Timeout is how many seconds a request may take; zero sets no limit.
+     */
+    "timeout": number;
+
+    /**
+     * VerifyTLS checks a server's certificate before sending to it.
+     */
+    "verifyTls": boolean;
+
+    /**
      * ReuseConnections keeps a server's connection for the next request.
      */
     "reuseConnections": boolean;

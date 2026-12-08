@@ -215,7 +215,8 @@ func TestGivesUpAfterTheRetries(t *testing.T) {
 	server.Close() // nothing listens now
 
 	_, err := new(Sender).Send(context.Background(), Request{URL: server.URL, Retries: 1})
-	if err == nil || !strings.HasPrefix(err.Error(), "after 2 attempts: ") {
+	var failure *Failure
+	if err == nil || !errors.As(err, &failure) || failure.Attempts != 2 {
 		t.Errorf("error %v", err)
 	}
 }
@@ -261,7 +262,7 @@ func TestSaysWhenTheConnectionIsCutShort(t *testing.T) {
 			conn.Close()
 		})
 		_, err := new(Sender).Send(context.Background(), Request{URL: server.URL})
-		if err == nil || !strings.HasPrefix(err.Error(), "the connection closed") {
+		if err == nil || !strings.HasPrefix(err.Error(), "The connection closed") {
 			t.Errorf("%s: %v", name, err)
 		}
 	}
@@ -281,7 +282,7 @@ func TestStopsWhenCancelledOrOutOfTime(t *testing.T) {
 	late, stop := context.WithTimeout(context.Background(), 20*time.Millisecond)
 	defer stop()
 	_, err := new(Sender).Send(late, Request{URL: server.URL})
-	if !errors.Is(err, context.DeadlineExceeded) || !strings.HasPrefix(err.Error(), "timed out") {
+	if !errors.Is(err, context.DeadlineExceeded) || !strings.HasPrefix(err.Error(), "No complete response") {
 		t.Errorf("timeout: %v", err)
 	}
 }

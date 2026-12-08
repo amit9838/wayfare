@@ -49,7 +49,7 @@ The window is dense: it favors seeing more of a request and its response over ro
 | Request and response panes | about half each, resizable, at least 280px |
 | Section tab rows | 34px like the request tab bar, above the request and the response |
 | Parameter table | 28px header, 30px rows |
-| Status bar | 26px: unsaved or saved on the left; on the right, how many stored cookies go with the request, if any, as a button that opens them in a Modal |
+| Status bar | 26px: unsaved or saved on the left; on the right, how many stored cookies go with the request, if any, as a button that opens them in a Modal. While TLS certificates are not verified, a `warning` button on the left says so and opens that setting |
 
 ## Iconography
 
@@ -74,7 +74,8 @@ Short, and only where it shows what has changed. Everything takes `--motion` (12
 The logo is a mark (an arc over a dot: a reduced ping) and the wordmark WAYFARE in Oswald 600, letter-spaced.
 
 - **In the app:** use `Logo`. The arc and wordmark take `text`, the dot takes `accent`, so it works in both themes. The wordmark is a path, so Oswald is not bundled.
-- **Empty response:** `Logo faded` — the mark alone, large, all in `text` at 15% — sits above the message while there is no response or no body. Not while sending.
+- **Empty response:** `Logo faded` — the mark alone, large, all in `text` at 15% — sits above the message before a request has been sent, and when a response has no body.
+- **Failed send:** no logo. A `danger` warning sign in a tinted circle, a `body-strong` title, what happened in `text-muted`, the technical reason in a `well`-like box in `code-sm`, then buttons: Try again, and the setting that bears on it.
 - **App icon:** the mark in its own colours (arc `#2B1709`, dot `#CC7744`) on a `#EEE9E3` tile. The sources are `build/appicon.png` (Windows, Linux, older macOS) and `build/appicon.icon` (current macOS); after changing them run `wails3 task common:generate:icons`.
 - Do not redraw, outline or recolour the mark (the one-colour empty state aside), or set the name in another typeface beside it.
 

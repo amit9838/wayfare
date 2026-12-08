@@ -1,5 +1,6 @@
 import {createSignal, Show} from "solid-js";
-import {changeSettings, dark, Theme} from "../settings";
+import {openSettings, SettingId} from "../dialogs";
+import {changeSettings, dark, settings, Theme} from "../settings";
 import {active, holdsWork, justSaved, storedCookies} from "../store";
 import {CookieDialog} from "./CookieDialog";
 
@@ -28,6 +29,12 @@ export function StatusBar() {
                         Unsaved changes
                     </Show>
                 </span>
+                {/* said for as long as it lasts, as it is easy to forget */}
+                <Show when={!settings().verifyTls}>
+                    <button type="button" class="focus-ring text-warning" title="Change in Settings" onClick={() => openSettings(SettingId.VerifyTls)}>
+                        TLS certificates not verified
+                    </button>
+                </Show>
                 <span class="ml-auto">
                     <Show when={storedCookies().cookies?.length}>
                         {(count) => (
