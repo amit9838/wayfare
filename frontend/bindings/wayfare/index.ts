@@ -16,5 +16,7 @@ export {
 
 export type {
     Settings,
+    StoredCookie,
+    StoredCookies,
     Transfer
 } from "./models.js";

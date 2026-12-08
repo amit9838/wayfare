@@ -17,6 +17,10 @@ import * as curl$0 from "./internal/curl/models.js";
 // @ts-ignore: Unused imports
 import * as engine$0 from "./internal/engine/models.js";
 
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import * as $models from "./models.js";
+
 /**
  * ChooseFile asks the user for a file to send and returns its path, or "" if
  * they chose none.
@@ -33,11 +37,10 @@ export function ClearCookies(collection: string, address: string): $CancellableP
 }
 
 /**
- * CookieSite returns the domain of the cookies that would be sent to an
- * address, or "" if there are none.
+ * Cookies says what a collection's jar would send to an address.
  */
-export function CookieSite(collection: string, address: string): $CancellablePromise<string> {
-    return $Call.ByID(1402321585, collection, address);
+export function Cookies(collection: string, address: string): $CancellablePromise<$models.StoredCookies> {
+    return $Call.ByID(4028103603, collection, address);
 }
 
 /**
@@ -52,6 +55,13 @@ export function FormatCurl(request: engine$0.Request): $CancellablePromise<strin
  */
 export function ParseCurl(command: string): $CancellablePromise<curl$0.Command> {
     return $Call.ByID(1256001393, command);
+}
+
+/**
+ * RemoveCookie forgets the cookies of one name that would be sent to an address.
+ */
+export function RemoveCookie(collection: string, address: string, name: string): $CancellablePromise<void> {
+    return $Call.ByID(2922521826, collection, address, name);
 }
 
 /**

@@ -73,6 +73,33 @@ func (j *siteJar) forget(site string) {
 	delete(j.set, site)
 }
 
+// remove forgets the cookies of a name that are sent to an address, and leaves
+// those of the same name that go elsewhere.
+func (j *siteJar) remove(u *url.URL, name string) error {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	site := siteOf(u)
+	for key, s := range j.set[site] {
+		if s.cookie.Name != name {
+			continue
+		}
+		// a jar holding only this one tells whether it goes to the address
+		alone, err := newSiteJar()
+		if err != nil {
+			return err
+		}
+		cookie := s.cookie
+		alone.Jar.SetCookies(&s.from, []*http.Cookie{&cookie})
+		if len(alone.Jar.Cookies(u)) == 0 {
+			continue
+		}
+		cookie.MaxAge = -1
+		j.Jar.SetCookies(&s.from, []*http.Cookie{&cookie})
+		delete(j.set[site], key)
+	}
+	return nil
+}
+
 // cookieJars holds one cookie jar for each collection. They are kept in memory
 // only, as cookies often carry session tokens. A nil *cookieJars keeps none.
 type cookieJars struct {

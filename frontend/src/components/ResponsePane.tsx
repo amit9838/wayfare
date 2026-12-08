@@ -5,7 +5,7 @@ import {Menu} from "../menus";
 import {active, justAnswered} from "../store";
 import {EmptyResponse} from "./EmptyResponse";
 import {ResponseBody} from "./ResponseBody";
-import {ResponseCookies, StoredCookies} from "./ResponseCookies";
+import {ResponseCookies} from "./ResponseCookies";
 import {ResponseHeaders} from "./ResponseHeaders";
 import {TimingChart} from "./TimingChart";
 
@@ -102,7 +102,6 @@ export function ResponsePane() {
                 >
                     <ResponseCookies cookies={active().response?.cookies ?? []}/>
                 </Show>
-                <StoredCookies/>
             </div>
             <div id={panelId(TABS, Section.Tests)} role="tabpanel" class={empty} hidden={section() !== Section.Tests}><p>Tests are not implemented yet.</p></div>
         </section>

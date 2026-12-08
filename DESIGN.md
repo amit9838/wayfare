@@ -49,7 +49,7 @@ The window is dense: it favors seeing more of a request and its response over ro
 | Request and response panes | about half each, resizable, at least 280px |
 | Section tab rows | 34px like the request tab bar, above the request and the response |
 | Parameter table | 28px header, 30px rows |
-| Status bar | 26px |
+| Status bar | 26px: unsaved or saved on the left; on the right, how many stored cookies go with the request, if any, as a button that opens them in a Modal |
 
 ## Iconography
 
@@ -298,7 +298,7 @@ A request's HTTP method, shown as colored mono text — in the sidebar, request 
 
 ### Read-only table
 
-Rows of a response that are only read: its headers and cookies, and later its test results. `ReadOnlyTable` draws a name and a value, with an optional `text-faint` line under the value.
+Rows of a response that are only read: its headers and cookies, and later its test results. `ReadOnlyTable` draws a name and a value, with an optional `text-faint` line under the value, and an optional remove button ending each row.
 
 - A `label` heading row with a hairline under it; no lines between rows.
 - Every second row is tinted with the sidebar's `surface` at 70%, with `radius-sm` corners. The tint goes on the cells (`border-separate`), as a row cannot be rounded.

@@ -33,13 +33,36 @@ func (s *RequestService) Send(ctx context.Context, collection string, request en
 	return response, err
 }
 
-// CookieSite returns the domain of the cookies that would be sent to an
-// address, or "" if there are none.
-func (s *RequestService) CookieSite(collection, address string) string {
+// StoredCookie is one that is kept; the jar tells no more about it.
+type StoredCookie struct {
+	Name  string `json:"name"`
+	Value string `json:"value"`
+}
+
+// StoredCookies are those that would be sent to an address.
+type StoredCookies struct {
+	Site    string         `json:"site"` // their domain, empty if there are none
+	Cookies []StoredCookie `json:"cookies"`
+}
+
+// Cookies says what a collection's jar would send to an address.
+func (s *RequestService) Cookies(collection, address string) StoredCookies {
+	stored := StoredCookies{Cookies: []StoredCookie{}}
 	if jar, u := s.cookies.applying(collection, address); jar != nil {
-		return siteOf(u)
+		stored.Site = siteOf(u)
+		for _, c := range jar.Cookies(u) {
+			stored.Cookies = append(stored.Cookies, StoredCookie{c.Name, c.Value})
+		}
 	}
-	return ""
+	return stored
+}
+
+// RemoveCookie forgets the cookies of one name that would be sent to an address.
+func (s *RequestService) RemoveCookie(collection, address, name string) error {
+	if jar, u := s.cookies.applying(collection, address); jar != nil {
+		return jar.remove(u, name)
+	}
+	return nil
 }
 
 // ClearCookies forgets a collection's cookies for the domain of an address.

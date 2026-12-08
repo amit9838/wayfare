@@ -1,6 +1,6 @@
 import {CancelError, Clipboard, type CancellablePromise} from "@wailsio/runtime";
-import {createMemo, createRoot, createSignal, createStore} from "solid-js";
-import {CollectionService, RequestService} from "../bindings/wayfare";
+import {createEffect, createMemo, createRoot, createSignal, createStore} from "solid-js";
+import {CollectionService, RequestService, type StoredCookies} from "../bindings/wayfare";
 import {Encoding, type Request as HttpRequest, type Response as HttpResponse} from "../bindings/wayfare/internal/engine";
 import type {Saved} from "../bindings/wayfare/internal/storage";
 import {currentCollection, foldersOf, library, loadCollections} from "./collections";
@@ -646,8 +646,32 @@ export const collectionOf = (request: OpenRequest) => request.path?.split('/')[0
 
 // Counts the times the jars may have changed, as only Go can see into them.
 const [cookieChanges, setCookieChanges] = createSignal(0);
-export {cookieChanges};
 const cookiesChanged = () => setCookieChanges((n) => n + 1);
+
+const NO_COOKIES: StoredCookies = {site: '', cookies: []};
+
+/** The stored cookies that would go with the active request; none while cookies are off. */
+const [storedCookies, setStoredCookies] = createSignal(NO_COOKIES);
+export {storedCookies};
+
+createRoot(() => createEffect(
+    () => [settings().cookies, collectionOf(active()), active().url, cookieChanges()] as const,
+    ([on, collection, url]) => {
+        let stale = false;
+        const asked = on ? RequestService.Cookies(collection, url) : Promise.resolve(NO_COOKIES);
+        void asked.then((found) => {
+            if (!stale) setStoredCookies(found);
+        });
+        return () => { stale = true; };
+    },
+));
+
+/** Forget the stored cookies of one name that go with the active request. */
+export async function removeCookie(name: string) {
+    const request = active();
+    await RequestService.RemoveCookie(collectionOf(request), request.url, name);
+    cookiesChanged();
+}
 
 /** Forget the cookies for the domain of the active tab's URL. */
 export async function clearCookies() {

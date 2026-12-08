@@ -1,4 +1,5 @@
 import {For, Show} from "solid-js";
+import {Button} from "./Button";
 
 const heading = 'h-7 border-b border-border px-2 text-left type-label text-muted';
 // The stripe is on the cells: a row cannot have rounded corners.
@@ -11,14 +12,20 @@ export type ReadOnlyRow = {
     note?: string;
 };
 
-/** Names and values that are only read. `menu` is the right-click menu of each. */
-export function ReadOnlyTable(props: {headings: [string, string]; rows: ReadOnlyRow[]; menu: string}) {
+/**
+ * Names and values that are only read. `menu` is the right-click menu of each.
+ * With `onRemove`, every row ends in a button that removes it.
+ */
+export function ReadOnlyTable(props: {headings: [string, string]; rows: ReadOnlyRow[]; menu: string; onRemove?: (row: ReadOnlyRow) => void}) {
     return (
         <table class="w-full table-fixed border-separate border-spacing-0">
             <thead>
                 <tr>
                     <th class={[heading, 'w-2/5']}>{props.headings[0]}</th>
                     <th class={heading}>{props.headings[1]}</th>
+                    <Show when={props.onRemove}>
+                        <th class={[heading, 'w-10']}><span class="sr-only">Remove</span></th>
+                    </Show>
                 </tr>
             </thead>
             <tbody>
@@ -32,6 +39,15 @@ export function ReadOnlyTable(props: {headings: [string, string]; rows: ReadOnly
                                     <div class="type-small text-faint" data-menu={props.menu}>{row.note}</div>
                                 </Show>
                             </td>
+                            <Show when={props.onRemove}>
+                                <td class={cell}>
+                                    <Button variant="ghost" size="icon" class="-my-0.5" aria-label={`Remove ${row.name}`} title="Remove" onClick={() => props.onRemove?.(row)}>
+                                        <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                                            <path d="M18 6 6 18M6 6l12 12"/>
+                                        </svg>
+                                    </Button>
+                                </td>
+                            </Show>
                         </tr>
                     )}
                 </For>

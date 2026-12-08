@@ -35,6 +35,25 @@ export interface Settings {
 }
 
 /**
+ * StoredCookie is one that is kept; the jar tells no more about it.
+ */
+export interface StoredCookie {
+    "name": string;
+    "value": string;
+}
+
+/**
+ * StoredCookies are those that would be sent to an address.
+ */
+export interface StoredCookies {
+    /**
+     * their domain, empty if there are none
+     */
+    "site": string;
+    "cookies": StoredCookie[] | null;
+}
+
+/**
  * Theme is the colour theme the user picked.
  */
 export enum Theme {
