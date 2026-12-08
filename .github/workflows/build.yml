@@ -82,10 +82,12 @@ jobs:
           GIT_COMMITTER_EMAIL: noreply@users.noreply.github.com
         run: |
           wails3 task linux:create:deb
+          wails3 task linux:create:rpm
           # this downloads linuxdeploy, so keep this job's token read-only
           wails3 task linux:create:appimage
           mkdir dist
           cp bin/*.deb "dist/wayfare-$GITHUB_REF_NAME-linux-amd64.deb"
+          cp bin/*.rpm "dist/wayfare-$GITHUB_REF_NAME-linux-x86_64.rpm"
           cp bin/*.AppImage "dist/wayfare-$GITHUB_REF_NAME-linux-x86_64.AppImage"
       - uses: actions/upload-artifact@v7
         if: github.ref_type == 'tag'

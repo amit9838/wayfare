@@ -24,6 +24,7 @@ Download the build for your system from the repository's Releases page. These ar
 | macOS 12 or later | `…-macos-universal.zip` | Unzip and move `wayfare.app` to Applications. Open it once, then allow it under System Settings → Privacy & Security → Open Anyway. |
 | Windows 10 or 11 | `…-windows-x64.zip` | Unzip and run `wayfare.exe`. If SmartScreen appears, choose More info → Run anyway. Needs the WebView2 runtime, which Windows 11 includes. |
 | Ubuntu 24.04+ or Debian 13+ | `…-linux-amd64.deb` | `sudo apt install ./wayfare-…-linux-amd64.deb` |
+| Fedora | `…-linux-x86_64.rpm` | `sudo dnf install ./wayfare-…-linux-x86_64.rpm` |
 | Other 64-bit Linux | `…-linux-x86_64.AppImage` | `chmod +x` the file, then run it. |
 
 ## Your data

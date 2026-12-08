@@ -45,6 +45,11 @@ func main() {
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),
 		},
+		// The desktop file is installed under this name (build/linux), which is how
+		// a Linux desktop finds the window's name and icon.
+		Linux: application.LinuxOptions{
+			ApplicationID: "com.wayfare.app",
+		},
 		Mac: application.MacOptions{
 			ApplicationShouldTerminateAfterLastWindowClosed: true,
 		},

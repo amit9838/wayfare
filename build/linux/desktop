@@ -1,13 +1,10 @@
 [Desktop Entry]
 Version=1.0
+Type=Application
 Name=Wayfare
 Comment=Desktop API client
-# The Exec line includes %u to pass the URL to the application
-Exec=/usr/local/bin/wayfare %u
-Terminal=false
-Type=Application
+Exec=wayfare
 Icon=wayfare
-Categories=Utility;
-StartupWMClass=wayfare
-
- 
+Terminal=false
+Categories=Development;
+StartupWMClass=com.wayfare.app

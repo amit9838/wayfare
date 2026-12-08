@@ -3,6 +3,7 @@
 bin
 frontend/dist
 frontend/node_modules
+build/linux/wayfare.desktop
 
 # local plan documents (see AGENTS.md)
 *-plan.md
