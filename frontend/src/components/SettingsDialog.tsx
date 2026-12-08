@@ -16,6 +16,7 @@ enum Section {
 
 const sectionOf: Record<SettingId, Section> = {
     [SettingId.Theme]: Section.Appearance,
+    [SettingId.Animations]: Section.Appearance,
     [SettingId.FollowRedirects]: Section.Requests,
     [SettingId.ReuseConnections]: Section.Requests,
     [SettingId.Retries]: Section.Requests,
@@ -83,6 +84,15 @@ export function SettingsDialog(props: {open: boolean; setting?: SettingId; onClo
                                     onChange={(name) => changeSettings({theme: themeNames[name]})}
                                 />
                             </div>
+                        </Setting>
+                        <Setting id={SettingId.Animations} pointed={props.setting}>
+                            <label class="flex items-center justify-between gap-4">
+                                <span class="flex flex-col">
+                                    Animations
+                                    <span class="type-small text-muted">Short fades and movements. They are also off when your computer asks for reduced motion.</span>
+                                </span>
+                                <Switch class="flex-none" checked={settings().animations} onChange={(e) => changeSettings({animations: e.currentTarget.checked})}/>
+                            </label>
                         </Setting>
                     </div>
 

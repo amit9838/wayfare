@@ -3,6 +3,7 @@ import {SettingId} from "../dialogs";
 // 24×24 stroke paths, by the setting each stands for
 const paths: Record<SettingId, string> = {
     [SettingId.Theme]: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 3v18M12 8l6.5 6.5M12 14l4 4',
+    [SettingId.Animations]: 'M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9zM19 17v4M17 19h4',
     [SettingId.FollowRedirects]: 'M15 14l5-5-5-5M20 9H10a6 6 0 0 0-6 6v5',
     [SettingId.ReuseConnections]: 'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7',
     [SettingId.Retries]: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5',

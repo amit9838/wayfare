@@ -6,6 +6,11 @@
  */
 export interface Settings {
     "theme": Theme;
+
+    /**
+     * Animations are the app's short fades and movements.
+     */
+    "animations": boolean;
     "followRedirects": boolean;
 
     /**

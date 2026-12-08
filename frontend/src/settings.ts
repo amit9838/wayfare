@@ -2,13 +2,14 @@
 // and applies them.
 import {createSignal} from "solid-js";
 import {SettingsService, Theme, type Settings} from "../bindings/wayfare";
+import {setMotion} from "./design-system/motion";
 
 export {Theme};
 
 const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
 
 // What Go starts with, until the saved settings arrive.
-let saved: Settings = {theme: Theme.ThemeDark, followRedirects: true, retries: 0, reuseConnections: false, collection: ''}; // readable at once, unlike the signal
+let saved: Settings = {theme: Theme.ThemeDark, animations: true, followRedirects: true, retries: 0, reuseConnections: false, collection: ''}; // readable at once, unlike the signal
 
 const [settings, show] = createSignal<Settings>(saved);
 const [dark, setDark] = createSignal(true);
@@ -19,6 +20,7 @@ function apply(next: Settings) {
     saved = next;
     const isDark = next.theme === Theme.ThemeSystem ? systemDark.matches : next.theme === Theme.ThemeDark;
     document.documentElement.dataset.theme = isDark ? Theme.ThemeDark : Theme.ThemeLight;
+    setMotion(next.animations);
     show(next);
     setDark(isDark);
 }

@@ -1,6 +1,17 @@
 @import "tailwindcss";
 @import "./tokens.css";
 
+/* Also still when the user turns animations off (see motion.ts). */
+@custom-variant motion-safe {
+  @media (prefers-reduced-motion: no-preference) {
+    &:where(:root:not([data-motion="off"]) *) { @slot; }
+  }
+}
+@custom-variant motion-reduce {
+  @media (prefers-reduced-motion: reduce) { @slot; }
+  &:where([data-motion="off"] *) { @slot; }
+}
+
 /*
  * Exposes tokens.css to Tailwind. "reference" stops Tailwind writing its own
  * copy of the variables; "inline" makes utilities point at the tokens, so light
@@ -131,7 +142,7 @@
   /* Hover and selection colours ease in. Not in menus, where the highlight must
      keep up with the pointer and the arrow keys. */
   @media (prefers-reduced-motion: no-preference) {
-    button:not([role="menuitem"], [role="option"]), summary {
+    :root:not([data-motion="off"]) :is(button:not([role="menuitem"], [role="option"]), summary) {
       transition-property: color, background-color, border-color, filter, opacity;
       transition-duration: var(--motion);
     }

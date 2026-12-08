@@ -29,6 +29,7 @@ export const closeDialog = () => setDialog(null);
 /** A setting that Settings can be opened at; also the id of its row there. */
 export enum SettingId {
     Theme = 'setting-theme',
+    Animations = 'setting-animations',
     FollowRedirects = 'setting-follow-redirects',
     ReuseConnections = 'setting-reuse-connections',
     Retries = 'setting-retries',

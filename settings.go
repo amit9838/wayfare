@@ -23,8 +23,10 @@ const (
 
 // Settings is everything the user can change in the Settings dialog.
 type Settings struct {
-	Theme           Theme `json:"theme"`
-	FollowRedirects bool  `json:"followRedirects"`
+	Theme Theme `json:"theme"`
+	// Animations are the app's short fades and movements.
+	Animations      bool `json:"animations"`
+	FollowRedirects bool `json:"followRedirects"`
 	// Retries is how many times a failed request is sent again.
 	Retries int `json:"retries"`
 	// ReuseConnections keeps a server's connection for the next request.
@@ -34,7 +36,7 @@ type Settings struct {
 }
 
 func defaultSettings() Settings {
-	return Settings{Theme: ThemeDark, FollowRedirects: true}
+	return Settings{Theme: ThemeDark, Animations: true, FollowRedirects: true}
 }
 
 // SettingsService keeps the settings in a JSON file on the user's machine.
