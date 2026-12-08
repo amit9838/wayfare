@@ -178,7 +178,7 @@ func sendOnce(ctx context.Context, r Request, transport http.RoundTripper) (_ Re
 	if r.NoCookies {
 		cookies.jar = nil
 	}
-	client := &http.Client{Transport: transport, Jar: cookies}
+	client := &http.Client{Transport: transport, Jar: cookies, CheckRedirect: followRedirect}
 	if r.NoRedirects {
 		client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 	}

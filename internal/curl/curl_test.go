@@ -62,6 +62,7 @@ func TestPicksMethodAndBody(t *testing.T) {
 		`curl api.test --json '{"a":1}'`:        {"POST", "api.test", storage.BodyJSON},
 		`curl -G api.test?a=1 -d b=2`:           {"GET", "api.test?a=1&b=2", storage.BodyNone},
 		`curl -F a=1 api.test`:                  {"POST", "api.test", storage.BodyMultipart},
+		`curl -X query api.test --json 1`:       {"QUERY", "api.test", storage.BodyJSON},
 		`curl -T a.txt api.test`:                {"PUT", "api.test", storage.BodyBinary},
 		`curl api.test --upload-file a -X POST`: {"POST", "api.test", storage.BodyBinary},
 		`curl api.test -H "X-A: \"q\" \z"`:      {"GET", "api.test", storage.BodyNone},

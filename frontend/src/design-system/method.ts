@@ -4,6 +4,7 @@ export enum Method {
     Put = 'PUT',
     Patch = 'PATCH',
     Delete = 'DELETE',
+    Query = 'QUERY',
 }
 
 export const METHODS = Object.values(Method);
@@ -15,6 +16,8 @@ export const methodColor: Record<Method, string> = {
     [Method.Put]: 'text-method-put',
     [Method.Patch]: 'text-method-patch',
     [Method.Delete]: 'text-method-delete',
+    // only the five above have colours of their own
+    [Method.Query]: 'text-muted',
 };
 
 // The top edge of an open request's tab, at half strength so it stays quiet.
@@ -24,4 +27,5 @@ export const methodBorder: Record<Method, string> = {
     [Method.Put]: 'border-t-method-put/50',
     [Method.Patch]: 'border-t-method-patch/50',
     [Method.Delete]: 'border-t-method-delete/50',
+    [Method.Query]: 'border-t-muted/50',
 };

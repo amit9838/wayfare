@@ -11,6 +11,7 @@ import (
 	"slices"
 	"strings"
 
+	"wayfare/internal/engine"
 	"wayfare/internal/storage"
 )
 
@@ -26,7 +27,7 @@ type Command struct {
 const formType = "application/x-www-form-urlencoded"
 
 // The methods the app offers.
-var methods = []string{"GET", "POST", "PUT", "PATCH", "DELETE"}
+var methods = []string{"GET", "POST", "PUT", "PATCH", "DELETE", engine.MethodQuery}
 
 // Short options by their long names.
 var long = map[byte]string{

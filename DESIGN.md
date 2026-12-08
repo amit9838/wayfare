@@ -295,7 +295,7 @@ A request's HTTP method, shown as colored mono text — in the sidebar, request 
 
 - `font-mono`, `code-sm` size (11.5px), weight 600, no background or border — it's a label, not a button.
 - Color comes from the matching `method-*` token. The five colors are fixed and never reassigned, so a method is recognizable by color alone across the whole app — but always keep the three-to-six-letter word visible too; never color alone.
-- Do not invent a new color for a sixth method (HEAD, OPTIONS): reuse `text-muted` with the word itself carrying the meaning.
+- Do not invent a new color for another method (QUERY, and any added later): reuse `text-muted` with the word itself carrying the meaning.
 
 ### Read-only table
 
