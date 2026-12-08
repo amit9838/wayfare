@@ -42,7 +42,7 @@ The window is dense: it favors seeing more of a request and its response over ro
 | Window | at least 960 × 600 |
 | Top bar | 44px; the environment picker sits beside Settings |
 | Sidebar | 257px, resizable from 180px to 480px |
-| Sidebar rows | saved requests and folders are 26px with `radius-sm`; the tools pinned to the bottom are 32px, full width and square. The Environments row ends with a live dot while one is in use: 6px of `success` at 45%, named in its tooltip. A `border` line separates one tool from the next. Under the pointer a row takes `selected` at 60% |
+| Sidebar rows | saved requests and folders are 26px with `radius-sm`; the tools pinned to the bottom are 32px, full width and square, in `type-small`, with 14px icons at 70%. The Environments row ends with a live dot while one is in use: 6px of `success` at 45%, named in its tooltip. A `border` line separates one tool from the next. Under the pointer a row takes `selected` at 60% |
 | Request tab bar | 34px |
 | Breadcrumb | 20px row of `small` text, 8px above it: collection > folder > request (for a tab not saved yet, where it would go), the request in `text` and the rest in `text-faint` |
 | URL row | 36px field and button, 6px above and 12px around the rest |

@@ -12,7 +12,7 @@ import {active, askMove, openSaved, switchCollection} from "../store";
 const row = 'focus-ring flex w-full items-center gap-2 text-left hover:bg-selected/60';
 const treeRow = [row, 'min-h-[26px] rounded-sm px-2'];
 // the full width of the sidebar, with its icon in line with the rows above
-const toolRow = [row, 'min-h-8 px-4'];
+const toolRow = [row, 'min-h-8 px-4 type-small'];
 
 // MCP servers has nothing to open yet
 // A tool can end its row with a live dot, and says what it stands for
@@ -147,7 +147,7 @@ export function Sidebar(props: {query: string}) {
                 <For each={tools}>
                     {(tool) => (
                         <button type="button" class={toolRow} onClick={tool.open}>
-                            <svg class="size-4 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <svg class="size-3.5 flex-none opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d={tool.icon}/>
                             </svg>
                             <span class="min-w-0 flex-1 truncate">{tool.name}</span>
