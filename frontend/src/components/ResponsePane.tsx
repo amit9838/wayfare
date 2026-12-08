@@ -37,7 +37,7 @@ export function ResponsePane() {
                     <div class="h-full w-1/3 bg-accent motion-safe:animate-progress"/>
                 </div>
             </Show>
-            <div class="flex min-h-[45px] flex-none flex-wrap items-center justify-between gap-2 border-b border-border bg-surface/15 px-3 py-1">
+            <div class="flex min-h-[34px] flex-none flex-wrap items-center justify-between gap-2 border-b border-border bg-surface/15 px-3 py-0.5">
                 <div class="flex items-center gap-4 whitespace-nowrap type-code text-muted select-text" role="status" data-menu={Menu.Text}>
                     <Show when={active().response}>
                         {(response) => (

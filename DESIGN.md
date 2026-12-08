@@ -47,6 +47,7 @@ The window is dense: it favors seeing more of a request and its response over ro
 | Breadcrumb | 20px row of `small` text, 8px above it: collection > folder > request (for a tab not saved yet, where it would go), the request in `text` and the rest in `text-faint` |
 | URL row | 36px field and button, 6px above and 12px around the rest |
 | Request and response panes | about half each, resizable, at least 280px |
+| Section tab rows | 34px like the request tab bar, above the request and the response |
 | Parameter table | 28px header, 30px rows |
 | Status bar | 26px |
 
@@ -336,6 +337,6 @@ A draggable divider between two side-by-side regions: sidebar and work area, req
 
 Mutually-exclusive views, in a row, or in a column (`vertical`) down the side of a dialog. Two looks:
 
-- **Section tabs** (Params, Headers…, the response's and Settings'): the active one has a `selected` background with `radius-md` and `text` color; the others are `text-muted` with no background.
+- **Section tabs** (Params, Headers…, the response's and Settings'; 24px in a row, 28px in a column): the active one has a `selected` background with `radius-md` and `text` color; the others are `text-muted` with no background.
 - **Open request tabs:** the active one has a `pane` background (so it joins the URL row below, apart from the `surface` tab bar), `text` color and a 2px top border in the request's `method-*` color at 50%. The others are `text-muted` with a transparent border, so text doesn't shift on selection. Each has a close button, a 14px cross in a 20px square that turns `selected` under the pointer; it shows on the active tab, and on others while hovered or focused. A tab with unsaved work (a changed saved request, or a new one typed into) has a 6px `text-muted` dot after its name. While the selected tab has one, the status bar shows the same dot with "Unsaved changes". Saving shows a `success` tick and "Saved" there for two seconds. The tab bar ends with a Save button the full height of the bar: `text-muted` while the selected tab has nothing unsaved, and `text` on `raised` while it has, turning `selected` under the pointer.
 - Always real `<button role="tab">` elements inside a `role="tablist"` container, with `aria-selected`, so arrow-key navigation and screen readers work.

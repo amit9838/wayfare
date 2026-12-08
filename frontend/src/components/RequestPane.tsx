@@ -24,7 +24,7 @@ export function RequestPane() {
 
     return (
         <section class="flex min-h-0 flex-col bg-pane" aria-label="Request">
-            <div class="flex min-h-[45px] flex-none items-center border-b border-border px-3 py-1">
+            <div class="flex min-h-[34px] flex-none items-center border-b border-border px-3 py-0.5">
                 <Tabs
                     name={TABS}
                     label="Request sections"

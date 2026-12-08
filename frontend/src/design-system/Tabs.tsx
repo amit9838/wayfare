@@ -39,7 +39,7 @@ export function Tabs<T extends string>(props: {
                     <button
                         type="button"
                         role="tab"
-                        class={['focus-ring rounded-md px-2.5 py-1 text-muted aria-selected:bg-selected aria-selected:text-foreground', {'text-left': props.vertical}]}
+                        class={['focus-ring rounded-md text-muted aria-selected:bg-selected aria-selected:text-foreground', props.vertical ? 'px-2.5 py-1 text-left' : 'px-2 py-0.5']}
                         aria-selected={props.value === tab().id ? 'true' : 'false'}
                         aria-controls={panelId(props.name, tab().id)}
                         tabindex={props.value === tab().id ? 0 : -1}
