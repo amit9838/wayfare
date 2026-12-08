@@ -198,7 +198,7 @@ A new token or component goes into `design-system/` and `DESIGN.md` together.
 ### Desktop rules
 
 - Minimum window 960×600 (set in `main.go`); the layout must hold from there up.
-- macOS uses a hidden inset title bar: the top bar keeps 88px of left padding for the window buttons.
+- The top bar is the title bar, dragging by `--wails-draggable: drag`; anything in it that is clicked or typed in sets `--wails-draggable: no-drag`. macOS uses a hidden inset title bar, so the bar keeps 88px of left padding for the native window buttons. On Windows and Linux the window is frameless and the bar ends with `WindowControls`.
 - Keyboard first: every action reachable by keyboard, tabs with arrow keys (`role="tablist"`), shortcuts shown with the platform's modifier (⌘ on macOS, Ctrl elsewhere).
 - Start from native elements (`<button>`, `<input>`) for free keyboard and screen-reader support. A custom control, such as `Dropdown`, must provide the keyboard behaviour itself.
 - File pickers and system dialogs come from Wails. In-app tasks, such as Settings, use `Modal`.

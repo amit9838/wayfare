@@ -69,7 +69,7 @@ export function CommandPalette(props: {query: string; onQuery: (query: string) =
     });
 
     return (
-        <div class="relative ml-auto flex-[0_1_246px]">
+        <div class="relative ml-auto flex-[0_1_246px] [--wails-draggable:no-drag]">
             <input
                 ref={input}
                 type="search"

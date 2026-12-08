@@ -20,10 +20,6 @@ import (
 var assets embed.FS
 
 func main() {
-	// The compact toolbar keeps the window buttons roughly centred in the 44px top bar.
-	titleBar := application.MacTitleBarHiddenInset
-	titleBar.ToolbarStyle = application.MacToolbarStyleUnifiedCompact
-
 	configDir, err := os.UserConfigDir()
 	if err != nil {
 		log.Fatal(err)
@@ -66,8 +62,15 @@ func main() {
 		app.Menu.SetApplicationMenu(menu)
 	}
 
+	// The compact toolbar keeps the window buttons roughly centred in the 44px top bar.
+	titleBar := application.MacTitleBarHiddenInset
+	titleBar.ToolbarStyle = application.MacToolbarStyleUnifiedCompact
+
+	// Elsewhere there is no frame: the top bar is the title bar, and draws the window's
+	// buttons. On Linux this is also what gives the edges that resize it.
 	app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Title:     "Wayfare",
+		Frameless: runtime.GOOS != "darwin",
 		Width:     1280,
 		Height:    800,
 		MinWidth:  960,
