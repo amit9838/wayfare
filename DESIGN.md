@@ -286,6 +286,10 @@ A `{{name}}` in the URL is `accent` on `accent-wash`. One with no value in the e
 
 Boxed `Tabs` at the top, 34px like the request tabs beside them, pick between the collection's saved requests and its history. History rows are like saved-request rows: method, path in `type-code-sm`, then the status as a number (or "Failed") in its status colour, under a day heading that folds it away, with the same arrow as a folder.
 
+### Command palette
+
+The top bar's search field opens a list under itself, on ⌘/Ctrl K, a click or typing: 420px wide, `raised` with a `border-strong` edge, its right edge on the field's. Commands are 30px rows under `type-label` group names, a method tag first on a request and a folder or shortcut last. The highlighted one is `selected`. The focus stays in the field, and what is typed also filters the sidebar. Groups are Requests, Switch, Actions and Settings; `/` offers their names, and `/settings tls` looks only there.
+
 ### Modal
 
 A short task over the app that doesn't need the screen behind it, such as Settings.

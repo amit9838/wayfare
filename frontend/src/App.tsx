@@ -1,5 +1,6 @@
 import {createSignal, onSettled} from "solid-js";
 import {ContextMenu, Splitter} from "./design-system";
+import {searchText} from "./commands";
 import {Breadcrumb} from "./components/Breadcrumb";
 import {EnvironmentDialog} from "./components/EnvironmentDialog";
 import {RequestDialog} from "./components/RequestDialog";
@@ -54,7 +55,7 @@ export function App() {
                 // The upper limit keeps the work area usable when the window shrinks.
                 style={{'grid-template-columns': `clamp(180px, ${sidebar()}px, 100vw - 600px) 0 minmax(0, 1fr)`}}
             >
-                <Sidebar query={query()}/>
+                <Sidebar query={searchText(query())}/>
                 <Splitter label="Resize sidebar" min={180} max={480} reserve={600} onResize={setSidebar} onReset={() => setSidebar(SIDEBAR)}/>
                 <main class="flex min-h-0 min-w-0 flex-col">
                     <RequestTabs/>

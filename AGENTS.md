@@ -132,6 +132,7 @@ frontend/
     request.ts              the choices a request is made of
     settings.ts             the user's settings, loaded from and saved by Go
     menus.ts                what each right-click menu offers
+    commands.ts             what the command palette offers
     lib/                    pure helpers: url, rows, json, markup, pretty, format, tree, platform (no Solid imports)
     design-system/          tokens, Tailwind theme and the base components
 DESIGN.md                   the design system: principles, tokens, component guidelines
@@ -202,7 +203,7 @@ A new token or component goes into `design-system/` and `DESIGN.md` together.
 - Start from native elements (`<button>`, `<input>`) for free keyboard and screen-reader support. A custom control, such as `Dropdown`, must provide the keyboard behaviour itself.
 - File pickers and system dialogs come from Wails. In-app tasks, such as Settings, use `Modal`.
 - Right-click menus are our own `ContextMenu`; give an element `data-menu` and add its items in `menus.ts`. Offer only actions that work.
-- Shortcuts so far: ⌘/Ctrl K search, ⌘/Ctrl Enter send, ⌘/Ctrl , settings, ⌘/Ctrl S save, F2 rename (on a tab or a saved request), M move (on a saved request), Delete or Backspace delete (on a saved request); F2 and Delete work on a folder too, and Delete on a history entry. Settings lists them for the user (`components/ShortcutSettings.tsx`): a new or changed shortcut goes there too.
+- Shortcuts so far: ⌘/Ctrl K search and commands, ⌘/Ctrl Enter send, ⌘/Ctrl , settings, ⌘/Ctrl S save, F2 rename (on a tab or a saved request), M move (on a saved request), Delete or Backspace delete (on a saved request); F2 and Delete work on a folder too, and Delete on a history entry. Settings lists them for the user (`components/ShortcutSettings.tsx`): a new or changed shortcut goes there too.
 - UI chrome cannot be selected. Add `select-text` to text a developer would copy (inputs, `pre` and `code` already are).
 - The layout is deliberately dense; keep to the sizes under "Layout" in `DESIGN.md`.
 

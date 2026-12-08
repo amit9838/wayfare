@@ -1,44 +1,17 @@
-import {onSettled} from "solid-js";
 import {Button, Dropdown, Logo} from "../design-system";
 import {activeEnvironment, environments} from "../environments";
 import {isMac, shortcut} from "../lib/platform";
 import {changeSettings} from "../settings";
+import {CommandPalette} from "./CommandPalette";
 
 const NO_ENVIRONMENT = 'No environment';
 
 export function TopBar(props: {query: string; onQuery: (query: string) => void; onSettings: () => void}) {
-    let search!: HTMLInputElement;
-
-    onSettled(() => {
-        const focusSearch = (e: KeyboardEvent) => {
-            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-                e.preventDefault();
-                search.focus();
-            }
-        };
-        document.addEventListener('keydown', focusSearch);
-        return () => document.removeEventListener('keydown', focusSearch);
-    });
-
     return (
         // On macOS the left padding clears the window buttons (hidden inset title bar).
         <header class={['flex h-11 flex-none items-center gap-3 border-b border-border bg-surface pr-4 whitespace-nowrap', isMac ? 'pl-[88px]' : 'pl-4']}>
             <Logo/>
-            <label class="relative ml-auto flex-[0_1_246px]">
-                <input
-                    ref={search}
-                    type="search"
-                    class="focus-field h-7 w-full rounded-md border border-border-strong bg-ground pr-14 pl-3 placeholder:text-muted"
-                    placeholder="Search or run a command"
-                    aria-label="Search or run a command"
-                    autocomplete="off"
-                    value={props.query}
-                    onInput={(e) => props.onQuery(e.currentTarget.value)}
-                />
-                <kbd class="pointer-events-none absolute top-[5px] right-3 rounded-sm border border-border-strong px-[5px] type-code-sm leading-4 text-muted">
-                    {shortcut('K')}
-                </kbd>
-            </label>
+            <CommandPalette query={props.query} onQuery={props.onQuery}/>
             {/* by name, which no two share */}
             <Dropdown
                 label="Environment"
