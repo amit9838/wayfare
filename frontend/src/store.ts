@@ -1,4 +1,4 @@
-import {CancelError, type CancellablePromise} from "@wailsio/runtime";
+import {CancelError, Clipboard, type CancellablePromise} from "@wailsio/runtime";
 import {createMemo, createRoot, createSignal, createStore} from "solid-js";
 import {CollectionService, RequestService} from "../bindings/wayfare";
 import {Encoding, type Request as HttpRequest, type Response as HttpResponse} from "../bindings/wayfare/internal/engine";
@@ -655,6 +655,55 @@ export async function clearCookies() {
     await RequestService.ClearCookies(collectionOf(request), request.url);
     cookiesChanged();
 }
+
+// How a curl command starts, perhaps after a shell's prompt.
+const CURL_COMMAND = /^\s*(\$ )?curl(\.exe)?\s/;
+
+/**
+ * If the text is a curl command, make a request of it and say so. It fills the
+ * active tab if nothing is in it, and else a new one.
+ */
+export function pasteCurl(text: string) {
+    if (!CURL_COMMAND.test(text)) return false;
+    void importCurl(text);
+    return true;
+}
+
+async function importCurl(text: string) {
+    const id = active().id;
+    const place = placeOf(active());
+    try {
+        const command = await RequestService.ParseCurl(text);
+        const {name: _, ...filled} = {...fromFile(command.request), token: command.token};
+        setState((s) => {
+            const asked = s.open.find((r) => r.id === id);
+            if (asked && !asked.path && !holdsWork(asked)) {
+                Object.assign(asked, filled);
+                return;
+            }
+            const request = {...newRequest(), ...filled, place};
+            s.open.push(request);
+            s.activeId = request.id;
+        });
+        if (command.notes?.length) {
+            openDialog({kind: 'notice', title: 'cURL command pasted', message: 'The request was filled in, with these differences:', notes: command.notes});
+        }
+    } catch (error) {
+        failed('Could not read the cURL command')(error);
+    }
+}
+
+/** Put a request on the clipboard as a curl command, its token included. */
+export async function copyCurl(request: OpenRequest) {
+    try {
+        await Clipboard.SetText(await RequestService.FormatCurl(toSend(request)));
+    } catch (error) {
+        failed('Copy as cURL failed')(error);
+    }
+}
+
+/** The same for a saved request, with what its tab holds if it is open. */
+export const copySavedCurl = (saved: Saved) => copyCurl(state.open.find((r) => r.path === saved.path) ?? opened(saved));
 
 /** Send the active request. The answer goes to its tab, whichever is active by then. */
 export async function send() {

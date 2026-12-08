@@ -6,7 +6,7 @@ import {currentCollection, library} from "./collections";
 import {openContextMenu, SEPARATOR, type MenuItem} from "./design-system";
 import {openDialog} from "./dialogs";
 import {shortcut} from "./lib/platform";
-import {active, askClose, askCloseOthers, askMove, askRename, duplicate, exportCollection, importCollection, newInFolder, openNew, openSaved, save, state} from "./store";
+import {active, askClose, askCloseOthers, askMove, askRename, copyCurl, copySavedCurl, duplicate, exportCollection, importCollection, newInFolder, openNew, openSaved, pasteCurl, save, state} from "./store";
 
 /** The menus an element can ask for with data-menu. */
 export enum Menu {
@@ -50,6 +50,8 @@ function fieldMenu(field: Field): MenuItem[] {
         readOnly: field.readOnly,
         // execCommand keeps the field's undo history and fires its input event.
         replace: (text) => {
+            // the menu's Paste raises no paste event for the URL field to see
+            if (field.dataset.takesCurl !== undefined && pasteCurl(text)) return;
             field.focus();
             field.setSelectionRange(start, end);
             document.execCommand(text ? 'insertText' : 'delete', false, text);
@@ -96,13 +98,15 @@ const menus: Record<Menu, (element: HTMLElement, target: string) => MenuItem[]> 
     },
     [Menu.Tab]: (_, target) => {
         const id = Number(target);
-        const path = state.open.find((r) => r.id === id)?.path;
+        const request = state.open.find((r) => r.id === id);
+        const path = request?.path;
         return [
             {label: 'New Tab', run: () => openNew()},
             SEPARATOR,
             {label: 'Save', shortcut: shortcut('S'), run: () => save(id)},
             {label: 'Rename…', shortcut: 'F2', run: () => askRename(id)},
             {label: 'Move to…', disabled: !path, run: () => askMove(path!)},
+            {label: 'Copy as cURL', disabled: !request?.url.trim(), run: () => copyCurl(request!)},
             SEPARATOR,
             {label: 'Duplicate Tab', run: () => duplicate(id)},
             {label: 'Close Tab', run: () => askClose(id)},
@@ -130,6 +134,7 @@ const menus: Record<Menu, (element: HTMLElement, target: string) => MenuItem[]> 
             {label: 'Rename…', shortcut: 'F2', run: () => openDialog({kind: 'rename', path, name: saved.request.name})},
             {label: 'Move to…', shortcut: 'M', run: () => askMove(path)},
             {label: 'Copy File Path', run: () => Clipboard.SetText(`${library().dir}/${path}`)},
+            {label: 'Copy as cURL', disabled: !saved.request.url.trim(), run: () => copySavedCurl(saved)},
             SEPARATOR,
             {label: 'Delete…', run: () => openDialog({kind: 'delete', path, name: saved.request.name})},
         ];

@@ -12,6 +12,9 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as curl$0 from "./internal/curl/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as engine$0 from "./internal/engine/models.js";
 
 /**
@@ -35,6 +38,20 @@ export function ClearCookies(collection: string, address: string): $CancellableP
  */
 export function CookieSite(collection: string, address: string): $CancellablePromise<string> {
     return $Call.ByID(1402321585, collection, address);
+}
+
+/**
+ * FormatCurl writes a request as a curl command.
+ */
+export function FormatCurl(request: engine$0.Request): $CancellablePromise<string> {
+    return $Call.ByID(2493476597, request);
+}
+
+/**
+ * ParseCurl reads a pasted curl command.
+ */
+export function ParseCurl(command: string): $CancellablePromise<curl$0.Command> {
+    return $Call.ByID(1256001393, command);
 }
 
 /**

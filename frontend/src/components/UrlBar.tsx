@@ -2,7 +2,7 @@ import {For, onSettled, Show} from "solid-js";
 import {Button, MethodDropdown} from "../design-system";
 import {shortcut} from "../lib/platform";
 import {urlParts, type UrlPart} from "../lib/url";
-import {active, cancel, send, setMethod, setUrl} from "../store";
+import {active, cancel, pasteCurl, send, setMethod, setUrl} from "../store";
 
 const partClass: Record<UrlPart['kind'], string> = {
     plain: '',
@@ -35,12 +35,15 @@ export function UrlBar() {
                     <input
                         ref={input}
                         class={['relative h-full w-full bg-transparent text-transparent caret-foreground outline-none placeholder:text-faint', text]}
-                        placeholder="Enter request URL"
+                        placeholder="URL or cURL"
                         aria-label="URL"
                         autocomplete="off"
                         spellcheck="false"
                         value={active().url}
                         onInput={(e) => setUrl(e.currentTarget.value)}
+                        data-takes-curl=""
+                        // read from the clipboard, which still has the line breaks the field would drop
+                        onPaste={(e) => { if (pasteCurl(e.clipboardData?.getData('text') ?? '')) e.preventDefault(); }}
                         onScroll={follow}
                         // Enter only ever sends; it never cancels.
                         onKeyDown={(e) => { if (e.key === 'Enter' && !e.isComposing) send(); }}

@@ -222,7 +222,7 @@ func build(ctx context.Context, r Request) (*http.Request, error) {
 	if err != nil {
 		return nil, err
 	}
-	u.RawQuery = escapeQuery(u.RawQuery)
+	u.RawQuery = EscapeQuery(u.RawQuery)
 
 	body, contentType, err := encodeBody(r)
 	if err != nil {
@@ -278,9 +278,9 @@ func ParseURL(address string) (*url.URL, error) {
 	return u, nil
 }
 
-// escapeQuery encodes the bytes that cannot go on the wire, such as spaces,
+// EscapeQuery encodes the bytes that cannot go on the wire, such as spaces,
 // and keeps everything else as the user typed it.
-func escapeQuery(query string) string {
+func EscapeQuery(query string) string {
 	var b strings.Builder
 	for _, c := range []byte(query) {
 		if c <= ' ' || c >= 0x7f {

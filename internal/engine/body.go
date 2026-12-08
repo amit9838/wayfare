@@ -61,7 +61,7 @@ func encodeBody(r Request) (io.Reader, string, error) {
 		if err != nil {
 			return nil, "", fmt.Errorf("read body: %w", err)
 		}
-		return bytes.NewReader(data), typeOf(r.File), nil
+		return bytes.NewReader(data), TypeOf(r.File), nil
 	default:
 		if r.Body == "" {
 			return nil, "", nil
@@ -89,7 +89,7 @@ func encodeMultipart(fields []Field) (io.Reader, string, error) {
 		}
 		header := textproto.MIMEHeader{}
 		header.Set("Content-Disposition", multipart.FileContentDisposition(f.Key, filepath.Base(f.Value)))
-		header.Set("Content-Type", typeOf(f.Value))
+		header.Set("Content-Type", TypeOf(f.Value))
 		part, err := w.CreatePart(header)
 		if err != nil {
 			return nil, "", fmt.Errorf("field %q: %w", f.Key, err)
@@ -104,8 +104,8 @@ func encodeMultipart(fields []Field) (io.Reader, string, error) {
 	return &buffer, w.FormDataContentType(), nil
 }
 
-// typeOf guesses a file's media type from its name.
-func typeOf(path string) string {
+// TypeOf guesses a file's media type from its name.
+func TypeOf(path string) string {
 	if t := mime.TypeByExtension(filepath.Ext(path)); t != "" {
 		return t
 	}
