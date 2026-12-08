@@ -16,7 +16,7 @@ export function TopBar(props: {query: string; onQuery: (query: string) => void; 
             <Dropdown
                 label="Environment"
                 size="sm"
-                class="w-[160px] flex-none"
+                class="w-[144px] flex-none"
                 value={activeEnvironment()?.name ?? NO_ENVIRONMENT}
                 options={[NO_ENVIRONMENT, ...environments().map((e) => e.name)].map((value) => ({value}))}
                 onChange={(name) => changeSettings({environment: environments().find((e) => e.name === name)?.id ?? ''})}
