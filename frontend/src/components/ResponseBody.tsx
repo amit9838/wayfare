@@ -3,6 +3,7 @@ import {createMemo, createSignal, Show} from "solid-js";
 import type {Response as HttpResponse} from "../../bindings/wayfare/internal/engine";
 import {formatSize} from "../lib/format";
 import {Button, CodeEditor, Modal, Segmented, type CodeControls, type CodeLanguage} from "../design-system";
+import {EmptyResponse} from "./EmptyResponse";
 import {isJsonType, prettify} from "../lib/pretty";
 import {Menu} from "../menus";
 import {active, CONTENT_TYPE} from "../store";
@@ -141,7 +142,14 @@ export function ResponseBody(props: {response: HttpResponse; fresh: boolean; tim
                     Only the start of this {formatSize(props.response.size)} body is shown.
                 </p>
             </Show>
-            <Show when={props.response.body} fallback={<p class={['m-auto text-faint', entrance()]} style={after()}>The response has no body.</p>}>
+            <Show
+                when={props.response.body}
+                fallback={
+                    <EmptyResponse icon class={entrance()} style={after()}>
+                        <p class="text-center text-faint">The response has no body.</p>
+                    </EmptyResponse>
+                }
+            >
                 <div class={['flex h-9 flex-none items-center justify-between gap-2 border-b border-border/50 bg-surface/15 px-3', entrance()]} style={after()}>
                     <div class="flex min-w-0 items-center gap-2">
                         <Button

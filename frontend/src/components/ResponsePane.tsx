@@ -3,6 +3,7 @@ import {panelId, StatusBadge, Tabs} from "../design-system";
 import {formatSize, formatTime} from "../lib/format";
 import {Menu} from "../menus";
 import {active, justAnswered} from "../store";
+import {EmptyResponse} from "./EmptyResponse";
 import {ResponseBody} from "./ResponseBody";
 import {ResponseCookies, StoredCookies} from "./ResponseCookies";
 import {ResponseHeaders} from "./ResponseHeaders";
@@ -73,14 +74,16 @@ export function ResponsePane() {
                                 {/* the rows to be filled in, held back so that a quick answer does not flash them */}
                                 <TimingChart class="motion-safe:animate-fade-late"/>
                             </Show>
-                            <p class="m-auto flex items-center gap-2 px-3 text-center break-words text-faint select-text" data-menu={Menu.Text}>
-                                <Show when={active().sending}>
-                                    <svg class="size-4 flex-none motion-safe:animate-spin motion-reduce:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                                        <path d="M21 12a9 9 0 1 1-6.2-8.56"/>
-                                    </svg>
-                                </Show>
-                                {active().note}
-                            </p>
+                            <EmptyResponse icon={!active().sending}>
+                                <p class="flex max-w-full items-center gap-2 text-center break-words text-faint select-text" data-menu={Menu.Text}>
+                                    <Show when={active().sending}>
+                                        <svg class="size-4 flex-none motion-safe:animate-spin motion-reduce:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                                            <path d="M21 12a9 9 0 1 1-6.2-8.56"/>
+                                        </svg>
+                                    </Show>
+                                    {active().note}
+                                </p>
+                            </EmptyResponse>
                         </>
                     }
                 >

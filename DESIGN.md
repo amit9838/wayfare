@@ -73,8 +73,9 @@ Short, and only where it shows what has changed. Everything takes `--motion` (12
 The logo is a mark (an arc over a dot: a reduced ping) and the wordmark WAYFARE in Oswald 600, letter-spaced.
 
 - **In the app:** use `Logo`. The arc and wordmark take `text`, the dot takes `accent`, so it works in both themes. The wordmark is a path, so Oswald is not bundled.
+- **Empty response:** `Logo faded` — the mark alone, large, all in `text` at 15% — sits above the message while there is no response or no body. Not while sending.
 - **App icon:** the mark in its own colours (arc `#2B1709`, dot `#CC7744`) on a `#EEE9E3` tile. The sources are `build/appicon.png` (Windows, Linux, older macOS) and `build/appicon.icon` (current macOS); after changing them run `wails3 task common:generate:icons`.
-- Do not redraw, outline or recolour the mark, or set the name in another typeface beside it.
+- Do not redraw, outline or recolour the mark (the one-colour empty state aside), or set the name in another typeface beside it.
 
 ## Using it in code
 
