@@ -7,7 +7,7 @@ import {currentCollection, foldersOf, library, loadCollections} from "./collecti
 import {Method} from "./design-system/method";
 import {closeDialog, openDialog} from "./dialogs";
 import {blankRow, withBlank, type Row} from "./lib/rows";
-import {paramsFromUrl, urlWithParams} from "./lib/url";
+import {hasQuery, paramsFromUrl, urlName, urlWithParams} from "./lib/url";
 import {AuthType, BodyType, RawFormat} from "./request";
 import {fromFile, snapshot, toFile} from "./saved";
 import {changeSettings, settings} from "./settings";
@@ -67,6 +67,28 @@ export type OpenRequest = {
     /** Shown while there is no response. */
     note: string;
 };
+
+// The word a new request's name starts with; a GET with a query has its own.
+const FILTER = 'Filter';
+const verbs: Record<Method, string> = {
+    [Method.Get]: 'Get',
+    [Method.Post]: 'Create',
+    [Method.Put]: 'Update',
+    [Method.Patch]: 'Update',
+    [Method.Delete]: 'Delete',
+};
+
+/**
+ * What a tab is called. One neither saved nor renamed is named after its method
+ * and URL, and follows them as they change.
+ */
+export function nameOf(request: OpenRequest) {
+    if (request.path || request.name !== NEW_NAME) return request.name;
+    const address = urlName(request.url);
+    if (!address) return NEW_NAME;
+    const filtering = request.method === Method.Get && hasQuery(request.url);
+    return `${filtering ? FILTER : verbs[request.method]} ${address}`;
+}
 
 let lastId = 0;
 
@@ -137,13 +159,13 @@ export function openNew() {
 }
 
 /**
- * Where a tab not saved yet would go, if it was started in the collection that is
- * showing; saves always go into that one.
+ * Where a tab not saved yet would go: the collection that is showing, as saves
+ * always go into it, and the folder the tab was started in if that is there.
  */
 export function destination(request: OpenRequest) {
-    const [collection, folder = ''] = request.place?.split('/') ?? [];
-    if (collection !== currentCollection()) return undefined;
-    return {collection, folder: foldersOf(collection).includes(folder) ? folder : ''};
+    const collection = currentCollection();
+    const [from, folder = ''] = request.place?.split('/') ?? [];
+    return {collection, folder: from === collection && foldersOf(collection).includes(folder) ? folder : ''};
 }
 
 /** Show a saved request, in the tab it already has if there is one. */
@@ -197,7 +219,7 @@ export async function save(id: number = active().id) {
     const request = state.open.find((r) => r.id === id);
     if (!request) return;
     if (!request.path) {
-        openDialog({kind: 'save', id, name: request.name});
+        openDialog({kind: 'save', id, name: nameOf(request)});
         return;
     }
     const written = snapshot(request);
@@ -218,13 +240,13 @@ export async function save(id: number = active().id) {
 export function askClose(id: number) {
     const request = state.open.find((r) => r.id === id);
     if (!request) return;
-    if (holdsWork(request)) openDialog({kind: 'close', ids: [id], name: request.name});
+    if (holdsWork(request)) openDialog({kind: 'close', ids: [id], name: nameOf(request)});
     else close(id);
 }
 
 export function askCloseOthers(id: number) {
     const unsaved = state.open.filter((r) => r.id !== id && holdsWork(r));
-    if (unsaved.length) openDialog({kind: 'close', ids: unsaved.map((r) => r.id), name: unsaved[0].name, keep: id});
+    if (unsaved.length) openDialog({kind: 'close', ids: unsaved.map((r) => r.id), name: nameOf(unsaved[0]), keep: id});
     else closeOthers(id);
 }
 
@@ -233,7 +255,7 @@ export async function saveAndClose(id: number) {
     const request = state.open.find((r) => r.id === id);
     if (!request) return;
     if (!request.path) {
-        openDialog({kind: 'save', id, name: request.name, thenClose: true});
+        openDialog({kind: 'save', id, name: nameOf(request), thenClose: true});
         return;
     }
     closeDialog();
@@ -336,6 +358,25 @@ export function askMove(path: string) {
     if (saved) openDialog({kind: 'move', path, name: saved.request.name, collection: saved.collection, folder: saved.folder});
 }
 
+/** Show another collection, with one empty tab in place of those open. */
+export function showCollection(collection: string) {
+    for (const id of calls.keys()) cancel(id);
+    setState((s) => {
+        const request = newRequest();
+        s.open.splice(0, s.open.length, request);
+        s.activeId = request.id;
+    });
+    changeSettings({collection});
+}
+
+/** Switch collections, asking first if closing the tabs would lose something. */
+export function switchCollection(collection: string) {
+    if (collection === currentCollection()) return;
+    const unsaved = state.open.filter(holdsWork);
+    if (unsaved.length) openDialog({kind: 'close', ids: unsaved.map((r) => r.id), name: nameOf(unsaved[0]), switchTo: collection});
+    else showCollection(collection);
+}
+
 /** Rename a collection, and move the open tabs with it. */
 export async function renameCollection(collection: string, name: string) {
     const next = await CollectionService.RenameCollection(collection, name);
@@ -381,12 +422,16 @@ export async function importCollection() {
     try {
         const done = await CollectionService.Import();
         if (!done.collection) return;
+        changeSettings({collection: currentCollection()}); // stay here while the list changes
         await loadCollections();
-        changeSettings({collection: done.collection});
+        // With unsaved tabs, stay: switching is then asked about when it is picked.
+        const stay = state.open.some(holdsWork);
+        if (!stay) showCollection(done.collection);
+        const staying = stay ? ' Pick it in the sidebar to open it; your unsaved tabs are still here.' : '';
         openDialog({
             kind: 'notice',
             title: 'Collection imported',
-            message: `${requestCount(done.requests)} imported into “${done.collection}”.`,
+            message: `${requestCount(done.requests)} imported into “${done.collection}”.${staying}`,
             notes: done.notes ?? [],
         });
     } catch (error) {
@@ -406,11 +451,12 @@ export async function newInFolder(path: string) {
     }
 }
 
-/** Make a collection and switch the sidebar to it. */
+/** Make a collection, and return its name. */
 export async function createCollection(name: string) {
     const made = await CollectionService.CreateCollection(name);
+    changeSettings({collection: currentCollection()}); // stay here while the list changes
     await loadCollections();
-    changeSettings({collection: made});
+    return made;
 }
 
 export async function createFolder(collection: string, name: string) {
@@ -421,7 +467,7 @@ export async function createFolder(collection: string, name: string) {
 /** Ask for a tab's new name. */
 export function askRename(id: number) {
     const request = state.open.find((r) => r.id === id);
-    if (request) openDialog({kind: 'rename', id, path: request.path, name: request.name});
+    if (request) openDialog({kind: 'rename', id, path: request.path, name: nameOf(request)});
 }
 
 export function close(id: number) {
@@ -442,7 +488,7 @@ export function duplicate(id: number) {
         if (!original) return;
         const copy: OpenRequest = {
             ...newRequest(),
-            name: `${original.name} copy`,
+            name: `${nameOf(original)} copy`,
             place: placeOf(original),
             method: original.method,
             url: original.url,

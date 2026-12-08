@@ -1,5 +1,5 @@
 import {For, Show} from "solid-js";
-import {active, destination} from "../store";
+import {active, destination, nameOf} from "../store";
 
 /** Where the active request is kept, or would be saved: its collection, its folder if any, and its name. */
 export function Breadcrumb() {
@@ -8,7 +8,7 @@ export function Breadcrumb() {
         // a path is collection/file or collection/folder/file
         const to = destination(request);
         const places = request.path?.split('/').slice(0, -1) ?? (to ? [to.collection, to.folder].filter(Boolean) : []);
-        return [...places, request.name];
+        return [...places, nameOf(request)];
     };
 
     return (

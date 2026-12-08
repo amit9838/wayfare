@@ -2,7 +2,7 @@ import {For, Show} from "solid-js";
 import {MethodTag, methodBorder, tabKey} from "../design-system";
 import {shortcut} from "../lib/platform";
 import {Menu} from "../menus";
-import {active, askClose, askRename, holdsWork, openNew, save, show, state} from "../store";
+import {active, askClose, askRename, holdsWork, nameOf, openNew, save, show, state} from "../store";
 
 export function RequestTabs() {
     return (
@@ -35,7 +35,7 @@ export function RequestTabs() {
                                 }}
                             >
                                 <MethodTag method={request.method}/>
-                                {request.name}
+                                <span class="max-w-[220px] truncate">{nameOf(request)}</span>
                                 <Show when={holdsWork(request)}>
                                     <span class="size-1.5 flex-none rounded-full bg-muted" title="Unsaved changes" aria-hidden="true"/>
                                     <span class="sr-only">(unsaved changes)</span>
@@ -48,7 +48,7 @@ export function RequestTabs() {
                                     'focus-ring absolute top-1/2 right-1 flex size-5 -translate-y-1/2 items-center justify-center rounded-sm text-faint hover:bg-selected hover:text-foreground',
                                     {'opacity-0 group-hover:opacity-100 focus-visible:opacity-100': state.activeId !== request.id},
                                 ]}
-                                aria-label={`Close ${request.name}`}
+                                aria-label={`Close ${nameOf(request)}`}
                                 title="Close"
                                 onClick={() => askClose(request.id)}
                             >

@@ -17,8 +17,11 @@ export type RequestQuestion =
     /** A folder, by its path (collection/folder) and its name. */
     | {kind: 'renameFolder'; path: string; name: string}
     | {kind: 'deleteFolder'; path: string; name: string}
-    /** Close tabs that hold unsaved work; `keep` is the tab that Close Other Tabs leaves. */
-    | {kind: 'close'; ids: number[]; name: string; keep?: number};
+    /**
+     * Close tabs that hold unsaved work; `keep` is the tab that Close Other Tabs
+     * leaves, and `switchTo` the collection being switched to, which closes all.
+     */
+    | {kind: 'close'; ids: number[]; name: string; keep?: number; switchTo?: string};
 
 const [dialog, setDialog] = createSignal<RequestQuestion | null>(null);
 export {dialog};

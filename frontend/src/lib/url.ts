@@ -32,3 +32,26 @@ export function urlParts(url: string): UrlPart[] {
         return [{text, kind: 'plain'}];
     });
 }
+
+const NAMED_PARTS = 3;
+const ID_PART = '{id}';
+// "api" and versions such as v1 or v2.1 say nothing about what a request does.
+const FILLER = /^(api|v\d+(\.\d+)*)$/i;
+// A number, a UUID, a ULID, or a long run of hex such as a MongoDB id.
+const ID = /^(\d+|[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}|[0-7][\da-hjkmnp-tv-z]{25}|[\da-f]{24,})$/i;
+
+/**
+ * The first parts of an address's path, to name a request by: without the
+ * scheme, the host or the query. Filler is skipped, unless there is nothing
+ * else, and ids are written as {id}.
+ */
+export function urlName(url: string): string {
+    const address = url.trim().replace(/^[a-z][a-z0-9+.-]*:\/\//i, '').split(/[?#]/)[0];
+    const [, ...path] = address.split('/'); // the first is the host
+    const parts = path.filter(Boolean);
+    const telling = parts.filter((part) => !FILLER.test(part));
+    return (telling.length ? telling : parts).slice(0, NAMED_PARTS).map((part) => (ID.test(part) ? ID_PART : part)).join('/');
+}
+
+/** A query with something in it, not just the "?". */
+export const hasQuery = (url: string) => /\?[^#]/.test(url.split('#')[0]);

@@ -2,7 +2,7 @@ import {createSignal, For, Match, onSettled, Show, Switch, untrack} from "solid-
 import {currentCollection, library} from "../collections";
 import {Button, Field, Input, Modal} from "../design-system";
 import {closeDialog, dialog, type RequestQuestion} from "../dialogs";
-import {close, closeOthers, createCollection, createFolder, move, remove, removeCollection, removeFolder, rename, renameCollection, renameFolder, saveAndClose, saveNew, destination, state} from "../store";
+import {close, closeOthers, createCollection, createFolder, move, remove, removeCollection, removeFolder, rename, renameCollection, renameFolder, saveAndClose, saveNew, showCollection, switchCollection, destination, state} from "../store";
 import {createFolderChoice, FolderPicker} from "./FolderPicker";
 
 const titles: Record<Exclude<RequestQuestion['kind'], 'notice'>, string> = {
@@ -223,9 +223,10 @@ function CloseQuestion(props: {question: Question<'close'>}) {
     const one = () => props.question.ids.length === 1;
 
     const discard = () => {
-        const {ids, keep} = props.question;
+        const {ids, keep, switchTo} = props.question;
         closeDialog();
-        if (keep === undefined) close(ids[0]);
+        if (switchTo !== undefined) showCollection(switchTo);
+        else if (keep === undefined) close(ids[0]);
         else closeOthers(keep);
         focusAfter(ACTIVE_TAB);
     };
@@ -236,12 +237,13 @@ function CloseQuestion(props: {question: Question<'close'>}) {
                 <Show when={one()} fallback={`${props.question.ids.length} tabs have unsaved changes. Closing them loses the changes.`}>
                     “{props.question.name}” has unsaved changes. Closing it loses them.
                 </Show>
+                <Show when={props.question.switchTo}>{(name) => ` Switching to “${name()}” closes every tab.`}</Show>
             </p>
             <div class="flex justify-end gap-2">
                 <Button variant="danger" class="mr-auto" onClick={discard}>Discard changes</Button>
                 <Button onClick={closeDialog}>Cancel</Button>
-                {/* several tabs, or one that stays behind Close Other Tabs, are saved one by one by hand */}
-                <Show when={props.question.keep === undefined}>
+                {/* several tabs, or those asked about by Close Other Tabs or a switch, are saved one by one by hand */}
+                <Show when={props.question.keep === undefined && props.question.switchTo === undefined}>
                     <Button variant="primary" onClick={() => saveAndClose(props.question.ids[0])}>Save</Button>
                 </Show>
             </div>
@@ -275,8 +277,9 @@ export function RequestDialog() {
                 </Match>
                 <Match when={newCollection()}>
                     <TextForm label="Collection name" action="Create" run={async (name) => {
-                        await createCollection(name);
+                        const made = await createCollection(name);
                         closeDialog();
+                        switchCollection(made); // which may ask about unsaved tabs
                     }}/>
                 </Match>
                 <Match when={newFolder()}>

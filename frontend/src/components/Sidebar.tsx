@@ -6,8 +6,7 @@ import {openDialog} from "../dialogs";
 import {shortcut} from "../lib/platform";
 import {toTree} from "../lib/tree";
 import {Menu, openLibraryMenu} from "../menus";
-import {changeSettings} from "../settings";
-import {active, askMove, openSaved} from "../store";
+import {active, askMove, openSaved, switchCollection} from "../store";
 
 const row = 'focus-ring flex w-full items-center gap-2 px-2 text-left hover:bg-selected/60';
 // the saved requests and their folders are tighter than the tools below them
@@ -46,7 +45,7 @@ export function Sidebar(props: {query: string}) {
     const empty = () => !tree().folders.length && !tree().loose.length;
 
     return (
-        <aside class="min-h-0 overflow-auto border-r border-border bg-surface px-2 py-3">
+        <aside class="min-h-0 overflow-auto border-r border-border bg-surface px-2 pt-1 pb-3">
             <div class="flex items-center gap-1 pb-2">
                 <Dropdown
                     label="Collection"
@@ -62,7 +61,7 @@ export function Sidebar(props: {query: string}) {
                     }
                     value={currentCollection()}
                     options={collectionNames().map((value) => ({value}))}
-                    onChange={(collection) => changeSettings({collection})}
+                    onChange={switchCollection}
                 />
                 <Button
                     variant="ghost"
