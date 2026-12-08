@@ -20,6 +20,7 @@ const sectionOf: Record<SettingId, Section> = {
     [SettingId.FollowRedirects]: Section.Requests,
     [SettingId.ReuseConnections]: Section.Requests,
     [SettingId.Retries]: Section.Requests,
+    [SettingId.Cookies]: Section.Requests,
 };
 
 const TABS = 'settings';
@@ -115,6 +116,17 @@ export function SettingsDialog(props: {open: boolean; setting?: SettingId; onClo
                                     </span>
                                 </span>
                                 <Switch class="flex-none" checked={settings().reuseConnections} onChange={(e) => changeSettings({reuseConnections: e.currentTarget.checked})}/>
+                            </label>
+                        </Setting>
+                        <Setting id={SettingId.Cookies} pointed={props.setting}>
+                            <label class="flex items-center justify-between gap-4">
+                                <span class="flex flex-col">
+                                    Cookies
+                                    <span class="type-small text-muted">
+                                        Keeps the cookies servers set, for each collection, and sends them back. They are gone when Wayfare quits.
+                                    </span>
+                                </span>
+                                <Switch class="flex-none" checked={settings().cookies} onChange={(e) => changeSettings({cookies: e.currentTarget.checked})}/>
                             </label>
                         </Setting>
                         <Setting id={SettingId.Retries} pointed={props.setting}>

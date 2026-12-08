@@ -136,6 +136,12 @@ export interface Request {
      * server, if there is one, and keeps this one's for the next.
      */
     "reuse": boolean;
+
+    /**
+     * NoCookies leaves Jar alone: none of its cookies are sent, and none that
+     * come back are kept.
+     */
+    "noCookies": boolean;
 }
 
 /**

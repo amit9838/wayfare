@@ -7,6 +7,7 @@ const paths: Record<SettingId, string> = {
     [SettingId.FollowRedirects]: 'M15 14l5-5-5-5M20 9H10a6 6 0 0 0-6 6v5',
     [SettingId.ReuseConnections]: 'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7',
     [SettingId.Retries]: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5',
+    [SettingId.Cookies]: 'M12 3a9 9 0 1 0 9 9a4 4 0 0 1-4-4a4 4 0 0 1-5-5M8.5 9h.01M8 14.5h.01M12.5 12.5h.01M14.5 17h.01',
 };
 
 export function SettingIcon(props: {id: SettingId}) {

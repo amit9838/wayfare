@@ -33,6 +33,7 @@ export enum SettingId {
     FollowRedirects = 'setting-follow-redirects',
     ReuseConnections = 'setting-reuse-connections',
     Retries = 'setting-retries',
+    Cookies = 'setting-cookies',
 }
 
 // null while Settings is closed

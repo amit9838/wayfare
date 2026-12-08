@@ -31,12 +31,14 @@ type Settings struct {
 	Retries int `json:"retries"`
 	// ReuseConnections keeps a server's connection for the next request.
 	ReuseConnections bool `json:"reuseConnections"`
+	// Cookies keeps the cookies servers set and sends them back.
+	Cookies bool `json:"cookies"`
 	// Collection is the one the sidebar shows; empty, or gone, means the first.
 	Collection string `json:"collection"`
 }
 
 func defaultSettings() Settings {
-	return Settings{Theme: ThemeDark, Animations: true, FollowRedirects: true}
+	return Settings{Theme: ThemeDark, Animations: true, FollowRedirects: true, Cookies: true}
 }
 
 // SettingsService keeps the settings in a JSON file on the user's machine.

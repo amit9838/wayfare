@@ -6,7 +6,7 @@ import {settings} from "../settings";
 /** How this request will be sent. Each is a setting of the app, changed in Settings. */
 export function RequestSettings() {
     const rows = () => {
-        const {followRedirects, reuseConnections, retries} = settings();
+        const {followRedirects, reuseConnections, cookies, retries} = settings();
         return [
             {
                 id: SettingId.FollowRedirects,
@@ -21,6 +21,13 @@ export function RequestSettings() {
                 about: reuseConnections ? 'An open connection is used again.' : 'Every send opens a new connection.',
                 on: reuseConnections,
                 value: reuseConnections ? 'On' : 'Off',
+            },
+            {
+                id: SettingId.Cookies,
+                name: 'Cookies',
+                about: cookies ? 'Stored cookies are sent, and new ones are kept.' : 'Cookies are neither sent nor kept.',
+                on: cookies,
+                value: cookies ? 'On' : 'Off',
             },
             {
                 id: SettingId.Retries,

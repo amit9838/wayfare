@@ -100,7 +100,7 @@ Prefer the Go standard library and Wails' own runtime over third-party packages.
 
 ```
 main.go                     app and window setup; registers services
-settings.go                 the settings service (theme, animations, redirects, retries, connection reuse, collection), saved as JSON in the user's config folder
+settings.go                 the settings service (theme, animations, redirects, retries, connection reuse, cookies, collection), saved as JSON in the user's config folder
 request.go                  the request service: hands a request to the engine
 cookies.go                  the cookie jars, one for each collection, in memory only
 collections.go              the collection service: saved requests

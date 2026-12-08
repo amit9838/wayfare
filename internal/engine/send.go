@@ -57,6 +57,9 @@ type Request struct {
 	// Reuse sends over a connection kept open from an earlier request to the same
 	// server, if there is one, and keeps this one's for the next.
 	Reuse bool `json:"reuse"`
+	// NoCookies leaves Jar alone: none of its cookies are sent, and none that
+	// come back are kept.
+	NoCookies bool `json:"noCookies"`
 	// Jar holds the cookies to send and takes those that come back. The caller
 	// sets it; with none, no cookies are kept.
 	Jar http.CookieJar `json:"-"`
@@ -143,6 +146,9 @@ func sendOnce(ctx context.Context, r Request, transport http.RoundTripper) (_ Re
 	}
 
 	cookies := &cookieLog{jar: r.Jar, set: []Cookie{}}
+	if r.NoCookies {
+		cookies.jar = nil
+	}
 	client := &http.Client{Transport: transport, Jar: cookies}
 	if r.NoRedirects {
 		client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }

@@ -24,6 +24,11 @@ export interface Settings {
     "reuseConnections": boolean;
 
     /**
+     * Cookies keeps the cookies servers set and sends them back.
+     */
+    "cookies": boolean;
+
+    /**
      * Collection is the one the sidebar shows; empty, or gone, means the first.
      */
     "collection": string;

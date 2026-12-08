@@ -591,6 +591,7 @@ function toSend(request: OpenRequest): HttpRequest {
         noRedirects: !settings().followRedirects,
         retries: settings().retries,
         reuse: settings().reuseConnections,
+        noCookies: !settings().cookies,
     };
 }
 

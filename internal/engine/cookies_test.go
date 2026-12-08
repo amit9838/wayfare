@@ -36,6 +36,9 @@ func TestKeepsCookiesBetweenRequests(t *testing.T) {
 	if later := mustSend(t, Request{URL: server.URL + "/me", Jar: jar}); later.Body != "session=abc" || len(later.Cookies) != 0 {
 		t.Errorf("sent %q, set %+v", later.Body, later.Cookies)
 	}
+	if off := mustSend(t, Request{URL: server.URL + "/me", Jar: jar, NoCookies: true}); off.Body != "" {
+		t.Errorf("with cookies off sent %q", off.Body)
+	}
 	if without := mustSend(t, Request{URL: server.URL + "/me"}); without.Body != "" {
 		t.Errorf("with no jar sent %q", without.Body)
 	}
