@@ -5,6 +5,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"runtime"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 
@@ -52,6 +53,18 @@ func main() {
 			ApplicationShouldTerminateAfterLastWindowClosed: true,
 		},
 	})
+
+	// The menu macOS would get, less its File menu: all that holds is Close, which
+	// would take ⌘W from the tabs and close the window instead.
+	if runtime.GOOS == "darwin" {
+		menu := application.NewMenu()
+		menu.AddRole(application.AppMenu)
+		menu.AddRole(application.EditMenu)
+		menu.AddRole(application.ViewMenu)
+		menu.AddRole(application.WindowMenu)
+		menu.AddRole(application.HelpMenu)
+		app.Menu.SetApplicationMenu(menu)
+	}
 
 	app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Title:     "Wayfare",

@@ -14,6 +14,8 @@ const groups: {title: string; items: {what: string; keys: string[]}[]}[] = [
         {what: 'Close a dialog or menu', keys: ['Esc']},
     ]},
     {title: 'Request tabs', items: [
+        {what: 'New tab', keys: [shortcut('T')]},
+        {what: 'Close the current tab', keys: [shortcut('W')]},
         {what: 'Move between tabs', keys: ['←', '→', 'Home', 'End']},
         {what: 'Rename the request', keys: ['F2']},
     ]},

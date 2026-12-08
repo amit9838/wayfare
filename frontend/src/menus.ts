@@ -103,7 +103,7 @@ const menus: Record<Menu, (element: HTMLElement, target: string) => MenuItem[]> 
         const request = state.open.find((r) => r.id === id);
         const path = request?.path;
         return [
-            {label: 'New Tab', run: () => openNew()},
+            {label: 'New Tab', shortcut: shortcut('T'), run: () => openNew()},
             SEPARATOR,
             {label: 'Save', shortcut: shortcut('S'), run: () => save(id)},
             {label: 'Rename…', shortcut: 'F2', run: () => askRename(id)},
@@ -111,7 +111,7 @@ const menus: Record<Menu, (element: HTMLElement, target: string) => MenuItem[]> 
             {label: 'Copy as cURL', disabled: !request?.url.trim(), run: () => copyCurl(request!)},
             SEPARATOR,
             {label: 'Duplicate Tab', run: () => duplicate(id)},
-            {label: 'Close Tab', run: () => askClose(id)},
+            {label: 'Close Tab', shortcut: shortcut('W'), run: () => askClose(id)},
             {label: 'Close Other Tabs', disabled: state.open.length < 2, run: () => askCloseOthers(id)},
         ];
     },

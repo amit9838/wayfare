@@ -49,7 +49,7 @@ export function RequestTabs() {
                                     {'opacity-0 group-hover:opacity-100 focus-visible:opacity-100': state.activeId !== request.id},
                                 ]}
                                 aria-label={`Close ${nameOf(request)}`}
-                                title="Close"
+                                title={state.activeId === request.id ? `Close (${shortcut('W')})` : 'Close'}
                                 onClick={() => askClose(request.id)}
                             >
                                 <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
@@ -60,7 +60,7 @@ export function RequestTabs() {
                     )}
                 </For>
             </div>
-            <button type="button" class="focus-ring border-r border-border px-4 text-muted" aria-label="New tab" onClick={() => openNew()}>+</button>
+            <button type="button" class="focus-ring border-r border-border px-4 text-muted" aria-label="New tab" title={`New tab (${shortcut('T')})`} onClick={() => openNew()}>+</button>
             {/*
               Saves the selected tab. The full height of the bar, like the tabs. Muted while there is
               nothing to lose, but not disabled, so that it keeps the focus after saving.

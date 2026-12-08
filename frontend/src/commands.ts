@@ -65,7 +65,7 @@ const switches = (): Command[] => {
 
 const actions = (): Command[] => {
     const all: (Command | false)[] = [
-        {id: 'new', group: 'Actions', label: 'New tab', run: openNew},
+        {id: 'new', group: 'Actions', label: 'New tab', hint: shortcut('T'), run: openNew},
         {id: 'save', group: 'Actions', label: 'Save request', hint: shortcut('S'), run: () => void save()},
         // only what would work
         !!active().url.trim() && {id: 'curl', group: 'Actions', label: 'Copy as cURL', run: () => void copyCurl(active())},

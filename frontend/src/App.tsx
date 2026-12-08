@@ -13,7 +13,8 @@ import {StatusBar} from "./components/StatusBar";
 import {TopBar} from "./components/TopBar";
 import {UrlBar} from "./components/UrlBar";
 import {closeEnvironments, closeSettings, environmentsOpen, openSettings, settingsDialog} from "./dialogs";
-import {save, send} from "./store";
+import {isMac} from "./lib/platform";
+import {active, askClose, openNew, save, send} from "./store";
 
 const SIDEBAR = 257;
 const REQUEST_SHARE = 1 / 2.07; // of the work area; the response gets the rest
@@ -28,7 +29,14 @@ export function App() {
     onSettled(() => {
         const shortcuts = (e: KeyboardEvent) => {
             if (!e.metaKey && !e.ctrlKey) return;
-            if (e.key === ',') {
+            // a Mac keeps Ctrl with these for editing text
+            const tabKey = (isMac ? e.metaKey : e.ctrlKey) && !e.shiftKey && !e.altKey ? e.key.toLowerCase() : '';
+            if (tabKey === 't' || tabKey === 'w') {
+                e.preventDefault();
+                if (e.repeat || document.querySelector('dialog[open]')) return;
+                if (tabKey === 't') openNew();
+                else askClose(active().id);
+            } else if (e.key === ',') {
                 e.preventDefault();
                 openSettings();
             } else if (e.key.toLowerCase() === 's') {
