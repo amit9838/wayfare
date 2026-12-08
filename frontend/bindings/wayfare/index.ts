@@ -3,11 +3,13 @@
 
 import * as CollectionService from "./collectionservice.js";
 import * as EnvironmentService from "./environmentservice.js";
+import * as HistoryService from "./historyservice.js";
 import * as RequestService from "./requestservice.js";
 import * as SettingsService from "./settingsservice.js";
 export {
     CollectionService,
     EnvironmentService,
+    HistoryService,
     RequestService,
     SettingsService
 };

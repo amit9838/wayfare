@@ -9,6 +9,7 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 
 	"wayfare/internal/environment"
+	"wayfare/internal/history"
 	"wayfare/internal/storage"
 )
 
@@ -28,7 +29,8 @@ func main() {
 	}
 	settings := &SettingsService{path: filepath.Join(configDir, "wayfare", "settings.json")}
 	cookies := &cookieJars{}
-	collections := &CollectionService{store: storage.Store{Dir: filepath.Join(configDir, "wayfare", "collections")}, cookies: cookies}
+	sent := &HistoryService{store: history.Store{Dir: filepath.Join(configDir, "wayfare", "history")}}
+	collections := &CollectionService{store: storage.Store{Dir: filepath.Join(configDir, "wayfare", "collections")}, cookies: cookies, history: sent}
 
 	// beside the collections, not inside them, which people put in Git
 	environments := environment.Store{Dir: filepath.Join(configDir, "wayfare", "environments")}
@@ -41,6 +43,7 @@ func main() {
 			application.NewService(&RequestService{cookies: cookies, environments: environments}),
 			application.NewService(&EnvironmentService{store: environments}),
 			application.NewService(collections),
+			application.NewService(sent),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),

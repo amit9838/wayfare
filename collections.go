@@ -1,6 +1,7 @@
 package main
 
 import (
+	"log"
 	"sync"
 
 	"wayfare/internal/storage"
@@ -10,6 +11,7 @@ import (
 type CollectionService struct {
 	store   storage.Store
 	cookies *cookieJars
+	history *HistoryService
 	mu      sync.Mutex // calls arrive at the same time, and file names must not collide
 }
 
@@ -34,6 +36,10 @@ func (s *CollectionService) RenameCollection(collection, name string) (string, e
 	next, err := s.store.RenameCollection(collection, name)
 	if err == nil {
 		s.cookies.rename(collection, next)
+		// the collection has its new name whether or not this works
+		if err := s.history.rename(collection, next); err != nil {
+			log.Printf("rename %s: %v", collection, err)
+		}
 	}
 	return next, err
 }
@@ -46,6 +52,9 @@ func (s *CollectionService) DeleteCollection(collection string) error {
 	err := s.store.DeleteCollection(collection)
 	if err == nil {
 		s.cookies.drop(collection)
+		if err := s.history.drop(collection); err != nil {
+			log.Printf("delete %s: %v", collection, err)
+		}
 	}
 	return err
 }
