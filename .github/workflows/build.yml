@@ -1,0 +1,113 @@
+# Checks and builds on all three systems. A tag such as v0.1.0-alpha.1 also
+# packages the app and drafts a release, which is published by hand.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # keep in step with go.mod
+  WAILS_VERSION: v3.1.0
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: macOS, os: macos-latest}
+          - {name: Windows, os: windows-latest}
+          # GTK 4 and WebKitGTK 6.0 need 24.04 or later
+          - {name: Linux, os: ubuntu-24.04}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # the tests compare files byte for byte
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: '1.26.x'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install system libraries
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libgtk-4-dev libwebkitgtk-6.0-dev
+      - name: Install the Wails CLI
+        run: |
+          go install "github.com/wailsapp/wails/v3/cmd/wails3@$WAILS_VERSION"
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - run: npm ci
+        working-directory: frontend
+
+      # first, as the Go code embeds the built frontend
+      - run: wails3 build
+
+      - name: Check formatting
+        if: runner.os == 'Linux'
+        run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+      - run: go vet ./...
+      - run: go test ./...
+      - run: npx tsc --noEmit
+        working-directory: frontend
+
+      - name: Package for macOS
+        if: github.ref_type == 'tag' && runner.os == 'macOS'
+        run: |
+          wails3 task darwin:package:universal
+          mkdir dist
+          ditto -c -k --keepParent bin/wayfare.app "dist/wayfare-$GITHUB_REF_NAME-macos-universal.zip"
+      - name: Package for Windows
+        if: github.ref_type == 'tag' && runner.os == 'Windows'
+        run: |
+          mkdir dist
+          7z a "dist/wayfare-$GITHUB_REF_NAME-windows-x64.zip" ./bin/wayfare.exe
+      - name: Package for Linux
+        if: github.ref_type == 'tag' && runner.os == 'Linux'
+        env:
+          GOARCH: amd64
+          GIT_COMMITTER_NAME: Wayfare
+          GIT_COMMITTER_EMAIL: noreply@users.noreply.github.com
+        run: |
+          wails3 task linux:create:deb
+          mkdir dist
+          cp bin/*.deb "dist/wayfare-$GITHUB_REF_NAME-linux-amd64.deb"
+      - uses: actions/upload-artifact@v7
+        if: github.ref_type == 'tag'
+        with:
+          name: wayfare-${{ matrix.name }}
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    name: Draft the release
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" dist/*
+          --repo "$GITHUB_REPOSITORY"
+          --draft --prerelease
+          --title "Wayfare $GITHUB_REF_NAME"
+          --notes "An early, unsigned build for testing. See the README for how to install it."

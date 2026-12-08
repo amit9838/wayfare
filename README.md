@@ -2,34 +2,59 @@
 
 A desktop API client for macOS, Windows and Linux, built with Go and [Wails v3](https://v3.wails.io/).
 
-## Status
+## What it does
 
-Early development. The request screen is in place: collections sidebar of saved requests, request tabs, URL bar and parameter editor, response pane, resizable panes, right-click menus, and a Settings dialog with a saved light or dark theme.
+- Send HTTP requests, including `QUERY`, with JSON, text, form, file and binary bodies.
+- See status, size, a timing breakdown, headers, cookies and the body.
+- Save requests in collections and folders, one YAML file each.
+- Fill `{{variables}}` from environments.
+- Look back at what you sent.
+- Paste a cURL command, or copy a request as one.
+- Import and export Postman collections and environments.
+- Do most things from the keyboard, with a command palette (⌘K or Ctrl K).
 
-Request bodies are JSON or raw text (in a code editor that checks and formats JSON), URL encoded, form-data with files, or a single binary file. Requests can be sent and cancelled, showing status, time, size, timing, headers and body, with JSON indented and foldable. `{{variables}}` are not filled in yet, so a request containing one is refused. Requests are kept in collections, which the sidebar switches between, and can be saved into folders, and requests and folders renamed and deleted (requests also moved), and closing a tab with unsaved work asks first; each is a YAML file under `wayfare/collections/` in your config folder. Bearer tokens are never written to these files. A collection can be exported to, and imported from, a Postman Collection v2.1 file.
+Scripts, tests, load testing and MCP support are not built yet.
+
+## Install
+
+Download the build for your system from the repository's Releases page. These are early test builds and are **not signed**, so your system will warn you.
+
+| System | Download | To install |
+|---|---|---|
+| macOS 12 or later | `…-macos-universal.zip` | Unzip and move `wayfare.app` to Applications. Open it once, then allow it under System Settings → Privacy & Security → Open Anyway. |
+| Windows 10 or 11 | `…-windows-x64.zip` | Unzip and run `wayfare.exe`. If SmartScreen appears, choose More info → Run anyway. Needs the WebView2 runtime, which Windows 11 includes. |
+| Ubuntu 24.04+ or Debian 13+ | `…-linux-amd64.deb` | `sudo apt install ./wayfare-…-linux-amd64.deb` |
+
+## Your data
+
+Everything stays on your computer, in a `wayfare` folder:
+
+- macOS: `~/Library/Application Support/wayfare`
+- Windows: `%AppData%\wayfare`
+- Linux: `~/.config/wayfare`
+
+**Environment values are stored as plain text**, API keys included. Bearer tokens are not written to saved requests. History leaves out typed tokens and headers such as `Authorization`, but keeps URLs and request bodies as you typed them.
 
 ## Develop
 
-Needs Go, Node and the Wails CLI (`go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0`).
+Needs Go, Node and the Wails CLI (`go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0`). On Linux, also `libgtk-4-dev` and `libwebkitgtk-6.0-dev`.
 
 ```sh
 wails3 dev      # run with live reload
 wails3 build    # binary in bin/
 wails3 package  # installable app for the current OS
-go test ./...   # Go tests
+go test ./...   # Go tests (after a first build, which makes the frontend they embed)
 ```
+
+Pushing a tag such as `v0.1.0-alpha.1` builds all three systems and drafts a release.
 
 ## Layout
 
-- `main.go`: app and window setup
-- `settings.go`: saves the user's settings
-- `request.go`: lets the interface send a request through the engine
-- `collections.go`, `internal/storage/`: keep saved requests as YAML files
-- `transfer.go`, `internal/postman/`: export and import Postman collections
-- `internal/engine/`: sends HTTP requests and times them (plain Go, no Wails)
+- `main.go` and the other `*.go` files beside it: the app, and the services the interface calls
+- `internal/`: plain Go with no Wails, for sending requests, files, history, cURL and Postman
 - `frontend/src/`: SolidJS interface styled with Tailwind
 - `frontend/src/design-system/`: tokens, Tailwind theme and components, documented in `DESIGN.md`
-- `build/`: per-OS packaging for `darwin`, `windows` and `linux`
+- `build/`: per-OS packaging
 
 Project conventions are in `AGENTS.md`.
 

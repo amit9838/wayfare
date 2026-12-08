@@ -15,16 +15,13 @@ const treeRow = [row, 'min-h-[26px] rounded-sm px-2'];
 // the full width of the sidebar, with its icon in line with the rows above
 const toolRow = [row, 'min-h-8 px-4 type-small'];
 
-// MCP servers has nothing to open yet
 // A tool can end its row with a live dot, and says what it stands for
-const tools: {name: string; icon: string; open?: () => void; live?: () => string | undefined}[] = [
+const tools: {name: string; icon: string; open: () => void; live?: () => string | undefined}[] = [
     // sheets laid over one another
     {name: 'Environments', icon: 'm12 3 9 5-9 5-9-5ZM3 13l9 5 9-5', open: openEnvironments, live: () => {
         const used = activeEnvironment();
         return used && `${used.name} is in use`;
     }},
-    // two machines in a rack
-    {name: 'MCP servers', icon: 'M4 4h16v6H4ZM4 14h16v6H4ZM8 7h.01M8 17h.01'},
 ];
 
 function SavedRow(props: {saved: Saved; nested?: boolean}) {

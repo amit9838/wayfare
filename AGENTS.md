@@ -264,6 +264,8 @@ wails3 build
 
 For UI changes, also look at the result, in dark and light.
 
+`.github/workflows/build.yml` runs these on macOS, Windows and Linux. A `v*` tag also packages the app and drafts a release.
+
 ## Communication style
 
 Be concise. Say what changed and how to test it.
