@@ -1,6 +1,12 @@
 import {For} from "solid-js";
 
-export type Tab<T extends string> = {id: T; label: string; count?: string};
+export type Tab<T extends string> = {
+    id: T;
+    label: string;
+    count?: string;
+    /** Draws a tick at the end of the tab, and says what it stands for. */
+    tick?: string;
+};
 
 /** Arrow, Home and End navigation for a role="tablist". Returns the next index. */
 export function tabKey(e: KeyboardEvent, index: number, length: number, vertical = false): number | undefined {
@@ -39,7 +45,7 @@ export function Tabs<T extends string>(props: {
                     <button
                         type="button"
                         role="tab"
-                        class={['focus-ring rounded-md text-muted aria-selected:bg-selected aria-selected:text-foreground', props.vertical ? 'px-2.5 py-1 text-left' : 'px-2 py-0.5']}
+                        class={['focus-ring rounded-md text-muted aria-selected:bg-selected aria-selected:text-foreground', props.vertical ? 'flex items-center justify-between gap-2 px-2.5 py-1 text-left' : 'px-2 py-0.5']}
                         aria-selected={props.value === tab().id ? 'true' : 'false'}
                         aria-controls={panelId(props.name, tab().id)}
                         tabindex={props.value === tab().id ? 0 : -1}
@@ -50,6 +56,11 @@ export function Tabs<T extends string>(props: {
                         }}
                     >
                         {tab().label}{tab().count ? ` ${tab().count}` : ''}
+                        {tab().tick ? (
+                            <svg class="size-3.5 flex-none text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label={tab().tick}>
+                                <path d="M19 7 10 17l-5-5"/>
+                            </svg>
+                        ) : null}
                     </button>
                 )}
             </For>

@@ -6,6 +6,7 @@ import type {Saved} from "../bindings/wayfare/internal/storage";
 import {currentCollection, foldersOf, library, loadCollections} from "./collections";
 import {Method} from "./design-system/method";
 import {closeDialog, openDialog} from "./dialogs";
+import {environmentChanges} from "./environments";
 import {blankRow, withBlank, type Row} from "./lib/rows";
 import {hasQuery, paramsFromUrl, urlName, urlWithParams} from "./lib/url";
 import {AuthType, BodyType, RawFormat} from "./request";
@@ -666,11 +667,11 @@ const [storedCookies, setStoredCookies] = createSignal(NO_COOKIES);
 export {storedCookies};
 
 createRoot(() => createEffect(
-    () => [settings().cookies, collectionOf(active()), active().url, cookieChanges()] as const,
-    ([on, collection, url]) => {
+    () => [settings().cookies, collectionOf(active()), settings().environment, active().url, cookieChanges(), environmentChanges()] as const,
+    ([on, collection, environment, url]) => {
         let stale = false;
-        const asked = on ? RequestService.Cookies(collection, url) : Promise.resolve(NO_COOKIES);
-        void asked.then((found) => {
+        const asked = on ? RequestService.Cookies(collection, environment, url) : Promise.resolve(NO_COOKIES);
+        void asked.catch(() => NO_COOKIES).then((found) => {
             if (!stale) setStoredCookies(found);
         });
         return () => { stale = true; };
@@ -680,14 +681,14 @@ createRoot(() => createEffect(
 /** Forget the stored cookies of one name that go with the active request. */
 export async function removeCookie(name: string) {
     const request = active();
-    await RequestService.RemoveCookie(collectionOf(request), request.url, name);
+    await RequestService.RemoveCookie(collectionOf(request), settings().environment, request.url, name);
     cookiesChanged();
 }
 
 /** Forget the cookies for the domain of the active tab's URL. */
 export async function clearCookies() {
     const request = active();
-    await RequestService.ClearCookies(collectionOf(request), request.url);
+    await RequestService.ClearCookies(collectionOf(request), settings().environment, request.url);
     cookiesChanged();
 }
 
@@ -731,7 +732,7 @@ async function importCurl(text: string) {
 /** Put a request on the clipboard as a curl command, its token included. */
 export async function copyCurl(request: OpenRequest) {
     try {
-        await Clipboard.SetText(await RequestService.FormatCurl(toSend(request)));
+        await Clipboard.SetText(await RequestService.FormatCurl(settings().environment, toSend(request)));
     } catch (error) {
         failed('Copy as cURL failed')(error);
     }
@@ -754,7 +755,7 @@ export async function send() {
         r.failure = undefined;
         r.note = SENDING_NOTE;
     });
-    const call = RequestService.Send(collection, outgoing);
+    const call = RequestService.Send(collection, settings().environment, outgoing);
     calls.set(id, call);
     try {
         const response = await call;

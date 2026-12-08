@@ -12,7 +12,7 @@ import (
 	"wayfare/internal/postman"
 )
 
-// The largest collection file that is read.
+// The largest file that is imported.
 const maxImport = 50 << 20
 
 // Transfer is what an export or an import did. Collection is "" if the user
@@ -74,18 +74,27 @@ func (s *CollectionService) Import() (Transfer, error) {
 	return s.importFrom(path)
 }
 
-func (s *CollectionService) importFrom(path string) (Transfer, error) {
+// readImport reads a file to be imported, unless it is too large.
+func readImport(path string) ([]byte, error) {
 	file, err := os.Open(path)
 	if err != nil {
-		return Transfer{}, fmt.Errorf("open the file: %w", err)
+		return nil, fmt.Errorf("open the file: %w", err)
 	}
 	defer file.Close()
 	data, err := io.ReadAll(io.LimitReader(file, maxImport+1))
 	if err != nil {
-		return Transfer{}, fmt.Errorf("read the file: %w", err)
+		return nil, fmt.Errorf("read the file: %w", err)
 	}
 	if len(data) > maxImport {
-		return Transfer{}, errors.New("the file is larger than 50 MB")
+		return nil, errors.New("the file is larger than 50 MB")
+	}
+	return data, nil
+}
+
+func (s *CollectionService) importFrom(path string) (Transfer, error) {
+	data, err := readImport(path)
+	if err != nil {
+		return Transfer{}, err
 	}
 	tree, notes, err := postman.Decode(data)
 	if err != nil {

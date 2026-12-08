@@ -8,6 +8,7 @@ import (
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 
+	"wayfare/internal/environment"
 	"wayfare/internal/storage"
 )
 
@@ -29,12 +30,16 @@ func main() {
 	cookies := &cookieJars{}
 	collections := &CollectionService{store: storage.Store{Dir: filepath.Join(configDir, "wayfare", "collections")}, cookies: cookies}
 
+	// beside the collections, not inside them, which people put in Git
+	environments := environment.Store{Dir: filepath.Join(configDir, "wayfare", "environments")}
+
 	app := application.New(application.Options{
 		Name:        "Wayfare",
 		Description: "Desktop API client",
 		Services: []application.Service{
 			application.NewService(settings),
-			application.NewService(&RequestService{cookies: cookies}),
+			application.NewService(&RequestService{cookies: cookies, environments: environments}),
+			application.NewService(&EnvironmentService{store: environments}),
 			application.NewService(collections),
 		},
 		Assets: application.AssetOptions{

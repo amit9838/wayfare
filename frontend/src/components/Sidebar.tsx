@@ -2,16 +2,29 @@ import {createMemo, For, Show} from "solid-js";
 import type {Saved} from "../../bindings/wayfare/internal/storage";
 import {collectionNames, currentCollection, library, libraryError} from "../collections";
 import {Button, Dropdown, expand, MethodTag, type Method} from "../design-system";
-import {openDialog} from "../dialogs";
+import {openDialog, openEnvironments} from "../dialogs";
+import {activeEnvironment} from "../environments";
 import {shortcut} from "../lib/platform";
 import {toTree} from "../lib/tree";
 import {Menu, openLibraryMenu} from "../menus";
 import {active, askMove, openSaved, switchCollection} from "../store";
 
-const row = 'focus-ring flex w-full items-center gap-2 px-2 text-left hover:bg-selected/60';
-// the saved requests and their folders are tighter than the tools below them
-const treeRow = [row, 'min-h-[26px] rounded-sm'];
-const toolRow = [row, 'min-h-[30px] rounded-md'];
+const row = 'focus-ring flex w-full items-center gap-2 text-left hover:bg-selected/60';
+const treeRow = [row, 'min-h-[26px] rounded-sm px-2'];
+// the full width of the sidebar, with its icon in line with the rows above
+const toolRow = [row, 'min-h-8 px-4'];
+
+// MCP servers has nothing to open yet
+// A tool can end its row with a live dot, and says what it stands for
+const tools: {name: string; icon: string; open?: () => void; live?: () => string | undefined}[] = [
+    // sheets laid over one another
+    {name: 'Environments', icon: 'm12 3 9 5-9 5-9-5ZM3 13l9 5 9-5', open: openEnvironments, live: () => {
+        const used = activeEnvironment();
+        return used && `${used.name} is in use`;
+    }},
+    // two machines in a rack
+    {name: 'MCP servers', icon: 'M4 4h16v6H4ZM4 14h16v6H4ZM8 7h.01M8 17h.01'},
+];
 
 function SavedRow(props: {saved: Saved; nested?: boolean}) {
     return (
@@ -45,91 +58,104 @@ export function Sidebar(props: {query: string}) {
     const empty = () => !tree().folders.length && !tree().loose.length;
 
     return (
-        <aside class="min-h-0 overflow-auto border-r border-border bg-surface px-2 pt-1 pb-3">
-            <div class="flex items-center gap-1 pb-2">
-                <Dropdown
-                    label="Collection"
-                    size="sm"
-                    ghost
-                    class="min-w-0 flex-1"
-                    buttonClass="type-body-strong"
-                    icon={
-                        // books on a shelf
-                        <svg class="size-4 flex-none text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M4 5v15M8 8v12M12 5v15M15 6l4.5 14M3 20h18"/>
+        <aside class="flex min-h-0 flex-col border-r border-border bg-surface">
+            <div class="min-h-0 flex-1 overflow-auto px-2 pt-1 pb-3">
+                <div class="flex items-center gap-1 pb-2">
+                    <Dropdown
+                        label="Collection"
+                        size="sm"
+                        ghost
+                        class="min-w-0 flex-1"
+                        buttonClass="type-body-strong"
+                        icon={
+                            // books on a shelf
+                            <svg class="size-4 flex-none text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M4 5v15M8 8v12M12 5v15M15 6l4.5 14M3 20h18"/>
+                            </svg>
+                        }
+                        value={currentCollection()}
+                        options={collectionNames().map((value) => ({value}))}
+                        onChange={switchCollection}
+                    />
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        class="flex-none"
+                        aria-label="Collection actions"
+                        aria-haspopup="menu"
+                        title="Collection actions"
+                        onClick={(e) => openLibraryMenu(e.currentTarget)}
+                    >
+                        <svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <circle cx="5" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="19" cy="12" r="1.75"/>
                         </svg>
-                    }
-                    value={currentCollection()}
-                    options={collectionNames().map((value) => ({value}))}
-                    onChange={switchCollection}
-                />
-                <Button
-                    variant="ghost"
-                    size="icon"
-                    class="flex-none"
-                    aria-label="Collection actions"
-                    aria-haspopup="menu"
-                    title="Collection actions"
-                    onClick={(e) => openLibraryMenu(e.currentTarget)}
-                >
-                    <svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                        <circle cx="5" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="19" cy="12" r="1.75"/>
-                    </svg>
-                </Button>
+                    </Button>
+                </div>
+                {/* keyed by name and path, so that a new listing keeps folders closed and the focus in place */}
+                <For each={tree().folders} keyed={(folder) => folder.name}>
+                    {(folder) => (
+                        <details open>
+                            <summary
+                                class={[treeRow, 'list-none gap-1! text-muted [&::-webkit-details-marker]:hidden']}
+                                data-menu={Menu.Folder}
+                                data-target={folder().path}
+                                aria-keyshortcuts="F2 Delete"
+                                onClick={(e) => {
+                                    // not open yet: the click opens it after this
+                                    const details = e.currentTarget.parentElement as HTMLDetailsElement;
+                                    if (!details.open) requestAnimationFrame(() => expand(details.lastElementChild!));
+                                }}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'F2') openDialog({kind: 'renameFolder', path: folder().path, name: folder().name});
+                                    else if (e.key === 'Delete' || e.key === 'Backspace') openDialog({kind: 'deleteFolder', path: folder().path, name: folder().name});
+                                    else return;
+                                    e.preventDefault();
+                                }}
+                            >
+                                {/* the arrow reacts to this folder's own details element */}
+                                <svg class="size-4 flex-none motion-safe:transition-transform [details[open]>summary>&]:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="m9 6 6 6-6 6"/>
+                                </svg>
+                                <svg class="size-4 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"/>
+                                </svg>
+                                <span class="min-w-0 truncate">{folder().name}</span>
+                            </summary>
+                            <div>
+                                <For each={folder().requests} keyed={(saved) => saved.path}>
+                                    {(saved) => <SavedRow saved={saved()} nested/>}
+                                </For>
+                            </div>
+                        </details>
+                    )}
+                </For>
+                <For each={tree().loose} keyed={(saved) => saved.path}>
+                    {(saved) => <SavedRow saved={saved()}/>}
+                </For>
+                <Show when={empty()}>
+                    <p class="px-2 text-muted">{query() ? 'No matching requests' : `No saved requests yet. Press ${shortcut('S')} to save one.`}</p>
+                </Show>
+                <Show when={libraryError()}>
+                    <p class="px-2 pt-2 type-small break-words text-danger select-text" role="alert">{libraryError()}</p>
+                </Show>
+                <For each={library().problems ?? []}>
+                    {(problem) => <p class="px-2 pt-2 type-small break-words text-warning select-text">Could not read {problem}</p>}
+                </For>
             </div>
-            {/* keyed by name and path, so that a new listing keeps folders closed and the focus in place */}
-            <For each={tree().folders} keyed={(folder) => folder.name}>
-                {(folder) => (
-                    <details open>
-                        <summary
-                            class={[treeRow, 'list-none gap-1! text-muted [&::-webkit-details-marker]:hidden']}
-                            data-menu={Menu.Folder}
-                            data-target={folder().path}
-                            aria-keyshortcuts="F2 Delete"
-                            onClick={(e) => {
-                                // not open yet: the click opens it after this
-                                const details = e.currentTarget.parentElement as HTMLDetailsElement;
-                                if (!details.open) requestAnimationFrame(() => expand(details.lastElementChild!));
-                            }}
-                            onKeyDown={(e) => {
-                                if (e.key === 'F2') openDialog({kind: 'renameFolder', path: folder().path, name: folder().name});
-                                else if (e.key === 'Delete' || e.key === 'Backspace') openDialog({kind: 'deleteFolder', path: folder().path, name: folder().name});
-                                else return;
-                                e.preventDefault();
-                            }}
-                        >
-                            {/* the arrow reacts to this folder's own details element */}
-                            <svg class="size-4 flex-none motion-safe:transition-transform [details[open]>summary>&]:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="m9 6 6 6-6 6"/>
-                            </svg>
+            {/* stays in view however long the list above it grows */}
+            <nav class="flex-none divide-y divide-border border-t border-border text-muted" aria-label="Tools">
+                <For each={tools}>
+                    {(tool) => (
+                        <button type="button" class={toolRow} onClick={tool.open}>
                             <svg class="size-4 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"/>
+                                <path d={tool.icon}/>
                             </svg>
-                            <span class="min-w-0 truncate">{folder().name}</span>
-                        </summary>
-                        <div>
-                            <For each={folder().requests} keyed={(saved) => saved.path}>
-                                {(saved) => <SavedRow saved={saved()} nested/>}
-                            </For>
-                        </div>
-                    </details>
-                )}
-            </For>
-            <For each={tree().loose} keyed={(saved) => saved.path}>
-                {(saved) => <SavedRow saved={saved()}/>}
-            </For>
-            <Show when={empty()}>
-                <p class="px-2 text-muted">{query() ? 'No matching requests' : `No saved requests yet. Press ${shortcut('S')} to save one.`}</p>
-            </Show>
-            <Show when={libraryError()}>
-                <p class="px-2 pt-2 type-small break-words text-danger select-text" role="alert">{libraryError()}</p>
-            </Show>
-            <For each={library().problems ?? []}>
-                {(problem) => <p class="px-2 pt-2 type-small break-words text-warning select-text">Could not read {problem}</p>}
-            </For>
-            <nav class="mt-3 border-t border-border pt-3 text-muted" aria-label="Tools">
-                <For each={['History', 'Environments', 'Load tests', 'MCP servers']}>
-                    {(name) => <button type="button" class={toolRow}>{name}</button>}
+                            <span class="min-w-0 flex-1 truncate">{tool.name}</span>
+                            {tool.live?.() ? (
+                                <span class="size-1.5 flex-none rounded-full bg-success/45" role="img" aria-label={tool.live()} title={tool.live()}/>
+                            ) : null}
+                        </button>
+                    )}
                 </For>
             </nav>
         </aside>

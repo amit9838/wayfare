@@ -48,3 +48,9 @@ export {settingsDialog};
 /** Opens Settings, pointing at one setting if given. */
 export const openSettings = (setting?: SettingId) => setSettingsDialog({setting});
 export const closeSettings = () => setSettingsDialog(null);
+
+const [environmentsOpen, setEnvironmentsOpen] = createSignal(false);
+export {environmentsOpen};
+
+export const openEnvironments = () => setEnvironmentsOpen(true);
+export const closeEnvironments = () => setEnvironmentsOpen(false);

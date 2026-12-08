@@ -1,14 +1,15 @@
 import {Show} from "solid-js";
 import {FailureKind, type Failure} from "../../bindings/wayfare/internal/engine";
 import {Button} from "../design-system";
-import {openSettings, SettingId} from "../dialogs";
+import {openEnvironments, openSettings, SettingId} from "../dialogs";
 import {Menu} from "../menus";
 import {send} from "../store";
 
-// The setting that bears on a way of failing, for those that have one.
-const remedies: Partial<Record<FailureKind, {label: string; setting: SettingId}>> = {
-    [FailureKind.FailureTimeout]: {label: 'Change timeout', setting: SettingId.Timeout},
-    [FailureKind.FailureCertificate]: {label: 'TLS settings', setting: SettingId.VerifyTls},
+// What bears on a way of failing, for those that have something.
+const remedies: Partial<Record<FailureKind, {label: string; open: () => void}>> = {
+    [FailureKind.FailureTimeout]: {label: 'Change timeout', open: () => openSettings(SettingId.Timeout)},
+    [FailureKind.FailureCertificate]: {label: 'TLS settings', open: () => openSettings(SettingId.VerifyTls)},
+    [FailureKind.FailureVariable]: {label: 'Environments', open: openEnvironments},
 };
 
 /** Why a send brought no response, and what can be done about it. */
@@ -32,7 +33,7 @@ export function SendFailure(props: {failure: Failure}) {
             <div class="flex flex-wrap justify-center gap-2">
                 <Button size="sm" regular onClick={() => void send()}>Try again</Button>
                 <Show when={remedies[props.failure.kind]}>
-                    {(remedy) => <Button variant="outline" size="sm" regular onClick={() => openSettings(remedy().setting)}>{remedy().label}</Button>}
+                    {(remedy) => <Button variant="outline" size="sm" regular onClick={() => remedy().open()}>{remedy().label}</Button>}
                 </Show>
             </div>
             <Show when={props.failure.attempts > 1}>

@@ -42,6 +42,9 @@ type Settings struct {
 	Cookies bool `json:"cookies"`
 	// Collection is the one the sidebar shows; empty, or gone, means the first.
 	Collection string `json:"collection"`
+	// Environment is the ID of the one whose variables are filled in; empty, or
+	// gone, means none.
+	Environment string `json:"environment"`
 }
 
 func defaultSettings() Settings {

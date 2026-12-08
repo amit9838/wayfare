@@ -234,8 +234,8 @@ func TestKeepsOnlyTheStartOfALargeBody(t *testing.T) {
 func TestRefusesWhatCannotBeSent(t *testing.T) {
 	for want, r := range map[string]Request{
 		"enter a URL":                      {URL: "  "},
-		"unresolved variable {{baseUrl}}":  {URL: "{{baseUrl}}/v1"},
-		"unresolved variable {{token}}":    {URL: "localhost", Headers: []Header{{"Authorization", "Bearer {{token}}"}}},
+		"{{baseUrl}} is not in":            {URL: "{{baseUrl}}/v1"},
+		"{{token}} is not in":              {URL: "localhost", Headers: []Header{{"Authorization", "Bearer {{token}}"}}},
 		`unsupported scheme "ftp"`:         {URL: "ftp://example.test"},
 		"the URL has no host":              {URL: "http:///path"},
 		"invalid request: net/http: inval": {URL: "localhost", Method: "NOT OK"},

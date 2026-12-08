@@ -16,9 +16,10 @@ type FailureKind string
 const (
 	FailureTimeout     FailureKind = "timeout"
 	FailureCertificate FailureKind = "certificate"
-	FailureHost        FailureKind = "host"    // no server by that name
-	FailureConnect     FailureKind = "connect" // it could not be reached
-	FailureClosed      FailureKind = "closed"  // cut short
+	FailureHost        FailureKind = "host"     // no server by that name
+	FailureConnect     FailureKind = "connect"  // it could not be reached
+	FailureClosed      FailureKind = "closed"   // cut short
+	FailureVariable    FailureKind = "variable" // a {{name}} with no value
 	FailureOther       FailureKind = "other"
 )
 

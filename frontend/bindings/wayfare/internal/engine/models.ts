@@ -103,6 +103,11 @@ export enum FailureKind {
      * cut short
      */
     FailureClosed = "closed",
+
+    /**
+     * a {{name}} with no value
+     */
+    FailureVariable = "variable",
     FailureOther = "other",
 };
 

@@ -72,6 +72,13 @@ func TestNoCookieForAWholeSuffix(t *testing.T) {
 func TestClearingOneSite(t *testing.T) {
 	jars := &cookieJars{}
 	s := &RequestService{cookies: jars}
+	sent := func(collection, address string) StoredCookies {
+		stored, err := s.Cookies(collection, "", address)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return stored
+	}
 	jar, err := jars.of("First")
 	if err != nil {
 		t.Fatal(err)
@@ -96,27 +103,29 @@ func TestClearingOneSite(t *testing.T) {
 		"http://{{host}}/":            "",
 		"":                            "",
 	} {
-		if got := s.Cookies("First", address).Site; got != want {
+		if got := sent("First", address).Site; got != want {
 			t.Errorf("%q: %q, want %q", address, got, want)
 		}
 	}
-	if got := s.Cookies("Other", "api.example.co.uk/auth/me").Site; got != "" {
+	if got := sent("Other", "api.example.co.uk/auth/me").Site; got != "" {
 		t.Errorf("another collection: %q", got)
 	}
 
 	// the host's own cookie, and the one for the whole domain
-	if got := len(s.Cookies("First", "api.example.co.uk/auth/me").Cookies); got != 2 {
+	if got := len(sent("First", "api.example.co.uk/auth/me").Cookies); got != 2 {
 		t.Errorf("%d cookies, want 2", got)
 	}
 
-	s.ClearCookies("First", "shop.example.co.uk")
+	if err := s.ClearCookies("First", "", "shop.example.co.uk"); err != nil {
+		t.Fatal(err)
+	}
 
 	for _, address := range []string{"api.example.co.uk/auth/me", "www.example.co.uk"} {
-		if got := s.Cookies("First", address).Site; got != "" {
+		if got := sent("First", address).Site; got != "" {
 			t.Errorf("%s still has cookies", address)
 		}
 	}
-	if len(s.Cookies("First", "127.0.0.1").Cookies) != 1 {
+	if len(sent("First", "127.0.0.1").Cookies) != 1 {
 		t.Error("another site's cookie was cleared")
 	}
 }
@@ -124,6 +133,13 @@ func TestClearingOneSite(t *testing.T) {
 func TestRemovingOneCookie(t *testing.T) {
 	jars := &cookieJars{}
 	s := &RequestService{cookies: jars}
+	sent := func(collection, address string) StoredCookies {
+		stored, err := s.Cookies(collection, "", address)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return stored
+	}
 	jar, err := jars.of("First")
 	if err != nil {
 		t.Fatal(err)
@@ -133,14 +149,14 @@ func TestRemovingOneCookie(t *testing.T) {
 	jar.SetCookies(api, []*http.Cookie{{Name: "session", Value: "1"}, {Name: "theme", Value: "2"}})
 	jar.SetCookies(www, []*http.Cookie{{Name: "session", Value: "3"}})
 
-	if err := s.RemoveCookie("First", "api.example.test", "session"); err != nil {
+	if err := s.RemoveCookie("First", "", "api.example.test", "session"); err != nil {
 		t.Fatal(err)
 	}
 
-	if got := s.Cookies("First", "api.example.test").Cookies; len(got) != 1 || got[0].Name != "theme" {
+	if got := sent("First", "api.example.test").Cookies; len(got) != 1 || got[0].Name != "theme" {
 		t.Errorf("left %v", got)
 	}
-	if got := s.Cookies("First", "www.example.test").Cookies; len(got) != 1 {
+	if got := sent("First", "www.example.test").Cookies; len(got) != 1 {
 		t.Errorf("the other host was left %v", got)
 	}
 }

@@ -32,22 +32,23 @@ export function ChooseFile(): $CancellablePromise<string> {
 /**
  * ClearCookies forgets a collection's cookies for the domain of an address.
  */
-export function ClearCookies(collection: string, address: string): $CancellablePromise<void> {
-    return $Call.ByID(763144424, collection, address);
+export function ClearCookies(collection: string, environmentID: string, address: string): $CancellablePromise<void> {
+    return $Call.ByID(763144424, collection, environmentID, address);
 }
 
 /**
  * Cookies says what a collection's jar would send to an address.
  */
-export function Cookies(collection: string, address: string): $CancellablePromise<$models.StoredCookies> {
-    return $Call.ByID(4028103603, collection, address);
+export function Cookies(collection: string, environmentID: string, address: string): $CancellablePromise<$models.StoredCookies> {
+    return $Call.ByID(4028103603, collection, environmentID, address);
 }
 
 /**
- * FormatCurl writes a request as a curl command.
+ * FormatCurl writes a request as a curl command, with an environment's
+ * variables filled in.
  */
-export function FormatCurl(request: engine$0.Request): $CancellablePromise<string> {
-    return $Call.ByID(2493476597, request);
+export function FormatCurl(environmentID: string, request: engine$0.Request): $CancellablePromise<string> {
+    return $Call.ByID(2493476597, environmentID, request);
 }
 
 /**
@@ -60,15 +61,15 @@ export function ParseCurl(command: string): $CancellablePromise<curl$0.Command> 
 /**
  * RemoveCookie forgets the cookies of one name that would be sent to an address.
  */
-export function RemoveCookie(collection: string, address: string, name: string): $CancellablePromise<void> {
-    return $Call.ByID(2922521826, collection, address, name);
+export function RemoveCookie(collection: string, environmentID: string, address: string, name: string): $CancellablePromise<void> {
+    return $Call.ByID(2922521826, collection, environmentID, address, name);
 }
 
 /**
- * Send sends a request with the cookies of its collection, and returns the
- * response. Cancelling the call in the
+ * Send fills in an environment's variables, sends the request with the cookies
+ * of its collection, and returns the response. Cancelling the call in the
  * frontend cancels ctx, which stops the request.
  */
-export function Send(collection: string, request: engine$0.Request): $CancellablePromise<engine$0.Response> {
-    return $Call.ByID(4022550490, collection, request);
+export function Send(collection: string, environmentID: string, request: engine$0.Request): $CancellablePromise<engine$0.Response> {
+    return $Call.ByID(4022550490, collection, environmentID, request);
 }

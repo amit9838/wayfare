@@ -237,15 +237,19 @@ func isTemporary(status int) bool {
 var variable = regexp.MustCompile(`\{\{[^{}]*\}\}`)
 
 func build(ctx context.Context, r Request) (*http.Request, error) {
-	// Variables cannot be filled in yet; never send one as it is written.
-	// The body is left alone, where braces may be meant.
+	// A variable that Fill had no value for is never sent as written. The body is
+	// left alone, where braces may be meant.
 	parts := []string{r.URL, r.Token}
 	for _, h := range r.Headers {
 		parts = append(parts, h.Key, h.Value)
 	}
 	for _, part := range parts {
 		if name := variable.FindString(part); name != "" {
-			return nil, fmt.Errorf("unresolved variable %s", name)
+			return nil, &Failure{
+				Kind:    FailureVariable,
+				Title:   "Variable has no value",
+				Message: name + " is not in the environment in use.",
+			}
 		}
 	}
 

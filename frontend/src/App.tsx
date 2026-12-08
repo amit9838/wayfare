@@ -1,6 +1,7 @@
 import {createSignal, onSettled} from "solid-js";
 import {ContextMenu, Splitter} from "./design-system";
 import {Breadcrumb} from "./components/Breadcrumb";
+import {EnvironmentDialog} from "./components/EnvironmentDialog";
 import {RequestDialog} from "./components/RequestDialog";
 import {RequestPane} from "./components/RequestPane";
 import {RequestTabs} from "./components/RequestTabs";
@@ -10,7 +11,7 @@ import {Sidebar} from "./components/Sidebar";
 import {StatusBar} from "./components/StatusBar";
 import {TopBar} from "./components/TopBar";
 import {UrlBar} from "./components/UrlBar";
-import {closeSettings, openSettings, settingsDialog} from "./dialogs";
+import {closeEnvironments, closeSettings, environmentsOpen, openSettings, settingsDialog} from "./dialogs";
 import {save, send} from "./store";
 
 const SIDEBAR = 257;
@@ -72,6 +73,7 @@ export function App() {
             </div>
             <StatusBar/>
             <SettingsDialog open={settingsDialog() !== null} setting={settingsDialog()?.setting} onClose={closeSettings}/>
+            <EnvironmentDialog open={environmentsOpen()} onClose={closeEnvironments}/>
             <RequestDialog/>
             <ContextMenu/>
         </>
