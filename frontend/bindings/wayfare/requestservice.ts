@@ -23,9 +23,25 @@ export function ChooseFile(): $CancellablePromise<string> {
 }
 
 /**
- * Send sends a request and returns the response. Cancelling the call in the
+ * ClearCookies forgets a collection's cookies for the domain of an address.
+ */
+export function ClearCookies(collection: string, address: string): $CancellablePromise<void> {
+    return $Call.ByID(763144424, collection, address);
+}
+
+/**
+ * CookieSite returns the domain of the cookies that would be sent to an
+ * address, or "" if there are none.
+ */
+export function CookieSite(collection: string, address: string): $CancellablePromise<string> {
+    return $Call.ByID(1402321585, collection, address);
+}
+
+/**
+ * Send sends a request with the cookies of its collection, and returns the
+ * response. Cancelling the call in the
  * frontend cancels ctx, which stops the request.
  */
-export function Send(request: engine$0.Request): $CancellablePromise<engine$0.Response> {
-    return $Call.ByID(4022550490, request);
+export function Send(collection: string, request: engine$0.Request): $CancellablePromise<engine$0.Response> {
+    return $Call.ByID(4022550490, collection, request);
 }

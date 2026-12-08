@@ -4,6 +4,7 @@ import {formatSize, formatTime} from "../lib/format";
 import {Menu} from "../menus";
 import {active, justAnswered} from "../store";
 import {ResponseBody} from "./ResponseBody";
+import {ResponseCookies, StoredCookies} from "./ResponseCookies";
 import {ResponseHeaders} from "./ResponseHeaders";
 import {TimingChart} from "./TimingChart";
 
@@ -58,7 +59,7 @@ export function ResponsePane() {
                     tabs={[
                         {id: Section.Body, label: 'Body'},
                         {id: Section.Headers, label: 'Headers', count: String(active().response?.headers?.length || '')},
-                        {id: Section.Cookies, label: 'Cookies'},
+                        {id: Section.Cookies, label: 'Cookies', count: String(active().response?.cookies?.length || '')},
                         {id: Section.Tests, label: 'Tests'},
                     ]}
                 />
@@ -91,7 +92,15 @@ export function ResponsePane() {
                     <ResponseHeaders headers={active().response?.headers ?? []}/>
                 </Show>
             </div>
-            <div id={panelId(TABS, Section.Cookies)} role="tabpanel" class={empty} hidden={section() !== Section.Cookies}><p>Cookies are not shown yet.</p></div>
+            <div id={panelId(TABS, Section.Cookies)} role="tabpanel" class="flex min-h-0 flex-1 flex-col overflow-auto p-3" hidden={section() !== Section.Cookies}>
+                <Show
+                    when={active().response?.cookies?.length}
+                    fallback={<p class="m-auto text-faint">{active().response ? 'This response set no cookies.' : 'No cookies to show.'}</p>}
+                >
+                    <ResponseCookies cookies={active().response?.cookies ?? []}/>
+                </Show>
+                <StoredCookies/>
+            </div>
             <div id={panelId(TABS, Section.Tests)} role="tabpanel" class={empty} hidden={section() !== Section.Tests}><p>Tests are not implemented yet.</p></div>
         </section>
     );

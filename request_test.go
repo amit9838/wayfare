@@ -19,7 +19,7 @@ func TestCancellingIsNotAFailure(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	time.AfterFunc(20*time.Millisecond, cancel)
 
-	if _, err := new(RequestService).Send(ctx, engine.Request{URL: server.URL}); err != nil {
+	if _, err := new(RequestService).Send(ctx, "", engine.Request{URL: server.URL}); err != nil {
 		t.Error(err)
 	}
 }

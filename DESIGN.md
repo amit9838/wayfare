@@ -86,7 +86,7 @@ The system is ported to Tailwind v4 and SolidJS, in `frontend/src/design-system/
 - Spacing: Tailwind's 4px steps match the scale (`p-4` is `--space-4`)
 - Radius: `rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-full`
 - Focus: `focus-field` for text fields, `focus-ring` for everything else
-- Components: `Button`, `Checkbox`, `CodeEditor`, `ContextMenu`, `Input`, `Field`, `Logo`, `Dropdown`, `MethodDropdown`, `MethodTag`, `Modal`, `Segmented`, `Splitter`, `StatusBadge`, `Tabs`, imported from `frontend/src/design-system`
+- Components: `Button`, `Checkbox`, `CodeEditor`, `ContextMenu`, `Input`, `Field`, `Logo`, `Dropdown`, `MethodDropdown`, `MethodTag`, `Modal`, `ReadOnlyTable`, `Segmented`, `Splitter`, `StatusBadge`, `Tabs`, imported from `frontend/src/design-system`
 - HTTP methods: the `Method` enum, not strings
 - Tab panels: give each the id from `panelId(name, tab.id)`
 - Theme: `data-theme="dark"` or `"light"` on `<html>`, set from the Theme setting (System, Dark or Light; dark by default)
@@ -296,7 +296,7 @@ A request's HTTP method, shown as colored mono text — in the sidebar, request 
 
 ### Read-only table
 
-Rows of a response that are only read: its headers, and later its cookies and test results.
+Rows of a response that are only read: its headers and cookies, and later its test results. `ReadOnlyTable` draws a name and a value, with an optional `text-faint` line under the value.
 
 - A `label` heading row with a hairline under it; no lines between rows.
 - Every second row is tinted with the sidebar's `surface` at 70%, with `radius-sm` corners. The tint goes on the cells (`border-separate`), as a row cannot be rounded.

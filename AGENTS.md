@@ -22,6 +22,7 @@ Its screens follow the sample design: a collections sidebar, request tabs, a URL
 - Fonts bundled with `@fontsource/inter` and `@fontsource/jetbrains-mono`
 - CodeMirror 6 for code editing, used only through `design-system/CodeEditor`
 - `go.yaml.in/yaml/v3` for the saved request files
+- `golang.org/x/net/publicsuffix` for the cookie jars
 - npm (`frontend/package-lock.json`)
 
 Planned in the roadmap, not installed yet: TanStack Virtual (Phase 3).
@@ -101,6 +102,7 @@ Prefer the Go standard library and Wails' own runtime over third-party packages.
 main.go                     app and window setup; registers services
 settings.go                 the settings service (theme, animations, redirects, retries, connection reuse, collection), saved as JSON in the user's config folder
 request.go                  the request service: hands a request to the engine
+cookies.go                  the cookie jars, one for each collection, in memory only
 collections.go              the collection service: saved requests
 transfer.go                 its export and import
 *.go                        Go services (one per area: requests, collections, environments…)
@@ -163,7 +165,7 @@ Do not approximate or simplify unless asked. Where a design conflicts with `DESI
 The full tokens and component guidelines are in `DESIGN.md`. Always:
 
 - Use the token utilities (`bg-surface`, `text-muted`, `border-border`, `p-4`, `rounded-md`, `type-body`); never hardcode a hex value or font stack. Tailwind's default colours and text sizes are switched off.
-- Use the components in `design-system/`: `Button`, `Checkbox`, `CodeEditor`, `ContextMenu`, `Input`, `Field`, `Logo`, `Dropdown`, `MethodDropdown`, `MethodTag`, `Modal`, `Segmented`, `Splitter`, `StatusBadge`, `Switch`, `Tabs`. Reuse before building new.
+- Use the components in `design-system/`: `Button`, `Checkbox`, `CodeEditor`, `ContextMenu`, `Input`, `Field`, `Logo`, `Dropdown`, `MethodDropdown`, `MethodTag`, `Modal`, `ReadOnlyTable`, `Segmented`, `Splitter`, `StatusBadge`, `Switch`, `Tabs`. Reuse before building new.
 - One primary button per view.
 - Status is never colour alone: always a label ("200 OK", not a green dot).
 - Method colours are fixed (GET, POST, PUT, PATCH, DELETE); other methods use `text-muted`.

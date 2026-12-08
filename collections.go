@@ -8,8 +8,9 @@ import (
 
 // CollectionService keeps the user's saved requests.
 type CollectionService struct {
-	store storage.Store
-	mu    sync.Mutex // calls arrive at the same time, and file names must not collide
+	store   storage.Store
+	cookies *cookieJars
+	mu      sync.Mutex // calls arrive at the same time, and file names must not collide
 }
 
 // List returns everything that has been saved.
@@ -30,7 +31,11 @@ func (s *CollectionService) CreateCollection(name string) (string, error) {
 func (s *CollectionService) RenameCollection(collection, name string) (string, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return s.store.RenameCollection(collection, name)
+	next, err := s.store.RenameCollection(collection, name)
+	if err == nil {
+		s.cookies.rename(collection, next)
+	}
+	return next, err
 }
 
 // DeleteCollection removes a collection's requests, and the collection if that
@@ -38,7 +43,11 @@ func (s *CollectionService) RenameCollection(collection, name string) (string, e
 func (s *CollectionService) DeleteCollection(collection string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return s.store.DeleteCollection(collection)
+	err := s.store.DeleteCollection(collection)
+	if err == nil {
+		s.cookies.drop(collection)
+	}
+	return err
 }
 
 // CreateFolder makes an empty folder in a collection.

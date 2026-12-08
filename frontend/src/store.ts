@@ -594,19 +594,35 @@ function toSend(request: OpenRequest): HttpRequest {
     };
 }
 
+/** Whose cookies a tab uses; one not saved yet belongs to the collection showing. */
+export const collectionOf = (request: OpenRequest) => request.path?.split('/')[0] ?? currentCollection();
+
+// Counts the times the jars may have changed, as only Go can see into them.
+const [cookieChanges, setCookieChanges] = createSignal(0);
+export {cookieChanges};
+const cookiesChanged = () => setCookieChanges((n) => n + 1);
+
+/** Forget the cookies for the domain of the active tab's URL. */
+export async function clearCookies() {
+    const request = active();
+    await RequestService.ClearCookies(collectionOf(request), request.url);
+    cookiesChanged();
+}
+
 /** Send the active request. The answer goes to its tab, whichever is active by then. */
 export async function send() {
     const request = active();
     if (request.sending) return;
     const id = request.id;
     const outgoing = toSend(request);
+    const collection = collectionOf(request);
 
     update(id, (r) => {
         r.sending = true;
         r.response = undefined;
         r.note = SENDING_NOTE;
     });
-    const call = RequestService.Send(outgoing);
+    const call = RequestService.Send(collection, outgoing);
     calls.set(id, call);
     try {
         const response = await call;
@@ -622,6 +638,7 @@ export async function send() {
         });
     } finally {
         calls.delete(id);
+        cookiesChanged();
     }
 }
 

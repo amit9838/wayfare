@@ -26,14 +26,15 @@ func main() {
 		log.Fatal(err)
 	}
 	settings := &SettingsService{path: filepath.Join(configDir, "wayfare", "settings.json")}
-	collections := &CollectionService{store: storage.Store{Dir: filepath.Join(configDir, "wayfare", "collections")}}
+	cookies := &cookieJars{}
+	collections := &CollectionService{store: storage.Store{Dir: filepath.Join(configDir, "wayfare", "collections")}, cookies: cookies}
 
 	app := application.New(application.Options{
 		Name:        "Wayfare",
 		Description: "Desktop API client",
 		Services: []application.Service{
 			application.NewService(settings),
-			application.NewService(&RequestService{}),
+			application.NewService(&RequestService{cookies: cookies}),
 			application.NewService(collections),
 		},
 		Assets: application.AssetOptions{

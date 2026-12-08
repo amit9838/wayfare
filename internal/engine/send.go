@@ -57,6 +57,9 @@ type Request struct {
 	// Reuse sends over a connection kept open from an earlier request to the same
 	// server, if there is one, and keeps this one's for the next.
 	Reuse bool `json:"reuse"`
+	// Jar holds the cookies to send and takes those that come back. The caller
+	// sets it; with none, no cookies are kept.
+	Jar http.CookieJar `json:"-"`
 }
 
 // Response is what came back. Any status counts, 404 and 500 included.
@@ -64,6 +67,8 @@ type Response struct {
 	Status  int      `json:"status"`
 	Line    string   `json:"line"` // for example "200 OK"
 	Headers []Header `json:"headers"`
+	// Cookies are those set on the way, by redirects as well as the response.
+	Cookies []Cookie `json:"cookies"`
 	Body    string   `json:"body"`
 	// Host is who answered, after any redirects, and URL the address it
 	// answered at, without any user name or password.
@@ -137,7 +142,8 @@ func sendOnce(ctx context.Context, r Request, transport http.RoundTripper) (_ Re
 		return Response{}, false, err
 	}
 
-	client := &http.Client{Transport: transport}
+	cookies := &cookieLog{jar: r.Jar, set: []Cookie{}}
+	client := &http.Client{Transport: transport, Jar: cookies}
 	if r.NoRedirects {
 		client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 	}
@@ -165,6 +171,7 @@ func sendOnce(ctx context.Context, r Request, transport http.RoundTripper) (_ Re
 		Status:    res.StatusCode,
 		Line:      res.Status,
 		Headers:   []Header{},
+		Cookies:   cookies.set,
 		Body:      string(body),
 		Host:      answered.Host,
 		URL:       answered.String(),
@@ -205,22 +212,9 @@ func build(ctx context.Context, r Request) (*http.Request, error) {
 		}
 	}
 
-	address := strings.TrimSpace(r.URL)
-	if address == "" {
-		return nil, errors.New("enter a URL")
-	}
-	if !strings.Contains(address, "://") {
-		address = "http://" + address
-	}
-	u, err := url.Parse(address)
+	u, err := ParseURL(r.URL)
 	if err != nil {
-		return nil, fmt.Errorf("invalid URL: %w", err)
-	}
-	if u.Scheme != "http" && u.Scheme != "https" {
-		return nil, fmt.Errorf("unsupported scheme %q", u.Scheme)
-	}
-	if u.Host == "" {
-		return nil, errors.New("the URL has no host")
+		return nil, err
 	}
 	u.RawQuery = escapeQuery(u.RawQuery)
 
@@ -254,6 +248,28 @@ func build(ctx context.Context, r Request) (*http.Request, error) {
 		req.Header.Set("Authorization", "Bearer "+r.Token)
 	}
 	return req, nil
+}
+
+// ParseURL reads an address as it is typed, where the scheme may be left out.
+func ParseURL(address string) (*url.URL, error) {
+	address = strings.TrimSpace(address)
+	if address == "" {
+		return nil, errors.New("enter a URL")
+	}
+	if !strings.Contains(address, "://") {
+		address = "http://" + address
+	}
+	u, err := url.Parse(address)
+	if err != nil {
+		return nil, fmt.Errorf("invalid URL: %w", err)
+	}
+	if u.Scheme != "http" && u.Scheme != "https" {
+		return nil, fmt.Errorf("unsupported scheme %q", u.Scheme)
+	}
+	if u.Host == "" {
+		return nil, errors.New("the URL has no host")
+	}
+	return u, nil
 }
 
 // escapeQuery encodes the bytes that cannot go on the wire, such as spaces,
