@@ -102,7 +102,7 @@ The system is ported to Tailwind v4 and SolidJS, in `frontend/src/design-system/
 | token | dark | light | usage |
 | --- | --- | --- | --- |
 | `--ground` | #131211 | #faf8f5 | Page background, the furthest-back surface. |
-| `--pane` | #151412 | #fbf9f6 | The request side: selected tab, URL row and request editor. A tint of the sidebar's colour. |
+| `--pane` | #151412 | #fbf9f6 | The request side: selected tab, URL row and request editor; also dialogs. A tint of the sidebar's colour. |
 | `--well` | #131210 | #ffffff | The response pane: darker than the request side in the dark theme, whiter in the light. |
 | `--field` | #181715 | #ffffff | Text fields, the URL field, the code editor and dropdown buttons. |
 | `--surface` | #181715 | #f3f0eb | Sidebars, toolbars, panels sitting on ground. |
@@ -290,7 +290,7 @@ Boxed `Tabs` at the top, 34px like the request tabs beside them, pick between th
 
 A short task over the app that doesn't need the screen behind it, such as Settings.
 
-- Centred, 460px wide, `raised` background, `radius-lg`, over a `scrim`.
+- Centred, 460px wide, `pane` background (a tint of the sidebar's colour), `radius-lg`, over a `scrim`.
 - The `lg` size is 760px wide with its content edge to edge, for a dialog with a sidebar, such as Settings: 160px of vertical tabs, then a scrolling panel, 480px high so that it does not jump between tabs.
 - The `full` size fills the window but for a 32px margin, for reading something large, such as a response body. Its content runs edge to edge.
 - A 36px header with the title in `body-strong` and a close button that fills its right corner, 40px wide; Escape and a click on the scrim also close it.
