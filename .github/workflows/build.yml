@@ -44,7 +44,7 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - name: Install system libraries
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libgtk-4-dev libwebkitgtk-6.0-dev
+        run: sudo apt-get update && sudo apt-get install -y libgtk-4-dev libwebkitgtk-6.0-dev librsvg2-dev
       - name: Install the Wails CLI
         run: |
           go install "github.com/wailsapp/wails/v3/cmd/wails3@$WAILS_VERSION"
@@ -82,8 +82,11 @@ jobs:
           GIT_COMMITTER_EMAIL: noreply@users.noreply.github.com
         run: |
           wails3 task linux:create:deb
+          # this downloads linuxdeploy, so keep this job's token read-only
+          wails3 task linux:create:appimage
           mkdir dist
           cp bin/*.deb "dist/wayfare-$GITHUB_REF_NAME-linux-amd64.deb"
+          cp bin/*.AppImage "dist/wayfare-$GITHUB_REF_NAME-linux-x86_64.AppImage"
       - uses: actions/upload-artifact@v7
         if: github.ref_type == 'tag'
         with:
@@ -99,6 +102,8 @@ jobs:
     permissions:
       contents: write
     steps:
+      # for the notes; first, as it empties the folder
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
           path: dist
@@ -110,4 +115,4 @@ jobs:
           --repo "$GITHUB_REPOSITORY"
           --draft --prerelease
           --title "Wayfare $GITHUB_REF_NAME"
-          --notes "An early, unsigned build for testing. See the README for how to install it."
+          --notes-file .github/release-notes.md
