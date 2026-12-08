@@ -20,6 +20,7 @@ const groups: {title: string; items: {what: string; keys: string[]}[]}[] = [
         {what: 'Move a request', keys: ['M']},
         // a Mac's delete key is Backspace
         {what: 'Delete a request or folder', keys: isMac ? ['⌫'] : ['Delete', 'Backspace']},
+        {what: 'Delete a history entry', keys: isMac ? ['⌫'] : ['Delete', 'Backspace']},
     ]},
 ];
 

@@ -2,6 +2,7 @@ import {createSignal, For, Match, onSettled, Show, Switch, untrack} from "solid-
 import {currentCollection, library} from "../collections";
 import {Button, Field, Input, Modal} from "../design-system";
 import {closeDialog, dialog, type RequestQuestion} from "../dialogs";
+import {clearHistory} from "../history";
 import {close, closeOthers, createCollection, createFolder, move, remove, removeCollection, removeFolder, rename, renameCollection, renameFolder, saveAndClose, saveNew, showCollection, switchCollection, destination, state} from "../store";
 import {createFolderChoice, FolderPicker} from "./FolderPicker";
 
@@ -17,6 +18,7 @@ const titles: Record<Exclude<RequestQuestion['kind'], 'notice'>, string> = {
     newFolder: 'New folder',
     renameFolder: 'Rename folder',
     deleteFolder: 'Delete folder',
+    clearHistory: 'Clear history',
 };
 
 type Question<K extends RequestQuestion['kind']> = Extract<RequestQuestion, {kind: K}>;
@@ -126,7 +128,7 @@ function MoveForm(props: {question: Question<'move'>}) {
 }
 
 /** Asks before something is deleted for good. */
-function ConfirmDelete(props: {message: string; run: () => Promise<void>}) {
+function ConfirmDelete(props: {message: string; action?: string; run: () => Promise<void>}) {
     const [error, setError] = createSignal('');
     const [busy, setBusy] = createSignal(false);
 
@@ -150,7 +152,7 @@ function ConfirmDelete(props: {message: string; run: () => Promise<void>}) {
             </Show>
             <div class="flex justify-end gap-2">
                 <Button onClick={closeDialog}>Cancel</Button>
-                <Button variant="danger" disabled={busy()} onClick={confirm}>Delete</Button>
+                <Button variant="danger" disabled={busy()} onClick={confirm}>{props.action ?? 'Delete'}</Button>
             </div>
         </div>
     );
@@ -263,6 +265,7 @@ export function RequestDialog() {
     const deletingFolder = () => { const q = dialog(); return q?.kind === 'deleteFolder' ? q : undefined; };
     const renamingCollection = () => { const q = dialog(); return q?.kind === 'renameCollection' ? q : undefined; };
     const deletingCollection = () => { const q = dialog(); return q?.kind === 'deleteCollection' ? q : undefined; };
+    const clearing = () => { const q = dialog(); return q?.kind === 'clearHistory' ? q : undefined; };
     const notice = () => { const q = dialog(); return q?.kind === 'notice' ? q : undefined; };
     const title = () => { const q = dialog(); return q?.kind === 'notice' ? q.title : titles[q?.kind ?? 'save']; };
     const closing = () => { const q = dialog(); return q?.kind === 'close' ? q : undefined; };
@@ -312,6 +315,15 @@ export function RequestDialog() {
                 </Match>
                 <Match when={deletingCollection()}>
                     {(question) => <ConfirmDelete message={deleteCollectionMessage(question().name)} run={() => removeCollection(question().name)}/>}
+                </Match>
+                <Match when={clearing()}>
+                    {(question) => (
+                        <ConfirmDelete
+                            message={`Clear the history of “${question().collection}”? Saved requests are kept.`}
+                            action="Yes, Clear"
+                            run={() => clearHistory(question().collection)}
+                        />
+                    )}
                 </Match>
                 <Match when={notice()}>{(question) => <Notice question={question()}/>}</Match>
                 <Match when={closing()}>{(question) => <CloseQuestion question={question()}/>}</Match>

@@ -55,3 +55,10 @@ export function urlName(url: string): string {
 
 /** A query with something in it, not just the "?". */
 export const hasQuery = (url: string) => /\?[^#]/.test(url.split('#')[0]);
+
+/** A URL without its scheme and host, for a narrow list. One with no path is shown whole. */
+export function urlPath(url: string): string {
+    const address = url.trim().replace(/^[a-z][a-z0-9+.-]*:\/\//i, '');
+    const slash = address.indexOf('/');
+    return slash < 0 || slash === address.length - 1 ? address : address.slice(slash);
+}

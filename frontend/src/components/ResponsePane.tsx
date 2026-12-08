@@ -1,6 +1,6 @@
 import {createSignal, Show} from "solid-js";
 import {panelId, StatusBadge, Tabs} from "../design-system";
-import {formatSize, formatTime} from "../lib/format";
+import {formatSize, formatTime, statusTone} from "../lib/format";
 import {Menu} from "../menus";
 import {active, isUnsent, justAnswered} from "../store";
 import {EmptyResponse} from "./EmptyResponse";
@@ -21,9 +21,6 @@ const TABS = 'response';
 
 const empty = 'flex min-h-0 flex-1 flex-col items-center justify-center text-faint';
 
-const tone = (status: number) =>
-    status >= 500 ? 'danger' : status >= 400 ? 'warning' : status >= 200 && status < 300 ? 'success' : 'info';
-
 export function ResponsePane() {
     const [section, setSection] = createSignal(Section.Body);
     // Kept here so that it lasts from one response to the next.
@@ -43,7 +40,7 @@ export function ResponsePane() {
                     <Show when={active().response}>
                         {(response) => (
                             <div class={['flex items-center gap-4', {'motion-safe:animate-fade': fresh()}]}>
-                                <StatusBadge tone={tone(response().status)} label={response().line}/>
+                                <StatusBadge tone={statusTone(response().status)} label={response().line}/>
                                 <span>{formatTime(response().duration)}</span>
                                 <span>{formatSize(response().size)}</span>
                                 <Show when={response().attempts > 1}>

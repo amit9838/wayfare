@@ -1,12 +1,14 @@
 import {CancelError, Clipboard, type CancellablePromise} from "@wailsio/runtime";
-import {createEffect, createMemo, createRoot, createSignal, createStore} from "solid-js";
+import {createEffect, createMemo, createRoot, createSignal, createStore, flush} from "solid-js";
 import {CollectionService, RequestService, type StoredCookies} from "../bindings/wayfare";
 import {Encoding, FailureKind, type Failure, type Request as HttpRequest, type Response as HttpResponse} from "../bindings/wayfare/internal/engine";
+import type {Entry} from "../bindings/wayfare/internal/history";
 import type {Saved} from "../bindings/wayfare/internal/storage";
 import {currentCollection, foldersOf, library, loadCollections} from "./collections";
 import {Method} from "./design-system/method";
 import {closeDialog, openDialog} from "./dialogs";
 import {environmentChanges} from "./environments";
+import {historyChanged, record} from "./history";
 import {blankRow, withBlank, type Row} from "./lib/rows";
 import {hasQuery, paramsFromUrl, urlName, urlWithParams} from "./lib/url";
 import {AuthType, BodyType, RawFormat} from "./request";
@@ -47,7 +49,7 @@ export type OpenRequest = {
     path?: string;
     /** Until then, where it was started from: collection or collection/folder. */
     place?: string;
-    /** What the file holds, to tell whether the tab has changed since. */
+    /** What the file or history entry holds, to tell whether the tab has changed since. */
     snapshot?: string;
     saveError?: string;
     method: Method;
@@ -69,6 +71,8 @@ export type OpenRequest = {
     failure?: Failure;
     /** Shown while there is no response and no failure. */
     note: string;
+    /** The history entry it was opened from; see entryKey. */
+    entry?: string;
 };
 
 // The word a new request's name starts with; a GET with a query has its own.
@@ -184,11 +188,54 @@ export function openSaved(saved: Saved) {
     });
 }
 
+/** Tells entries apart; an id alone is used again once history is cleared. */
+export const entryKey = (entry: Entry) => `${currentCollection()}/${entry.id}/${entry.at}`;
+
+function fromEntry(entry: Entry): OpenRequest {
+    const request = {...newRequest(), ...fromFile(entry.request), name: NEW_NAME, token: entry.token};
+    return {...request, snapshot: snapshot(request), entry: entryKey(entry)};
+}
+
+/** Nothing in the tab would be missed if another request took its place. */
+const isSpare = (request: OpenRequest) => !request.path && !holdsWork(request) && !request.sending && !request.response && !request.failure;
+
+/**
+ * Show a request from history: in the tab it already has, else in one that is
+ * spare, else in a new one. It is not saved anywhere, and nothing is sent.
+ */
+export function openEntry(entry: Entry) {
+    const filled = fromEntry(entry);
+    const place = placeOf(active());
+    setState((s) => {
+        let request = s.open.find((r) => r.entry === filled.entry && !r.path && !holdsWork(r));
+        if (!request) {
+            const current = s.open.find((r) => r.id === s.activeId)!;
+            if (isSpare(current)) {
+                request = current;
+                Object.assign(request, {...filled, id: current.id, place: current.place});
+            } else {
+                request = {...filled, place};
+                s.open.push(request);
+            }
+        }
+        s.activeId = request.id;
+    });
+}
+
+export const copyEntryCurl = (entry: Entry) => copyCurl(fromEntry(entry));
+
+/** Open a history entry and ask what to save it as. */
+export function saveEntry(entry: Entry) {
+    openEntry(entry);
+    flush(); // the tab must be there to be named
+    void save();
+}
+
 /** The tab holds changes that its file does not. */
 export const isDirty = (request: OpenRequest) => request.path !== undefined && snapshot(request) !== request.snapshot;
 
 /** Closing the tab would lose something. */
-export const holdsWork = (request: OpenRequest) => (request.path ? isDirty(request) : snapshot(request) !== untouched);
+export const holdsWork = (request: OpenRequest) => (request.path ? isDirty(request) : snapshot(request) !== (request.snapshot ?? untouched));
 
 const SAVED_FOR = 2000; // ms the status bar says so
 
@@ -404,6 +451,7 @@ export async function removeCollection(collection: string) {
     await CollectionService.DeleteCollection(collection);
     forget((p) => p.startsWith(`${collection}/`));
     await loadCollections();
+    historyChanged(); // one that stays, being the last, has the same name
 }
 
 const requestCount = (count: number) => (count === 1 ? '1 request' : `${count} requests`);
@@ -713,7 +761,8 @@ async function importCurl(text: string) {
         const {name: _, ...filled} = {...fromFile(command.request), token: command.token};
         setState((s) => {
             const asked = s.open.find((r) => r.id === id);
-            if (asked && !asked.path && !holdsWork(asked)) {
+            // one from history is not empty, though nothing in it is unsaved
+            if (asked && !asked.path && !asked.entry && !holdsWork(asked)) {
                 Object.assign(asked, filled);
                 return;
             }
@@ -748,6 +797,8 @@ export async function send() {
     const id = request.id;
     const outgoing = toSend(request);
     const collection = collectionOf(request);
+    // as it is now, with its variables unfilled
+    const sent = {at: Date.now(), request: toFile(request), token: request.auth === AuthType.Bearer ? request.token : ''};
 
     update(id, (r) => {
         r.sending = true;
@@ -760,6 +811,10 @@ export async function send() {
     try {
         const response = await call;
         if (!response.failure) announceAnswer(id);
+        // a variable with no value stops a request before it goes
+        if (response.failure?.kind !== FailureKind.FailureVariable) {
+            record(collection, {...sent, status: response.status, duration: response.duration});
+        }
         update(id, (r) => {
             r.sending = false;
             if (response.failure) r.failure = response.failure;

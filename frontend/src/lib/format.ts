@@ -14,3 +14,17 @@ export function formatSize(bytes: number) {
 /** A time limit in seconds, as it is offered and shown. */
 export const formatLimit = (seconds: number) =>
     seconds === 0 ? 'No limit' : seconds % 60 === 0 ? `${seconds / 60} min` : `${seconds} s`;
+
+/** The colour a status goes with; the number or the line is always shown too. */
+export const statusTone = (status: number) =>
+    status >= 500 ? 'danger' : status >= 400 ? 'warning' : status >= 200 && status < 300 ? 'success' : 'info';
+
+/** The day of a moment, as a heading. */
+export function dayOf(at: number, now = Date.now()) {
+    const day = new Date(at);
+    const yesterday = new Date(now);
+    yesterday.setDate(yesterday.getDate() - 1);
+    if (day.toDateString() === new Date(now).toDateString()) return 'Today';
+    if (day.toDateString() === yesterday.toDateString()) return 'Yesterday';
+    return day.toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric'});
+}

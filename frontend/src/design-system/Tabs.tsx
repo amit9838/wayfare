@@ -4,6 +4,8 @@ export type Tab<T extends string> = {
     id: T;
     label: string;
     count?: string;
+    /** The path of a 24×24 stroke icon drawn before the label. */
+    icon?: string;
     /** Draws a tick at the end of the tab, and says what it stands for. */
     tick?: string;
 };
@@ -32,10 +34,15 @@ export function Tabs<T extends string>(props: {
     onChange: (id: T) => void;
     /** A column down the side, moved through with the up and down arrows. */
     vertical?: boolean;
+    /** Boxes that share the width of a bar, as tall as the request tabs. */
+    boxed?: boolean;
 }) {
+    const buttonClass = () => props.boxed
+        ? 'focus-ring flex flex-1 items-center justify-center gap-1.5 border-r border-border text-muted last:border-r-0 aria-selected:bg-pane aria-selected:text-foreground'
+        : ['focus-ring rounded-md text-muted aria-selected:bg-selected aria-selected:text-foreground', props.vertical ? 'flex items-center justify-between gap-2 px-2.5 py-1 text-left' : 'px-2 py-0.5'];
     return (
         <div
-            class={['flex', props.vertical ? 'flex-col gap-1' : 'flex-wrap']}
+            class={['flex', props.boxed ? 'h-[34px] flex-none border-b border-border' : props.vertical ? 'flex-col gap-1' : 'flex-wrap']}
             role="tablist"
             aria-label={props.label}
             aria-orientation={props.vertical ? 'vertical' : 'horizontal'}
@@ -45,7 +52,7 @@ export function Tabs<T extends string>(props: {
                     <button
                         type="button"
                         role="tab"
-                        class={['focus-ring rounded-md text-muted aria-selected:bg-selected aria-selected:text-foreground', props.vertical ? 'flex items-center justify-between gap-2 px-2.5 py-1 text-left' : 'px-2 py-0.5']}
+                        class={buttonClass()}
                         aria-selected={props.value === tab().id ? 'true' : 'false'}
                         aria-controls={panelId(props.name, tab().id)}
                         tabindex={props.value === tab().id ? 0 : -1}
@@ -55,6 +62,11 @@ export function Tabs<T extends string>(props: {
                             if (next !== undefined) props.onChange(props.tabs[next].id);
                         }}
                     >
+                        {tab().icon ? (
+                            <svg class="size-3.5 flex-none opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d={tab().icon}/>
+                            </svg>
+                        ) : null}
                         {tab().label}{tab().count ? ` ${tab().count}` : ''}
                         {tab().tick ? (
                             <svg class="size-3.5 flex-none text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label={tab().tick}>

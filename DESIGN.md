@@ -282,6 +282,10 @@ Pick one of a short list: environment, HTTP method, auth type, reason code. It r
 
 A `{{name}}` in the URL is `accent` on `accent-wash`. One with no value in the environment in use is `danger` on a `danger` tint with a wavy underline, and the field's tooltip names it.
 
+### Sidebar
+
+Boxed `Tabs` at the top, 34px like the request tabs beside them, pick between the collection's saved requests and its history. History rows are like saved-request rows: method, path in `type-code-sm`, then the status as a number (or "Failed") in its status colour, under a day heading that folds it away, with the same arrow as a folder.
+
 ### Modal
 
 A short task over the app that doesn't need the screen behind it, such as Settings.
@@ -340,9 +344,10 @@ A draggable divider between two side-by-side regions: sidebar and work area, req
 
 ### Tabs
 
-Mutually-exclusive views, in a row, or in a column (`vertical`) down the side of a dialog. Two looks:
+Mutually-exclusive views, in a row, or in a column (`vertical`) down the side of a dialog. Three looks:
 
 - **Section tabs** (Params, Headers…, the response's and Settings'; 24px in a row, 28px in a column): the active one has a `selected` background with `radius-md` and `text` color; the others are `text-muted` with no background.
+- **Boxed tabs** (`boxed`, the sidebar's): 34px boxes sharing the width, divided by `border`. The active one has a `pane` background and `text` color. Each has a 14px icon at 70% before its label.
 - **Open request tabs:** the active one has a `pane` background (so it joins the URL row below, apart from the `surface` tab bar), `text` color and a 2px top border in the request's `method-*` color at 50%. The others are `text-muted` with a transparent border, so text doesn't shift on selection. Each has a close button, a 14px cross in a 20px square that turns `selected` under the pointer; it shows on the active tab, and on others while hovered or focused. A tab with unsaved work (a changed saved request, or a new one typed into) has a 6px `text-muted` dot after its name. While the selected tab has one, the status bar shows the same dot with "Unsaved changes". Saving shows a `success` tick and "Saved" there for two seconds. The tab bar ends with a Save button the full height of the bar: `text-muted` while the selected tab has nothing unsaved, and `text` on `raised` while it has, turning `selected` under the pointer.
 - A tab in a column can end with an `accent` tick (`tick`), as the environment in use does.
 - Always real `<button role="tab">` elements inside a `role="tablist"` container, with `aria-selected`, so arrow-key navigation and screen readers work.

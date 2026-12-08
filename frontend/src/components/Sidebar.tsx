@@ -1,13 +1,14 @@
-import {createMemo, For, Show} from "solid-js";
+import {createMemo, createSignal, For, Show} from "solid-js";
 import type {Saved} from "../../bindings/wayfare/internal/storage";
 import {collectionNames, currentCollection, library, libraryError} from "../collections";
-import {Button, Dropdown, expand, MethodTag, type Method} from "../design-system";
+import {Button, Dropdown, expand, MethodTag, panelId, Tabs, type Method} from "../design-system";
 import {openDialog, openEnvironments} from "../dialogs";
 import {activeEnvironment} from "../environments";
 import {shortcut} from "../lib/platform";
 import {toTree} from "../lib/tree";
 import {Menu, openLibraryMenu} from "../menus";
 import {active, askMove, openSaved, switchCollection} from "../store";
+import {HistoryList} from "./HistoryList";
 
 const row = 'focus-ring flex w-full items-center gap-2 text-left hover:bg-selected/60';
 const treeRow = [row, 'min-h-[26px] rounded-sm px-2'];
@@ -52,14 +53,37 @@ function SavedRow(props: {saved: Saved; nested?: boolean}) {
     );
 }
 
+const TABS = 'sidebar';
+
+/** What the sidebar lists for its collection. */
+enum View {
+    Collections = 'Collections',
+    History = 'History',
+}
+
+// books on a shelf, and a clock wound back
+const views = [
+    {id: View.Collections, label: View.Collections, icon: 'M4 5v15M8 8v12M12 5v15M15 6l4.5 14M3 20h18'},
+    {id: View.History, label: View.History, icon: 'M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5M12 7v5l4 2'},
+];
+
 export function Sidebar(props: {query: string}) {
+    const [view, setView] = createSignal(View.Collections);
     const query = () => props.query.trim().toLowerCase();
     const tree = createMemo(() => toTree(library(), currentCollection(), query()));
     const empty = () => !tree().folders.length && !tree().loose.length;
 
     return (
         <aside class="flex min-h-0 flex-col border-r border-border bg-surface">
-            <div class="min-h-0 flex-1 overflow-auto px-2 pt-1 pb-3">
+            <Tabs
+                name={TABS}
+                label="Sidebar view"
+                boxed
+                value={view()}
+                tabs={views}
+                onChange={setView}
+            />
+            <div id={panelId(TABS, view())} role="tabpanel" aria-label={view()} class="min-h-0 flex-1 overflow-auto px-2 pt-1 pb-3">
                 <div class="flex items-center gap-1 pb-2">
                     <Dropdown
                         label="Collection"
@@ -67,12 +91,6 @@ export function Sidebar(props: {query: string}) {
                         ghost
                         class="min-w-0 flex-1"
                         buttonClass="type-body-strong"
-                        icon={
-                            // books on a shelf
-                            <svg class="size-4 flex-none text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M4 5v15M8 8v12M12 5v15M15 6l4.5 14M3 20h18"/>
-                            </svg>
-                        }
                         value={currentCollection()}
                         options={collectionNames().map((value) => ({value}))}
                         onChange={switchCollection}
@@ -91,56 +109,58 @@ export function Sidebar(props: {query: string}) {
                         </svg>
                     </Button>
                 </div>
-                {/* keyed by name and path, so that a new listing keeps folders closed and the focus in place */}
-                <For each={tree().folders} keyed={(folder) => folder.name}>
-                    {(folder) => (
-                        <details open>
-                            <summary
-                                class={[treeRow, 'list-none gap-1! text-muted [&::-webkit-details-marker]:hidden']}
-                                data-menu={Menu.Folder}
-                                data-target={folder().path}
-                                aria-keyshortcuts="F2 Delete"
-                                onClick={(e) => {
-                                    // not open yet: the click opens it after this
-                                    const details = e.currentTarget.parentElement as HTMLDetailsElement;
-                                    if (!details.open) requestAnimationFrame(() => expand(details.lastElementChild!));
-                                }}
-                                onKeyDown={(e) => {
-                                    if (e.key === 'F2') openDialog({kind: 'renameFolder', path: folder().path, name: folder().name});
-                                    else if (e.key === 'Delete' || e.key === 'Backspace') openDialog({kind: 'deleteFolder', path: folder().path, name: folder().name});
-                                    else return;
-                                    e.preventDefault();
-                                }}
-                            >
-                                {/* the arrow reacts to this folder's own details element */}
-                                <svg class="size-4 flex-none motion-safe:transition-transform [details[open]>summary>&]:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <path d="m9 6 6 6-6 6"/>
-                                </svg>
-                                <svg class="size-4 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"/>
-                                </svg>
-                                <span class="min-w-0 truncate">{folder().name}</span>
-                            </summary>
-                            <div>
-                                <For each={folder().requests} keyed={(saved) => saved.path}>
-                                    {(saved) => <SavedRow saved={saved()} nested/>}
-                                </For>
-                            </div>
-                        </details>
-                    )}
-                </For>
-                <For each={tree().loose} keyed={(saved) => saved.path}>
-                    {(saved) => <SavedRow saved={saved()}/>}
-                </For>
-                <Show when={empty()}>
-                    <p class="px-2 text-muted">{query() ? 'No matching requests' : `No saved requests yet. Press ${shortcut('S')} to save one.`}</p>
+                <Show when={view() === View.Collections} fallback={<HistoryList query={props.query}/>}>
+                    {/* keyed by name and path, so that a new listing keeps folders closed and the focus in place */}
+                    <For each={tree().folders} keyed={(folder) => folder.name}>
+                        {(folder) => (
+                            <details open>
+                                <summary
+                                    class={[treeRow, 'list-none gap-1! text-muted [&::-webkit-details-marker]:hidden']}
+                                    data-menu={Menu.Folder}
+                                    data-target={folder().path}
+                                    aria-keyshortcuts="F2 Delete"
+                                    onClick={(e) => {
+                                        // not open yet: the click opens it after this
+                                        const details = e.currentTarget.parentElement as HTMLDetailsElement;
+                                        if (!details.open) requestAnimationFrame(() => expand(details.lastElementChild!));
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'F2') openDialog({kind: 'renameFolder', path: folder().path, name: folder().name});
+                                        else if (e.key === 'Delete' || e.key === 'Backspace') openDialog({kind: 'deleteFolder', path: folder().path, name: folder().name});
+                                        else return;
+                                        e.preventDefault();
+                                    }}
+                                >
+                                    {/* the arrow reacts to this folder's own details element */}
+                                    <svg class="size-4 flex-none motion-safe:transition-transform [details[open]>summary>&]:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="m9 6 6 6-6 6"/>
+                                    </svg>
+                                    <svg class="size-4 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"/>
+                                    </svg>
+                                    <span class="min-w-0 truncate">{folder().name}</span>
+                                </summary>
+                                <div>
+                                    <For each={folder().requests} keyed={(saved) => saved.path}>
+                                        {(saved) => <SavedRow saved={saved()} nested/>}
+                                    </For>
+                                </div>
+                            </details>
+                        )}
+                    </For>
+                    <For each={tree().loose} keyed={(saved) => saved.path}>
+                        {(saved) => <SavedRow saved={saved()}/>}
+                    </For>
+                    <Show when={empty()}>
+                        <p class="px-2 text-muted">{query() ? 'No matching requests' : `No saved requests yet. Press ${shortcut('S')} to save one.`}</p>
+                    </Show>
+                    <Show when={libraryError()}>
+                        <p class="px-2 pt-2 type-small break-words text-danger select-text" role="alert">{libraryError()}</p>
+                    </Show>
+                    <For each={library().problems ?? []}>
+                        {(problem) => <p class="px-2 pt-2 type-small break-words text-warning select-text">Could not read {problem}</p>}
+                    </For>
                 </Show>
-                <Show when={libraryError()}>
-                    <p class="px-2 pt-2 type-small break-words text-danger select-text" role="alert">{libraryError()}</p>
-                </Show>
-                <For each={library().problems ?? []}>
-                    {(problem) => <p class="px-2 pt-2 type-small break-words text-warning select-text">Could not read {problem}</p>}
-                </For>
             </div>
             {/* stays in view however long the list above it grows */}
             <nav class="flex-none divide-y divide-border border-t border-border text-muted" aria-label="Tools">

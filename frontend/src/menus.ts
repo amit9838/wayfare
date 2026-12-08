@@ -5,8 +5,9 @@ import {Clipboard} from "@wailsio/runtime";
 import {currentCollection, library} from "./collections";
 import {openContextMenu, SEPARATOR, type MenuItem} from "./design-system";
 import {openDialog} from "./dialogs";
+import {deleteEntry, entries} from "./history";
 import {shortcut} from "./lib/platform";
-import {active, askClose, askCloseOthers, askMove, askRename, copyCurl, copySavedCurl, duplicate, exportCollection, importCollection, newInFolder, openNew, openSaved, pasteCurl, save, state} from "./store";
+import {active, askClose, askCloseOthers, askMove, askRename, copyCurl, copyEntryCurl, copySavedCurl, duplicate, exportCollection, importCollection, newInFolder, openEntry, openNew, openSaved, pasteCurl, save, saveEntry, state} from "./store";
 
 /** The menus an element can ask for with data-menu. */
 export enum Menu {
@@ -16,6 +17,7 @@ export enum Menu {
     Request = 'request',
     Folder = 'folder',
     Editor = 'editor',
+    History = 'history',
 }
 
 type Field = HTMLInputElement | HTMLTextAreaElement;
@@ -124,6 +126,17 @@ const menus: Record<Menu, (element: HTMLElement, target: string) => MenuItem[]> 
             {label: 'Copy Folder Path', run: () => Clipboard.SetText(`${library().dir}/${path}`)},
             SEPARATOR,
             {label: 'Delete…', run: () => openDialog({kind: 'deleteFolder', path, name})},
+        ];
+    },
+    [Menu.History]: (_, target) => {
+        const entry = entries().find((e) => e.id === Number(target));
+        if (!entry) return [];
+        return [
+            {label: 'Open', run: () => openEntry(entry)},
+            {label: 'Save to Collection…', run: () => saveEntry(entry)},
+            {label: 'Copy as cURL', disabled: !entry.request.url.trim(), run: () => copyEntryCurl(entry)},
+            SEPARATOR,
+            {label: 'Delete', run: () => deleteEntry(entry.id)},
         ];
     },
     [Menu.Request]: (_, path) => {

@@ -1,5 +1,4 @@
 import {createEffect, createSignal, flush, For, Show} from "solid-js";
-import type {JSX} from "@solidjs/web";
 
 export type Option<T extends string> = {value: T; class?: string};
 
@@ -22,8 +21,6 @@ export function Dropdown<T extends string>(props: {
     ghost?: boolean;
     class?: string;
     buttonClass?: string;
-    /** Drawn before the chosen value, on the button only. */
-    icon?: JSX.Element;
 }) {
     // Where the menu is drawn. Fixed to the window, so a scrolling pane cannot clip it.
     const [menu, setMenu] = createSignal<{left: string; top: string; 'min-width': string} | null>(null);
@@ -108,7 +105,6 @@ export function Dropdown<T extends string>(props: {
                     }
                 }}
             >
-                {props.icon}
                 <span class={['min-w-0 flex-1 truncate', selectedClass()]}>{props.value}</span>
                 <svg class="size-3 flex-none text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
                     <path d="m6 9 6 6 6-6"/>

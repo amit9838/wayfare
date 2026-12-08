@@ -106,10 +106,12 @@ curl.go                     reading and writing curl commands, for the request s
 cookies.go                  the cookie jars, one for each collection, in memory only
 environments.go             the environment service, with its export and import
 collections.go              the collection service: saved requests
+history.go                  the history service
 transfer.go                 its export and import
 *.go                        Go services (one per area: requests, collections, environments…)
 internal/engine/            sends HTTP requests and times them; plain Go, no Wails imports
 internal/environment/       environments, one YAML file each; plain Go, no Wails imports
+internal/history/           what has been sent, a JSON file for each collection; plain Go, no Wails imports
 internal/storage/           saved requests, one YAML file each; plain Go, no Wails imports
 internal/curl/              curl commands, read and written; plain Go, no Wails imports
 internal/postman/           Postman collections (v2.1) and environments, read and written; plain Go, no Wails imports
@@ -125,6 +127,7 @@ frontend/
     saved.ts                between an open request and its file
     collections.ts          the listing of saved requests
     environments.ts         the environments, and the one in use
+    history.ts              what has been sent from the collection showing
     dialogs.ts              which request is being given a name; Settings, and the setting it opens at
     request.ts              the choices a request is made of
     settings.ts             the user's settings, loaded from and saved by Go
@@ -149,6 +152,10 @@ When a file grows past one clear job, split it by area (for example `components/
 Each is a YAML file under `wayfare/collections/` in the user's config folder: `<collection>/<request>.yaml`, or `<collection>/<folder>/<request>.yaml`. There is always at least one collection, and the sidebar shows one at a time. The files have a `version`; change it, and add a migration, when the format changes. Tokens are never written to them.
 
 Export and import use Postman Collection v2.1. An imported file is untrusted: tokens and the paths of files to upload are never taken from it. A pasted curl command gives its token, which is the user's own, but never a file.
+
+### History
+
+Every send is recorded in `wayfare/history/<collection>.json` (with a `version`), the newest 200, with variables unfilled. Nobody chose to keep these, so `internal/history` takes out typed tokens, the values of headers such as `Authorization` and `Cookie`, and a password in the URL; `{{names}}` stay. Responses are not kept, only status and time.
 
 ### Environments and variables
 
@@ -195,7 +202,7 @@ A new token or component goes into `design-system/` and `DESIGN.md` together.
 - Start from native elements (`<button>`, `<input>`) for free keyboard and screen-reader support. A custom control, such as `Dropdown`, must provide the keyboard behaviour itself.
 - File pickers and system dialogs come from Wails. In-app tasks, such as Settings, use `Modal`.
 - Right-click menus are our own `ContextMenu`; give an element `data-menu` and add its items in `menus.ts`. Offer only actions that work.
-- Shortcuts so far: ⌘/Ctrl K search, ⌘/Ctrl Enter send, ⌘/Ctrl , settings, ⌘/Ctrl S save, F2 rename (on a tab or a saved request), M move (on a saved request), Delete or Backspace delete (on a saved request); F2 and Delete work on a folder too. Settings lists them for the user (`components/ShortcutSettings.tsx`): a new or changed shortcut goes there too.
+- Shortcuts so far: ⌘/Ctrl K search, ⌘/Ctrl Enter send, ⌘/Ctrl , settings, ⌘/Ctrl S save, F2 rename (on a tab or a saved request), M move (on a saved request), Delete or Backspace delete (on a saved request); F2 and Delete work on a folder too, and Delete on a history entry. Settings lists them for the user (`components/ShortcutSettings.tsx`): a new or changed shortcut goes there too.
 - UI chrome cannot be selected. Add `select-text` to text a developer would copy (inputs, `pre` and `code` already are).
 - The layout is deliberately dense; keep to the sizes under "Layout" in `DESIGN.md`.
 
