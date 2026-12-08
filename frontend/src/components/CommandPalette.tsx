@@ -74,7 +74,7 @@ export function CommandPalette(props: {query: string; onQuery: (query: string) =
                 ref={input}
                 type="search"
                 role="combobox"
-                class="focus-field h-7 w-full rounded-md border border-border-strong bg-ground pr-14 pl-3 placeholder:text-muted"
+                class="focus-field block h-7 w-full rounded-md border border-border-strong bg-ground pr-14 pl-3 placeholder:text-muted"
                 placeholder="Search or run a command"
                 aria-label="Search or run a command"
                 aria-expanded={open() ? 'true' : 'false'}
@@ -110,7 +110,8 @@ export function CommandPalette(props: {query: string; onQuery: (query: string) =
                     }
                 }}
             />
-            <kbd class="pointer-events-none absolute top-[5px] right-3 rounded-sm border border-border-strong px-[5px] type-code-sm leading-4 text-muted">
+            {/* held at both ends, so that it is centred whatever its type's line height */}
+            <kbd class="pointer-events-none absolute inset-y-1 right-1 flex items-center rounded-sm border border-border-strong px-[7px] type-code-sm text-muted">
                 {shortcut('K')}
             </kbd>
             <Show when={open()}>
