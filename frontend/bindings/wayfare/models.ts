@@ -22,6 +22,19 @@ export interface EnvironmentTransfer {
 }
 
 /**
+ * Finished is how a run went, and the number it is kept under.
+ */
+export interface Finished {
+    "summary": runner$0.Summary;
+
+    /**
+     * Number is 0 if the run could not be kept; Problem then says why.
+     */
+    "number": number;
+    "problem": string;
+}
+
+/**
  * RunOptions are the choices of a run that are not the plan itself.
  */
 export interface RunOptions {

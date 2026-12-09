@@ -3,12 +3,17 @@ package main
 import (
 	"context"
 	"errors"
+	"fmt"
+	"os"
+	"strings"
 	"sync"
+	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 
 	"wayfare/internal/engine"
 	"wayfare/internal/runner"
+	"wayfare/internal/runs"
 )
 
 // RunStepEvent is pushed as each request of a run starts and ends.
@@ -39,13 +44,30 @@ type RunOptions struct {
 	KeepResponses bool `json:"keepResponses"`
 }
 
-// RunService sends the requests of a folder or a collection one after another.
+// Finished is how a run went, and the number it is kept under.
+type Finished struct {
+	Summary runner.Summary `json:"summary"`
+	// Number is 0 if the run could not be kept; Problem then says why.
+	Number  int    `json:"number"`
+	Problem string `json:"problem"`
+}
+
+// RunService sends the requests of a folder or a collection one after another,
+// and keeps a summary of each run.
 type RunService struct {
 	requests *RequestService
+	store    runs.Store
+	storeMu  sync.Mutex // each call that writes rewrites a file
 	mu       sync.Mutex
-	runs     map[int]*runner.Runner // those going on, by the frontend's ID
+	runs     map[int]*going // those going on, by the frontend's ID
 	// emit tells the frontend of a step; the app's events unless a test sets it
 	emit func(RunStep)
+}
+
+// going is a run that has not ended.
+type going struct {
+	runner *runner.Runner
+	stop   context.CancelFunc
 }
 
 func (s *RunService) push(step RunStep) {
@@ -57,26 +79,29 @@ func (s *RunService) push(step RunStep) {
 }
 
 // Start runs a plan, pushing each step as a RunStepEvent, and returns how the
-// run went once it has ended. Cancelling the call in the frontend stops it.
+// run went once it has ended. Stop, or cancelling the call, stops it; Stop
+// still brings the answer back.
 // id is the frontend's name for the run, for Pause and Resume.
-func (s *RunService) Start(ctx context.Context, id int, plan runner.Plan, options RunOptions) (runner.Summary, error) {
+func (s *RunService) Start(ctx context.Context, id int, folder string, plan runner.Plan, options RunOptions) (Finished, error) {
 	if err := plan.Check(); err != nil {
-		return runner.Summary{}, err
+		return Finished{}, err
 	}
 	env, err := s.requests.environments.Get(options.Environment)
 	if err != nil {
-		return runner.Summary{}, err
+		return Finished{}, err
 	}
 	r := new(runner.Runner)
+	ctx, stop := context.WithCancel(ctx)
+	defer stop()
 	s.mu.Lock()
 	if s.runs == nil {
-		s.runs = map[int]*runner.Runner{}
+		s.runs = map[int]*going{}
 	}
 	if s.runs[id] != nil {
 		s.mu.Unlock()
-		return runner.Summary{}, errors.New("this run is already going")
+		return Finished{}, errors.New("this run is already going")
 	}
-	s.runs[id] = r
+	s.runs[id] = &going{r, stop}
 	s.mu.Unlock()
 	defer func() {
 		s.mu.Lock()
@@ -93,18 +118,99 @@ func (s *RunService) Start(ctx context.Context, id int, plan runner.Plan, option
 		}
 		return runner.Outcome(sent), err
 	}
+	kept := make([]runs.Step, len(plan.Items)*plan.Iterations)
 	report := func(step runner.Step) {
+		kept[step.Iteration*len(plan.Items)+step.Index] = runs.StepOf(step, plan.Items[step.Index])
 		pushed := RunStep{Run: id, Step: step}
 		if step.State == runner.Sending {
 			pushed.URL = engine.FillText(plan.Items[step.Index].Request.URL, merged(scopes))
 		}
 		s.push(pushed)
 	}
-	return r.Run(ctx, plan, send, report), nil
+	started := time.Now()
+	summary := r.Run(ctx, plan, send, report)
+	finished := Finished{Summary: summary}
+	run, err := s.keep(options.Collection, runs.Run{
+		At: started.UnixMilli(), Folder: folder, Environment: env.Name,
+		Iterations: plan.Iterations, Delay: plan.Delay, StopOnFailure: plan.StopOnFailure, KeepVariables: options.KeepVariables,
+		Summary: summary, Steps: kept,
+	})
+	if err != nil {
+		// the run itself went as it did: say so, and that it was not kept
+		finished.Problem = err.Error()
+	}
+	finished.Number = run.Number
+	return finished, nil
 }
 
-// running is the runner of a run going on, or nil.
-func (s *RunService) running(id int) *runner.Runner {
+func (s *RunService) keep(collection string, run runs.Run) (runs.Run, error) {
+	s.storeMu.Lock()
+	defer s.storeMu.Unlock()
+	return s.store.Add(collection, run)
+}
+
+// Runs lists the runs kept for a collection, the newest first.
+func (s *RunService) Runs(collection string) ([]runs.Run, error) {
+	s.storeMu.Lock()
+	defer s.storeMu.Unlock()
+	return s.store.List(collection)
+}
+
+// Export asks where to save a run's report, and writes it there. It returns the
+// path, or "" if none was chosen.
+func (s *RunService) Export(collection string, number int, format runs.Format) (string, error) {
+	name := fmt.Sprintf("%s run %d%s", collection, number, format.Extension())
+	path, err := application.Get().Dialog.SaveFile().
+		SetFilename(name).
+		AddFilter(strings.ToUpper(string(format))+" report", "*"+format.Extension()).
+		CanCreateDirectories(true).
+		PromptForSingleSelection()
+	if err != nil || path == "" {
+		return "", err
+	}
+	return path, s.exportTo(collection, number, format, path)
+}
+
+func (s *RunService) exportTo(collection string, number int, format runs.Format, path string) error {
+	s.storeMu.Lock()
+	run, err := s.store.Get(collection, number)
+	s.storeMu.Unlock()
+	if err != nil {
+		return err
+	}
+	data, err := runs.Report(collection, run, format)
+	if err != nil {
+		return err
+	}
+	if err := os.WriteFile(path, data, 0o644); err != nil {
+		return fmt.Errorf("write the file: %w", err)
+	}
+	return nil
+}
+
+// rename moves a renamed collection's runs with it.
+func (s *RunService) rename(from, to string) error {
+	if s == nil {
+		return nil
+	}
+	s.storeMu.Lock()
+	defer s.storeMu.Unlock()
+	return s.store.Rename(from, to)
+}
+
+// drop forgets a deleted collection's runs, so that a later one of the same
+// name does not get them.
+func (s *RunService) drop(collection string) error {
+	if s == nil {
+		return nil
+	}
+	s.storeMu.Lock()
+	defer s.storeMu.Unlock()
+	return s.store.Clear(collection)
+}
+
+// running is a run going on, or nil.
+func (s *RunService) running(id int) *going {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return s.runs[id]
@@ -112,14 +218,22 @@ func (s *RunService) running(id int) *runner.Runner {
 
 // Pause holds a run after the request in flight.
 func (s *RunService) Pause(id int) {
-	if r := s.running(id); r != nil {
-		r.Pause()
+	if g := s.running(id); g != nil {
+		g.runner.Pause()
 	}
 }
 
 // Resume lets a paused run go on.
 func (s *RunService) Resume(id int) {
-	if r := s.running(id); r != nil {
-		r.Resume()
+	if g := s.running(id); g != nil {
+		g.runner.Resume()
+	}
+}
+
+// Stop ends a run: the request in flight is cancelled, and the rest are not
+// sent. Start returns how far it got.
+func (s *RunService) Stop(id int) {
+	if g := s.running(id); g != nil {
+		g.stop()
 	}
 }

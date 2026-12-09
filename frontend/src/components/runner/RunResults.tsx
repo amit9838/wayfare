@@ -6,6 +6,7 @@ import {formatTime} from "../../lib/format";
 import {shortcut} from "../../lib/platform";
 import {editRun, failedPaths, runnerName, selectStep, startRun, testCount, whyFailed, type Runner, type RunStepView} from "../../runner";
 import {RunDetail} from "./RunDetail";
+import {openExportMenu} from "./RunHistory";
 
 enum Filter {
     All = 'All',
@@ -58,7 +59,18 @@ function Banner(props: {runner: Runner}) {
                         <span class="text-danger select-text">{r().error}</span>
                     </Show>
                 </p>
+                <Show when={r().problem}>
+                    <p class="type-small text-warning select-text">Not kept in Run history: {r().problem}</p>
+                </Show>
             </div>
+            <Show when={r().number}>
+                <Button variant="outline" aria-haspopup="menu" onClick={(e) => openExportMenu(e.currentTarget, r().collection, r().number!)}>
+                    <span class="flex items-center gap-1.5">
+                        Export
+                        <svg class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                    </span>
+                </Button>
+            </Show>
             <Button variant="outline" onClick={() => editRun(r().id)}>Edit &amp; run again</Button>
             <Show
                 when={failing().length}

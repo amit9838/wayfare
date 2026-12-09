@@ -1,13 +1,16 @@
 // The runner tabs: a folder's or a collection's saved requests, sent one after
 // another by Go (RunService), each step pushed back as an event.
 import {CancelError, Events, type CancellablePromise} from "@wailsio/runtime";
+import type {Finished} from "../bindings/wayfare";
 import {createEffect, createRoot, createStore} from "solid-js";
 import {RunService} from "../bindings/wayfare";
 import {RunStep} from "../bindings/events";
 import {FailureKind} from "../bindings/wayfare/internal/engine";
 import {State, type Outcome, type Summary} from "../bindings/wayfare/internal/runner";
+import {Format} from "../bindings/wayfare/internal/runs";
 import type {Saved} from "../bindings/wayfare/internal/storage";
 import {currentCollection, library} from "./collections";
+import {openDialog} from "./dialogs";
 import type {Method} from "./design-system/method";
 import {refreshEnvironments} from "./environments";
 import {record} from "./history";
@@ -68,6 +71,10 @@ export type Runner = {
     /** Every step of the last run: ran.length for each iteration. */
     steps: RunStepView[];
     summary?: Summary;
+    /** The number the last run is kept under; none if it could not be kept. */
+    number?: number;
+    /** Why the last run could not be kept. */
+    problem?: string;
     /** Why the run could not start, or broke off. */
     error?: string;
     started?: number;
@@ -83,7 +90,7 @@ let lastId = 0;
 
 // The run in flight of each tab, to stop it; and what each run's rows are saved
 // as, for History. Not in the store, as nothing draws them.
-const calls = new Map<number, CancellablePromise<Summary>>();
+const calls = new Map<number, CancellablePromise<Finished>>();
 const sentAs = new Map<number, ReturnType<typeof forRun>[]>();
 
 /** The runner tab shown, if one is. */
@@ -91,6 +98,9 @@ export const shownRunner = () => runners.open.find((r) => r.id === state.runner)
 
 /** What a runner runs, for its tab and heading. */
 export const runnerName = (runner: Runner) => runner.folder || runner.collection;
+
+/** A runner tab's title: "Run #12 · Posts" once a run is kept. */
+export const runnerTitle = (runner: Runner) => `Run${runner.number ? ` #${runner.number}` : ''} · ${runnerName(runner)}`;
 
 const TEST_CALL = /\b(?:wa|pm)\.test\s*\(/g;
 const countTests = (source: string) => source.match(TEST_CALL)?.length ?? 0;
@@ -216,6 +226,8 @@ export async function startRun(id: number, only?: string[]) {
         r.phase = Phase.Running;
         r.paused = false;
         r.summary = undefined;
+        r.number = undefined;
+        r.problem = undefined;
         r.error = undefined;
         r.selected = undefined;
         r.started = Date.now();
@@ -233,11 +245,15 @@ export async function startRun(id: number, only?: string[]) {
         keepVariables: runner.keepVariables,
         keepResponses: runner.keepResponses,
     };
-    const call = RunService.Start(id, plan, options);
+    const call = RunService.Start(id, runner.folder, plan, options);
     calls.set(id, call);
     try {
-        const summary = await call;
-        change(id, (r) => { r.summary = summary; });
+        const finished = await call;
+        change(id, (r) => {
+            r.summary = finished.summary;
+            r.number = finished.number || undefined;
+            r.problem = finished.problem || undefined;
+        });
     } catch (error) {
         if (!(error instanceof CancelError)) {
             change(id, (r) => { r.error = error instanceof Error ? error.message : String(error); });
@@ -295,9 +311,9 @@ export function whyFailed(step: RunStepView) {
     return {title: 'Failed', detail: ''};
 }
 
-/** Stop a run: the request in flight is cancelled, and the rest are not sent. */
+/** Stop a run: the request in flight is cancelled, and the rest are not sent. It still ends on its results. */
 export function stopRun(id: number) {
-    calls.get(id)?.cancel();
+    if (calls.has(id)) void RunService.Stop(id);
 }
 
 export function pauseRun(id: number) {
@@ -312,12 +328,31 @@ export function resumeRun(id: number) {
 
 /** Close a runner tab, stopping its run. The request tabs are shown again. */
 export function closeRunner(id: number) {
-    stopRun(id);
+    calls.get(id)?.cancel();
     sentAs.delete(id);
     const index = runners.open.findIndex((r) => r.id === id);
     const shown = state.runner === id;
     setRunners((s) => { s.open.splice(index, 1); });
     if (shown) showRunner(undefined);
+}
+
+const reportNames: Record<Format, string> = {
+    [Format.$zero]: '',
+    [Format.FormatJSON]: 'JSON report',
+    [Format.FormatJUnit]: 'JUnit XML report',
+};
+export const REPORT_FORMATS = [Format.FormatJSON, Format.FormatJUnit];
+export const reportName = (format: Format) => reportNames[format];
+
+/** Write a kept run as a report, asking where. */
+export async function exportRun(collection: string, number: number, format: Format) {
+    try {
+        const path = await RunService.Export(collection, number, format);
+        if (!path) return;
+        openDialog({kind: 'notice', title: 'Run exported', message: `Run #${number} written to ${path}. It holds names, statuses, times and test results, not responses.`, notes: []});
+    } catch (error) {
+        openDialog({kind: 'notice', title: 'Export failed', message: error instanceof Error ? error.message : String(error), notes: []});
+    }
 }
 
 /** A step that has ended goes into History, as a lone send does. */

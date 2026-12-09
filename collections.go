@@ -12,6 +12,7 @@ type CollectionService struct {
 	store   storage.Store
 	cookies *cookieJars
 	history *HistoryService
+	runs    *RunService
 	mu      sync.Mutex // calls arrive at the same time, and file names must not collide
 }
 
@@ -40,6 +41,9 @@ func (s *CollectionService) RenameCollection(collection, name string) (string, e
 		if err := s.history.rename(collection, next); err != nil {
 			log.Printf("rename %s: %v", collection, err)
 		}
+		if err := s.runs.rename(collection, next); err != nil {
+			log.Printf("rename the runs of %s: %v", collection, err)
+		}
 	}
 	return next, err
 }
@@ -54,6 +58,9 @@ func (s *CollectionService) DeleteCollection(collection string) error {
 		s.cookies.drop(collection)
 		if err := s.history.drop(collection); err != nil {
 			log.Printf("delete %s: %v", collection, err)
+		}
+		if err := s.runs.drop(collection); err != nil {
+			log.Printf("delete the runs of %s: %v", collection, err)
 		}
 	}
 	return err

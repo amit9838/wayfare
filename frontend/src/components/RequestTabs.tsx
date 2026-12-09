@@ -2,7 +2,7 @@ import {For, Show} from "solid-js";
 import {MethodTag, methodBorder, StatusDot, tabKey} from "../design-system";
 import {shortcut} from "../lib/platform";
 import {Menu} from "../menus";
-import {closeRunner, Phase, PLAY_ICON, runnerName, runners} from "../runner";
+import {closeRunner, Phase, PLAY_ICON, runners, runnerTitle} from "../runner";
 import {active, askClose, askRename, holdsWork, nameOf, openNew, save, show, showRunner, state} from "../store";
 
 const CLOSE_ICON = 'M18 6 6 18M6 6l12 12';
@@ -73,7 +73,7 @@ export function RequestTabs() {
                 <For each={runners.open}>
                     {(runner, index) => {
                         const shown = () => state.runner === runner.id;
-                        const name = () => `Run · ${runnerName(runner)}`;
+                        const name = () => runnerTitle(runner);
                         return (
                             <div
                                 data-menu={Menu.Runner}

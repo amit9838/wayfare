@@ -22,6 +22,7 @@ export {
 
 export type {
     EnvironmentTransfer,
+    Finished,
     RunOptions,
     RunStep,
     ScriptTransfer,
