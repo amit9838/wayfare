@@ -39,15 +39,31 @@ func (s *RequestService) Send(ctx context.Context, collection, environmentID str
 	if err != nil {
 		return Sent{}, err
 	}
-	in := script.Input{Request: scriptRequest(request), Scopes: s.scopes(collection, env), HasEnvironment: env.ID != ""}
+	scopes := s.scopes(collection, env)
+	return s.send(ctx, collection, env, request, scripts, &scopes, true)
+}
+
+// send is Send with the variables to work on given, and left as the scripts
+// changed them, so that a run can hand them from one request to the next. keep
+// says whether what the scripts change is also saved, as a lone send does.
+func (s *RequestService) send(ctx context.Context, collection string, env environment.Environment, request engine.Request, scripts Scripts, scopes *script.Scopes, keep bool) (Sent, error) {
+	// local variables last for one send
+	scopes.Local = map[string]string{}
+	in := script.Input{Request: scriptRequest(request), Scopes: *scopes, HasEnvironment: env.ID != ""}
 	var sent Sent
+	run := func(source string) *script.Result {
+		result := script.Run(source, in)
+		if keep {
+			s.keep(collection, env, &result)
+		}
+		in.Scopes, *scopes = result.Scopes, result.Scopes
+		return &result
+	}
 
 	if strings.TrimSpace(scripts.Pre) != "" {
 		in.Event = script.Before
-		result := script.Run(scripts.Pre, in)
-		s.keep(collection, env, &result)
-		sent.Pre = &result
-		in.Scopes = result.Scopes
+		result := run(scripts.Pre)
+		sent.Pre = result
 		if result.Error != "" {
 			sent.Response = engine.Response{Failure: &engine.Failure{
 				Kind: engine.FailureOther, Title: "The Before request script failed", Message: result.Error,
@@ -82,9 +98,7 @@ func (s *RequestService) Send(ctx context.Context, collection, environmentID str
 	if strings.TrimSpace(scripts.Tests) != "" {
 		// the request as it went out, with its variables filled
 		in.Event, in.Request, in.Response = script.After, scriptRequest(request), &response
-		result := script.Run(scripts.Tests, in)
-		s.keep(collection, env, &result)
-		sent.Tests = &result
+		sent.Tests = run(scripts.Tests)
 	}
 	return sent, nil
 }
