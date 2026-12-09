@@ -7,6 +7,7 @@ import {EmptyResponse} from "./EmptyResponse";
 import {ResponseBody} from "./ResponseBody";
 import {ResponseCookies} from "./ResponseCookies";
 import {ResponseHeaders} from "./ResponseHeaders";
+import {ResponseTests, testCount, testStatus} from "./ResponseTests";
 import {SendFailure} from "./SendFailure";
 import {TimingChart} from "./TimingChart";
 
@@ -18,8 +19,6 @@ enum Section {
 }
 
 const TABS = 'response';
-
-const empty = 'flex min-h-0 flex-1 flex-col items-center justify-center text-faint';
 
 export function ResponsePane() {
     const [section, setSection] = createSignal(Section.Body);
@@ -59,7 +58,7 @@ export function ResponsePane() {
                         {id: Section.Body, label: 'Body'},
                         {id: Section.Headers, label: 'Headers', count: String(active().response?.headers?.length || '')},
                         {id: Section.Cookies, label: 'Cookies', count: String(active().response?.cookies?.length || '')},
-                        {id: Section.Tests, label: 'Tests'},
+                        {id: Section.Tests, label: 'Tests', count: testCount(), status: testStatus()},
                     ]}
                 />
             </div>
@@ -101,7 +100,9 @@ export function ResponsePane() {
                     <ResponseCookies cookies={active().response?.cookies ?? []}/>
                 </Show>
             </div>
-            <div id={panelId(TABS, Section.Tests)} role="tabpanel" class={empty} hidden={section() !== Section.Tests}><p>Tests are not implemented yet.</p></div>
+            <div id={panelId(TABS, Section.Tests)} role="tabpanel" class="flex min-h-0 flex-1 flex-col overflow-auto p-3" hidden={section() !== Section.Tests}>
+                <ResponseTests/>
+            </div>
         </section>
     );
 }

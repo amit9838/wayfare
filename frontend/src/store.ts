@@ -1,6 +1,7 @@
 import {CancelError, Clipboard, type CancellablePromise} from "@wailsio/runtime";
 import {createEffect, createMemo, createRoot, createSignal, createStore, flush} from "solid-js";
 import {CollectionService, RequestService, type StoredCookies} from "../bindings/wayfare";
+import type {Result as TestResult} from "../bindings/wayfare/internal/script";
 import {Encoding, FailureKind, type Failure, type Request as HttpRequest, type Response as HttpResponse} from "../bindings/wayfare/internal/engine";
 import type {Entry} from "../bindings/wayfare/internal/history";
 import type {Saved} from "../bindings/wayfare/internal/storage";
@@ -65,8 +66,12 @@ export type OpenRequest = {
     file: string;
     auth: AuthType;
     token: string;
+    /** The script run on each response; see internal/script. */
+    tests: string;
     sending: boolean;
     response?: HttpResponse;
+    /** What the script found on the last response; none if it was not run. */
+    testResult?: TestResult;
     /** Why the last send brought no response. */
     failure?: Failure;
     /** Shown while there is no response and no failure. */
@@ -119,6 +124,7 @@ function newRequest(): OpenRequest {
         file: '',
         auth: AuthType.None,
         token: '',
+        tests: '',
         sending: false,
         note: NOT_SENT_NOTE,
     };
@@ -585,6 +591,7 @@ export const setRawFormat = (format: RawFormat) => edit((r) => { r.rawFormat = f
 export const setFile = (path: string) => edit((r) => { r.file = path; });
 export const setAuth = (auth: AuthType) => edit((r) => { r.auth = auth; });
 export const setToken = (token: string) => edit((r) => { r.token = token; });
+export const setTests = (tests: string) => edit((r) => { r.tests = tests; });
 
 export const setUrl = (url: string) => edit((r) => {
     r.url = url;
@@ -797,12 +804,15 @@ export async function send() {
     const id = request.id;
     const outgoing = toSend(request);
     const collection = collectionOf(request);
+    // the script as it is now, whatever is typed while the request is out
+    const script = request.tests;
     // as it is now, with its variables unfilled
     const sent = {at: Date.now(), request: toFile(request), token: request.auth === AuthType.Bearer ? request.token : ''};
 
     update(id, (r) => {
         r.sending = true;
         r.response = undefined;
+        r.testResult = undefined;
         r.failure = undefined;
         r.note = SENDING_NOTE;
     });
@@ -820,6 +830,10 @@ export async function send() {
             if (response.failure) r.failure = response.failure;
             else r.response = response;
         });
+        if (!response.failure && script.trim()) {
+            const result = await RequestService.RunTests(script, response).catch((error): TestResult => ({tests: [], logs: [], error: sentence(error)}));
+            update(id, (r) => { r.testResult = result; });
+        }
     } catch (error) {
         update(id, (r) => {
             r.sending = false;

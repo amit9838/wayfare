@@ -63,6 +63,7 @@ export const toFile = (request: OpenRequest): file.Request => ({
         file: request.file,
     },
     auth: authTypes[request.auth],
+    tests: request.tests,
 });
 
 /** The fields of a tab that a file fills in. */
@@ -79,6 +80,7 @@ export const fromFile = (saved: file.Request) => ({
     multipart: withBlank(fromRows(saved.body.multipart)),
     file: saved.body.file,
     auth: shown(authTypes, saved.auth, AuthType.None),
+    tests: saved.tests,
 });
 
 /** Equal for two states of a tab that would write the same file, its name aside. */
