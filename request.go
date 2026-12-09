@@ -4,11 +4,13 @@ import (
 	"context"
 	"errors"
 	"net/url"
+	"strings"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 
 	"wayfare/internal/engine"
 	"wayfare/internal/environment"
+	"wayfare/internal/script"
 )
 
 // RequestService sends the user's requests.
@@ -16,6 +18,7 @@ type RequestService struct {
 	sender       engine.Sender
 	cookies      *cookieJars
 	environments environment.Store
+	session      sessionVariables // what scripts set that has no file
 }
 
 // values are the variables of an environment, given by its ID.
@@ -27,32 +30,63 @@ func (s *RequestService) values(id string) (map[string]string, error) {
 	return e.Values(), nil
 }
 
-// Send fills in an environment's variables, sends the request with the cookies
-// of its collection, and returns the response. Cancelling the call in the
-// frontend cancels ctx, which stops the request.
-func (s *RequestService) Send(ctx context.Context, collection, environmentID string, request engine.Request) (engine.Response, error) {
-	values, err := s.values(environmentID)
+// Send runs the Before script, fills in the variables, sends the request with
+// the cookies of its collection, and runs the other script on the response.
+// Cancelling the call in the frontend cancels ctx, which stops the request.
+// A Before script that fails stops the send, and says so as a failure.
+func (s *RequestService) Send(ctx context.Context, collection, environmentID string, request engine.Request, scripts Scripts) (Sent, error) {
+	env, err := s.environments.Get(environmentID)
 	if err != nil {
-		return engine.Response{}, err
+		return Sent{}, err
 	}
-	request = engine.Fill(request, values)
+	in := script.Input{Request: scriptRequest(request), Scopes: s.scopes(collection, env), HasEnvironment: env.ID != ""}
+	var sent Sent
+
+	if strings.TrimSpace(scripts.Pre) != "" {
+		in.Event = script.Before
+		result := script.Run(scripts.Pre, in)
+		s.keep(collection, env, &result)
+		sent.Pre = &result
+		in.Scopes = result.Scopes
+		if result.Error != "" {
+			sent.Response = engine.Response{Failure: &engine.Failure{
+				Kind: engine.FailureOther, Title: "The Before request script failed", Message: result.Error,
+			}}
+			return sent, nil
+		}
+	}
+
+	request = engine.Fill(request, merged(in.Scopes))
 	jar, err := s.cookies.of(collection)
 	if err != nil {
-		return engine.Response{}, err
+		return Sent{}, err
 	}
 	request.Jar = jar
 	response, err := s.sender.Send(ctx, request)
 	// The frontend has stopped listening, and an error returned now would be
 	// logged on both sides as a failure.
 	if errors.Is(ctx.Err(), context.Canceled) {
-		return engine.Response{}, nil
+		return Sent{}, nil
 	}
 	// returned as a value, so that the screen gets its parts and not one line
 	var failure *engine.Failure
 	if errors.As(err, &failure) {
-		return engine.Response{Failure: failure}, nil
+		sent.Response = engine.Response{Failure: failure}
+		return sent, nil
 	}
-	return response, err
+	sent.Response = response
+	if err != nil {
+		return sent, err
+	}
+
+	if strings.TrimSpace(scripts.Tests) != "" {
+		// the request as it went out, with its variables filled
+		in.Event, in.Request, in.Response = script.After, scriptRequest(request), &response
+		result := script.Run(scripts.Tests, in)
+		s.keep(collection, env, &result)
+		sent.Tests = &result
+	}
+	return sent, nil
 }
 
 // StoredCookie is one that is kept; the jar tells no more about it.

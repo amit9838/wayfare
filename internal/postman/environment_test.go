@@ -2,6 +2,7 @@ package postman
 
 import (
 	"reflect"
+	"strings"
 	"testing"
 
 	"wayfare/internal/environment"
@@ -32,5 +33,26 @@ func TestDecodeEnvironment(t *testing.T) {
 		if _, err := DecodeEnvironment([]byte(other)); err == nil {
 			t.Errorf("%s was taken for an environment", other)
 		}
+	}
+}
+
+func TestSecretsLeaveNoValueInAnExport(t *testing.T) {
+	e := environment.Environment{Name: "Prod", Variables: []environment.Variable{
+		{Key: "host", Value: "example.com"},
+		{Key: "token", Value: "hunter2", Secret: true},
+	}}
+	data, err := EncodeEnvironment(e)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(data), "hunter2") {
+		t.Errorf("a secret was exported: %s", data)
+	}
+	back, err := DecodeEnvironment(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if back.Variables[0].Secret || !back.Variables[1].Secret || back.Variables[0].Value != "example.com" {
+		t.Errorf("read back %+v", back.Variables)
 	}
 }

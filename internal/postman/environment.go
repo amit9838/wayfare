@@ -24,12 +24,17 @@ type environmentValue struct {
 }
 
 // EncodeEnvironment writes an environment as Postman exports one. Every value
-// goes in, keys and passwords included.
+// goes in, keys and passwords included, except those marked secret: they go in
+// as type "secret" with no value.
 func EncodeEnvironment(e environment.Environment) ([]byte, error) {
 	f := environmentFile{Name: e.Name, Values: []environmentValue{}, Scope: "environment"}
 	for _, v := range e.Variables {
 		on := !v.Off
-		f.Values = append(f.Values, environmentValue{Key: v.Key, Value: v.Value, Type: "default", Enabled: &on})
+		value := environmentValue{Key: v.Key, Value: v.Value, Type: "default", Enabled: &on}
+		if v.Secret {
+			value.Value, value.Type = "", "secret"
+		}
+		f.Values = append(f.Values, value)
 	}
 	return json.MarshalIndent(f, "", "\t")
 }
@@ -56,7 +61,7 @@ func DecodeEnvironment(data []byte) (environment.Environment, error) {
 			}
 			value = string(text)
 		}
-		e.Variables = append(e.Variables, environment.Variable{Key: v.Key, Value: value, Off: v.Enabled != nil && !*v.Enabled})
+		e.Variables = append(e.Variables, environment.Variable{Key: v.Key, Value: value, Off: v.Enabled != nil && !*v.Enabled, Secret: v.Type == "secret"})
 	}
 	return e, nil
 }

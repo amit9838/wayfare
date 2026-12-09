@@ -32,6 +32,21 @@ func (s *EnvironmentService) Create(name string) (environment.Environment, error
 	return s.store.Create(name)
 }
 
+// Duplicate saves a copy of an environment, under a name that is free.
+func (s *EnvironmentService) Duplicate(id string) (environment.Environment, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	e, err := s.store.Get(id)
+	if err != nil {
+		return environment.Environment{}, err
+	}
+	if e.ID == "" {
+		return environment.Environment{}, errors.New("that environment is gone")
+	}
+	e.Name += " copy"
+	return s.store.Add(e)
+}
+
 // Save writes over an environment.
 func (s *EnvironmentService) Save(e environment.Environment) error {
 	s.mu.Lock()

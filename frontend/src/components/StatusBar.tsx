@@ -1,4 +1,5 @@
 import {createSignal, Show} from "solid-js";
+import {StatusDot} from "../design-system";
 import {openSettings, SettingId} from "../dialogs";
 import {changeSettings, dark, settings, Theme} from "../settings";
 import {active, holdsWork, justSaved, storedCookies} from "../store";
@@ -25,7 +26,7 @@ export function StatusBar() {
                             </Show>
                         }
                     >
-                        <span class="size-1.5 rounded-full bg-muted" aria-hidden="true"/>
+                        <StatusDot tone="muted"/>
                         Unsaved changes
                     </Show>
                 </span>

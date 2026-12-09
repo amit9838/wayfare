@@ -1,3 +1,5 @@
+import {StatusDot} from "./StatusDot";
+
 const tones = {
     success: 'text-success',
     warning: 'text-warning',
@@ -9,7 +11,7 @@ const tones = {
 export function StatusBadge(props: {tone: keyof typeof tones; label: string}) {
     return (
         <span class={['inline-flex items-center gap-2 type-body-strong', tones[props.tone]]}>
-            <span class="size-2 rounded-full bg-current" aria-hidden="true"/>
+            <StatusDot tone={props.tone} size="md"/>
             {props.label}
         </span>
     );

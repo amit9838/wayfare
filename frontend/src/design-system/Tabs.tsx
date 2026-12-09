@@ -1,4 +1,5 @@
 import {For} from "solid-js";
+import {StatusDot} from "./StatusDot";
 
 export type Tab<T extends string> = {
     id: T;
@@ -8,6 +9,16 @@ export type Tab<T extends string> = {
     icon?: string;
     /** Draws a tick at the end of the tab, and says what it stands for. */
     tick?: string;
+    /** Tints the count's chip green or red, and says what it stands for (read out, and shown as a tooltip). */
+    status?: {tone: 'success' | 'danger'; label: string};
+    /** Draws a green dot after the label, for a section that holds something, and says what it stands for. */
+    dot?: string;
+};
+
+// the tint of the count's chip
+const statusLooks = {
+    success: 'bg-success/15 text-success',
+    danger: 'bg-danger/15 text-danger',
 };
 
 /** Arrow, Home and End navigation for a role="tablist". Returns the next index. */
@@ -39,7 +50,11 @@ export function Tabs<T extends string>(props: {
 }) {
     const buttonClass = () => props.boxed
         ? 'focus-ring flex flex-1 items-center justify-center gap-1.5 border-r border-border text-muted last:border-r-0 aria-selected:bg-pane aria-selected:text-foreground'
-        : ['focus-ring rounded-md text-muted aria-selected:bg-selected aria-selected:text-foreground', props.vertical ? 'flex items-center justify-between gap-2 px-2.5 py-1 text-left' : 'px-2 py-0.5'];
+        : [
+            'focus-ring rounded-md',
+            'text-muted aria-selected:bg-selected aria-selected:text-foreground',
+            props.vertical ? 'flex items-center justify-between gap-2 px-2.5 py-1 text-left' : 'px-2 py-0.5',
+        ];
     return (
         <div
             class={['flex', props.boxed ? 'h-[34px] flex-none border-b border-border' : props.vertical ? 'flex-col gap-1' : 'flex-wrap']}
@@ -52,7 +67,8 @@ export function Tabs<T extends string>(props: {
                     <button
                         type="button"
                         role="tab"
-                        class={buttonClass()}
+                        class={[buttonClass(), {'flex items-center': !!tab().dot}]}
+                        title={tab().status?.label}
                         aria-selected={props.value === tab().id ? 'true' : 'false'}
                         aria-controls={panelId(props.name, tab().id)}
                         tabindex={props.value === tab().id ? 0 : -1}
@@ -67,7 +83,14 @@ export function Tabs<T extends string>(props: {
                                 <path d={tab().icon}/>
                             </svg>
                         ) : null}
-                        {tab().label}{tab().count ? ` ${tab().count}` : ''}
+                        {tab().label}
+                        {tab().count ? (
+                            tab().status
+                                ? <span class={['ml-1.5 rounded-full px-1.5', statusLooks[tab().status!.tone]]}>{tab().count}</span>
+                                : ` ${tab().count}`
+                        ) : null}
+                        {tab().dot ? <span class="ml-1.5 flex"><StatusDot tone="success" label={tab().dot}/></span> : null}
+                        {tab().status ? <span class="sr-only"> ({tab().status!.label})</span> : null}
                         {tab().tick ? (
                             <svg class="size-3.5 flex-none text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label={tab().tick}>
                                 <path d="M19 7 10 17l-5-5"/>

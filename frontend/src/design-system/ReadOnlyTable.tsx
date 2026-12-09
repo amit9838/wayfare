@@ -1,5 +1,6 @@
 import {For, Show} from "solid-js";
 import {Button} from "./Button";
+import {StatusIcon} from "./StatusIcon";
 
 const heading = 'h-7 border-b border-border px-2 text-left type-label text-muted';
 // The stripe is on the cells: a row cannot have rounded corners.
@@ -8,6 +9,8 @@ const cell = 'px-2 py-1 align-top break-all text-muted select-text group-even:bg
 export type ReadOnlyRow = {
     name: string;
     value: string;
+    /** A green check or a red cross before the value, which still says the same in words. */
+    status?: 'success' | 'danger';
     /** A fainter line under the value. */
     note?: string;
 };
@@ -34,7 +37,10 @@ export function ReadOnlyTable(props: {headings: [string, string]; rows: ReadOnly
                         <tr class="group h-[30px] type-code">
                             <td class={cell} data-menu={props.menu}>{row.name}</td>
                             <td class={cell}>
-                                <div data-menu={props.menu}>{row.value}</div>
+                                <div class="flex items-center gap-1.5" data-menu={props.menu}>
+                                    <Show when={row.status}>{(status) => <StatusIcon tone={status()}/>}</Show>
+                                    <span>{row.value}</span>
+                                </div>
                                 <Show when={row.note}>
                                     <div class="type-small text-faint" data-menu={props.menu}>{row.note}</div>
                                 </Show>

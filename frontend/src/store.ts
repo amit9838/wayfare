@@ -1,15 +1,16 @@
 import {CancelError, Clipboard, type CancellablePromise} from "@wailsio/runtime";
 import {createEffect, createMemo, createRoot, createSignal, createStore, flush} from "solid-js";
-import {CollectionService, RequestService, type StoredCookies} from "../bindings/wayfare";
+import {CollectionService, RequestService, type Sent, type StoredCookies} from "../bindings/wayfare";
+import {Scope, type Result as TestResult} from "../bindings/wayfare/internal/script";
 import {Encoding, FailureKind, type Failure, type Request as HttpRequest, type Response as HttpResponse} from "../bindings/wayfare/internal/engine";
 import type {Entry} from "../bindings/wayfare/internal/history";
 import type {Saved} from "../bindings/wayfare/internal/storage";
 import {currentCollection, foldersOf, library, loadCollections} from "./collections";
 import {Method} from "./design-system/method";
 import {closeDialog, openDialog} from "./dialogs";
-import {environmentChanges} from "./environments";
+import {environmentChanges, refreshEnvironments} from "./environments";
 import {historyChanged, record} from "./history";
-import {blankRow, withBlank, type Row} from "./lib/rows";
+import {blankRow, fileName, withBlank, type Row} from "./lib/rows";
 import {hasQuery, paramsFromUrl, urlName, urlWithParams} from "./lib/url";
 import {AuthType, BodyType, RawFormat} from "./request";
 import {fromFile, snapshot, toFile} from "./saved";
@@ -65,8 +66,14 @@ export type OpenRequest = {
     file: string;
     auth: AuthType;
     token: string;
+    /** The scripts, before the request is sent and on its response; see internal/script. */
+    pre: string;
+    tests: string;
     sending: boolean;
     response?: HttpResponse;
+    /** What each script found on the last send; none if it was not run. */
+    preResult?: TestResult;
+    testResult?: TestResult;
     /** Why the last send brought no response. */
     failure?: Failure;
     /** Shown while there is no response and no failure. */
@@ -101,7 +108,7 @@ export function nameOf(request: OpenRequest) {
 let lastId = 0;
 
 // The call in flight for each tab. Not in the store, as nothing draws it.
-const calls = new Map<number, CancellablePromise<HttpResponse>>();
+const calls = new Map<number, CancellablePromise<Sent>>();
 
 function newRequest(): OpenRequest {
     return {
@@ -119,6 +126,8 @@ function newRequest(): OpenRequest {
         file: '',
         auth: AuthType.None,
         token: '',
+        pre: '',
+        tests: '',
         sending: false,
         note: NOT_SENT_NOTE,
     };
@@ -585,6 +594,28 @@ export const setRawFormat = (format: RawFormat) => edit((r) => { r.rawFormat = f
 export const setFile = (path: string) => edit((r) => { r.file = path; });
 export const setAuth = (auth: AuthType) => edit((r) => { r.auth = auth; });
 export const setToken = (token: string) => edit((r) => { r.token = token; });
+/**
+ * Take the scripts of a Postman collection, asking for the file. Returns what to
+ * tell the user, or "" if no file was chosen. The scripts replace the tab's.
+ */
+export async function importScripts() {
+    const request = active();
+    const done = await RequestService.ImportScripts(nameOf(request));
+    if (!done.path) return '';
+    edit((r) => { r.pre = done.scripts.pre; r.tests = done.scripts.tests; });
+    const notes = (done.notes ?? []).join(' ');
+    return `Took the scripts of "${done.request}" from ${fileName(done.path)}. ${notes}`.trim();
+}
+
+/** Write the tab's request, scripts included, as a Postman collection. Returns what to tell the user, or "". */
+export async function exportScripts() {
+    const request = active();
+    const done = await RequestService.ExportRequest({...toFile(request), name: nameOf(request)});
+    return done.path ? `Exported to ${fileName(done.path)}. ${(done.notes ?? []).join(' ')}`.trim() : '';
+}
+
+export const setPre = (pre: string) => edit((r) => { r.pre = pre; });
+export const setTests = (tests: string) => edit((r) => { r.tests = tests; });
 
 export const setUrl = (url: string) => edit((r) => {
     r.url = url;
@@ -661,6 +692,17 @@ export function bodyContentType(request: OpenRequest): string | undefined {
 }
 
 const ticked = (rows: Row[]) => rows.filter((r) => r.on && r.key);
+
+/** Whether the body would send anything, whatever its type. */
+export function holdsBody(request: OpenRequest) {
+    switch (request.bodyType) {
+        case BodyType.None: return false;
+        case BodyType.UrlEncoded: return ticked(request.form).length > 0;
+        case BodyType.Multipart: return ticked(request.multipart).length > 0;
+        case BodyType.Binary: return request.file !== '';
+        default: return request.body.trim() !== '';
+    }
+}
 
 function bodyToSend(request: OpenRequest): Pick<HttpRequest, 'encoding' | 'body' | 'fields' | 'file'> {
     const none = {encoding: Encoding.EncodingRaw, body: '', fields: [], file: ''};
@@ -797,29 +839,40 @@ export async function send() {
     const id = request.id;
     const outgoing = toSend(request);
     const collection = collectionOf(request);
+    // the scripts as they are now, whatever is typed while the request is out
+    const scripts = {pre: request.pre, tests: request.tests};
     // as it is now, with its variables unfilled
     const sent = {at: Date.now(), request: toFile(request), token: request.auth === AuthType.Bearer ? request.token : ''};
 
     update(id, (r) => {
         r.sending = true;
         r.response = undefined;
+        r.preResult = undefined;
+        r.testResult = undefined;
         r.failure = undefined;
         r.note = SENDING_NOTE;
     });
-    const call = RequestService.Send(collection, settings().environment, outgoing);
+    const call = RequestService.Send(collection, settings().environment, outgoing, scripts);
     calls.set(id, call);
     try {
-        const response = await call;
+        const answer = await call;
+        const response = answer.response;
         if (!response.failure) announceAnswer(id);
-        // a variable with no value stops a request before it goes
-        if (response.failure?.kind !== FailureKind.FailureVariable) {
+        // a variable with no value, or a script that failed, stops a request before it goes
+        if (response.failure?.kind !== FailureKind.FailureVariable && !answer.pre?.error) {
             record(collection, {...sent, status: response.status, duration: response.duration});
         }
         update(id, (r) => {
             r.sending = false;
             if (response.failure) r.failure = response.failure;
             else r.response = response;
+            r.preResult = answer.pre ?? undefined;
+            r.testResult = answer.tests ?? undefined;
         });
+        // a script may have changed the environment's file
+        if ([answer.pre, answer.tests].some((result) => result?.changes?.some((c) => c.scope === Scope.ScopeEnvironment))) {
+            await refreshEnvironments();
+        }
     } catch (error) {
         update(id, (r) => {
             r.sending = false;

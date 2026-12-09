@@ -96,6 +96,13 @@ export interface Request {
     "headers": Row[] | null;
     "body": Body;
     "auth": AuthType;
+
+    /**
+     * Pre and Tests are scripts, run before a send and on its response; see
+     * internal/script. Files without them read as before, so the version stays.
+     */
+    "pre": string;
+    "tests": string;
 }
 
 /**

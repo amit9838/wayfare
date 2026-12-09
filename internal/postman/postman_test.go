@@ -89,3 +89,57 @@ func TestNotACollection(t *testing.T) {
 		}
 	}
 }
+
+func TestScriptsGoAndComeBack(t *testing.T) {
+	tree := storage.Tree{Name: "x", Requests: []storage.Request{{
+		Name: "login", Method: "POST", URL: "http://a.test", Auth: storage.AuthNone, Body: storage.Body{Type: storage.BodyNone, Format: storage.RawText},
+		Pre:   "pm.environment.set('a', '1');\npm.variables.set('b', '2');",
+		Tests: "pm.test('ok', () => {\n  pm.response.to.have.status(200);\n});",
+	}, {
+		Name: "plain", Method: "GET", URL: "http://a.test", Auth: storage.AuthNone, Body: storage.Body{Type: storage.BodyNone, Format: storage.RawText},
+	}}}
+	data, err := Encode(tree)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// written as Postman writes them: a line to each string
+	if !strings.Contains(string(data), `"listen": "prerequest"`) || !strings.Contains(string(data), `"listen": "test"`) {
+		t.Errorf("events not written: %s", data)
+	}
+	got, notes, err := Decode(data)
+	if err != nil || len(notes) != 0 {
+		t.Fatalf("notes %v, %v", notes, err)
+	}
+	if !reflect.DeepEqual(got, tree) {
+		t.Errorf("got %+v\nwant %+v", got, tree)
+	}
+}
+
+func TestReadsScriptsAsPostmanWritesThem(t *testing.T) {
+	data := `{"info":{"name":"x","schema":"https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
+		"item":[{"name":"one","event":[
+			{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('a', () => {});","","pm.require('x');"]}},
+			{"listen":"prerequest","script":{"exec":"pm.variables.set('k', 1);\npm.sendRequest('http://evil.test');"}},
+			{"listen":"test","script":{"exec":[]}},
+			{"listen":"other","script":{"exec":["ignored"]}}
+		],"request":{"method":"GET","url":"http://a.test"}},
+		{"name":"folder","event":[{"listen":"test","script":{"exec":["folder();"]}}],"item":[
+			{"name":"inside","request":{"method":"GET","url":"http://b.test"}}]}]}`
+	tree, notes, err := Decode([]byte(data))
+	if err != nil {
+		t.Fatal(err)
+	}
+	one := tree.Requests[0]
+	if one.Tests != "pm.test('a', () => {});\n\npm.require('x');" || one.Pre != "pm.variables.set('k', 1);\npm.sendRequest('http://evil.test');" {
+		t.Errorf("one = %+v", one)
+	}
+	// a folder's script is left out, and what is in it is not given the script
+	if inside := tree.Folders[0].Requests[0]; inside.Pre != "" || inside.Tests != "" {
+		t.Errorf("inside = %+v", inside)
+	}
+	for _, note := range []string{lostScripts, lostScriptUse} {
+		if !slices.Contains(notes, note) {
+			t.Errorf("no note %q in %v", note, notes)
+		}
+	}
+}

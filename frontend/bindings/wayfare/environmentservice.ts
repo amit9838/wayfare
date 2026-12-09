@@ -33,6 +33,13 @@ export function Delete(id: string): $CancellablePromise<void> {
 }
 
 /**
+ * Duplicate saves a copy of an environment, under a name that is free.
+ */
+export function Duplicate(id: string): $CancellablePromise<environment$0.Environment> {
+    return $Call.ByID(3035926485, id);
+}
+
+/**
  * Export asks where, and writes an environment there as Postman does.
  */
 export function Export(id: string): $CancellablePromise<$models.EnvironmentTransfer> {

@@ -60,4 +60,8 @@ type Request struct {
 	Headers []Row    `json:"headers" yaml:"headers,omitempty"`
 	Body    Body     `json:"body" yaml:"body"`
 	Auth    AuthType `json:"auth" yaml:"auth"`
+	// Pre and Tests are scripts, run before a send and on its response; see
+	// internal/script. Files without them read as before, so the version stays.
+	Pre   string `json:"pre" yaml:"pre,omitempty"`
+	Tests string `json:"tests" yaml:"tests,omitempty"`
 }

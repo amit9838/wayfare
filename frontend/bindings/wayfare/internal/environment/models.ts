@@ -26,4 +26,9 @@ export interface Variable {
     "key": string;
     "value": string;
     "off": boolean;
+
+    /**
+     * Secret hides the value on screen and keeps it out of an export.
+     */
+    "secret": boolean;
 }

@@ -1,10 +1,11 @@
 import {createSignal, Show} from "solid-js";
 import {Dropdown, Field, Input, panelId, Tabs} from "../design-system";
 import {countRows} from "../lib/rows";
-import {active, AuthType, setAuth, setToken, Table} from "../store";
+import {active, AuthType, holdsBody, setAuth, setToken, Table} from "../store";
 import {BodyEditor} from "./BodyEditor";
 import {KeyValueTable} from "./KeyValueTable";
 import {RequestSettings} from "./RequestSettings";
+import {ScriptsPanel} from "./ScriptsPanel";
 
 enum Section {
     Params = 'params',
@@ -33,9 +34,9 @@ export function RequestPane() {
                     tabs={[
                         {id: Section.Params, label: 'Params', count: countRows(active().params)},
                         {id: Section.Headers, label: 'Headers', count: countRows(active().headers)},
-                        {id: Section.Body, label: 'Body'},
-                        {id: Section.Auth, label: 'Auth'},
-                        {id: Section.Scripts, label: 'Scripts'},
+                        {id: Section.Body, label: 'Body', dot: holdsBody(active()) ? 'Has a body' : undefined},
+                        {id: Section.Auth, label: 'Auth', dot: active().auth === AuthType.Bearer ? 'Signs in with a token' : undefined},
+                        {id: Section.Scripts, label: 'Scripts', dot: active().pre.trim() || active().tests.trim() ? 'Has a script' : undefined},
                         {id: Section.Settings, label: 'Settings'},
                     ]}
                 />
@@ -66,8 +67,8 @@ export function RequestPane() {
                     </Field>
                 </Show>
             </div>
-            <div id={panelId(TABS, Section.Scripts)} role="tabpanel" class={[panel, 'items-center justify-center text-faint']} hidden={section() !== Section.Scripts}>
-                <p>Scripts are not implemented yet.</p>
+            <div id={panelId(TABS, Section.Scripts)} role="tabpanel" class={panel} hidden={section() !== Section.Scripts}>
+                <ScriptsPanel/>
             </div>
             <div id={panelId(TABS, Section.Settings)} role="tabpanel" class={panel} hidden={section() !== Section.Settings}>
                 <RequestSettings/>

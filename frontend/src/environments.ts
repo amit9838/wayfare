@@ -1,6 +1,7 @@
 // The environments. Go keeps them on disk; this holds them for the screen.
 import {createSignal} from "solid-js";
-import {EnvironmentService} from "../bindings/wayfare";
+import {EnvironmentService, RequestService, type ScriptVariable, type ScriptVariables} from "../bindings/wayfare";
+import {Scope} from "../bindings/wayfare/internal/script";
 import type {Environment} from "../bindings/wayfare/internal/environment";
 import {changeSettings, settings} from "./settings";
 
@@ -11,6 +12,40 @@ const [environmentError, setError] = createSignal('');
 /** Counts the saves that have reached disk, for what Go works out from them. */
 const [environmentChanges, setChanges] = createSignal(0);
 export {environments, environmentError, environmentChanges};
+
+/** What scripts have set that no file holds: a collection's variables, and the global ones. */
+const [scriptVariables, showScriptVariables] = createSignal<ScriptVariables>({collection: [], globals: []});
+export {scriptVariables};
+
+export async function loadScriptVariables(collection: string) {
+    try {
+        showScriptVariables(await RequestService.ScriptVariables(collection));
+    } catch (error) {
+        failed('Variables could not be loaded.')(error);
+    }
+}
+
+// One save at a time, so that an earlier one cannot land after a later one.
+let savingScript: Promise<unknown> = Promise.resolve();
+
+/** Shows an edited set of variables at once, and keeps it for the scripts. */
+export function saveScriptVariables(scope: Scope.ScopeCollection | Scope.ScopeGlobals, collection: string, edited: ScriptVariable[]) {
+    showScriptVariables((all) => (scope === Scope.ScopeCollection ? {...all, collection: edited} : {...all, globals: edited}));
+    savingScript = savingScript
+        .then(() => RequestService.SetScriptVariables(scope, collection, edited))
+        // what is on screen was not kept, so show what is held
+        .catch((error) => loadScriptVariables(collection).then(() => failed('Could not save.')(error)));
+}
+
+/** Forgets a collection's variables set by scripts, or the global ones. */
+export async function clearScriptVariables(scope: Scope.ScopeCollection | Scope.ScopeGlobals, collection: string) {
+    try {
+        await RequestService.ClearScriptVariables(scope, collection);
+        await loadScriptVariables(collection);
+    } catch (error) {
+        failed('Could not clear the variables.')(error);
+    }
+}
 
 /** The environment whose variables are filled in, if any. */
 export const activeEnvironment = () => environments().find((e) => e.id === settings().environment);
@@ -30,6 +65,12 @@ export async function loadEnvironments() {
     } catch (error) {
         failed('Environments could not be loaded.')(error);
     }
+}
+
+/** Reads the environments again, after a script changed one on disk. */
+export async function refreshEnvironments() {
+    await loadEnvironments();
+    setChanges((n) => n + 1);
 }
 
 // One save at a time, so that an earlier one cannot land after a later one.
@@ -61,6 +102,19 @@ export async function createEnvironment() {
         return made.id;
     } catch (error) {
         failed('Could not create an environment.')(error);
+        return undefined;
+    }
+}
+
+/** Saves a copy of an environment, and returns its ID. */
+export async function duplicateEnvironment(id: string) {
+    try {
+        await saving; // so that the copy has what is on screen
+        const copy = await EnvironmentService.Duplicate(id);
+        await loadEnvironments();
+        return copy.id;
+    } catch (error) {
+        failed('Could not duplicate.')(error);
         return undefined;
     }
 }
