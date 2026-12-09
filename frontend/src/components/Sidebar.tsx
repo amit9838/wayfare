@@ -87,7 +87,7 @@ export function Sidebar(props: {query: string}) {
     const empty = () => !tree().folders.length && !tree().loose.length;
 
     return (
-        <aside class="flex min-h-0 flex-col border-r border-border bg-surface">
+        <aside class="flex min-h-0 min-w-0 flex-col overflow-hidden border-r border-border bg-surface">
             <Tabs
                 name={TABS}
                 label="Sidebar view"
@@ -144,7 +144,7 @@ export function Sidebar(props: {query: string}) {
                                 >
                                     {/* the arrow reacts to this folder's own details element */}
                                     <Icon name={IconName.CaretRight} class="motion-safe:transition-transform [details[open]>summary>&]:rotate-90"/>
-                                    <Icon name={IconName.Folder}/>
+                                    <Icon name={IconName.Folder} class="text-faint opacity-70"/>
                                     <span class="min-w-0 truncate">{folder().name}</span>
                                     <span class="ml-auto flex flex-none items-center gap-1">
                                         <FolderRun collection={currentCollection()} folder={folder().name}/>

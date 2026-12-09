@@ -72,7 +72,7 @@ export function App() {
             <div
                 class="grid min-h-0 flex-1"
                 // The upper limit keeps the work area usable when the window shrinks.
-                style={{'grid-template-columns': `clamp(180px, ${sidebar()}px, 100vw - 600px) 0 minmax(0, 1fr)`}}
+                style={{'grid-template-columns': `clamp(180px, min(${sidebar()}px, 480px), 100vw - 600px) 0 minmax(0, 1fr)`}}
             >
                 <Sidebar query={searchText(query())}/>
                 <Splitter label="Resize sidebar" min={180} max={480} reserve={600} onResize={setSidebar} onReset={() => setSidebar(SIDEBAR)}/>
