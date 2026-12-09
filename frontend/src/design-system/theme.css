@@ -74,9 +74,9 @@
   --animate-dialog: dialog var(--motion) ease-out;
   /* held back a beat, so that what is over in an instant does not flash */
   --animate-fade-late: fade var(--motion) ease-out var(--motion) backwards;
-  --animate-reveal: fade calc(var(--motion) * 2) ease-out backwards; /* one of a series, each given its delay */
-  --animate-undim: undim calc(var(--motion) * 2) ease-out backwards; /* from dimmed to full */
-  --animate-leave: leave calc(var(--motion) * 2) ease-out backwards; /* a dimmed placeholder going, on an element left clear */
+  --animate-reveal: fade calc(var(--motion) * 1.5) ease-out backwards; /* one of a series, each given its delay */
+  --animate-undim: undim calc(var(--motion) * 1.5) ease-out backwards; /* from dimmed to full */
+  --animate-leave: leave calc(var(--motion) * 1.5) ease-out backwards; /* a dimmed placeholder going, on an element left clear */
   --animate-progress: progress calc(var(--motion) * 10) ease-in-out infinite;
   --animate-blink: blink calc(var(--motion) * 4) ease-in-out var(--motion) 2; /* twice, to point something out */
 
