@@ -19,6 +19,13 @@ const groups: {title: string; items: {what: string; keys: string[]}[]}[] = [
         {what: 'Move between tabs', keys: ['←', '→', 'Home', 'End']},
         {what: 'Rename the request', keys: ['F2']},
     ]},
+    {title: 'Runner', items: [
+        {what: 'Start the run; stop it while it goes', keys: [shortcut('Enter')]},
+        {what: 'Run the failed requests again, after a run', keys: [shortcut('Enter')]},
+        {what: 'Move a request up or down, on its checkbox', keys: isMac ? ['⌥', '↑', '↓'] : ['Alt', '↑', '↓']},
+        {what: 'Cancel a drag', keys: ['Esc']},
+        {what: 'Close the runner tab', keys: [shortcut('W')]},
+    ]},
     {title: 'Sidebar', items: [
         {what: 'Rename a request or folder', keys: ['F2']},
         {what: 'Move a request', keys: ['M']},

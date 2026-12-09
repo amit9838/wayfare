@@ -110,11 +110,14 @@ collections.go              the collection service: saved requests
 scripts.go                  the scripts of a send: runs them around it, and keeps the variables they set, for the request service
 scripttransfer.go           the Scripts tab's import from and export to a Postman collection
 history.go                  the history service
+runs.go                     the run service: runs a list of requests (a Normal test), pushes each step as an event, keeps and exports the runs
 transfer.go                 its export and import
 *.go                        Go services (one per area: requests, collections, environments…)
 internal/engine/            sends HTTP requests and times them; plain Go, no Wails imports
 internal/environment/       environments, one YAML file each; plain Go, no Wails imports
 internal/history/           what has been sent, a JSON file for each collection; plain Go, no Wails imports
+internal/runner/            sends a plan of requests in order (delay, iterations, pause, stop) and checks it before it starts; plain Go, no Wails imports
+internal/runs/              the runs kept, summaries only, a JSON file for each collection, and their JSON and JUnit reports; plain Go, no Wails imports
 internal/storage/           saved requests, one YAML file each; plain Go, no Wails imports
 internal/script/            runs a script (JavaScript, in goja): the `wa.*` API, with `pm.*` for Postman's; plain Go, no Wails imports
 internal/envtransfer/        environments written and read in Wayfare's, Postman's and Bruno's formats; plain Go, no Wails imports
@@ -127,12 +130,13 @@ frontend/
   src/
     index.tsx               renders the app
     App.tsx                 the screen's layout
-    components/             app components (TopBar, Sidebar, UrlBar, RequestPane, SettingsDialog…)
+    components/             app components (TopBar, Sidebar, UrlBar, RequestPane, SettingsDialog…); runner/ holds the runner's screens
     store.ts                open requests and the actions that change them
     saved.ts                between an open request and its file
     collections.ts          the listing of saved requests
     environments.ts         the environments, and the one in use
     history.ts              what has been sent from the collection showing
+    runner.ts               the runner tabs: their setup, the run going and its results
     dialogs.ts              which request is being given a name; Settings, and the setting it opens at
     request.ts              the choices a request is made of
     settings.ts             the user's settings, loaded from and saved by Go
@@ -163,6 +167,10 @@ Export and import use Postman Collection v2.1. An imported file is untrusted: to
 
 Every send is recorded in `wayfare/history/<collection>.json` (with a `version`), the newest 200, with variables unfilled. Nobody chose to keep these, so `internal/history` takes out typed tokens, the values of headers such as `Authorization` and `Cookie`, and a password in the URL; `{{names}}` stay. Responses are not kept, only status and time.
 
+### Runs
+
+A runner tab (Run Folder, Run Collection) sends the checked requests in order, each as a normal send (scripts, variables, cookies, History). Go runs the loop (`internal/runner`) and pushes each step as `run:step`. Variables carry from one request to the next; "Keep variable values" decides whether they are saved after it. Responses stay in memory only. Each run is kept in `wayfare/runs/<collection>.json` (with a `version`), the newest 50, as a summary: names, methods, paths, status, time, size and test results, never a URL, header, body or error message. Export writes a run as JSON or JUnit XML. The checks before a run read the scripts' text, so they are hints, and say so.
+
 ### Environments and variables
 
 An environment is a set of variables, a YAML file with a `version` under `wayfare/environments/` — beside the collections, never inside them, as they hold keys. Go fills `{{name}}` into the URL, headers, body, form fields and token as a request is sent (`engine.Fill`), never into the paths of files. One with no value is not sent, except in a body, where braces may be meant.
@@ -191,7 +199,7 @@ Do not approximate or simplify unless asked. Where a design conflicts with `DESI
 The full tokens and component guidelines are in `DESIGN.md`. Always:
 
 - Use the token utilities (`bg-surface`, `text-muted`, `border-border`, `p-4`, `rounded-md`, `type-body`); never hardcode a hex value or font stack. Tailwind's default colours and text sizes are switched off.
-- Use the components in `design-system/`: `Button`, `Checkbox`, `Code`, `CodeEditor`, `ContextMenu`, `Input`, `Field`, `Logo`, `Dropdown`, `MethodDropdown`, `MethodTag`, `Modal`, `ReadOnlyTable`, `Segmented`, `Splitter`, `StatusBadge`, `StatusDot`, `StatusIcon`, `Switch`, `Tabs`. Reuse before building new.
+- Use the components in `design-system/`: `Button`, `Checkbox`, `Code`, `CodeEditor`, `ContextMenu`, `Input`, `Field`, `Logo`, `Dropdown`, `MethodDropdown`, `MethodTag`, `Modal`, `Pill`, `ReadOnlyTable`, `Segmented`, `Splitter`, `Stat`, `StatusBadge`, `StatusDot`, `StatusIcon`, `Switch`, `Tabs`. Reuse before building new.
 - One primary button per view.
 - Status is never colour alone: always a label ("200 OK", not a green dot).
 - Method colours are fixed (GET, POST, PUT, PATCH, DELETE); other methods use `text-muted`.
@@ -210,7 +218,7 @@ A new token or component goes into `design-system/` and `DESIGN.md` together.
 - Start from native elements (`<button>`, `<input>`) for free keyboard and screen-reader support. A custom control, such as `Dropdown`, must provide the keyboard behaviour itself.
 - File pickers and system dialogs come from Wails. In-app tasks, such as Settings, use `Modal`.
 - Right-click menus are our own `ContextMenu`; give an element `data-menu` and add its items in `menus.ts`. Offer only actions that work.
-- Shortcuts so far: ⌘/Ctrl K search and commands, ⌘/Ctrl Enter send, ⌘/Ctrl , settings, ⌘/Ctrl S save, ⌘/Ctrl T new tab, ⌘/Ctrl W close tab, F2 rename (on a tab or a saved request), M move (on a saved request), Delete or Backspace delete (on a saved request); F2 and Delete work on a folder too, and Delete on a history entry. Settings lists them for the user (`components/ShortcutSettings.tsx`): a new or changed shortcut goes there too.
+- Shortcuts so far: ⌘/Ctrl K search and commands, ⌘/Ctrl Enter send, ⌘/Ctrl , settings, ⌘/Ctrl S save, ⌘/Ctrl T new tab, ⌘/Ctrl W close tab, F2 rename (on a tab or a saved request), M move (on a saved request), Delete or Backspace delete (on a saved request); F2 and Delete work on a folder too, and Delete on a history entry. In a runner tab ⌘/Ctrl Enter starts the run, stops it while it goes, and after one with failures runs those again; Alt/⌥ ↑ ↓ on a request's checkbox moves it. Settings lists them for the user (`components/ShortcutSettings.tsx`): a new or changed shortcut goes there too.
 - UI chrome cannot be selected. Add `select-text` to text a developer would copy (inputs, `pre` and `code` already are).
 - The layout is deliberately dense; keep to the sizes under "Layout" in `DESIGN.md`.
 
