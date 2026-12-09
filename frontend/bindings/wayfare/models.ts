@@ -6,6 +6,9 @@
 import * as engine$0 from "./internal/engine/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as runner$0 from "./internal/runner/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as script$0 from "./internal/script/models.js";
 
 /**
@@ -16,6 +19,60 @@ export interface EnvironmentTransfer {
     "id": string;
     "name": string;
     "path": string;
+}
+
+/**
+ * Finished is how a run went, and the number it is kept under.
+ */
+export interface Finished {
+    "summary": runner$0.Summary;
+
+    /**
+     * Number is 0 if the run could not be kept; Problem then says why.
+     */
+    "number": number;
+    "problem": string;
+}
+
+/**
+ * RunOptions are the choices of a run that are not the plan itself.
+ */
+export interface RunOptions {
+    "collection": string;
+
+    /**
+     * its ID, empty for none
+     */
+    "environment": string;
+
+    /**
+     * KeepVariables says that what scripts change is saved as a lone send
+     * saves it. Either way, later requests of the run see it.
+     */
+    "keepVariables": boolean;
+
+    /**
+     * KeepResponses says that each step brings its response's body and headers;
+     * otherwise only status, time and size.
+     */
+    "keepResponses": boolean;
+}
+
+/**
+ * RunStep is a step of a run, told to the frontend.
+ */
+export interface RunStep {
+    /**
+     * the ID the frontend gave the run
+     */
+    "run": number;
+    "step": runner$0.Step;
+
+    /**
+     * URL is the address as it goes out, its variables filled with the values
+     * the run has when the request starts. Set only while it is sending.
+     */
+    "url": string;
 }
 
 /**

@@ -10,7 +10,7 @@
   --selected-hover: #32302d; /* A secondary button under the pointer. */
   --border: #26231f; /* Default hairline between regions. */
   --border-strong: #3d3832; /* Input borders, focus-adjacent dividers. */
-  --text: #d4cec6; /* Primary text and icons. */
+  --text: #c9c3bb; /* Primary text and icons. */
   --text-muted: #a59d93; /* Secondary text: labels, metadata, placeholders. */
   --text-faint: #77706a; /* Tertiary text: timestamps, disabled copy. */
   --scrim: rgb(0 0 0 / 0.55); /* Dims the app behind a modal. */
@@ -43,13 +43,13 @@
   --selected-hover: #e2dcd2;
   --border: #e3ddd4;
   --border-strong: #d3cbbf;
-  --text: #3d3833;
+  --text: #47423c;
   --text-muted: #6b635a;
   --text-faint: #857d73;
   --scrim: rgb(31 28 25 / 0.3); /* Dims the app behind a modal. */
   --accent: #a65526;
   --accent-wash: #f8e8de;
-  --accent-ink: #ffffff;
+  --accent-ink: #fffaf3;
   --success: #237a43;
   --warning: #b8501c;
   --danger: #b3261e;

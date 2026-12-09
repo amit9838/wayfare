@@ -1,4 +1,5 @@
 import {createEffect, createSignal, flush, For, Show} from "solid-js";
+import {Portal} from "@solidjs/web";
 
 export const SEPARATOR = 'separator';
 
@@ -9,7 +10,8 @@ export type MenuItem =
     | {heading: string}
     | typeof SEPARATOR;
 
-const [menu, setMenu] = createSignal<{x: number; y: number; items: MenuItem[]; above: boolean} | null>(null);
+/** host is where the menu is drawn: an open modal dialog, or else the page. */
+const [menu, setMenu] = createSignal<{x: number; y: number; items: MenuItem[]; above: boolean; host: Element} | null>(null);
 
 let box: HTMLDivElement | undefined;
 let opener: HTMLElement | null = null; // gets the focus back
@@ -30,7 +32,10 @@ function close() {
 export function openContextMenu(x: number, y: number, items: MenuItem[], above = false) {
     close();
     opener = document.activeElement as HTMLElement | null;
-    setMenu({x, y, items, above});
+    // A modal dialog is drawn above the page, and leaves the rest of it dead to
+    // the pointer and keys: the menu of something in it must be drawn in it.
+    const host = document.querySelector('dialog[open]') ?? document.body;
+    setMenu({x, y, items, above, host});
     flush(); // it must be on screen to be measured and focused
     if (!box) return;
     const left = above ? x - box.offsetWidth : x;
@@ -59,6 +64,7 @@ function onKey(e: KeyboardEvent) {
 }
 
 export function ContextMenu() {
+    const withIcons = () => menu()?.items.some((item) => typeof item === 'object' && 'icon' in item && !!item.icon) ?? false;
     // While open, anything else that happens to the window closes it.
     createEffect(
         () => menu() !== null,
@@ -81,6 +87,7 @@ export function ContextMenu() {
     return (
         <Show when={menu()}>
             {(current) => (
+                <Portal mount={current().host}>
                 <div
                     ref={(el) => { box = el; }}
                     role="menu"
@@ -112,7 +119,8 @@ export function ContextMenu() {
                                     }}
                                 >
                                     <span class="flex items-center gap-2">
-                                        <Show when={item.icon}>
+                                        {/* an item with no icon keeps its label in line with those that have one */}
+                                        <Show when={item.icon} fallback={<Show when={withIcons()}><span class="size-4 flex-none"/></Show>}>
                                             {(path) => (
                                                 <svg class="size-4 flex-none opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                     <path d={path()}/>
@@ -127,6 +135,7 @@ export function ContextMenu() {
                         }
                     </For>
                 </div>
+                </Portal>
             )}
         </Show>
     );

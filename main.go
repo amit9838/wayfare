@@ -11,6 +11,7 @@ import (
 
 	"wayfare/internal/environment"
 	"wayfare/internal/history"
+	"wayfare/internal/runs"
 	"wayfare/internal/storage"
 )
 
@@ -31,13 +32,17 @@ func main() {
 
 	// beside the collections, not inside them, which people put in Git
 	environments := environment.Store{Dir: filepath.Join(configDir, "wayfare", "environments")}
+	requests := &RequestService{cookies: cookies, environments: environments}
+	ran := &RunService{requests: requests, store: runs.Store{Dir: filepath.Join(configDir, "wayfare", "runs")}}
+	collections.runs = ran
 
 	app := application.New(application.Options{
 		Name:        "Wayfare",
 		Description: "Desktop API client",
 		Services: []application.Service{
 			application.NewService(settings),
-			application.NewService(&RequestService{cookies: cookies, environments: environments}),
+			application.NewService(requests),
+			application.NewService(ran),
 			application.NewService(&EnvironmentService{store: environments}),
 			application.NewService(collections),
 			application.NewService(sent),

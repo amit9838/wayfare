@@ -1,4 +1,4 @@
-import {createSignal, onSettled} from "solid-js";
+import {createSignal, onSettled, Show} from "solid-js";
 import {ContextMenu, Splitter} from "./design-system";
 import {searchText} from "./commands";
 import {Breadcrumb} from "./components/Breadcrumb";
@@ -6,6 +6,7 @@ import {EnvironmentDialog} from "./components/EnvironmentDialog";
 import {RequestDialog} from "./components/RequestDialog";
 import {RequestPane} from "./components/RequestPane";
 import {RequestTabs} from "./components/RequestTabs";
+import {RunnerView} from "./components/runner/RunnerView";
 import {ResponsePane} from "./components/ResponsePane";
 import {SettingsDialog} from "./components/SettingsDialog";
 import {Sidebar} from "./components/Sidebar";
@@ -14,6 +15,7 @@ import {TopBar} from "./components/TopBar";
 import {UrlBar} from "./components/UrlBar";
 import {closeEnvironments, closeSettings, environmentsOpen, openSettings, settingsDialog} from "./dialogs";
 import {isMac} from "./lib/platform";
+import {closeRunner, failedPaths, Phase, shownRunner, startRun, stopRun} from "./runner";
 import {active, askClose, openNew, save, send} from "./store";
 
 const SIDEBAR = 257;
@@ -34,7 +36,9 @@ export function App() {
             if (tabKey === 't' || tabKey === 'w') {
                 e.preventDefault();
                 if (e.repeat || document.querySelector('dialog[open]')) return;
+                const runner = shownRunner();
                 if (tabKey === 't') openNew();
+                else if (runner) closeRunner(runner.id);
                 else askClose(active().id);
             } else if (e.key === ',') {
                 e.preventDefault();
@@ -42,12 +46,19 @@ export function App() {
             } else if (e.key.toLowerCase() === 's') {
                 e.preventDefault();
                 // not while a dialog is asking something already
-                if (!document.querySelector('dialog[open]')) save();
+                if (!document.querySelector('dialog[open]') && !shownRunner()) save();
             } else if (e.key === 'Enter' && !document.querySelector('dialog[open]')) {
                 // ours alone: the body editor would add a line, and a focused button would be pressed
                 e.preventDefault();
                 e.stopPropagation();
-                if (!e.repeat) send();
+                if (e.repeat) return;
+                // in a runner tab: start a run, or stop the one going on
+                const runner = shownRunner();
+                if (!runner) send();
+                else if (runner.phase === Phase.Running) stopRun(runner.id);
+                // on the results, the primary button: the failed ones again, if any
+                else if (runner.phase === Phase.Done && failedPaths(runner).length) void startRun(runner.id, failedPaths(runner));
+                else void startRun(runner.id);
             }
         };
         // before whatever has the focus gets the key
@@ -67,17 +78,26 @@ export function App() {
                 <Splitter label="Resize sidebar" min={180} max={480} reserve={600} onResize={setSidebar} onReset={() => setSidebar(SIDEBAR)}/>
                 <main class="flex min-h-0 min-w-0 flex-col">
                     <RequestTabs/>
-                    <Breadcrumb/>
-                    <UrlBar/>
-                    <div
-                        ref={panes}
-                        class="grid min-h-0 flex-1"
-                        style={{'grid-template-columns': `minmax(280px, ${share()}fr) 0 minmax(280px, ${1 - share()}fr)`}}
+                    <Show
+                        when={shownRunner()}
+                        fallback={
+                            <>
+                                <Breadcrumb/>
+                                <UrlBar/>
+                                <div
+                                    ref={panes}
+                                    class="grid min-h-0 flex-1"
+                                    style={{'grid-template-columns': `minmax(280px, ${share()}fr) 0 minmax(280px, ${1 - share()}fr)`}}
+                                >
+                                    <RequestPane/>
+                                    <Splitter label="Resize request and response" min={280} reserve={280} onResize={(width) => setShare(width / panes.clientWidth)} onReset={() => setShare(REQUEST_SHARE)}/>
+                                    <ResponsePane/>
+                                </div>
+                            </>
+                        }
                     >
-                        <RequestPane/>
-                        <Splitter label="Resize request and response" min={280} reserve={280} onResize={(width) => setShare(width / panes.clientWidth)} onReset={() => setShare(REQUEST_SHARE)}/>
-                        <ResponsePane/>
-                    </div>
+                        {(runner) => <RunnerView runner={runner()}/>}
+                    </Show>
                 </main>
             </div>
             <StatusBar/>

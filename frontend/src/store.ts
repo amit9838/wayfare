@@ -142,7 +142,8 @@ function opened(saved: Saved): OpenRequest {
 const untouched = snapshot(newRequest());
 
 const first = newRequest();
-const [state, setState] = createStore({open: [first], activeId: first.id});
+// runner: the runner tab shown in place of the active request, if one is (see runner.ts)
+const [state, setState] = createStore({open: [first], activeId: first.id, runner: undefined as number | undefined});
 
 export {state};
 export const active = createRoot(() => createMemo(() => state.open.find((r) => r.id === state.activeId)!));
@@ -160,7 +161,13 @@ function update(id: number, change: (request: OpenRequest) => void) {
     });
 }
 
-export const show = (id: number) => setState((s) => { s.activeId = id; });
+export const show = (id: number) => setState((s) => {
+    s.activeId = id;
+    s.runner = undefined;
+});
+
+/** Show a runner tab in place of the active request. */
+export const showRunner = (id: number | undefined) => setState((s) => { s.runner = id; });
 
 /** The directory of a tab's request, saved or not. */
 const placeOf = (request: OpenRequest) => request.path?.split('/').slice(0, -1).join('/') ?? request.place;
@@ -172,6 +179,7 @@ export function openNew() {
         const request = {...newRequest(), place};
         s.open.push(request);
         s.activeId = request.id;
+        s.runner = undefined;
     });
 }
 
@@ -194,6 +202,7 @@ export function openSaved(saved: Saved) {
             s.open.push(request);
         }
         s.activeId = request.id;
+        s.runner = undefined;
     });
 }
 
@@ -228,6 +237,7 @@ export function openEntry(entry: Entry) {
             }
         }
         s.activeId = request.id;
+        s.runner = undefined;
     });
 }
 
@@ -431,6 +441,7 @@ export function showCollection(collection: string) {
         const request = newRequest();
         s.open.splice(0, s.open.length, request);
         s.activeId = request.id;
+        s.runner = undefined;
     });
     changeSettings({collection});
 }
@@ -572,6 +583,7 @@ export function duplicate(id: number) {
         };
         s.open.splice(index + 1, 0, copy);
         s.activeId = copy.id;
+        s.runner = undefined;
     });
 }
 
@@ -584,6 +596,7 @@ export function closeOthers(id: number) {
         if (!keep) return;
         s.open.splice(0, s.open.length, keep);
         s.activeId = id;
+        s.runner = undefined;
     });
 }
 
@@ -743,6 +756,15 @@ function toSend(request: OpenRequest): HttpRequest {
     };
 }
 
+/**
+ * A saved request as a run sends it: what its tab holds if it is open, so that
+ * unsaved edits and a typed token are used, and else its file.
+ */
+export function forRun(saved: Saved) {
+    const request = state.open.find((r) => r.path === saved.path) ?? opened(saved);
+    return {outgoing: toSend(request), file: toFile(request), bearer: request.auth === AuthType.Bearer, token: request.auth === AuthType.Bearer ? request.token : '', pre: request.pre, tests: request.tests};
+}
+
 /** Whose cookies a tab uses; one not saved yet belongs to the collection showing. */
 export const collectionOf = (request: OpenRequest) => request.path?.split('/')[0] ?? currentCollection();
 
@@ -811,6 +833,7 @@ async function importCurl(text: string) {
             const request = {...newRequest(), ...filled, place};
             s.open.push(request);
             s.activeId = request.id;
+            s.runner = undefined;
         });
         if (command.notes?.length) {
             openDialog({kind: 'notice', title: 'cURL command pasted', message: 'The request was filled in, with these differences:', notes: command.notes});

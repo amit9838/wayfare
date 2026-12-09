@@ -1,5 +1,5 @@
 import {createEffect, createMemo, createSignal, For, Show} from "solid-js";
-import {Button, Field, Input, Modal, panelId, StatusDot, tabKey} from "../design-system";
+import {Button, Field, Input, Modal, panelId, Pill, StatusDot, tabKey} from "../design-system";
 import {Scope} from "../../bindings/wayfare/internal/script";
 import {currentCollection} from "../collections";
 import {
@@ -42,7 +42,7 @@ function Row(props: {id: string; label: string; selected: boolean; active?: bool
             <StatusDot tone={props.active ? 'success' : 'muted'} dim={!props.active}/>
             <span class="min-w-0 flex-1 truncate">{props.label}</span>
             <Show when={props.active}>
-                <span class="flex-none rounded-full bg-success/15 px-2 type-small text-success">Active</span>
+                <Pill tone="success">Active</Pill>
             </Show>
         </button>
     );

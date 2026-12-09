@@ -354,3 +354,25 @@ func TestDuplicateCopiesAnEnvironment(t *testing.T) {
 		t.Errorf("copied %+v", copied)
 	}
 }
+
+func TestARunCarriesVariablesWithoutKeepingThem(t *testing.T) {
+	s, env, _, asked := scripted(t)
+	scopes := s.scopes("c", env)
+	login := Scripts{Tests: `pm.environment.set('token', pm.response.json().token); pm.collectionVariables.set('page', '3');`}
+	if _, err := s.send(context.Background(), "c", env, engine.Request{URL: "{{base}}/login"}, login, &scopes, false); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.send(context.Background(), "c", env, engine.Request{URL: "{{base}}/me?t={{token}}&page={{page}}"}, Scripts{}, &scopes, false); err != nil {
+		t.Fatal(err)
+	}
+	if len(*asked) != 2 || (*asked)[1] != "/me?t=from-server&page=3" {
+		t.Errorf("asked %q", *asked)
+	}
+	got, _ := s.environments.Get(env.ID)
+	if _, kept := got.Values()["token"]; kept {
+		t.Errorf("environment = %+v", got.Variables)
+	}
+	if vars := s.ScriptVariables("c"); len(vars.Collection) != 0 {
+		t.Errorf("collection variables = %+v", vars.Collection)
+	}
+}

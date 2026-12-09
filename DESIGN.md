@@ -90,7 +90,7 @@ The system is ported to Tailwind v4 and SolidJS, in `frontend/src/design-system/
 - Spacing: Tailwind's 4px steps match the scale (`p-4` is `--space-4`)
 - Radius: `rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-full`
 - Focus: `focus-field` for text fields, `focus-ring` for everything else
-- Components: `Button`, `Checkbox`, `Code`, `CodeEditor`, `ContextMenu`, `Input`, `Field`, `Logo`, `Dropdown`, `MethodDropdown`, `MethodTag`, `Modal`, `ReadOnlyTable`, `Segmented`, `Splitter`, `StatusBadge`, `StatusDot`, `StatusIcon`, `Tabs`, imported from `frontend/src/design-system`
+- Components: `Button`, `Checkbox`, `Code`, `CodeEditor`, `ContextMenu`, `Input`, `Field`, `Logo`, `Dropdown`, `MethodDropdown`, `MethodTag`, `Modal`, `Panel`, `Pill`, `ReadOnlyTable`, `Segmented`, `Splitter`, `Stat`, `StatusBadge`, `StatusDot`, `StatusIcon`, `Tabs`, imported from `frontend/src/design-system`
 - HTTP methods: the `Method` enum, not strings
 - Tab panels: give each the id from `panelId(name, tab.id)`
 - Theme: `data-theme="dark"` or `"light"` on `<html>`, set from the Theme setting (System, Dark or Light; dark by default)
@@ -112,16 +112,18 @@ The system is ported to Tailwind v4 and SolidJS, in `frontend/src/design-system/
 
 | token | dark | light | usage |
 | --- | --- | --- | --- |
-| `--text` | #d4cec6 | #3d3833 | Primary text and icons. |
+| `--text` | #c9c3bb | #47423c | Primary text and icons: a soft off-white and a warm charcoal, never pure white or black. |
 | `--text-muted` | #a59d93 | #6b635a | Secondary text: labels, metadata, placeholders. |
 | `--text-faint` | #77706a | #857d73 | Tertiary text: timestamps, disabled copy. |
+
+A pane read at length beside a busier one, such as a run step's details, may set its text to `foreground` at 80% (`text-foreground/80`); what is inside follows it unless it says otherwise.
 
 ### Color · Fills and status backgrounds
 
 | token | dark | light | usage |
 | --- | --- | --- | --- |
 | `--accent-wash` | #2b1c11 | #f8e8de | Accent background wash, e.g. a variable token chip. |
-| `--accent-ink` | #231003 | #ffffff | Text or icons placed on a solid accent background. |
+| `--accent-ink` | #231003 | #fffaf3 | Text or icons placed on a solid accent background. |
 
 ### Color · Borders and rings
 
@@ -212,6 +214,7 @@ The action a screen wants you to take, in four weights of emphasis (`variant`), 
 - **Link** (underlined `accent` text, in the type and line height of the line it is in, with no size of its own): leads to where something is changed, such as "Change in settings".
 - **Hover:** primary brightens by 10%; secondary turns `selected-hover`; outline turns `selected`; ghost turns `selected` with `text`; link brightens; danger takes a 10% `danger` tint and a stronger outline. A disabled button does not change.
 - **Disabled:** 40% opacity, `cursor: not-allowed`. Never gray out text to below 40% — it should still be readable as a label, not vanish.
+- **Sizes:** `md` 36px, `sm` 28px, `xs` 24px with 8px across. `xs` is for a ghost action in a thin row, such as Test history and Export beside a runner's breadcrumb, divided by a 1px `border-strong` line 14px high.
 
 36px high; the small size, for a pane's toolbar, is 28px; icon buttons are 28px square, or 24px (`tool`) in a floating tool group. Label in `body` (13px/400), or `small` (12px/400) on a ghost button, with an optional 14px icon before it (Send). A button with only an icon needs an `aria-label`. `regular` sets the label in `small` instead, for a button among regular-weight controls, such as Format beside the body types.
 
@@ -276,7 +279,10 @@ The app's own right-click menu, replacing the webview's.
 - Looks like a Dropdown's list: `raised`, `border-strong`, `radius-md`, 4px inside; at least 200px wide.
 - Items are 28px high, `radius-sm`, highlighted with `selected` under the mouse or keys. Shortcuts sit on the right in `code-sm`, `text-faint`, with the platform's modifier.
 - Unavailable items stay in place, at 40% opacity. Group with a thin separator; a group may have a heading in uppercase `label` at 10px and the regular weight, `text-muted`, which lets its items drop the repeated noun.
-- An action that destroys something is written in `danger` and comes last in its group.
+- Each item has a soft icon before its label: a 16px stroke icon (1.5px) in the item's colour at 60% opacity, from `MenuIcon` in `menus.ts`. If any item has one, an item without keeps the space, so labels line up.
+- An action that destroys something is written in `danger`, its icon too, and comes last in its group.
+- A row that has a menu may also offer it from a ⋯ button (20px, `text-faint`), shown under the pointer or the focus, opening the same items under the button. Sidebar folders have one.
+- Over a modal dialog it is drawn inside the dialog, as the page behind is out of reach.
 - Opens at the pointer and stays inside the window. Arrows, Home, End and letters move; Enter picks; Escape, Tab, scrolling or a click elsewhere close it.
 - Offer only actions that work.
 
@@ -309,6 +315,7 @@ A short task over the app that doesn't need the screen behind it, such as Settin
 
 - Centred, 460px wide, `pane` background (a tint of the sidebar's colour), `radius-lg`, over a `scrim`.
 - The `lg` size is 760px wide with its content edge to edge, for a dialog with a sidebar, such as Settings: 160px of vertical tabs (Appearance and Requests at the top, Shortcuts and About at the foot), then a scrolling panel, 480px high so that it does not jump between tabs. Each setting starts with a 16px icon in `text-muted` on a 28px `radius-md` tile of `text-muted` at 15%.
+- The `xl` size is 1040px wide (less in a narrow window), content edge to edge, for a table whose names need the room, such as Test history.
 - The `full` size fills the window but for a 32px margin, for reading something large, such as a response body. Its content runs edge to edge.
 - A 36px header with the title in `body-strong` and a close button that fills its right corner, 40px wide; Escape and a click on the scrim also close it.
 - A bigger dialog that is a place of its own puts a 16px `icon` in `text-muted` before its title, the one that opens it elsewhere: Settings' cog, the Environments sheets and the Writing scripts book. Short questions, such as naming a request, have none.
@@ -347,6 +354,14 @@ Pick one of a few choices that should all stay in view, such as the body type.
 - Disabled: 40% opacity.
 - For switching between a pane's sections use Tabs; for a longer list use Dropdown.
 
+### Stat
+
+A figure with its name: the counters of a run while it goes, and the cards of its results.
+
+- The name in `label` (11px uppercase, `faint`) above the value in `subtitle` (15px/600). A time or a size is `mono` (JetBrains Mono, 500).
+- `unit` follows the value in `small`, `muted`: "13 / 15 passed" is the value 13 and the unit "/ 15 passed". `note` is a `small`, `faint` line under it.
+- The value takes a status colour only when it says so in words too (a failed count beside the word Failed).
+
 ### StatusBadge
 
 A result's state — an HTTP response, a test, a rate-limit check, an MCP server's connection.
@@ -370,7 +385,27 @@ A green check or a red cross for a result that passed or failed, as on a test ro
 
 - 14px, 2.5px stroke, `currentColor` in `success` (check) or `danger` (cross).
 - Shape and colour say it twice, but it is still never alone: a row says "Passed" or "Failed" beside it. Without a label it is hidden from screen readers.
+- `warning` is an amber triangle, for a check that did not fail but needs a look, such as a variable read before anything sets it.
 - Use it, not a hand-drawn check or cross, for a pass or a fail. A neutral state (unsaved, live) stays a StatusDot.
+
+### Panel
+
+A card with a header, stacked with others in a column: a run's Requests and Before you run, its results and Failed tests, Now sending and Failures.
+
+- `surface`, `border`, `radius-md` (tighter than other cards, as a runner screen packs several), with 8px between panels. The header is at least 41px, 16px across, with a hairline under it; the title is `subtitle` or, for a smaller side panel, `label`. What else the header shows (a count, a filter, a button) follows the title.
+- `foldable` makes the title a button with a 12px chevron that folds the panel to its header. Give it only when the column holds more than one panel: a lone panel has nothing to give its room to.
+- Panels share the column's height: `fill` takes what is left, `part` what it needs up to 40%, `auto` only what it needs. A folded panel takes its header only, and when the main one folds, the one under it takes `fill`.
+- A list inside scrolls itself, so the column fills the window without the page scrolling. Table headings stay pinned at the top.
+
+### Pill
+
+A small rounded label beside a name: "Active" on the environment in use, "sets post_id" and "reads post_id" on a request to run.
+
+- `radius-full`, 8px across, `small` (12px), or `code-sm` with `mono` for a name a developer would copy, such as a variable.
+- `success` (green on a 15% green wash) for a state that is on, such as Active; `accent` (`accent` on `accent-wash`) for what needs the eye; `muted` (`muted` on `selected`) for plain facts; `outline` (a `border-strong` edge, no fill) for the lesser of a pair.
+- Inside, a quiet word may lead in `faint` with the name after it in `foreground`: `sets` **post_id**. A run's variables use `muted` for sets and `outline` for reads, never a colour, so a row of them stays calm beside the checkboxes and method tags.
+- A row shows at most three; the rest go in one `+N` pill whose tooltip names them.
+- Always words; it is never coloured alone. Not for a result: that is a StatusBadge.
 
 ### Splitter
 

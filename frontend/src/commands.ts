@@ -1,10 +1,11 @@
 // What the command palette offers for what has been typed.
-import {collectionNames, currentCollection, library} from "./collections";
+import {collectionNames, currentCollection, foldersOf, library} from "./collections";
 import type {Method} from "./design-system/method";
 import {openEnvironments, openSettings, SettingId} from "./dialogs";
 import {activeEnvironment, environments} from "./environments";
 import {formatLimit} from "./lib/format";
 import {shortcut} from "./lib/platform";
+import {openRunner} from "./runner";
 import {changeSettings, settings, Theme} from "./settings";
 import {active, copyCurl, importCollection, openNew, openSaved, save, switchCollection} from "./store";
 
@@ -69,6 +70,10 @@ const actions = (): Command[] => {
         {id: 'save', group: 'Actions', label: 'Save request', hint: shortcut('S'), run: () => void save()},
         // only what would work
         !!active().url.trim() && {id: 'curl', group: 'Actions', label: 'Copy as cURL', run: () => void copyCurl(active())},
+        !!currentCollection() && {id: 'run', group: 'Actions', label: 'Run collection', also: 'test runner', run: () => openRunner(currentCollection())},
+        ...foldersOf(currentCollection()).map((folder): Command => ({
+            id: `run:${folder}`, group: 'Actions', label: `Run folder ${folder}`, also: 'test runner', run: () => openRunner(currentCollection(), folder),
+        })),
         {id: 'import', group: 'Actions', label: 'Import collection', run: () => void importCollection()},
         {id: 'environments', group: 'Actions', label: 'Environments', also: 'variables', run: openEnvironments},
         {id: 'settings', group: 'Actions', label: 'Settings', hint: shortcut(','), also: 'preferences theme', run: () => openSettings()},

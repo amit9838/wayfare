@@ -11,7 +11,7 @@ import {HtmlPreview} from "./HtmlPreview";
 import {TimingChart, TIMING_DONE, TIMING_ID} from "./TimingChart";
 
 /** The Content-Type without its parameters, such as the charset. */
-const mediaType = (response: HttpResponse) =>
+export const mediaType = (response: HttpResponse) =>
     response.headers?.find((h) => h.key === CONTENT_TYPE)?.value.split(';')[0].trim() ?? '';
 
 const isJson = (response: HttpResponse) => isJsonType(mediaType(response));

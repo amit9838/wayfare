@@ -13,7 +13,7 @@ export function Modal(props: {
      * `lg` is wider, for content with its own sidebar. `full` fills the window but
      * for a margin. Both lay their content out edge to edge.
      */
-    size?: 'md' | 'lg' | 'full';
+    size?: 'md' | 'lg' | 'xl' | 'full';
     /** The path of a 24×24 stroke icon before the title, for a dialog that is a place of its own (Settings, Environments). */
     icon?: string;
     children: JSX.Element;
@@ -44,7 +44,7 @@ export function Modal(props: {
                 'm-auto rounded-lg border border-border-strong/50 bg-pane text-foreground backdrop:bg-scrim',
                 'motion-safe:open:animate-dialog motion-safe:backdrop:animate-fade',
                 // flex only while open: a closed dialog must stay undisplayed
-                props.size === 'full' ? 'h-[calc(100vh-64px)] max-h-none w-[calc(100vw-64px)] max-w-none flex-col overflow-hidden open:flex' : props.size === 'lg' ? 'w-[760px]' : 'w-[460px]',
+                props.size === 'full' ? 'h-[calc(100vh-64px)] max-h-none w-[calc(100vw-64px)] max-w-none flex-col overflow-hidden open:flex' : props.size === 'xl' ? 'w-[min(1040px,calc(100vw-64px))]' : props.size === 'lg' ? 'w-[760px]' : 'w-[460px]',
             ]}
             aria-label={props.title}
             onClose={() => props.onClose()}
@@ -72,7 +72,7 @@ export function Modal(props: {
                     </svg>
                 </button>
             </div>
-            <div class={props.size === 'full' ? 'flex min-h-0 flex-1 flex-col' : {'p-4': props.size !== 'lg'}}>{props.children}</div>
+            <div class={props.size === 'full' ? 'flex min-h-0 flex-1 flex-col' : {'p-4': props.size !== 'lg' && props.size !== 'xl'}}>{props.children}</div>
         </dialog>
     );
 }
