@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/banner.png" alt="Wayfare: send, test and load-test your APIs in one place" width="100%"></p>
+
 # Wayfare
 
 A desktop API client for macOS, Windows and Linux, built with Go and [Wails v3](https://v3.wails.io/).
@@ -7,13 +9,15 @@ A desktop API client for macOS, Windows and Linux, built with Go and [Wails v3](
 - Send HTTP requests, including `QUERY`, with JSON, text, form, file and binary bodies.
 - See status, size, a timing breakdown, headers, cookies and the body.
 - Save requests in collections and folders, one YAML file each.
-- Fill `{{variables}}` from environments.
+- Fill `{{variables}}` from environments, with secret values hidden on screen and left out of exports.
+- Write scripts that run before a request and test its response (`wa.*`, with `pm.*` so Postman's work too).
+- Run a folder or a whole collection in order as a **Normal test**: variables carry from one request to the next, with a live log, a results page, and Test history that keeps the last 50 runs and exports a run as JSON or JUnit.
 - Look back at what you sent.
 - Paste a cURL command, or copy a request as one.
-- Import and export Postman collections and environments.
-- Do most things from the keyboard, with a command palette (⌘K or Ctrl K).
+- Import and export Postman collections, with their scripts, and environments.
+- Do most things from the keyboard, with a command palette (⌘K or Ctrl K), in a dark or a light theme.
 
-Scripts, tests, load testing and MCP support are not built yet.
+Load testing and MCP support are planned, not built yet.
 
 ## Install
 
@@ -53,7 +57,7 @@ Pushing a tag such as `v0.1.0-alpha.1` builds all three systems and drafts a rel
 ## Layout
 
 - `main.go` and the other `*.go` files beside it: the app, and the services the interface calls
-- `internal/`: plain Go with no Wails, for sending requests, files, history, cURL and Postman
+- `internal/`: plain Go with no Wails, for sending requests, running scripts and runs, files, history, cURL and Postman
 - `frontend/src/`: SolidJS interface styled with Tailwind
 - `frontend/src/design-system/`: tokens, Tailwind theme and components, documented in `DESIGN.md`
 - `build/`: per-OS packaging
