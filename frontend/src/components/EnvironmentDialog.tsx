@@ -3,7 +3,7 @@ import {Button, Field, Input, Modal, panelId, StatusDot, tabKey} from "../design
 import {Scope} from "../../bindings/wayfare/internal/script";
 import {currentCollection} from "../collections";
 import {
-    createEnvironment, deleteEnvironment, clearScriptVariables, duplicateEnvironment, environmentError, environments, loadScriptVariables, saveEnvironment, scriptVariables,
+    createEnvironment, deleteEnvironment, clearScriptVariables, duplicateEnvironment, environmentError, environments, ENVIRONMENTS_ICON, loadScriptVariables, saveEnvironment, scriptVariables,
 } from "../environments";
 import {environmentsAt} from "../dialogs";
 import {changeSettings, settings} from "../settings";
@@ -92,7 +92,7 @@ export function EnvironmentDialog(props: {open: boolean; onClose: () => void}) {
     );
 
     return (
-        <Modal title={transferring() ? 'Import or export environments' : 'Environments'} size="lg" open={props.open} onClose={props.onClose}>
+        <Modal title={transferring() ? 'Import or export environments' : 'Environments'} icon={ENVIRONMENTS_ICON} size="lg" open={props.open} onClose={props.onClose}>
             <Show
                 when={!transferring()}
                 fallback={<EnvironmentTransfer id={selected()} onBack={() => setTransferring(false)} onImported={(added) => setPicked(added.id)}/>}

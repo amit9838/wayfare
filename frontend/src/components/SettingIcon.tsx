@@ -14,7 +14,7 @@ const paths: Record<SettingId, string> = {
 
 export function SettingIcon(props: {id: SettingId}) {
     return (
-        <span class="flex size-7 flex-none items-center justify-center rounded-md bg-accent/20 text-accent">
+        <span class="flex size-7 flex-none items-center justify-center rounded-md bg-muted/15 text-muted">
             <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d={paths[props.id]}/>
             </svg>
