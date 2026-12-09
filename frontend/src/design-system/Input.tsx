@@ -1,11 +1,11 @@
 import {omit, type ParentProps} from "solid-js";
 import type {JSX} from "@solidjs/web";
 
-const control = 'focus-field rounded-md border border-border-strong px-3 aria-invalid:border-danger';
+const control = 'focus-field rounded-md border px-3 aria-invalid:border-danger';
 
 export function Input(props: JSX.InputHTMLAttributes<HTMLInputElement>) {
     const rest = omit(props, 'class');
-    return <input autocomplete="off" {...rest} class={[control, 'min-h-9 bg-field type-code placeholder:text-faint', props.class]}/>;
+    return <input autocomplete="off" {...rest} class={[control, 'min-h-9 type-code placeholder:text-faint', 'border-border bg-field', props.class]}/>;
 }
 
 /** A label above its control. */

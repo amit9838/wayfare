@@ -28,6 +28,8 @@ type Variable struct {
 	Key   string `json:"key" yaml:"key"`
 	Value string `json:"value" yaml:"value,omitempty"`
 	Off   bool   `json:"off" yaml:"disabled,omitempty"`
+	// Secret hides the value on screen and keeps it out of an export.
+	Secret bool `json:"secret" yaml:"secret,omitempty"`
 }
 
 // Environment is one set of variables. Its ID is its file name, which stays

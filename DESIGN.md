@@ -105,7 +105,7 @@ The system is ported to Tailwind v4 and SolidJS, in `frontend/src/design-system/
 | `--ground` | #131211 | #faf8f5 | Page background, the furthest-back surface. |
 | `--pane` | #151412 | #fbf9f6 | The request side: selected tab, URL row and request editor; also dialogs. A tint of the sidebar's colour. |
 | `--well` | #131210 | #ffffff | The response pane: darker than the request side in the dark theme, whiter in the light. |
-| `--field` | #181715 | #ffffff | Text fields, the URL field, the code editor and dropdown buttons. |
+| `--field` | #131210 | #ffffff | Text fields, the URL field, the code editor and dropdown buttons. |
 | `--surface` | #181715 | #f3f0eb | Sidebars, toolbars, panels sitting on ground. |
 
 ### Color · Text
@@ -164,7 +164,7 @@ The system is ported to Tailwind v4 and SolidJS, in `frontend/src/design-system/
 | `title` | `.title`, `--text-title` | 20px / 28px | 600 | `sans` | Section headings, dialog titles. |
 | `subtitle` | `.subtitle`, `--text-subtitle` | 15px / 22px | 600 | `sans` | Card and panel headings. |
 | `body` | `.body`, `--text-body` | 13px / 20px | 400 | `sans` | Default UI text. |
-| `body-strong` | `.body-strong`, `--text-body-strong` | 13px / 20px | 600 | `sans` | Emphasised UI text, button labels. |
+| `body-strong` | `.body-strong`, `--text-body-strong` | 13px / 20px | 600 | `sans` | Emphasised UI text. |
 | `small` | `.small`, `--text-small` | 12px / 18px | 400 | `sans` | Secondary text, table cells. |
 | `label` | `.label`, `--text-label` | 11px / 16px, letter-spacing 0.6px | 600 | `sans` | Uppercase section labels — apply text-transform: uppercase in use. |
 | `code` | `.code`, `--text-code` | 12.5px / 20px | 400 | `mono` | Request bodies, response JSON, code snippets. |
@@ -213,7 +213,7 @@ The action a screen wants you to take, in four weights of emphasis (`variant`), 
 - **Hover:** primary brightens by 10%; secondary turns `selected-hover`; outline turns `selected`; ghost turns `selected` with `text`; link brightens; danger takes a 10% `danger` tint and a stronger outline. A disabled button does not change.
 - **Disabled:** 40% opacity, `cursor: not-allowed`. Never gray out text to below 40% — it should still be readable as a label, not vanish.
 
-36px high; the small size, for a pane's toolbar, is 28px; icon buttons are 28px square, or 24px (`tool`) in a floating tool group. Label in `body-strong` (13px/600), or `small` (12px/400) on a ghost button, with an optional 14px icon before it (Send). A button with only an icon needs an `aria-label`. `regular` sets the label in `small` instead, for a button among regular-weight controls, such as Format beside the body types.
+36px high; the small size, for a pane's toolbar, is 28px; icon buttons are 28px square, or 24px (`tool`) in a floating tool group. Label in `body` (13px/400), or `small` (12px/400) on a ghost button, with an optional 14px icon before it (Send). A button with only an icon needs an `aria-label`. `regular` sets the label in `small` instead, for a button among regular-weight controls, such as Format beside the body types.
 
 ### Checkbox
 
