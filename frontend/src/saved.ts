@@ -63,6 +63,7 @@ export const toFile = (request: OpenRequest): file.Request => ({
         file: request.file,
     },
     auth: authTypes[request.auth],
+    pre: request.pre,
     tests: request.tests,
 });
 
@@ -80,6 +81,7 @@ export const fromFile = (saved: file.Request) => ({
     multipart: withBlank(fromRows(saved.body.multipart)),
     file: saved.body.file,
     auth: shown(authTypes, saved.auth, AuthType.None),
+    pre: saved.pre,
     tests: saved.tests,
 });
 
