@@ -42,7 +42,7 @@ export function Panel(props: {
     const body = () => `${props.id}-body`;
 
     return (
-        <section class={['flex flex-col overflow-hidden rounded-lg border border-border bg-surface', open() ? sizes[props.size ?? 'auto'] : 'flex-none']} aria-labelledby={props.id}>
+        <section class={['flex flex-col overflow-hidden rounded-md border border-border bg-surface', open() ? sizes[props.size ?? 'auto'] : 'flex-none']} aria-labelledby={props.id}>
             <div class={['flex min-h-[41px] flex-wrap items-center gap-x-3 gap-y-1 px-4 py-1.5', {'border-b border-border': open()}]}>
                 <h2 id={props.id} class={['flex min-w-0', headings[props.heading ?? 'subtitle']]}>
                     <Show when={props.foldable} fallback={props.title}>

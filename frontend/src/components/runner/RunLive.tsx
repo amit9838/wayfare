@@ -1,14 +1,15 @@
 import {createEffect, createMemo, createSignal, For, onSettled, Show} from "solid-js";
 import {State} from "../../../bindings/wayfare/internal/runner";
-import {Button, Code, MethodTag, Panel, Stat, StatusIcon} from "../../design-system";
+import {Button, MethodTag, Panel, Stat, StatusIcon} from "../../design-system";
 import {environments} from "../../environments";
 import {formatTime} from "../../lib/format";
 import {shortcut} from "../../lib/platform";
 import {pauseRun, QUEUED, resumeRun, runnerName, selectStep, sentBody, setBefore, stopRun, testCount, whyFailed, type Runner} from "../../runner";
 import {RunDetail} from "./RunDetail";
 import {RunLog} from "./RunLog";
+import {SentBody} from "./SentBody";
 
-const card = 'rounded-lg border border-border bg-surface';
+const card = 'rounded-md border border-border bg-surface';
 // Above this many steps the bar has no room for a name under each.
 const NAMED_SEGMENTS = 8;
 const TICK = 100; // ms between updates of the elapsed time
@@ -73,10 +74,12 @@ function NowSending(props: {runner: Runner; at: number; foldable: boolean}) {
             id="now-sending"
             title="Now sending"
             heading="label"
+            // with a body, it takes the height left in the side
+            size={body().trim() ? 'fill' : 'auto'}
             foldable={props.foldable}
             actions={<span class="ml-auto type-code-sm text-accent">{props.runner.paused ? 'paused after this' : `request ${props.at + 1}`}</span>}
         >
-            <div class="flex flex-col gap-3 p-4">
+            <div class="flex min-h-0 flex-1 flex-col gap-3 p-4">
                 <div class="flex min-w-0 items-center gap-2">
                     <MethodTag method={row().method}/>
                     <span class="truncate type-body-strong">{row().name}</span>
@@ -90,9 +93,7 @@ function NowSending(props: {runner: Runner; at: number; foldable: boolean}) {
                         </div>
                     )}
                 </For>
-                <Show when={body().trim()}>
-                    <Code code={body()} block/>
-                </Show>
+                <SentBody id={props.runner.id} index={index()}/>
             </div>
         </Panel>
     );
@@ -167,7 +168,7 @@ export function RunLive(props: {runner: Runner}) {
     const environment = () => environments().find((e) => e.id === props.runner.environment)?.name ?? 'No environment';
 
     return (
-        <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-auto px-4 pt-3 pb-4">
+        <div class="flex min-h-0 flex-1 flex-col gap-2 overflow-auto px-2 pt-2 pb-2">
             <div class="flex flex-wrap items-end gap-3">
                 <div class="min-w-0 flex-1" role="status">
                     <div class="flex items-center gap-2 type-label text-accent">
@@ -184,7 +185,7 @@ export function RunLive(props: {runner: Runner}) {
                 </Button>
                 <Button variant="danger" title={`Stop run (${shortcut('Enter')})`} onClick={() => stopRun(props.runner.id)}>
                     <span class="flex items-center gap-2">
-                        <svg class="size-2.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+                        <svg class="size-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
                         Stop run
                     </span>
                 </Button>
@@ -201,7 +202,7 @@ export function RunLive(props: {runner: Runner}) {
                 </div>
             </section>
 
-            <div class="flex min-h-[320px] flex-1 gap-4">
+            <div class="flex min-h-[320px] flex-1 gap-2">
                 <section class={[card, 'flex min-h-0 min-w-[340px] flex-[999_1_480px] flex-col overflow-hidden']} aria-labelledby="live-log">
                     <div class="flex flex-wrap items-center gap-x-3 border-b border-border px-4 py-2.5">
                         <h2 id="live-log" class="type-subtitle">Live log</h2>
@@ -217,7 +218,7 @@ export function RunLive(props: {runner: Runner}) {
                         <RunLog runner={props.runner} onSelect={(n) => selectStep(props.runner.id, n)}/>
                     </div>
                 </section>
-                <aside class="flex min-h-0 min-w-[300px] flex-[1_1_320px] flex-col gap-4 overflow-y-auto" aria-label="Details">
+                <aside class="flex min-h-0 min-w-[300px] flex-[1_1_320px] flex-col gap-2 overflow-y-auto" aria-label="Details">
                     <Show when={props.runner.selected !== undefined && props.runner.steps[props.runner.selected]}>
                         <RunDetail runner={props.runner} at={props.runner.selected!} onClose={() => selectStep(props.runner.id, undefined)}/>
                     </Show>

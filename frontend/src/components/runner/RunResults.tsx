@@ -6,7 +6,6 @@ import {formatTime} from "../../lib/format";
 import {shortcut} from "../../lib/platform";
 import {editRun, failedPaths, runnerName, selectStep, startRun, testCount, whyFailed, type Runner, type RunStepView} from "../../runner";
 import {RunDetail} from "./RunDetail";
-import {openExportMenu} from "./RunHistory";
 
 enum Filter {
     All = 'All',
@@ -14,7 +13,7 @@ enum Filter {
     Passed = 'Passed',
 }
 
-const card = 'rounded-lg border border-border bg-surface';
+const card = 'rounded-md border border-border bg-surface';
 // stays in sight while the table scrolls under it
 const heading = 'sticky top-0 z-10 h-8 border-b border-border bg-surface px-3 text-left type-label text-muted';
 const cell = 'h-[38px] border-b border-border px-3 group-last:border-b-0';
@@ -41,14 +40,10 @@ function Banner(props: {runner: Runner}) {
 
     return (
         <div
-            class={['flex flex-wrap items-center gap-3 rounded-lg border px-4 py-3', {
-                'border-danger/40 bg-danger/8': tone() === 'danger',
-                'border-success/30 bg-success/8': tone() === 'success',
-                'border-border bg-surface': tone() === 'muted',
-            }]}
+            class="flex flex-wrap items-center gap-3 rounded-md border border-border bg-surface px-4 py-3"
             role="status"
         >
-            <span class="flex size-9 flex-none items-center justify-center rounded-full bg-raised">
+            <span class={['flex size-9 flex-none items-center justify-center rounded-full', {'bg-danger/10': tone() === 'danger', 'bg-success/10': tone() === 'success', 'bg-selected': tone() === 'muted'}]}>
                 <Show when={tone() !== 'muted'} fallback={<span class="size-2.5 rounded-sm bg-muted" aria-hidden="true"/>}>
                     <StatusIcon tone={tone() === 'danger' ? 'danger' : 'success'}/>
                 </Show>
@@ -61,17 +56,9 @@ function Banner(props: {runner: Runner}) {
                     </Show>
                 </p>
                 <Show when={r().problem}>
-                    <p class="type-small text-warning select-text">Not kept in Run history: {r().problem}</p>
+                    <p class="type-small text-warning select-text">Not kept in Test history: {r().problem}</p>
                 </Show>
             </div>
-            <Show when={r().number}>
-                <Button variant="outline" aria-haspopup="menu" onClick={(e) => openExportMenu(e.currentTarget, r().collection, r().number!)}>
-                    <span class="flex items-center gap-1.5">
-                        Export
-                        <svg class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                    </span>
-                </Button>
-            </Show>
             <Button variant="outline" onClick={() => editRun(r().id)}>Edit &amp; run again</Button>
             <Show
                 when={failing().length}
@@ -102,7 +89,7 @@ function Figures(props: {runner: Runner}) {
     const tile = [card, 'min-w-[150px] flex-1 px-4 py-3'];
 
     return (
-        <div class="flex flex-wrap gap-3">
+        <div class="flex flex-wrap gap-2">
             <div class={tile}>
                 <Stat label="Assertions" value={assertions().passed} unit={`/ ${assertions().total} passed`}/>
                 <Show when={assertions().total}>
@@ -181,7 +168,11 @@ function ResultTable(props: {runner: Runner; selected: number; foldable: boolean
                                 const picked = () => props.selected === n();
                                 const slowest = () => time() !== undefined && time() === longest() && props.runner.steps.length > 1;
                                 return (
-                                    <tr class={['group', {'bg-danger/8': step().state === State.Failed, 'bg-selected': picked()}]}>
+                                    // the whole row picks the step; its button, which a click on the row also reaches, is there for the keys
+                                    <tr
+                                        class={['group cursor-pointer', picked() ? 'bg-selected' : ['hover:bg-selected/50', {'bg-danger/8': step().state === State.Failed}]]}
+                                        onClick={() => choose(n(), false)}
+                                    >
                                         <td class={[cell, 'type-code-sm text-faint', {'shadow-[inset_2px_0_0_var(--color-accent)]': picked()}]}>
                                             {props.runner.iterations > 1 ? `${Math.floor(n() / items()) + 1}.${(n() % items()) + 1}` : n() + 1}
                                         </td>
@@ -191,7 +182,6 @@ function ResultTable(props: {runner: Runner; selected: number; foldable: boolean
                                                 data-step={n()}
                                                 class="focus-ring flex w-full min-w-0 items-center gap-2 rounded-sm text-left"
                                                 aria-pressed={picked() ? 'true' : 'false'}
-                                                onClick={() => choose(n(), false)}
                                                 onKeyDown={(e) => {
                                                     const at = shown().indexOf(n());
                                                     const next = e.key === 'ArrowDown' ? shown()[at + 1] : e.key === 'ArrowUp' ? shown()[at - 1] : undefined;
@@ -282,12 +272,12 @@ export function RunResults(props: {runner: Runner}) {
     const [tableOpen, setTableOpen] = createSignal(true);
 
     return (
-        <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-auto px-4 pt-3 pb-4">
+        <div class="flex min-h-0 flex-1 flex-col gap-2 overflow-auto px-2 pt-2 pb-2">
             <Banner runner={props.runner}/>
             <Show when={props.runner.steps.length}>
                 <Figures runner={props.runner}/>
-                <div class="flex min-h-[360px] flex-1 gap-4">
-                    <div class="flex min-h-0 min-w-[340px] flex-[999_1_480px] flex-col gap-4">
+                <div class="flex min-h-[360px] flex-1 gap-2">
+                    <div class="flex min-h-0 min-w-[340px] flex-[999_1_480px] flex-col gap-2">
                         <ResultTable runner={props.runner} selected={selected()} foldable={failures().length > 0} onToggle={setTableOpen}/>
                         <Show when={failures().length}>
                             <FailedTests runner={props.runner} failures={failures()} size={tableOpen() ? 'part' : 'fill'}/>

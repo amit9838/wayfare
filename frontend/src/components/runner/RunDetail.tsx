@@ -9,6 +9,7 @@ import {sentRequest, testCount, whyFailed, type Runner} from "../../runner";
 import {copySavedCurl, openSaved, send} from "../../store";
 import {mediaType} from "../ResponseBody";
 import {Findings} from "../ResponseTests";
+import {SentBody} from "./SentBody";
 
 enum Section {
     Tests = 'tests',
@@ -52,8 +53,9 @@ export function RunDetail(props: {runner: Runner; at: number; onClose?: () => vo
         void send();
     };
 
+    // its text is softer than the main text: a pane read at length beside the table
     return (
-        <section class="flex min-h-[280px] flex-1 flex-col overflow-hidden rounded-lg border border-border bg-surface" aria-labelledby="run-detail-name">
+        <section class="flex min-h-[280px] flex-1 flex-col overflow-hidden rounded-md border border-border bg-surface text-foreground/80" aria-labelledby="run-detail-name">
             <div class="flex flex-col gap-1.5 border-b border-border px-4 py-3">
                 <div class="flex min-w-0 items-center gap-2">
                     <MethodTag method={row().method}/>
@@ -79,7 +81,8 @@ export function RunDetail(props: {runner: Runner; at: number; onClose?: () => vo
             <div class="border-b border-border px-3 py-2">
                 <Tabs name={TABS} label="Step details" tabs={tabs()} value={section()} onChange={setSection}/>
             </div>
-            <div id={panelId(TABS, section())} role="tabpanel" aria-label={section()} class="min-h-0 flex-1 overflow-auto p-3">
+            {/* the Request tab fits its body into the height left; the others scroll as a whole */}
+            <div id={panelId(TABS, section())} role="tabpanel" aria-label={section()} class={['min-h-0 flex-1 p-3', section() === Section.Request ? 'flex flex-col' : 'overflow-auto']}>
                 <Show when={section() === Section.Tests}>
                     <Show
                         when={step().outcome?.pre || step().outcome?.tests}
@@ -108,27 +111,29 @@ export function RunDetail(props: {runner: Runner; at: number; onClose?: () => vo
                     </Show>
                 </Show>
                 <Show when={section() === Section.Request}>
-                    <div class="flex flex-col gap-3">
+                    <div class="flex min-h-0 flex-1 flex-col gap-3">
                         <div class="overflow-x-auto rounded-md border border-border bg-field px-2.5 py-1.5 type-code-sm whitespace-nowrap select-text" data-menu={Menu.Text}>
                             {row().method} {step().url ?? row().url}
                         </div>
                         <Show when={sent()?.headers?.length}>
-                            <ReadOnlyTable headings={['Header', 'Value']} rows={(sent()?.headers ?? []).map((h) => ({name: h.key, value: h.value}))} menu={Menu.Text}/>
+                            {/* many headers scroll on their own, so the body keeps its room */}
+                            <div class="max-h-[40%] flex-none overflow-y-auto">
+                                <ReadOnlyTable headings={['Header', 'Value']} rows={(sent()?.headers ?? []).map((h) => ({name: h.key, value: h.value}))} menu={Menu.Text}/>
+                            </div>
                         </Show>
-                        <Show when={sent()?.body.trim()}>
-                            <pre class="type-code overflow-x-auto rounded-md border border-border bg-field p-3 select-text" data-menu={Menu.Text}>{sent()!.body}</pre>
-                        </Show>
+                        <SentBody id={props.runner.id} index={index()}/>
                         <p class="type-small text-faint">Headers and body as written; the URL with its variables filled.</p>
                     </div>
                 </Show>
             </div>
-            <div class="mt-auto flex flex-wrap gap-2 border-t border-border bg-raised px-4 py-3">
+            {/* one line, even in a narrow pane: short labels, the whole of each in its tooltip */}
+            <div class="mt-auto flex flex-none items-center gap-2 border-t border-border bg-surface px-4 py-2.5">
                 <For each={[
-                    {label: 'Open request', run: () => saved() && openSaved(saved()!)},
-                    {label: 'Copy as cURL', run: () => saved() && void copySavedCurl(saved()!)},
-                    {label: 'Re-send this', run: resend},
+                    {label: 'Open', title: 'Open the request in a tab', run: () => saved() && openSaved(saved()!)},
+                    {label: 'Copy as cURL', title: 'Copy the request as a cURL command', run: () => saved() && void copySavedCurl(saved()!)},
+                    {label: 'Re-send', title: 'Open the request and send it again', run: resend},
                 ]}>
-                    {(action) => <Button variant="outline" size="sm" disabled={!saved()} onClick={action.run}>{action.label}</Button>}
+                    {(action) => <Button variant="outline" size="sm" regular title={action.title} disabled={!saved()} onClick={action.run}>{action.label}</Button>}
                 </For>
             </div>
         </section>

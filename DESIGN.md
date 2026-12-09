@@ -214,6 +214,7 @@ The action a screen wants you to take, in four weights of emphasis (`variant`), 
 - **Link** (underlined `accent` text, in the type and line height of the line it is in, with no size of its own): leads to where something is changed, such as "Change in settings".
 - **Hover:** primary brightens by 10%; secondary turns `selected-hover`; outline turns `selected`; ghost turns `selected` with `text`; link brightens; danger takes a 10% `danger` tint and a stronger outline. A disabled button does not change.
 - **Disabled:** 40% opacity, `cursor: not-allowed`. Never gray out text to below 40% — it should still be readable as a label, not vanish.
+- **Sizes:** `md` 36px, `sm` 28px, `xs` 24px with 8px across. `xs` is for a ghost action in a thin row, such as Test history and Export beside a runner's breadcrumb, divided by a 1px `border-strong` line 14px high.
 
 36px high; the small size, for a pane's toolbar, is 28px; icon buttons are 28px square, or 24px (`tool`) in a floating tool group. Label in `body` (13px/400), or `small` (12px/400) on a ghost button, with an optional 14px icon before it (Send). A button with only an icon needs an `aria-label`. `regular` sets the label in `small` instead, for a button among regular-weight controls, such as Format beside the body types.
 
@@ -281,6 +282,7 @@ The app's own right-click menu, replacing the webview's.
 - Each item has a soft icon before its label: a 16px stroke icon (1.5px) in the item's colour at 60% opacity, from `MenuIcon` in `menus.ts`. If any item has one, an item without keeps the space, so labels line up.
 - An action that destroys something is written in `danger`, its icon too, and comes last in its group.
 - A row that has a menu may also offer it from a ⋯ button (20px, `text-faint`), shown under the pointer or the focus, opening the same items under the button. Sidebar folders have one.
+- Over a modal dialog it is drawn inside the dialog, as the page behind is out of reach.
 - Opens at the pointer and stays inside the window. Arrows, Home, End and letters move; Enter picks; Escape, Tab, scrolling or a click elsewhere close it.
 - Offer only actions that work.
 
@@ -313,6 +315,7 @@ A short task over the app that doesn't need the screen behind it, such as Settin
 
 - Centred, 460px wide, `pane` background (a tint of the sidebar's colour), `radius-lg`, over a `scrim`.
 - The `lg` size is 760px wide with its content edge to edge, for a dialog with a sidebar, such as Settings: 160px of vertical tabs (Appearance and Requests at the top, Shortcuts and About at the foot), then a scrolling panel, 480px high so that it does not jump between tabs. Each setting starts with a 16px icon in `text-muted` on a 28px `radius-md` tile of `text-muted` at 15%.
+- The `xl` size is 1040px wide (less in a narrow window), content edge to edge, for a table whose names need the room, such as Test history.
 - The `full` size fills the window but for a 32px margin, for reading something large, such as a response body. Its content runs edge to edge.
 - A 36px header with the title in `body-strong` and a close button that fills its right corner, 40px wide; Escape and a click on the scrim also close it.
 - A bigger dialog that is a place of its own puts a 16px `icon` in `text-muted` before its title, the one that opens it elsewhere: Settings' cog, the Environments sheets and the Writing scripts book. Short questions, such as naming a request, have none.
@@ -389,7 +392,7 @@ A green check or a red cross for a result that passed or failed, as on a test ro
 
 A card with a header, stacked with others in a column: a run's Requests and Before you run, its results and Failed tests, Now sending and Failures.
 
-- `surface`, `border`, `radius-lg`. The header is at least 41px, 16px across, with a hairline under it; the title is `subtitle` or, for a smaller side panel, `label`. What else the header shows (a count, a filter, a button) follows the title.
+- `surface`, `border`, `radius-md` (tighter than other cards, as a runner screen packs several), with 8px between panels. The header is at least 41px, 16px across, with a hairline under it; the title is `subtitle` or, for a smaller side panel, `label`. What else the header shows (a count, a filter, a button) follows the title.
 - `foldable` makes the title a button with a 12px chevron that folds the panel to its header. Give it only when the column holds more than one panel: a lone panel has nothing to give its room to.
 - Panels share the column's height: `fill` takes what is left, `part` what it needs up to 40%, `auto` only what it needs. A folded panel takes its header only, and when the main one folds, the one under it takes `fill`.
 - A list inside scrolls itself, so the column fills the window without the page scrolling. Table headings stay pinned at the top.
@@ -399,7 +402,9 @@ A card with a header, stacked with others in a column: a run's Requests and Befo
 A small rounded label beside a name: "Active" on the environment in use, "sets post_id" and "reads post_id" on a request to run.
 
 - `radius-full`, 8px across, `small` (12px), or `code-sm` with `mono` for a name a developer would copy, such as a variable.
-- `success` (green on a 15% green wash) for a state that is on, such as Active; `accent` (`accent` on `accent-wash`) for what something gives; `muted` (`muted` on `selected`) for what it takes or plain facts.
+- `success` (green on a 15% green wash) for a state that is on, such as Active; `accent` (`accent` on `accent-wash`) for what needs the eye; `muted` (`muted` on `selected`) for plain facts; `outline` (a `border-strong` edge, no fill) for the lesser of a pair.
+- Inside, a quiet word may lead in `faint` with the name after it in `foreground`: `sets` **post_id**. A run's variables use `muted` for sets and `outline` for reads, never a colour, so a row of them stays calm beside the checkboxes and method tags.
+- A row shows at most three; the rest go in one `+N` pill whose tooltip names them.
 - Always words; it is never coloured alone. Not for a result: that is a StatusBadge.
 
 ### Splitter

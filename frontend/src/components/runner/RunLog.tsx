@@ -43,7 +43,14 @@ export function RunLog(props: {runner: Runner; onSelect?: (step: number) => void
                         const tests = () => testCount(step());
                         const ended = () => step().state === State.Passed || step().state === State.Failed;
                         return (
-                            <tr class={['group', {'bg-danger/8': step().state === State.Failed, 'bg-accent-wash': step().state === State.Sending, 'bg-selected': props.runner.selected === n}]}>
+                            // a finished row is picked by a click anywhere on it; its button, which the click also reaches, is there for the keys
+                            <tr
+                                class={['group', props.runner.selected === n ? 'bg-selected' : [
+                                    {'bg-danger/8': step().state === State.Failed, 'bg-accent-wash': step().state === State.Sending},
+                                    {'cursor-pointer hover:bg-selected/50': ended() && !!props.onSelect},
+                                ]]}
+                                onClick={() => { if (ended()) props.onSelect?.(n); }}
+                            >
                                 <td class={[cell, 'type-code-sm text-faint']}>
                                     {props.runner.iterations > 1 ? `${Math.floor(n / items()) + 1}.${(n % items()) + 1}` : n + 1}
                                 </td>
@@ -54,7 +61,6 @@ export function RunLog(props: {runner: Runner; onSelect?: (step: number) => void
                                         // a finished row can be looked at while the run goes on
                                         disabled={!ended() || !props.onSelect}
                                         aria-pressed={props.runner.selected === n ? 'true' : 'false'}
-                                        onClick={() => props.onSelect?.(n)}
                                     >
                                         <MethodTag method={row().method} class="w-[52px] flex-none"/>
                                         <span class={['truncate', {'text-muted': !ended()}]}>{row().name}</span>

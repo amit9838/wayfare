@@ -12,6 +12,7 @@ export type RequestQuestion =
     | {kind: 'renameCollection'; name: string}
     | {kind: 'deleteCollection'; name: string}
     | {kind: 'clearHistory'; collection: string}
+    | {kind: 'clearRuns'; collection: string}
     /** Nothing to decide: what an export or an import did. */
     | {kind: 'notice'; title: string; message: string; notes: string[]}
     | {kind: 'newFolder'; collection: string}

@@ -1,4 +1,5 @@
 import {createEffect, createSignal, flush, For, Show} from "solid-js";
+import {Portal} from "@solidjs/web";
 
 export const SEPARATOR = 'separator';
 
@@ -9,7 +10,8 @@ export type MenuItem =
     | {heading: string}
     | typeof SEPARATOR;
 
-const [menu, setMenu] = createSignal<{x: number; y: number; items: MenuItem[]; above: boolean} | null>(null);
+/** host is where the menu is drawn: an open modal dialog, or else the page. */
+const [menu, setMenu] = createSignal<{x: number; y: number; items: MenuItem[]; above: boolean; host: Element} | null>(null);
 
 let box: HTMLDivElement | undefined;
 let opener: HTMLElement | null = null; // gets the focus back
@@ -30,7 +32,10 @@ function close() {
 export function openContextMenu(x: number, y: number, items: MenuItem[], above = false) {
     close();
     opener = document.activeElement as HTMLElement | null;
-    setMenu({x, y, items, above});
+    // A modal dialog is drawn above the page, and leaves the rest of it dead to
+    // the pointer and keys: the menu of something in it must be drawn in it.
+    const host = document.querySelector('dialog[open]') ?? document.body;
+    setMenu({x, y, items, above, host});
     flush(); // it must be on screen to be measured and focused
     if (!box) return;
     const left = above ? x - box.offsetWidth : x;
@@ -82,6 +87,7 @@ export function ContextMenu() {
     return (
         <Show when={menu()}>
             {(current) => (
+                <Portal mount={current().host}>
                 <div
                     ref={(el) => { box = el; }}
                     role="menu"
@@ -129,6 +135,7 @@ export function ContextMenu() {
                         }
                     </For>
                 </div>
+                </Portal>
             )}
         </Show>
     );

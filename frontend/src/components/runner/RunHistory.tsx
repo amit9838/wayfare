@@ -3,10 +3,11 @@ import {RunService} from "../../../bindings/wayfare";
 import type {Run} from "../../../bindings/wayfare/internal/runs";
 import {Button, Modal, openContextMenu, StatusIcon} from "../../design-system";
 import {dayOf, formatTime} from "../../lib/format";
-import {exportRun, REPORT_FORMATS, reportName} from "../../runner";
+import {exportRun, runsCleared, REPORT_FORMATS, reportName} from "../../runner";
 import {MenuIcon} from "../../menus";
+import {openDialog} from "../../dialogs";
 
-const HISTORY_ICON = 'M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5M12 7v5l4 2';
+export const HISTORY_ICON = 'M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5M12 7v5l4 2';
 const heading = 'h-8 border-b border-border px-3 text-left type-label text-muted';
 const cell = 'h-9 border-b border-border px-3 group-last:border-b-0';
 
@@ -20,6 +21,9 @@ export function openExportMenu(button: HTMLElement, collection: string, number: 
     })));
 }
 
+// as many as internal/runs keeps (runs.Max)
+const RUNS_KEPT = 50;
+
 const clock = (at: number) => new Date(at).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
 
 /** The runs kept for a collection, newest first, each to export. */
@@ -28,9 +32,10 @@ export function RunHistory(props: {open: boolean; collection: string; onClose: (
     const [error, setError] = createSignal('');
 
     createEffect(
-        () => (props.open ? props.collection : undefined),
-        (collection) => {
-            if (!collection) return;
+        () => (props.open ? [props.collection, runsCleared()] as const : undefined),
+        (asked) => {
+            if (!asked) return;
+            const [collection] = asked;
             let stale = false;
             RunService.Runs(collection).then(
                 (found) => { if (!stale) { setRuns(found ?? []); setError(''); } },
@@ -41,8 +46,8 @@ export function RunHistory(props: {open: boolean; collection: string; onClose: (
     );
 
     return (
-        <Modal open={props.open} title={`Run history · ${props.collection}`} icon={HISTORY_ICON} size="lg" onClose={props.onClose}>
-            <div class="max-h-[60vh] overflow-auto p-4">
+        <Modal open={props.open} title={`Test history · ${props.collection}`} icon={HISTORY_ICON} size="xl" onClose={props.onClose}>
+            <div class="h-[min(600px,calc(100vh-190px))] overflow-auto p-4">
                 <Show when={!error()} fallback={<p class="text-danger select-text">{error()}</p>}>
                     <Show when={runs().length} fallback={<p class="py-6 text-center text-faint">No runs yet. A run is kept here when it ends.</p>}>
                         <table class="w-full table-fixed border-separate border-spacing-0">
@@ -85,6 +90,12 @@ export function RunHistory(props: {open: boolean; collection: string; onClose: (
                             </tbody>
                         </table>
                     </Show>
+                </Show>
+            </div>
+            <div class="flex min-h-8 items-center gap-3 border-t border-border px-4 py-0.5">
+                <p class="min-w-0 flex-1 type-small text-faint">The newest {RUNS_KEPT} runs of this collection are kept, as summaries: no URLs, headers or bodies.</p>
+                <Show when={runs().length}>
+                    <Button variant="ghost" size="sm" onClick={() => openDialog({kind: 'clearRuns', collection: props.collection})}>Clear history</Button>
                 </Show>
             </div>
         </Modal>

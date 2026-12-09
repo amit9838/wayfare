@@ -3,6 +3,7 @@ import {currentCollection, library} from "../collections";
 import {Button, Field, Input, Modal} from "../design-system";
 import {closeDialog, dialog, type RequestQuestion} from "../dialogs";
 import {clearHistory} from "../history";
+import {clearRuns} from "../runner";
 import {close, closeOthers, createCollection, createFolder, move, remove, removeCollection, removeFolder, rename, renameCollection, renameFolder, saveAndClose, saveNew, showCollection, switchCollection, destination, state} from "../store";
 import {createFolderChoice, FolderPicker} from "./FolderPicker";
 
@@ -19,6 +20,7 @@ const titles: Record<Exclude<RequestQuestion['kind'], 'notice'>, string> = {
     renameFolder: 'Rename folder',
     deleteFolder: 'Delete folder',
     clearHistory: 'Clear history',
+    clearRuns: 'Clear test history',
 };
 
 type Question<K extends RequestQuestion['kind']> = Extract<RequestQuestion, {kind: K}>;
@@ -266,6 +268,7 @@ export function RequestDialog() {
     const renamingCollection = () => { const q = dialog(); return q?.kind === 'renameCollection' ? q : undefined; };
     const deletingCollection = () => { const q = dialog(); return q?.kind === 'deleteCollection' ? q : undefined; };
     const clearing = () => { const q = dialog(); return q?.kind === 'clearHistory' ? q : undefined; };
+    const clearingRuns = () => { const q = dialog(); return q?.kind === 'clearRuns' ? q : undefined; };
     const notice = () => { const q = dialog(); return q?.kind === 'notice' ? q : undefined; };
     const title = () => { const q = dialog(); return q?.kind === 'notice' ? q.title : titles[q?.kind ?? 'save']; };
     const closing = () => { const q = dialog(); return q?.kind === 'close' ? q : undefined; };
@@ -322,6 +325,15 @@ export function RequestDialog() {
                             message={`Clear the history of “${question().collection}”? Saved requests are kept.`}
                             action="Yes, Clear"
                             run={() => clearHistory(question().collection)}
+                        />
+                    )}
+                </Match>
+                <Match when={clearingRuns()}>
+                    {(question) => (
+                        <ConfirmDelete
+                            message={`Clear the test history of “${question().collection}”? This action cannot be undone.`}
+                            action="Yes, Clear"
+                            run={() => clearRuns(question().collection)}
                         />
                     )}
                 </Match>

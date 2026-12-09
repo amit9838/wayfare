@@ -2,16 +2,27 @@ import {createEffect, createSignal, For, onSettled, Show} from "solid-js";
 import {Button, Checkbox, Dropdown, Field, Input, MethodTag, Panel, Pill, StatusIcon, Switch} from "../../design-system";
 import {environmentChanges, environments} from "../../environments";
 import {shortcut} from "../../lib/platform";
-import {checkAll, checkRow, checkRun, moveRow, PLAY_ICON, runnerName, setRunOption, startRun, type RunCheck, type Runner} from "../../runner";
+import {checkAll, checkRow, checkRun, runsCleared, moveRow, PLAY_ICON, runnerName, setRunOption, startRun, type RunCheck, type Runner} from "../../runner";
+import {COLLECTIONS_ICON} from "../Sidebar";
+import {RunService} from "../../../bindings/wayfare";
+import type {Run} from "../../../bindings/wayfare/internal/runs";
+import {dayOf} from "../../lib/format";
 
 const NO_ENVIRONMENT = 'No environment';
 // How far a press must move before it is a drag and not a click.
 const DRAG_START = 4;
+// The variable pills a row shows before it sums up the rest.
+const MAX_PILLS = 3;
 // Dragging this close to the list's top or bottom edge scrolls it.
 const SCROLL_EDGE = 32;
 const SCROLL_STEP = 12;
 
-const card = 'rounded-lg border border-border bg-surface';
+// a folder, as the sidebar draws one
+const FOLDER_ICON = 'M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z';
+
+const clock = (at: number) => new Date(at).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+
+const card = 'rounded-md border border-border bg-surface';
 const plural = (count: number, one: string) => `${count} ${one}${count === 1 ? '' : 's'}`;
 
 // two columns of three dots
@@ -135,7 +146,7 @@ function RunList(props: {runner: Runner; check?: RunCheck}) {
                             <Show when={row().on}>
                                 <VariablePills path={row().path} check={props.check}/>
                             </Show>
-                            <span class="w-14 flex-none text-right type-code-sm text-muted">{plural(row().tests, 'test')}</span>
+                            <span class="w-14 flex-none text-right type-small text-faint">{plural(row().tests, 'test')}</span>
                         </li>
                     )}
                 </For>
@@ -224,10 +235,24 @@ function VariablePills(props: {path: string; check?: RunCheck}) {
     const uses = () => props.check?.uses.get(props.path);
     const handed = () => new Set([...(props.check?.uses.values() ?? [])].flatMap((u) => u.sets ?? []));
     const reads = () => (uses()?.reads ?? []).filter((name) => handed().has(name) && !uses()?.sets?.includes(name));
+    const all = () => [...(uses()?.sets ?? []).map((name) => ({name, sets: true})), ...reads().map((name) => ({name, sets: false}))];
+    // a few, so a row stays one line; the rest in one pill that names them
+    const shown = () => all().slice(0, MAX_PILLS);
+    const rest = () => all().slice(MAX_PILLS);
+    const said = (v: {name: string; sets: boolean}) => `${v.sets ? 'sets' : 'reads'} ${v.name}`;
     return (
-        <span class="flex max-w-[40%] flex-none flex-wrap justify-end gap-1">
-            <For each={uses()?.sets ?? []}>{(name) => <Pill tone="accent" mono title="A script of this request sets it">sets {name}</Pill>}</For>
-            <For each={reads()}>{(name) => <Pill mono title="An earlier request sets it">reads {name}</Pill>}</For>
+        <span class="flex max-w-[45%] flex-none flex-wrap justify-end gap-1">
+            <For each={shown()}>
+                {(v) => (
+                    <Pill tone={v.sets ? 'muted' : 'outline'} mono title={v.sets ? 'A script of this request sets it' : 'An earlier request sets it'}>
+                        <span class="text-faint">{v.sets ? 'sets' : 'reads'}</span>
+                        <span class={v.sets ? 'text-foreground' : 'text-muted'}>{v.name}</span>
+                    </Pill>
+                )}
+            </For>
+            <Show when={rest().length}>
+                <Pill tone="outline" mono title={rest().map(said).join(', ')}>+{rest().length}</Pill>
+            </Show>
         </span>
     );
 }
@@ -241,14 +266,14 @@ function BeforeYouRun(props: {check: RunCheck; foldable: boolean; size: 'fill' |
             title="Before you run"
             size={props.size}
             foldable={props.foldable}
-            actions={<span class="type-small text-muted">{warnings() ? plural(warnings(), 'warning') : 'No warnings'}</span>}
+            actions={<span class={['type-small', warnings() ? 'text-warning' : 'text-faint']}>{warnings() ? plural(warnings(), 'warning') : 'No warnings'}</span>}
         >
                 <ul class="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-4 py-3">
                     <For each={props.check.findings} keyed={false}>
                         {(finding) => (
                             <li class="flex items-start gap-2">
                                 <span class="mt-0.5 flex"><StatusIcon tone={finding().ok ? 'success' : 'warning'} label={finding().ok ? 'Fine' : 'Warning'}/></span>
-                                <span class="select-text">{finding().text}</span>
+                                <span class={['select-text', finding().ok ? 'text-muted' : 'text-foreground']}>{finding().text}</span>
                             </li>
                         )}
                     </For>
@@ -265,6 +290,19 @@ export function RunSetup(props: {runner: Runner}) {
     const times = () => (props.runner.iterations === 1 ? 'once' : `${props.runner.iterations} times`);
     const environmentName = () => environments().find((e) => e.id === props.runner.environment)?.name;
     const [check, setCheck] = createSignal<RunCheck>();
+    // the newest kept run of this folder, or of the whole collection
+    const [last, setLast] = createSignal<Run>();
+    createEffect(
+        () => [props.runner.collection, props.runner.folder, runsCleared()] as const,
+        ([collection, folder]) => {
+            let stale = false;
+            RunService.Runs(collection).then(
+                (runs) => { if (!stale) setLast((runs ?? []).find((run) => run.folder === folder)); },
+                () => { if (!stale) setLast(undefined); },
+            );
+            return () => { stale = true; };
+        },
+    );
     const checksShown = () => !!check()?.findings.length;
     // folded, the list gives its room to the checks
     const [requestsOpen, setRequestsOpen] = createSignal(true);
@@ -278,14 +316,33 @@ export function RunSetup(props: {runner: Runner}) {
     );
 
     return (
-        <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-auto px-4 pt-3 pb-4">
-            <div>
-                <div class="type-label text-muted">Normal test</div>
-                <h1 class="type-title">Run {props.runner.folder ? `the ${runnerName(props.runner)} folder` : `the ${runnerName(props.runner)} collection`}</h1>
-                <p class="text-muted">Sends each checked request in order and runs its tests.</p>
+        <div class="flex min-h-0 flex-1 flex-col gap-2 overflow-auto px-2 pt-2 pb-2">
+            <div class="flex min-w-0 items-center gap-3 px-1 py-1">
+                <span class="flex size-9 flex-none items-center justify-center rounded-md bg-selected text-muted" aria-hidden="true">
+                    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <path d={props.runner.folder ? FOLDER_ICON : COLLECTIONS_ICON}/>
+                    </svg>
+                </span>
+                <div class="min-w-0">
+                    <h1 class="truncate type-subtitle">{runnerName(props.runner)}</h1>
+                    <div class="flex min-w-0 items-center gap-1.5 type-small text-muted">
+                        <Show when={last()} fallback={<span class="truncate text-faint">Not run yet</span>}>
+                            {(run) => (
+                                <>
+                                    <StatusIcon tone={run().summary.failed || run().summary.stopped ? 'danger' : 'success'}/>
+                                    <span class="truncate">
+                                        Last run #{run().number}{' '}
+                                        {run().summary.failed ? `${run().summary.failed} of ${run().steps?.length ?? 0} failed` : run().summary.stopped ? 'was stopped' : 'passed'}
+                                        <span class="text-faint"> · {dayOf(run().at)}, {clock(run().at)}</span>
+                                    </span>
+                                </>
+                            )}
+                        </Show>
+                    </div>
+                </div>
             </div>
-            <div class="flex min-h-[360px] flex-1 gap-4">
-                <div class="flex min-h-0 min-w-[340px] flex-[999_1_420px] flex-col gap-4">
+            <div class="flex min-h-[360px] flex-1 gap-2">
+                <div class="flex min-h-0 min-w-[340px] flex-[999_1_420px] flex-col gap-2">
                     <Panel
                         id="run-requests"
                         title="Requests"
@@ -294,7 +351,7 @@ export function RunSetup(props: {runner: Runner}) {
                         onToggle={setRequestsOpen}
                         actions={
                             <>
-                                <span class="type-code-sm text-muted">{checked().length} of {props.runner.rows.length} checked · {plural(tests(), 'test')}</span>
+                                <span class="type-small text-faint">{checked().length} of {props.runner.rows.length} checked · {plural(tests(), 'test')}</span>
                                 <Show when={props.runner.rows.length}>
                                     <Button variant="ghost" size="sm" class="ml-auto" onClick={() => checkAll(props.runner.id, !checked().length)}>
                                         {checked().length ? 'Uncheck all' : 'Check all'}
@@ -307,7 +364,7 @@ export function RunSetup(props: {runner: Runner}) {
                             <div class="min-h-0 flex-1 overflow-y-auto" data-scrolls>
                                 <RunList runner={props.runner} check={check()}/>
                             </div>
-                            <p class="border-t border-border px-4 py-2 type-small text-faint">Drag to reorder, or Alt ↑ ↓ on a checkbox. Runs top to bottom; the order and the unchecked requests are for this run only.</p>
+                            <p class="border-t border-border px-4 py-2 type-small text-faint">Drag to reorder, or Alt ↑ ↓ on a checkbox. Runs top to bottom.</p>
                         </Show>
                     </Panel>
                     <Show when={checksShown()}>
@@ -317,14 +374,14 @@ export function RunSetup(props: {runner: Runner}) {
                 <aside class={[card, 'flex min-h-0 min-w-[300px] flex-[1_1_340px] flex-col overflow-y-auto']} aria-labelledby="run-settings">
                     <div class="border-b border-border px-4 py-2.5"><h2 id="run-settings" class="type-subtitle">Run settings</h2></div>
                     <RunSettings runner={props.runner}/>
-                    <div class="mt-auto flex flex-wrap items-center gap-3 rounded-b-lg border-t border-border bg-raised px-4 py-3">
+                    <div class="mt-auto flex flex-wrap items-center gap-3 rounded-b-md border-t border-border bg-surface px-4 py-3">
                         <div class="min-w-0 flex-1">
                             <div class="type-body-strong">{plural(checked().length * props.runner.iterations, 'send')} · {plural(tests() * props.runner.iterations, 'assertion')}</div>
                             <div class="type-small text-faint">{plural(checked().length, 'request')}, {times()}{environmentName() ? `, on ${environmentName()}` : ', with no environment'}</div>
                         </div>
                         <Button variant="primary" disabled={!checked().length} title={`Start run (${shortcut('Enter')})`} onClick={() => void startRun(props.runner.id)}>
                             <span class="flex items-center gap-2">
-                                <svg class="size-2.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={PLAY_ICON}/></svg>
+                                <svg class="size-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={PLAY_ICON}/></svg>
                                 Start run
                             </span>
                         </Button>

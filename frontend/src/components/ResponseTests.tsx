@@ -48,7 +48,7 @@ function TestRow(props: {test: Test}) {
                 </Show>
             </span>
             <div class="flex min-w-0 flex-col">
-                <span class={['type-body select-text break-words', props.test.skipped ? 'text-faint' : 'text-foreground']} data-menu={Menu.Text}>
+                <span class={['type-body select-text break-words', {'text-faint': props.test.skipped}]} data-menu={Menu.Text}>
                     {props.test.name}
                     <Show when={props.test.skipped}><span class="sr-only"> ({SKIPPED})</span></Show>
                 </span>
@@ -83,7 +83,7 @@ export function Findings(props: {result: Result; title: string; expectsTests?: b
             <div class="flex items-center gap-2">
                 <button
                     type="button"
-                    class="focus-ring -ml-1 flex min-w-0 flex-1 items-center gap-2 rounded-sm px-1 text-left type-body-strong text-foreground"
+                    class="focus-ring -ml-1 flex min-w-0 flex-1 items-center gap-2 rounded-sm px-1 text-left type-body-strong"
                     aria-expanded={open() ? 'true' : 'false'}
                     aria-controls={body}
                     onClick={() => setOpen(!open())}

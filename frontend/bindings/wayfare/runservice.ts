@@ -32,6 +32,13 @@ export function Check(collection: string, environmentID: string, items: runner$0
 }
 
 /**
+ * ClearRuns forgets every run kept for a collection. The next one is numbered 1.
+ */
+export function ClearRuns(collection: string): $CancellablePromise<void> {
+    return $Call.ByID(4114404523, collection);
+}
+
+/**
  * Export asks where to save a run's report, and writes it there. It returns the
  * path, or "" if none was chosen.
  */

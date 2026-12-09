@@ -171,6 +171,11 @@ func (s *RunService) Runs(collection string) ([]runs.Run, error) {
 	return s.store.List(collection)
 }
 
+// ClearRuns forgets every run kept for a collection. The next one is numbered 1.
+func (s *RunService) ClearRuns(collection string) error {
+	return s.drop(collection)
+}
+
 // Export asks where to save a run's report, and writes it there. It returns the
 // path, or "" if none was chosen.
 func (s *RunService) Export(collection string, number int, format runs.Format) (string, error) {

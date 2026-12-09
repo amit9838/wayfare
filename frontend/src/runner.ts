@@ -2,7 +2,7 @@
 // another by Go (RunService), each step pushed back as an event.
 import {CancelError, Events, type CancellablePromise} from "@wailsio/runtime";
 import type {Finished} from "../bindings/wayfare";
-import {createEffect, createRoot, createStore} from "solid-js";
+import {createEffect, createRoot, createSignal, createStore} from "solid-js";
 import {RunService} from "../bindings/wayfare";
 import {RunStep} from "../bindings/events";
 import {FailureKind} from "../bindings/wayfare/internal/engine";
@@ -335,6 +335,16 @@ export function whyFailed(step: RunStepView) {
         if (result?.error) return {title: 'The script failed', detail: result.error};
     }
     return {title: 'Failed', detail: ''};
+}
+
+// Counts the times kept runs were cleared, for the lists of them to read again.
+const [runsCleared, setRunsCleared] = createSignal(0);
+export {runsCleared};
+
+/** Forget every run kept for a collection. */
+export async function clearRuns(collection: string) {
+    await RunService.ClearRuns(collection);
+    setRunsCleared((n) => n + 1);
 }
 
 /** Stop a run: the request in flight is cancelled, and the rest are not sent. It still ends on its results. */

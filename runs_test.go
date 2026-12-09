@@ -31,6 +31,12 @@ func TestRunsAPlanAndPushesItsSteps(t *testing.T) {
 	if kept, err := s.Runs("c"); err != nil || len(kept) != 1 || kept[0].Steps[1].Name != "me" || kept[0].Environment != "Local" || len(kept[0].Steps[1].Tests) != 1 {
 		t.Errorf("kept %+v, %v", kept, err)
 	}
+	if err := s.ClearRuns("c"); err != nil {
+		t.Fatal(err)
+	}
+	if kept, err := s.Runs("c"); err != nil || len(kept) != 0 {
+		t.Errorf("after clearing: %d runs, %v", len(kept), err)
+	}
 	if summary.Passed != 1 || summary.Failed != 1 || summary.TestsPassed != 1 || summary.TestsFailed != 1 {
 		t.Errorf("summary %+v", summary)
 	}

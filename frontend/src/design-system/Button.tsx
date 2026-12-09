@@ -8,7 +8,7 @@ type Props = JSX.ButtonHTMLAttributes<HTMLButtonElement> & {
      * line's type, and no size.
      */
     variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'link';
-    size?: 'icon' | 'tool' | 'sm' | 'md';
+    size?: 'icon' | 'tool' | 'xs' | 'sm' | 'md';
     /** The label in the regular weight, where bold would be heavy beside its neighbours. */
     regular?: boolean;
 };
@@ -30,7 +30,7 @@ const labels = {
     danger: 'type-body',
     link: '', // the type of the line it is in
 };
-const sizes = {icon: 'size-7', tool: 'size-6', sm: 'h-7 px-3', md: 'min-h-9 px-4'};
+const sizes = {icon: 'size-7', tool: 'size-6', xs: 'h-6 px-2', sm: 'h-7 px-3', md: 'min-h-9 px-4'};
 
 export function Button(props: Props) {
     const rest = omit(props, 'variant', 'size', 'regular', 'class');
