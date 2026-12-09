@@ -31,13 +31,15 @@ func main() {
 
 	// beside the collections, not inside them, which people put in Git
 	environments := environment.Store{Dir: filepath.Join(configDir, "wayfare", "environments")}
+	requests := &RequestService{cookies: cookies, environments: environments}
 
 	app := application.New(application.Options{
 		Name:        "Wayfare",
 		Description: "Desktop API client",
 		Services: []application.Service{
 			application.NewService(settings),
-			application.NewService(&RequestService{cookies: cookies, environments: environments}),
+			application.NewService(requests),
+			application.NewService(&RunService{requests: requests}),
 			application.NewService(&EnvironmentService{store: environments}),
 			application.NewService(collections),
 			application.NewService(sent),
