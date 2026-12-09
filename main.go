@@ -67,7 +67,7 @@ func main() {
 		app.Menu.SetApplicationMenu(menu)
 	}
 
-	// The compact toolbar keeps the window buttons roughly centred in the 44px top bar.
+	// The compact toolbar keeps the window buttons roughly centred in the 37px top bar.
 	titleBar := application.MacTitleBarHiddenInset
 	titleBar.ToolbarStyle = application.MacToolbarStyleUnifiedCompact
 
@@ -81,7 +81,7 @@ func main() {
 		MinWidth:  960,
 		MinHeight: 600,
 		Mac: application.MacWindow{
-			InvisibleTitleBarHeight: 44,
+			InvisibleTitleBarHeight: 37,
 			TitleBar:                titleBar,
 		},
 		BackgroundColour: application.NewRGB(19, 18, 17),

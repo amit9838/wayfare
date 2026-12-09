@@ -40,7 +40,7 @@ The window is dense: it favors seeing more of a request and its response over ro
 | region | size |
 | --- | --- |
 | Window | at least 960 × 600 |
-| Top bar | 44px, and the window's title bar; the environment picker sits beside Settings, then on Windows and Linux minimise, maximise and close, each 46px wide and the bar's height, close turning `danger` on hover |
+| Top bar | 37px, 36px inside its bottom border, so the 26px search field and environment picker have 5px above and below; it is the window's title bar; the environment picker sits beside Settings, then on Windows and Linux minimise, maximise and close, each 46px wide and the bar's height, close turning `danger` on hover |
 | Sidebar | 257px, resizable from 180px to 480px |
 | Sidebar rows | saved requests and folders are 26px with `radius-sm`; the tools pinned to the bottom are 32px, full width and square, in `type-small`, with 14px icons at 70%. The Environments row ends with a live dot while one is in use: 6px of `success` at 45%, named in its tooltip. A `border` line separates one tool from the next. Under the pointer a row takes `selected` at 60% |
 | Request tab bar | 34px |
@@ -284,7 +284,8 @@ The app's own right-click menu, replacing the webview's.
 
 Pick one of a short list: environment, HTTP method, auth type, reason code. It replaces the native `<select>`, so the menu matches the app.
 
-- Same border and radius as Input, in two heights (28, 36px).
+- Same border and radius as Input, in three heights (26, 28, 36px); 26px, in `type-small`, is for the top bar. `soft` takes the `border` edge in place of `border-strong` and shows the value in `text-muted`, as the top bar's picker does.
+- `icon` puts a 14px stroke icon in `text-muted` before the value, for a choice whose value alone does not say what it is, and makes the label its tooltip. The top bar's environment picker shows the sheets of the sidebar's Environments row.
 - `ghost` has no border or fill, only a `selected` ground under the pointer and while open. The sidebar's collection switcher is one, filling the row beside its actions button.
 - Menu: `raised` background, `border-strong` outline, 30px options with a 4px gap between them; the chosen one shows a tick.
 - Keyboard is required: Enter, Space or arrows open; arrows, Home, End and letters move; Enter picks; Escape and Tab close.
@@ -300,7 +301,7 @@ Boxed `Tabs` at the top, 34px like the request tabs beside them, pick between th
 
 ### Command palette
 
-The top bar's search field opens a list under itself, on ⌘/Ctrl K, a click or typing: 420px wide, `raised` with a `border-strong` edge, its right edge on the field's. Commands are 30px rows under `type-label` group names, a method tag first on a request and a folder or shortcut last. The highlighted one is `selected`. The focus stays in the field, and what is typed also filters the sidebar. Groups are Requests, Switch, Actions and Settings; `/` offers their names, and `/settings tls` looks only there.
+The top bar's search field, 26px high with a `border` edge and `type-small` text in `text-muted` like the environment picker beside it, its shortcut in a `border` edge too, opens a list under itself, on ⌘/Ctrl K, a click or typing: 420px wide, `raised` with a `border-strong` edge, its right edge on the field's. Commands are 30px rows under `type-label` group names, a method tag first on a request and a folder or shortcut last. The highlighted one is `selected`. The focus stays in the field, and what is typed also filters the sidebar. Groups are Requests, Switch, Actions and Settings; `/` offers their names, and `/settings tls` looks only there.
 
 ### Modal
 

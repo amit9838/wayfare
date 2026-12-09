@@ -74,7 +74,7 @@ export function CommandPalette(props: {query: string; onQuery: (query: string) =
                 ref={input}
                 type="search"
                 role="combobox"
-                class="focus-field block h-7 w-full rounded-md border border-border-strong bg-ground pr-14 pl-3 placeholder:text-muted"
+                class="focus-field block h-[26px] w-full rounded-md border border-border bg-ground pr-14 pl-3 type-small text-muted placeholder:text-muted"
                 placeholder="Search or run a command"
                 aria-label="Search or run a command"
                 aria-expanded={open() ? 'true' : 'false'}
@@ -111,7 +111,7 @@ export function CommandPalette(props: {query: string; onQuery: (query: string) =
                 }}
             />
             {/* held at both ends, so that it is centred whatever its type's line height */}
-            <kbd class="pointer-events-none absolute inset-y-1 right-1 flex items-center rounded-sm border border-border-strong px-[7px] type-code-sm text-muted">
+            <kbd class="pointer-events-none absolute inset-y-1 right-1 flex items-center rounded-sm border border-border px-[7px] type-code-sm text-muted">
                 {shortcut('K')}
             </kbd>
             <Show when={open()}>
@@ -119,7 +119,7 @@ export function CommandPalette(props: {query: string; onQuery: (query: string) =
                     id={LIST}
                     role="listbox"
                     aria-label="Commands"
-                    class="absolute top-8 right-0 z-50 max-h-[min(420px,70vh)] w-[420px] overflow-auto rounded-md border border-border-strong bg-raised p-1 motion-safe:animate-pop"
+                    class="absolute top-[30px] right-0 z-50 max-h-[min(420px,70vh)] w-[420px] overflow-auto rounded-md border border-border-strong bg-raised p-1 motion-safe:animate-pop"
                     // a press here must not take the focus, which would close the list
                     onPointerDown={(e) => e.preventDefault()}
                 >
