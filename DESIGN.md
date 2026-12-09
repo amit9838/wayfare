@@ -308,9 +308,10 @@ The top bar's search field, 26px high with a `border` edge and `type-small` text
 A short task over the app that doesn't need the screen behind it, such as Settings.
 
 - Centred, 460px wide, `pane` background (a tint of the sidebar's colour), `radius-lg`, over a `scrim`.
-- The `lg` size is 760px wide with its content edge to edge, for a dialog with a sidebar, such as Settings: 160px of vertical tabs, then a scrolling panel, 480px high so that it does not jump between tabs.
+- The `lg` size is 760px wide with its content edge to edge, for a dialog with a sidebar, such as Settings: 160px of vertical tabs (Appearance and Requests at the top, Shortcuts and About at the foot), then a scrolling panel, 480px high so that it does not jump between tabs. Each setting starts with a 16px icon in `text-muted` on a 28px `radius-md` tile of `text-muted` at 15%.
 - The `full` size fills the window but for a 32px margin, for reading something large, such as a response body. Its content runs edge to edge.
 - A 36px header with the title in `body-strong` and a close button that fills its right corner, 40px wide; Escape and a click on the scrim also close it.
+- A bigger dialog that is a place of its own puts a 16px `icon` in `text-muted` before its title, the one that opens it elsewhere: Settings' cog, the Environments sheets and the Writing scripts book. Short questions, such as naming a request, have none.
 - Built on `<dialog>`, so focus stays inside and returns to the opener. It opens with the focus on its title, so no control looks chosen; Tab moves to the first one. A dialog that asks for typing starts in that field instead (`data-autofocus`), with its text selected.
 - Changes apply as they are made, so there is no Save button.
 
@@ -389,4 +390,5 @@ Mutually-exclusive views, in a row, or in a column (`vertical`) down the side of
 - A tab can end with a flat 6px `success` dot (`dot`) when its section holds something, as the request pane's Body, Auth and Scripts do; Params and Headers show a count instead. The dot has an accessible name ("Has a body") and shows it as a tooltip.
 - A tab's count can show a result by its background (`status`), as the response's Tests tab does: the count becomes a small pill, `success` at 15% when every test passed, `warning` at 15% when some failed and some passed, and `danger` at 15% when none passed or the script could not run, with the text in the same colour. The tab itself stays plain. The status is read out and shown as a tooltip, and the count stays, so colour is never the only signal.
 - A tab in a column can end with an `accent` tick (`tick`), as the environment in use does.
+- In a column, a tab can start a group pinned to its foot (`end`), below a `border` line, as Settings' Shortcuts and About do.
 - Always real `<button role="tab">` elements inside a `role="tablist"` container, with `aria-selected`, so arrow-key navigation and screen readers work.

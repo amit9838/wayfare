@@ -14,6 +14,8 @@ export function Modal(props: {
      * for a margin. Both lay their content out edge to edge.
      */
     size?: 'md' | 'lg' | 'full';
+    /** The path of a 24×24 stroke icon before the title, for a dialog that is a place of its own (Settings, Environments). */
+    icon?: string;
     children: JSX.Element;
 }) {
     let dialog!: HTMLDialogElement;
@@ -50,7 +52,14 @@ export function Modal(props: {
             onPointerDown={(e) => { if (e.target === dialog) dialog.close(); }}
         >
             <div class="flex h-9 flex-none items-center justify-between border-b border-border pl-4">
-                <h2 ref={heading} tabindex={-1} class="type-body-strong outline-none">{props.title}</h2>
+                <h2 ref={heading} tabindex={-1} class="flex items-center gap-2 type-body-strong outline-none">
+                    {props.icon ? (
+                        <svg class="size-4 flex-none text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d={props.icon}/>
+                        </svg>
+                    ) : null}
+                    {props.title}
+                </h2>
                 {/* fills the header's corner; its own corner follows the dialog's, inside the border */}
                 <button
                     type="button"

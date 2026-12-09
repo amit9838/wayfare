@@ -4,6 +4,9 @@ import {Code, Modal} from "../design-system";
 
 type Entry = [code: string, what: string];
 
+/** The icon of this guide: an open book (24×24 stroke path). */
+export const GUIDE_ICON = 'M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z';
+
 const response: Entry[] = [
     ['wa.response.status', 'The status code, such as 200.'],
     ['wa.response.statusText', 'The words after it, such as "OK".'],
@@ -144,7 +147,7 @@ function List(props: {items: JSX.Element[]}) {
 /** A short guide to what a script can use. */
 export function ScriptGuide(props: {open: boolean; onClose: () => void}) {
     return (
-        <Modal title="Writing scripts" size="lg" open={props.open} onClose={props.onClose}>
+        <Modal title="Writing scripts" icon={GUIDE_ICON} size="lg" open={props.open} onClose={props.onClose}>
             <Show when={props.open}>
                 <div class="flex max-h-[70vh] flex-col gap-6 overflow-y-auto p-4 select-text">
                     <section class="flex flex-col gap-2">

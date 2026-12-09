@@ -13,6 +13,8 @@ export type Tab<T extends string> = {
     status?: {tone: 'success' | 'warning' | 'danger'; label: string};
     /** Draws a green dot after the label, for a section that holds something, and says what it stands for. */
     dot?: string;
+    /** In a column, starts a group pinned to the foot of it, below a divider. */
+    end?: boolean;
 };
 
 // the tint of the count's chip
@@ -54,11 +56,11 @@ export function Tabs<T extends string>(props: {
         : [
             'focus-ring rounded-md',
             'text-muted aria-selected:bg-selected aria-selected:text-foreground',
-            props.vertical ? 'flex items-center justify-between gap-2 px-2.5 py-1 text-left' : 'px-2 py-0.5',
+            props.vertical ? 'flex items-center gap-2 px-2.5 py-1 text-left' : 'px-2 py-0.5',
         ];
     return (
         <div
-            class={['flex', props.boxed ? 'h-[34px] flex-none border-b border-border' : props.vertical ? 'flex-col gap-1' : 'flex-wrap']}
+            class={['flex', props.boxed ? 'h-[34px] flex-none border-b border-border' : props.vertical ? 'h-full flex-col gap-1' : 'flex-wrap']}
             role="tablist"
             aria-label={props.label}
             aria-orientation={props.vertical ? 'vertical' : 'horizontal'}
@@ -68,7 +70,7 @@ export function Tabs<T extends string>(props: {
                     <button
                         type="button"
                         role="tab"
-                        class={[buttonClass(), {'flex items-center': !!tab().dot}]}
+                        class={[buttonClass(), {'flex items-center': !!tab().dot, 'relative mt-auto before:absolute before:inset-x-0 before:-top-1 before:border-t before:border-border': props.vertical && !!tab().end}]}
                         title={tab().status?.label}
                         aria-selected={props.value === tab().id ? 'true' : 'false'}
                         aria-controls={panelId(props.name, tab().id)}
@@ -93,7 +95,7 @@ export function Tabs<T extends string>(props: {
                         {tab().dot ? <span class="ml-1.5 flex"><StatusDot tone="success" label={tab().dot}/></span> : null}
                         {tab().status ? <span class="sr-only"> ({tab().status!.label})</span> : null}
                         {tab().tick ? (
-                            <svg class="size-3.5 flex-none text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label={tab().tick}>
+                            <svg class="ml-auto size-3.5 flex-none text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label={tab().tick}>
                                 <path d="M19 7 10 17l-5-5"/>
                             </svg>
                         ) : null}

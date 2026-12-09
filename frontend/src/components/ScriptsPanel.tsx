@@ -2,7 +2,7 @@ import {createMemo, createSignal, Show} from "solid-js";
 import {Button, checkJavaScript, CodeEditor, Segmented, type CodeControls} from "../design-system";
 import {Menu} from "../menus";
 import {active, exportScripts, importScripts, setPre, setTests} from "../store";
-import {ScriptGuide} from "./ScriptGuide";
+import {GUIDE_ICON, ScriptGuide} from "./ScriptGuide";
 
 /** Which of a request's two scripts is on screen; the values are what the switch says. */
 enum Script {
@@ -62,7 +62,7 @@ export function ScriptsPanel() {
                 <div class="absolute right-4 bottom-2 z-10 flex gap-0.5 rounded-md border border-border-strong bg-raised p-0.5" role="group" aria-label="Script tools">
                     <Button variant="ghost" size="tool" aria-label="Writing scripts" title="Writing scripts" onClick={() => setGuideOpen(true)}>
                         <svg class={icon} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                            <path d={GUIDE_ICON}/>
                         </svg>
                     </Button>
                     <Button variant="ghost" size="tool" aria-label="Format" title="Format: indent the script" onClick={() => editor?.format()}>

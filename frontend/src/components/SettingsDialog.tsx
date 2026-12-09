@@ -3,7 +3,7 @@ import type {JSX} from "@solidjs/web";
 import {Dropdown, Modal, panelId, Switch, Tabs} from "../design-system";
 import {SettingId} from "../dialogs";
 import {formatLimit} from "../lib/format";
-import {changeSettings, settings, settingsError, Theme} from "../settings";
+import {changeSettings, settings, settingsError, SETTINGS_ICON, Theme} from "../settings";
 import {AboutSettings} from "./AboutSettings";
 import {SettingIcon} from "./SettingIcon";
 import {ShortcutSettings} from "./ShortcutSettings";
@@ -57,7 +57,7 @@ export function SettingsDialog(props: {open: boolean; setting?: SettingId; short
     const [section, setSection] = createSignal<Section>((last) => (props.shortcuts ? Section.Shortcuts : props.setting ? sectionOf[props.setting] : last ?? Section.Appearance));
 
     return (
-        <Modal title="Settings" size="lg" open={props.open} onClose={props.onClose}>
+        <Modal title="Settings" icon={SETTINGS_ICON} size="lg" open={props.open} onClose={props.onClose}>
             <div class="flex h-[480px]">
                 <div class="w-40 flex-none border-r border-border p-2">
                     <Tabs
@@ -66,7 +66,8 @@ export function SettingsDialog(props: {open: boolean; setting?: SettingId; short
                         vertical
                         value={section()}
                         onChange={setSection}
-                        tabs={Object.values(Section).map((id) => ({id, label: id}))}
+                        // Shortcuts and About, which change nothing, are a group at the foot
+                        tabs={Object.values(Section).map((id) => ({id, label: id, end: id === Section.Shortcuts}))}
                     />
                 </div>
                 <div class="min-w-0 flex-1 overflow-auto p-4">
