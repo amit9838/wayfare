@@ -90,7 +90,7 @@ The system is ported to Tailwind v4 and SolidJS, in `frontend/src/design-system/
 - Spacing: Tailwind's 4px steps match the scale (`p-4` is `--space-4`)
 - Radius: `rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-full`
 - Focus: `focus-field` for text fields, `focus-ring` for everything else
-- Components: `Button`, `Checkbox`, `Code`, `CodeEditor`, `ContextMenu`, `Input`, `Field`, `Logo`, `Dropdown`, `MethodDropdown`, `MethodTag`, `Modal`, `ReadOnlyTable`, `Segmented`, `Splitter`, `StatusBadge`, `StatusDot`, `Tabs`, imported from `frontend/src/design-system`
+- Components: `Button`, `Checkbox`, `Code`, `CodeEditor`, `ContextMenu`, `Input`, `Field`, `Logo`, `Dropdown`, `MethodDropdown`, `MethodTag`, `Modal`, `ReadOnlyTable`, `Segmented`, `Splitter`, `StatusBadge`, `StatusDot`, `StatusIcon`, `Tabs`, imported from `frontend/src/design-system`
 - HTTP methods: the `Method` enum, not strings
 - Tab panels: give each the id from `panelId(name, tab.id)`
 - Theme: `data-theme="dark"` or `"light"` on `<html>`, set from the Theme setting (System, Dark or Light; dark by default)
@@ -252,7 +252,7 @@ A multi-line editor for code, such as a request body, and the viewer for a respo
 - JSON colours match the response: keys `info`, strings `success`, numbers `warning`, `true`/`false`/`null` `method-patch`.
 - JavaScript (the test script) uses the same colours; keywords are `method-patch` too, and comments `text-faint`.
 - Indented HTML and XML: tags `info`, attribute names `warning`, their values `success`, comments and doctype `text-faint`.
-- A mistake is underlined, and said in words beside the editor, never by the underline alone.
+- A mistake is underlined, and said in words beside the editor, never by the underline alone. The script editor finds syntax errors with the parser (`checkJavaScript`), so it says where the code stopped making sense (for example "Line 3: unexpected =>"), not always why.
 - Tab indents; Escape then Tab moves to the next control.
 - A floating tool group (`raised` background, `border-strong` outline, `radius-md`, ghost 24px `tool` buttons, with a 1px `border-strong` divider between them that stops 4px short of the group's top and bottom) can sit over the editor's bottom-right corner, 16px in from the right to clear the scrollbar, as the Scripts tab's guide and Format buttons do.
 - `wrap` makes an edited editor wrap long lines as a read-only one does, so that only the vertical scroll is left. `controls` gives `format`, which re-indents the text by the language's rules (indentation only; it does not move text between lines).
@@ -353,12 +353,20 @@ A result's state — an HTTP response, a test, a rate-limit check, an MCP server
 
 ### StatusDot
 
-A small round indicator, used by StatusBadge, a tab's status, the sidebar's live tool, and "Unsaved changes".
+A small round indicator, used by StatusBadge, the sidebar's live tool, and "Unsaved changes".
 
 - 6px (`sm`, the default) or 8px (`md`, inside a StatusBadge), `radius-full`, in a status colour (`success`, `warning`, `danger`, `info`, or a plain `muted` for "unsaved"). `dim` fades it to 45%.
-- `glow` adds a 6px soft halo of the same colour. Off by default: use it only where something needs attention at once, such as the red dot on a tab whose tests failed. A green or neutral dot never glows.
+- `glow` adds a 6px soft halo of the same colour. Off by default: use it only where something needs attention at once, such as a failure that must not be missed. A green or neutral dot never glows.
 - Colour alone says nothing: give it a `label` (announced as an image, and shown as a tooltip) unless text beside it says the same; without one it is hidden from screen readers.
 - Do not draw a dot by hand with `rounded-full`; use the component.
+
+### StatusIcon
+
+A green check or a red cross for a result that passed or failed, as on a test row.
+
+- 14px, 2.5px stroke, `currentColor` in `success` (check) or `danger` (cross).
+- Shape and colour say it twice, but it is still never alone: a row says "Passed" or "Failed" beside it. Without a label it is hidden from screen readers.
+- Use it, not a hand-drawn check or cross, for a pass or a fail. A neutral state (unsaved, live) stays a StatusDot.
 
 ### Splitter
 
@@ -375,6 +383,7 @@ Mutually-exclusive views, in a row, or in a column (`vertical`) down the side of
 - **Section tabs** (Params, Headers…, the response's and Settings'; 24px in a row, 28px in a column): the active one has a `selected` background with `radius-md` and `text` color; the others are `text-muted` with no background.
 - **Boxed tabs** (`boxed`, the sidebar's): 34px boxes sharing the width, divided by `border`. The active one has a `pane` background and `text` color. Each has a 14px icon at 70% before its label.
 - **Open request tabs:** the active one has a `pane` background (so it joins the URL row below, apart from the `surface` tab bar), `text` color and a 2px top border in the request's `method-*` color at 50%. The others are `text-muted` with a transparent border, so text doesn't shift on selection. Each has a close button, a 14px cross in a 20px square that turns `selected` under the pointer; it shows on the active tab, and on others while hovered or focused. A tab with unsaved work (a changed saved request, or a new one typed into) has a 6px `text-muted` dot after its name. While the selected tab has one, the status bar shows the same dot with "Unsaved changes". Saving shows a `success` tick and "Saved" there for two seconds. The tab bar ends with a Save button the full height of the bar: `text-muted` while the selected tab has nothing unsaved, and `text` on `raised` while it has, turning `selected` under the pointer.
-- A tab can end with a 6px dot (`status`), `success` or `danger`, as the response's Tests tab does: green when every test passed, red when any failed or the script could not run. The dot has an accessible name, and a failure also shows its count ("3/4"); a tab where all passed shows only the dot, to stay compact.
+- A tab can end with a flat 6px `success` dot (`dot`) when its section holds something, as the request pane's Body, Auth and Scripts do; Params and Headers show a count instead. The dot has an accessible name ("Has a body") and shows it as a tooltip.
+- A tab's count can show a result by its background (`status`), as the response's Tests tab does: the count becomes a small pill, `success` at 15% when every test passed and `danger` at 15% when any failed or the script could not run, with the text in the same colour. The tab itself stays plain. The status is read out and shown as a tooltip, and the count stays, so colour is never the only signal.
 - A tab in a column can end with an `accent` tick (`tick`), as the environment in use does.
 - Always real `<button role="tab">` elements inside a `role="tablist"` container, with `aria-selected`, so arrow-key navigation and screen readers work.

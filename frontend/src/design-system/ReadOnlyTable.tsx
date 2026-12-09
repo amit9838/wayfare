@@ -1,5 +1,6 @@
 import {For, Show} from "solid-js";
 import {Button} from "./Button";
+import {StatusIcon} from "./StatusIcon";
 
 const heading = 'h-7 border-b border-border px-2 text-left type-label text-muted';
 // The stripe is on the cells: a row cannot have rounded corners.
@@ -36,17 +37,8 @@ export function ReadOnlyTable(props: {headings: [string, string]; rows: ReadOnly
                         <tr class="group h-[30px] type-code">
                             <td class={cell} data-menu={props.menu}>{row.name}</td>
                             <td class={cell}>
-                                <div class="flex items-start gap-1.5" data-menu={props.menu}>
-                                    <Show when={row.status}>
-                                        {(status) => (
-                                            <svg
-                                                class={['mt-0.5 size-3.5 flex-none', status() === 'success' ? 'text-success' : 'text-danger']}
-                                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
-                                            >
-                                                <path d={status() === 'success' ? 'M20 6 9 17l-5-5' : 'M18 6 6 18M6 6l12 12'}/>
-                                            </svg>
-                                        )}
-                                    </Show>
+                                <div class="flex items-center gap-1.5" data-menu={props.menu}>
+                                    <Show when={row.status}>{(status) => <StatusIcon tone={status()}/>}</Show>
                                     <span>{row.value}</span>
                                 </div>
                                 <Show when={row.note}>

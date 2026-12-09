@@ -6,15 +6,13 @@ import {active} from "../store";
 const PASSED = 'Passed';
 const FAILED = 'Failed';
 
-/** What the tab of a response says it found, such as "3/4" when some failed; empty when none ran or all passed. */
+/** What the tab of a response says it found, such as "3/4"; empty when no tests ran. */
 export function testCount(): string {
     const tests = active().testResult?.tests ?? [];
-    const passed = tests.filter((t) => t.passed).length;
-    // when all passed, the green dot says so
-    return tests.length && passed < tests.length ? `${passed}/${tests.length}` : '';
+    return tests.length ? `${tests.filter((t) => t.passed).length}/${tests.length}` : '';
 }
 
-/** The dot on the tab: red if any test failed, or the script could not run, and green if all passed. */
+/** The tint of the tab: red if any test failed or the script could not run, green if all passed. */
 export function testStatus(): {tone: 'success' | 'danger'; label: string} | undefined {
     const result = active().testResult;
     if (!result) return undefined;
