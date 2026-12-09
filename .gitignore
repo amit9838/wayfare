@@ -7,3 +7,5 @@ build/linux/wayfare.desktop
 
 # local plan documents (see AGENTS.md)
 *-plan.md
+
+qa/
