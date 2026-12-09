@@ -49,7 +49,7 @@ export function Tabs<T extends string>(props: {
     boxed?: boolean;
 }) {
     const buttonClass = () => props.boxed
-        ? 'focus-ring flex flex-1 items-center justify-center gap-1.5 border-r border-border text-muted last:border-r-0 aria-selected:bg-pane aria-selected:text-foreground'
+        ? 'focus-ring flex flex-1 items-center justify-center gap-1.5 border-r border-border bg-pane text-muted last:border-r-0 aria-selected:bg-surface aria-selected:text-foreground'
         : [
             'focus-ring rounded-md',
             'text-muted aria-selected:bg-selected aria-selected:text-foreground',

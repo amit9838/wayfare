@@ -90,8 +90,8 @@ export function Dropdown<T extends string>(props: {
                 type="button"
                 class={[
                     'focus-ring flex w-full items-center justify-between gap-2 text-left',
-                    props.joined ? 'h-full rounded-l-[5px] border-r border-border-strong px-3'
-                        : ['rounded-md border', sizes[props.size ?? 'md'], props.ghost ? 'border-transparent bg-transparent px-2 hover:bg-selected aria-expanded:bg-selected' : 'border-border-strong px-3'],
+                    props.joined ? 'h-full rounded-l-[5px] border-r border-border-strong/50 px-3'
+                        : ['rounded-md border', sizes[props.size ?? 'md'], props.ghost ? 'border-transparent bg-transparent px-2 hover:bg-selected aria-expanded:bg-selected' : 'border-border-strong/50 px-3'],
                     props.buttonClass ?? (props.joined ? 'bg-transparent' : !props.ghost && 'bg-field'),
                 ]}
                 aria-label={`${props.label}: ${props.value}`}
