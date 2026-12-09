@@ -355,7 +355,8 @@ A result's state — an HTTP response, a test, a rate-limit check, an MCP server
 
 A small round indicator, used by StatusBadge, a tab's status, the sidebar's live tool, and "Unsaved changes".
 
-- 6px (`sm`, the default) or 8px (`md`, inside a StatusBadge), `radius-full`, in a status colour (`success`, `warning`, `danger`, `info`) with a 6px soft glow of the same colour so that it reads on a dark ground. `muted` is a plain mark with no glow, for "unsaved". `dim` fades it to 45%.
+- 6px (`sm`, the default) or 8px (`md`, inside a StatusBadge), `radius-full`, in a status colour (`success`, `warning`, `danger`, `info`, or a plain `muted` for "unsaved"). `dim` fades it to 45%.
+- `glow` adds a 6px soft halo of the same colour. Off by default: use it only where something needs attention at once, such as the red dot on a tab whose tests failed. A green or neutral dot never glows.
 - Colour alone says nothing: give it a `label` (announced as an image, and shown as a tooltip) unless text beside it says the same; without one it is hidden from screen readers.
 - Do not draw a dot by hand with `rounded-full`; use the component.
 

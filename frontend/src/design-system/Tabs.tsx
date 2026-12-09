@@ -73,7 +73,7 @@ export function Tabs<T extends string>(props: {
                         {tab().label}{tab().count ? ` ${tab().count}` : ''}
                         {tab().status ? (
                             <span class="ml-1.5 flex">
-                                <StatusDot tone={tab().status!.tone} label={tab().status!.label}/>
+                                <StatusDot tone={tab().status!.tone} label={tab().status!.label} glow={tab().status!.tone === 'danger'}/>
                             </span>
                         ) : null}
                         {tab().tick ? (
