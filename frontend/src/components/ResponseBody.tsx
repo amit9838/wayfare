@@ -133,7 +133,7 @@ export function ResponseBody(props: {response: HttpResponse; fresh: boolean; tim
     // the body follows the status line in, and waits for the timing chart if that is showing;
     // will-change gives it a layer of its own, so that the fade is not repainted at every frame
     const entrance = () => (props.fresh ? 'motion-safe:animate-reveal motion-safe:will-change-[opacity]' : '');
-    // one more in the chart's run: the bar, then the body half a beat behind it
+    // one more in the chart's run: the bar, then the body a third of a beat behind it
     const after = (step = 0) => (props.fresh ? {'animation-delay': `calc(${timingHidden() ? '0ms' : TIMING_DONE} + var(--motion) * ${step})`} : {});
 
     return (
@@ -185,7 +185,7 @@ export function ResponseBody(props: {response: HttpResponse; fresh: boolean; tim
                 <Show
                     when={view() === View.Preview}
                     fallback={
-                        <div class={['min-h-[120px] flex-1', entrance()]} style={after(0.5)} data-menu={Menu.Response}>
+                        <div class={['min-h-[120px] flex-1', entrance()]} style={after(0.33)} data-menu={Menu.Response}>
                             <CodeEditor
                                 class="h-full"
                                 label="Response body"
@@ -197,7 +197,7 @@ export function ResponseBody(props: {response: HttpResponse; fresh: boolean; tim
                         </div>
                     }
                 >
-                    <div class={['min-h-[120px] flex-1', entrance()]} style={after(0.5)}>
+                    <div class={['min-h-[120px] flex-1', entrance()]} style={after(0.33)}>
                         <HtmlPreview html={props.response.body} url={props.response.url}/>
                     </div>
                 </Show>
