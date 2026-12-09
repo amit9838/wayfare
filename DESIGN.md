@@ -112,16 +112,18 @@ The system is ported to Tailwind v4 and SolidJS, in `frontend/src/design-system/
 
 | token | dark | light | usage |
 | --- | --- | --- | --- |
-| `--text` | #d4cec6 | #3d3833 | Primary text and icons. |
+| `--text` | #c9c3bb | #47423c | Primary text and icons: a soft off-white and a warm charcoal, never pure white or black. |
 | `--text-muted` | #a59d93 | #6b635a | Secondary text: labels, metadata, placeholders. |
 | `--text-faint` | #77706a | #857d73 | Tertiary text: timestamps, disabled copy. |
+
+A pane read at length beside a busier one, such as a run step's details, may set its text to `foreground` at 80% (`text-foreground/80`); what is inside follows it unless it says otherwise.
 
 ### Color · Fills and status backgrounds
 
 | token | dark | light | usage |
 | --- | --- | --- | --- |
 | `--accent-wash` | #2b1c11 | #f8e8de | Accent background wash, e.g. a variable token chip. |
-| `--accent-ink` | #231003 | #ffffff | Text or icons placed on a solid accent background. |
+| `--accent-ink` | #231003 | #fffaf3 | Text or icons placed on a solid accent background. |
 
 ### Color · Borders and rings
 
