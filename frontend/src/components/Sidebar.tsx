@@ -52,6 +52,9 @@ function SavedRow(props: {saved: Saved; nested?: boolean}) {
 
 const TABS = 'sidebar';
 
+/** Books on a shelf: the sidebar's collections, and wherever else a collection is meant. */
+export const COLLECTIONS_ICON = 'M4 5v15M8 8v12M12 5v15M15 6l4.5 14M3 20h18';
+
 /** What the sidebar lists for its collection. */
 enum View {
     Collections = 'Collections',
@@ -60,7 +63,7 @@ enum View {
 
 // books on a shelf, and a clock wound back
 const views = [
-    {id: View.Collections, label: View.Collections, icon: 'M4 5v15M8 8v12M12 5v15M15 6l4.5 14M3 20h18'},
+    {id: View.Collections, label: View.Collections, icon: COLLECTIONS_ICON},
     {id: View.History, label: View.History, icon: 'M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5M12 7v5l4 2'},
 ];
 

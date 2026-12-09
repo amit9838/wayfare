@@ -5,6 +5,7 @@ import {currentCollection} from "../collections";
 import {
     createEnvironment, deleteEnvironment, clearScriptVariables, duplicateEnvironment, environmentError, environments, exportEnvironment, importEnvironment, loadScriptVariables, saveEnvironment, scriptVariables,
 } from "../environments";
+import {environmentsAt} from "../dialogs";
 import {changeSettings, settings} from "../settings";
 import {Scripted, ScriptedVariables} from "./ScriptedVariables";
 import {VariableTable} from "./VariableTable";
@@ -65,6 +66,11 @@ export function EnvironmentDialog(props: {open: boolean; onClose: () => void}) {
     createEffect(
         () => [props.open, currentCollection()] as const,
         ([open, collection]) => { if (open) void loadScriptVariables(collection); },
+    );
+    // opened at a row of the list, or else at the environment in use
+    createEffect(
+        () => props.open,
+        (open) => { if (open && environmentsAt()) setPicked(environmentsAt()); },
     );
     // the id of the environment asked about before it is deleted
     const [deleting, setDeleting] = createSignal('');

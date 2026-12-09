@@ -4,7 +4,7 @@ export const SEPARATOR = 'separator';
 
 export type MenuItem =
     /** `danger` marks an action that destroys something. */
-    | {label: string; shortcut?: string; disabled?: boolean; danger?: boolean; run: () => void}
+    | {label: string; /** 24×24 stroke path, drawn before the label */ icon?: string; shortcut?: string; disabled?: boolean; danger?: boolean; run: () => void}
     /** Names the group of items under it; it cannot be picked. */
     | {heading: string}
     | typeof SEPARATOR;
@@ -23,15 +23,20 @@ function close() {
     opener?.focus({preventScroll: true});
 }
 
-/** Show a menu at a point in the window. Render <ContextMenu/> once in the app. */
-export function openContextMenu(x: number, y: number, items: MenuItem[]) {
+/**
+ * Show a menu at a point in the window. Render <ContextMenu/> once in the app.
+ * With `above`, the point is the menu's bottom right corner, for a button at the window's foot.
+ */
+export function openContextMenu(x: number, y: number, items: MenuItem[], above = false) {
     close();
     opener = document.activeElement as HTMLElement | null;
-    setMenu({x, y, items});
+    setMenu({x, y, items, above});
     flush(); // it must be on screen to be measured and focused
     if (!box) return;
-    box.style.left = `${Math.max(EDGE, Math.min(x, window.innerWidth - box.offsetWidth - EDGE))}px`;
-    box.style.top = `${Math.max(EDGE, Math.min(y, window.innerHeight - box.offsetHeight - EDGE))}px`;
+    const left = above ? x - box.offsetWidth : x;
+    const top = above ? y - box.offsetHeight : y;
+    box.style.left = `${Math.max(EDGE, Math.min(left, window.innerWidth - box.offsetWidth - EDGE))}px`;
+    box.style.top = `${Math.max(EDGE, Math.min(top, window.innerHeight - box.offsetHeight - EDGE))}px`;
     box.focus({preventScroll: true});
 }
 
@@ -106,7 +111,16 @@ export function ContextMenu() {
                                         item.run();
                                     }}
                                 >
-                                    {item.label}
+                                    <span class="flex items-center gap-2">
+                                        <Show when={item.icon}>
+                                            {(path) => (
+                                                <svg class="size-4 flex-none opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                    <path d={path()}/>
+                                                </svg>
+                                            )}
+                                        </Show>
+                                        {item.label}
+                                    </span>
                                     <Show when={item.shortcut}><span class="type-code-sm text-faint" aria-hidden="true">{item.shortcut}</span></Show>
                                 </button>
                             )

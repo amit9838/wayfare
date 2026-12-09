@@ -52,9 +52,9 @@ function Setting(props: {id: SettingId; pointed?: SettingId; children: JSX.Eleme
     );
 }
 
-export function SettingsDialog(props: {open: boolean; setting?: SettingId; onClose: () => void}) {
+export function SettingsDialog(props: {open: boolean; setting?: SettingId; shortcuts?: boolean; onClose: () => void}) {
     // The section last looked at, unless opened at a setting.
-    const [section, setSection] = createSignal<Section>((last) => (props.setting ? sectionOf[props.setting] : last ?? Section.Appearance));
+    const [section, setSection] = createSignal<Section>((last) => (props.shortcuts ? Section.Shortcuts : props.setting ? sectionOf[props.setting] : last ?? Section.Appearance));
 
     return (
         <Modal title="Settings" size="lg" open={props.open} onClose={props.onClose}>
