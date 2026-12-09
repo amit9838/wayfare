@@ -66,10 +66,14 @@ export function RequestTabs() {
             */}
             <button
                 type="button"
-                class={['focus-ring ml-auto flex-none border-l border-border px-4 type-body-strong', holdsWork(active()) ? 'bg-raised text-foreground hover:bg-selected' : 'text-muted']}
+                class={['focus-ring ml-auto flex flex-none items-center gap-1.5 border-l border-border px-4 type-body-strong', holdsWork(active()) ? 'bg-raised text-foreground hover:bg-selected' : 'text-muted']}
                 title={`Save (${shortcut('S')})`}
                 onClick={() => save()}
             >
+                <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                    <path d="M17 21v-8H7v8M7 3v5h8"/>
+                </svg>
                 Save
             </button>
         </div>

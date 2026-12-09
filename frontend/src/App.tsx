@@ -81,7 +81,7 @@ export function App() {
                 </main>
             </div>
             <StatusBar/>
-            <SettingsDialog open={settingsDialog() !== null} setting={settingsDialog()?.setting} onClose={closeSettings}/>
+            <SettingsDialog open={settingsDialog() !== null} setting={settingsDialog()?.setting} shortcuts={settingsDialog()?.shortcuts} onClose={closeSettings}/>
             <EnvironmentDialog open={environmentsOpen()} onClose={closeEnvironments}/>
             <RequestDialog/>
             <ContextMenu/>

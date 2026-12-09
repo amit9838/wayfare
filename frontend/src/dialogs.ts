@@ -43,15 +43,29 @@ export enum SettingId {
 }
 
 // null while Settings is closed
-const [settingsDialog, setSettingsDialog] = createSignal<{setting?: SettingId} | null>(null);
+const [settingsDialog, setSettingsDialog] = createSignal<{setting?: SettingId; shortcuts?: boolean} | null>(null);
 export {settingsDialog};
 
 /** Opens Settings, pointing at one setting if given. */
 export const openSettings = (setting?: SettingId) => setSettingsDialog({setting});
+/** Opens Settings at its list of shortcuts. */
+export const openShortcuts = () => setSettingsDialog({shortcuts: true});
 export const closeSettings = () => setSettingsDialog(null);
 
 const [environmentsOpen, setEnvironmentsOpen] = createSignal(false);
 export {environmentsOpen};
 
-export const openEnvironments = () => setEnvironmentsOpen(true);
+// the row the dialog opens at, if not the environment in use; the ids are those of `Scripted`
+const [environmentsAt, setEnvironmentsAt] = createSignal('');
+export {environmentsAt};
+
+export const openEnvironments = () => {
+    setEnvironmentsAt('');
+    setEnvironmentsOpen(true);
+};
+/** Opens Environments at one of the variable sets that scripts keep (`Scripted`). */
+export const openEnvironmentsAt = (row: string) => {
+    setEnvironmentsAt(row);
+    setEnvironmentsOpen(true);
+};
 export const closeEnvironments = () => setEnvironmentsOpen(false);

@@ -45,7 +45,7 @@ function collapse(view: EditorView) {
 
 // Colours are the tokens, so the editor follows the theme by itself.
 const look = EditorView.theme({
-    '&': {height: '100%', backgroundColor: 'var(--field)', border: '1px solid var(--border-strong)', borderRadius: 'var(--radius-md)'},
+    '&': {height: '100%', backgroundColor: 'var(--field)', border: '1px solid color-mix(in srgb, var(--border-strong) 50%, transparent)', borderRadius: 'var(--radius-md)'},
     '&.cm-focused': {
         outline: '1px solid color-mix(in srgb, var(--accent) 45%, var(--border-strong))',
         outlineOffset: '-1px',
