@@ -1,5 +1,6 @@
 import {createSignal, Show} from "solid-js";
 import type {JSX} from "@solidjs/web";
+import {Icon, IconName} from "./Icon";
 
 const headings = {
     subtitle: 'type-subtitle text-foreground',
@@ -53,9 +54,7 @@ export function Panel(props: {
                             aria-controls={body()}
                             onClick={toggle}
                         >
-                            <svg class={['size-3 flex-none text-faint motion-safe:transition-transform', {'-rotate-90': !open()}]} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="m6 9 6 6 6-6"/>
-                            </svg>
+                            <Icon name={IconName.CaretDown} size="xs" class={['text-faint motion-safe:transition-transform', {'-rotate-90': !open()}]}/>
                             <span class="truncate">{props.title}</span>
                         </button>
                     </Show>

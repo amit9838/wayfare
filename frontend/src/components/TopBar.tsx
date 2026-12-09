@@ -1,8 +1,8 @@
 import {Window} from "@wailsio/runtime";
-import {Button, Dropdown, Logo} from "../design-system";
-import {activeEnvironment, environments, ENVIRONMENTS_ICON} from "../environments";
+import {Button, Dropdown, Icon, IconName, Logo} from "../design-system";
+import {activeEnvironment, environments} from "../environments";
 import {isMac, shortcut} from "../lib/platform";
-import {changeSettings, SETTINGS_ICON} from "../settings";
+import {changeSettings} from "../settings";
 import {CommandPalette} from "./CommandPalette";
 import {WindowControls} from "./WindowControls";
 
@@ -28,16 +28,14 @@ export function TopBar(props: {query: string; onQuery: (query: string) => void; 
                 label="Environment"
                 size="xs"
                 soft
-                icon={ENVIRONMENTS_ICON}
+                icon={IconName.Layers}
                 class="w-[144px] flex-none [--wails-draggable:no-drag]"
                 value={activeEnvironment()?.name ?? NO_ENVIRONMENT}
                 options={[NO_ENVIRONMENT, ...environments().map((e) => e.name)].map((value) => ({value}))}
                 onChange={(name) => changeSettings({environment: environments().find((e) => e.name === name)?.id ?? ''})}
             />
             <Button variant="ghost" size="icon" class="[--wails-draggable:no-drag]" aria-label="Settings" title={`Settings (${shortcut(',')})`} onClick={() => props.onSettings()}>
-                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d={SETTINGS_ICON}/>
-                </svg>
+                <Icon name={IconName.Settings}/>
             </Button>
             {isMac ? null : <WindowControls/>}
         </header>

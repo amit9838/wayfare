@@ -53,7 +53,7 @@ The window is dense: it favors seeing more of a request and its response over ro
 
 ## Iconography
 
-No icon set yet — the screens use inline stroke SVG (24×24, 1.5–2px stroke, `currentColor`) for the handful of icons needed so far (settings, send, chevrons, ticks). Keep new icons in that style: outline, not filled; `currentColor` so they inherit `text` or `text-muted`.
+Icons are soft and rounded, never edgy. Every one comes from `design-system/Icon`, which holds [Lucide](https://lucide.dev) (ISC) shapes as a 1.5px line on a 24 grid with round ends and joins, drawn in `currentColor` so they inherit `text` or `text-muted`. Ticks, crosses and the warning triangle (`CheckBold`, `CloseBold`, `WarningBold`) use 2.25px so they stay clear when small; Play, Stop and dots are filled. Sizes: `xs` 12px, `sm` 14px, `md` 16px, `lg` 20px; colour and motion only through `class`. To add one, copy its shapes from the `lucide-static` package into `Icon.tsx` (circles and rects as paths); no package is installed. `Dropdown`, `Modal`, `Tabs` and `ContextMenu` take an `IconName` for their `icon`. The logo is the one inline SVG.
 
 ## Motion
 
@@ -279,7 +279,7 @@ The app's own right-click menu, replacing the webview's.
 - Looks like a Dropdown's list: `raised`, `border-strong`, `radius-md`, 4px inside; at least 200px wide.
 - Items are 28px high, `radius-sm`, highlighted with `selected` under the mouse or keys. Shortcuts sit on the right in `code-sm`, `text-faint`, with the platform's modifier.
 - Unavailable items stay in place, at 40% opacity. Group with a thin separator; a group may have a heading in uppercase `label` at 10px and the regular weight, `text-muted`, which lets its items drop the repeated noun.
-- Each item has a soft icon before its label: a 16px stroke icon (1.5px) in the item's colour at 60% opacity, from `MenuIcon` in `menus.ts`. If any item has one, an item without keeps the space, so labels line up.
+- Each item has a soft icon before its label: a 16px `Icon` in the item's colour at 60% opacity, from `MenuIcon` in `menus.ts`. If any item has one, an item without keeps the space, so labels line up.
 - An action that destroys something is written in `danger`, its icon too, and comes last in its group.
 - A row that has a menu may also offer it from a ⋯ button (20px, `text-faint`), shown under the pointer or the focus, opening the same items under the button. Sidebar folders have one.
 - Over a modal dialog it is drawn inside the dialog, as the page behind is out of reach.
@@ -291,7 +291,7 @@ The app's own right-click menu, replacing the webview's.
 Pick one of a short list: environment, HTTP method, auth type, reason code. It replaces the native `<select>`, so the menu matches the app.
 
 - Same radius as Input, with a `border-strong` edge at 50%, in three heights (26, 28, 36px); 26px, in `type-small`, is for the top bar. `soft` takes the `border` edge instead and shows the value in `text-muted`, as the top bar's picker does.
-- `icon` puts a 14px stroke icon in `text-muted` before the value, for a choice whose value alone does not say what it is, and makes the label its tooltip. The top bar's environment picker shows the sheets of the sidebar's Environments row.
+- `icon` puts a 14px `Icon` in `text-muted` before the value, for a choice whose value alone does not say what it is, and makes the label its tooltip. The top bar's environment picker shows the sheets of the sidebar's Environments row.
 - `ghost` has no border or fill, only a `selected` ground under the pointer and while open. The sidebar's collection switcher is one, filling the row beside its actions button.
 - Menu: `raised` background, `border-strong` outline, 30px options with a 4px gap between them; the chosen one shows a tick.
 - Keyboard is required: Enter, Space or arrows open; arrows, Home, End and letters move; Enter picks; Escape and Tab close.
@@ -383,7 +383,7 @@ A small round indicator, used by StatusBadge, the sidebar's live tool, and "Unsa
 
 A green check or a red cross for a result that passed or failed, as on a test row.
 
-- 14px, 2.5px stroke, `currentColor` in `success` (check) or `danger` (cross).
+- 14px, Bold weight, `currentColor` in `success` (check) or `danger` (cross).
 - Shape and colour say it twice, but it is still never alone: a row says "Passed" or "Failed" beside it. Without a label it is hidden from screen readers.
 - `warning` is an amber triangle, for a check that did not fail but needs a look, such as a variable read before anything sets it.
 - Use it, not a hand-drawn check or cross, for a pass or a fail. A neutral state (unsaved, live) stays a StatusDot.

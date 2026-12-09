@@ -1,9 +1,9 @@
 import {createMemo, createSignal, For, Show} from "solid-js";
 import type {Saved} from "../../bindings/wayfare/internal/storage";
 import {collectionNames, currentCollection, library, libraryError} from "../collections";
-import {Button, Dropdown, expand, MethodTag, panelId, StatusDot, Tabs, type Method} from "../design-system";
+import {Button, Dropdown, expand, Icon, IconName, MethodTag, panelId, StatusDot, Tabs, type Method} from "../design-system";
 import {openDialog, openEnvironments} from "../dialogs";
-import {activeEnvironment, ENVIRONMENTS_ICON} from "../environments";
+import {activeEnvironment} from "../environments";
 import {shortcut} from "../lib/platform";
 import {toTree} from "../lib/tree";
 import {Menu, openLibraryMenu, openMenuFrom} from "../menus";
@@ -17,8 +17,8 @@ const treeRow = [row, 'min-h-[26px] rounded-sm px-2'];
 const toolRow = [row, 'min-h-8 px-4 type-small'];
 
 // A tool can end its row with a live dot, and says what it stands for
-const tools: {name: string; icon: string; open: () => void; live?: () => string | undefined}[] = [
-    {name: 'Environments', icon: ENVIRONMENTS_ICON, open: openEnvironments, live: () => {
+const tools: {name: string; icon: IconName; open: () => void; live?: () => string | undefined}[] = [
+    {name: 'Environments', icon: IconName.Layers, open: openEnvironments, live: () => {
         const used = activeEnvironment();
         return used && `${used.name} is in use`;
     }},
@@ -68,9 +68,6 @@ function FolderRun(props: {collection: string; folder: string}) {
 
 const TABS = 'sidebar';
 
-/** Books on a shelf: the sidebar's collections, and wherever else a collection is meant. */
-export const COLLECTIONS_ICON = 'M4 5v15M8 8v12M12 5v15M15 6l4.5 14M3 20h18';
-
 /** What the sidebar lists for its collection. */
 enum View {
     Collections = 'Collections',
@@ -79,8 +76,8 @@ enum View {
 
 // books on a shelf, and a clock wound back
 const views = [
-    {id: View.Collections, label: View.Collections, icon: COLLECTIONS_ICON},
-    {id: View.History, label: View.History, icon: 'M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5M12 7v5l4 2'},
+    {id: View.Collections, label: View.Collections, icon: IconName.Library},
+    {id: View.History, label: View.History, icon: IconName.History},
 ];
 
 export function Sidebar(props: {query: string}) {
@@ -120,9 +117,7 @@ export function Sidebar(props: {query: string}) {
                         title="Collection actions"
                         onClick={(e) => openLibraryMenu(e.currentTarget)}
                     >
-                        <svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                            <circle cx="5" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="19" cy="12" r="1.75"/>
-                        </svg>
+                        <Icon name={IconName.Dots} size="md"/>
                     </Button>
                 </div>
                 <Show when={view() === View.Collections} fallback={<HistoryList query={props.query}/>}>
@@ -148,12 +143,8 @@ export function Sidebar(props: {query: string}) {
                                     }}
                                 >
                                     {/* the arrow reacts to this folder's own details element */}
-                                    <svg class="size-4 flex-none motion-safe:transition-transform [details[open]>summary>&]:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <path d="m9 6 6 6-6 6"/>
-                                    </svg>
-                                    <svg class="size-4 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"/>
-                                    </svg>
+                                    <Icon name={IconName.CaretRight} class="motion-safe:transition-transform [details[open]>summary>&]:rotate-90"/>
+                                    <Icon name={IconName.Folder}/>
                                     <span class="min-w-0 truncate">{folder().name}</span>
                                     <span class="ml-auto flex flex-none items-center gap-1">
                                         <FolderRun collection={currentCollection()} folder={folder().name}/>
@@ -172,9 +163,7 @@ export function Sidebar(props: {query: string}) {
                                             }}
                                             onKeyDown={(e) => e.stopPropagation()}
                                         >
-                                            <svg class="size-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                                <circle cx="5" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="19" cy="12" r="1.75"/>
-                                            </svg>
+                                            <Icon name={IconName.Dots} size="sm"/>
                                         </button>
                                     </span>
                                 </summary>
@@ -205,9 +194,7 @@ export function Sidebar(props: {query: string}) {
                 <For each={tools}>
                     {(tool) => (
                         <button type="button" class={toolRow} onClick={tool.open}>
-                            <svg class="size-3.5 flex-none opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d={tool.icon}/>
-                            </svg>
+                            <Icon name={tool.icon} size="sm" class="opacity-70"/>
                             <span class="min-w-0 flex-1 truncate">{tool.name}</span>
                             {tool.live?.() ? (
                                 <StatusDot tone="success" dim label={tool.live()}/>

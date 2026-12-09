@@ -1,6 +1,6 @@
 import {createMemo, createSignal, For, Show} from "solid-js";
 import {State} from "../../../bindings/wayfare/internal/runner";
-import {Button, CodeEditor, MethodTag, panelId, ReadOnlyTable, StatusBadge, Tabs} from "../../design-system";
+import {Button, CodeEditor, Icon, IconName, MethodTag, panelId, ReadOnlyTable, StatusBadge, Tabs} from "../../design-system";
 import {library} from "../../collections";
 import {formatSize, formatTime, statusTone} from "../../lib/format";
 import {prettify} from "../../lib/pretty";
@@ -63,7 +63,7 @@ export function RunDetail(props: {runner: Runner; at: number; onClose?: () => vo
                     <span class="flex-none type-small text-faint">Request {props.at + 1}</span>
                     <Show when={props.onClose}>
                         <Button variant="ghost" size="tool" aria-label="Close details" onClick={() => props.onClose?.()}>
-                            <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                            <Icon name={IconName.Close} size="sm"/>
                         </Button>
                     </Show>
                 </div>

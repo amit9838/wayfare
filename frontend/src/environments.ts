@@ -6,9 +6,6 @@ import type {Environment} from "../bindings/wayfare/internal/environment";
 import type {Format} from "../bindings/wayfare/internal/envtransfer";
 import {changeSettings, settings} from "./settings";
 
-/** The icon of environments: sheets laid over one another (24×24 stroke path). */
-export const ENVIRONMENTS_ICON = 'm12 3 9 5-9 5-9-5ZM3 13l9 5 9-5';
-
 const NEW_NAME = 'New environment';
 
 const [environments, show] = createSignal<Environment[]>([]);

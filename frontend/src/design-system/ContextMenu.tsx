@@ -1,11 +1,12 @@
 import {createEffect, createSignal, flush, For, Show} from "solid-js";
 import {Portal} from "@solidjs/web";
+import {Icon, IconName} from "./Icon";
 
 export const SEPARATOR = 'separator';
 
 export type MenuItem =
     /** `danger` marks an action that destroys something. */
-    | {label: string; /** 24×24 stroke path, drawn before the label */ icon?: string; shortcut?: string; disabled?: boolean; danger?: boolean; run: () => void}
+    | {label: string; /** drawn before the label */ icon?: IconName; shortcut?: string; disabled?: boolean; danger?: boolean; run: () => void}
     /** Names the group of items under it; it cannot be picked. */
     | {heading: string}
     | typeof SEPARATOR;
@@ -121,10 +122,8 @@ export function ContextMenu() {
                                     <span class="flex items-center gap-2">
                                         {/* an item with no icon keeps its label in line with those that have one */}
                                         <Show when={item.icon} fallback={<Show when={withIcons()}><span class="size-4 flex-none"/></Show>}>
-                                            {(path) => (
-                                                <svg class="size-4 flex-none opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                    <path d={path()}/>
-                                                </svg>
+                                            {(name) => (
+                                                <Icon name={name()} class="opacity-60"/>
                                             )}
                                         </Show>
                                         {item.label}

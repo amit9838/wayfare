@@ -1,21 +1,9 @@
 import {createSignal, For, Show} from "solid-js";
 import type {Variable} from "../../bindings/wayfare/internal/environment";
-import {Button, Checkbox} from "../design-system";
+import {Button, Checkbox, Icon, IconName} from "../design-system";
 
 const heading = 'h-7 border-b border-border px-2 text-left type-label text-muted';
 const input = 'focus-field h-8 w-full rounded-md border border-border bg-field px-2.5 type-code placeholder:text-faint';
-
-const EYE = 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z';
-const EYE_OFF = 'M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c6.5 0 10 6 10 6a17 17 0 0 1-3.2 3.9M6.6 6.7C3.8 8.4 2 12 2 12s3.5 6 10 6c1.7 0 3.2-.4 4.5-1M9.9 9.9a3 3 0 0 0 4.2 4.2';
-const PLUS = 'M12 5v14M5 12h14';
-
-function Glyph(props: {path: string}) {
-    return (
-        <svg class="size-3.5 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d={props.path}/>
-        </svg>
-    );
-}
 
 const BLANK: Variable = {key: '', value: '', off: false, secret: false};
 
@@ -94,7 +82,7 @@ export function VariableTable(props: {rows: Variable[]; onChange: (rows: Variabl
                                                     aria-label={shown().has(index) ? 'Hide value' : 'Show value'}
                                                     onClick={() => toggleShown(index)}
                                                 >
-                                                    <Glyph path={shown().has(index) ? EYE_OFF : EYE}/>
+                                                    <Icon name={shown().has(index) ? IconName.EyeSlash : IconName.Eye} size="sm"/>
                                                 </button>
                                             </Show>
                                         </div>
@@ -129,7 +117,7 @@ export function VariableTable(props: {rows: Variable[]; onChange: (rows: Variabl
             </tbody>
         </table>
         <div>
-            <Button variant="link" class="type-small" onClick={() => props.onChange([...props.rows, {...BLANK}])}><Glyph path={PLUS}/>Add variable</Button>
+            <Button variant="link" class="type-small" onClick={() => props.onChange([...props.rows, {...BLANK}])}><Icon name={IconName.Plus} size="sm"/>Add variable</Button>
         </div>
         </>
     );

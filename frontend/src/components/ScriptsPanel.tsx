@@ -1,8 +1,8 @@
 import {createMemo, createSignal, Show} from "solid-js";
-import {Button, checkJavaScript, CodeEditor, Segmented, type CodeControls} from "../design-system";
+import {Button, checkJavaScript, CodeEditor, Icon, IconName, Segmented, type CodeControls} from "../design-system";
 import {Menu} from "../menus";
 import {active, exportScripts, importScripts, setPre, setTests} from "../store";
-import {GUIDE_ICON, ScriptGuide} from "./ScriptGuide";
+import {ScriptGuide} from "./ScriptGuide";
 
 /** Which of a request's two scripts is on screen; the values are what the switch says. */
 enum Script {
@@ -15,7 +15,6 @@ const hints: Record<Script, string> = {
     [Script.After]: "wa.test('status is 200', () => wa.expect(wa.response.status).to.equal(200));",
 };
 
-const icon = 'size-4';
 
 /** A request's scripts: one to run before it is sent, one on the response. */
 export function ScriptsPanel() {
@@ -61,26 +60,18 @@ export function ScriptsPanel() {
                 {/* floats over the corner of the text, clear of the scrollbar */}
                 <div class="absolute right-4 bottom-2 z-10 flex gap-0.5 rounded-md border border-border-strong bg-raised p-0.5" role="group" aria-label="Script tools">
                     <Button variant="ghost" size="tool" aria-label="Writing scripts" title="Writing scripts" onClick={() => setGuideOpen(true)}>
-                        <svg class={icon} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d={GUIDE_ICON}/>
-                        </svg>
+                        <Icon name={IconName.Guide}/>
                     </Button>
                     <Button variant="ghost" size="tool" aria-label="Format" title="Format: indent the script" onClick={() => editor?.format()}>
-                        <svg class={icon} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="m3 8 4 4-4 4M21 6H11M21 12H11M21 18H11"/>
-                        </svg>
+                        <Icon name={IconName.Indent}/>
                     </Button>
                     {/* a hairline that stops short of the edges */}
                     <span class="my-1 w-px flex-none bg-border-strong" aria-hidden="true"/>
                     <Button variant="ghost" size="tool" aria-label="Import scripts" title="Import the scripts of a request from a Postman collection…" onClick={() => transferScripts(importScripts)}>
-                        <svg class={icon} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
-                        </svg>
+                        <Icon name={IconName.Import}/>
                     </Button>
                     <Button variant="ghost" size="tool" aria-label="Export request" title="Export this request, scripts included, as a Postman collection…" onClick={() => transferScripts(exportScripts)}>
-                        <svg class={icon} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
-                        </svg>
+                        <Icon name={IconName.Export}/>
                     </Button>
                 </div>
             </div>

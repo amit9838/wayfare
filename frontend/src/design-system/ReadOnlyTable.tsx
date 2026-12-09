@@ -1,5 +1,6 @@
 import {For, Show} from "solid-js";
 import {Button} from "./Button";
+import {Icon, IconName} from "./Icon";
 import {StatusIcon} from "./StatusIcon";
 
 const heading = 'h-7 border-b border-border px-2 text-left type-label text-muted';
@@ -48,9 +49,7 @@ export function ReadOnlyTable(props: {headings: [string, string]; rows: ReadOnly
                             <Show when={props.onRemove}>
                                 <td class={cell}>
                                     <Button variant="ghost" size="icon" class="-my-0.5" aria-label={`Remove ${row.name}`} title="Remove" onClick={() => props.onRemove?.(row)}>
-                                        <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                                            <path d="M18 6 6 18M6 6l12 12"/>
-                                        </svg>
+                                        <Icon name={IconName.Close} size="sm"/>
                                     </Button>
                                 </td>
                             </Show>

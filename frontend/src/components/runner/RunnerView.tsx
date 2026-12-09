@@ -1,8 +1,7 @@
 import {createSignal, For, Match, Show, Switch} from "solid-js";
-import {Button} from "../../design-system";
+import {Button, Icon, IconName} from "../../design-system";
 import {Phase, type Runner} from "../../runner";
-import {HISTORY_ICON, openExportMenu, RunHistory} from "./RunHistory";
-import {MenuIcon} from "../../menus";
+import {openExportMenu, RunHistory} from "./RunHistory";
 import {RunLive} from "./RunLive";
 import {RunResults} from "./RunResults";
 import {RunSetup} from "./RunSetup";
@@ -25,9 +24,7 @@ function RunBreadcrumb(props: {runner: Runner; onHistory: () => void}) {
                             <li class={['flex items-center gap-1', last() ? 'min-w-0' : 'max-w-[160px] flex-none']} aria-current={last() ? 'page' : 'false'}>
                                 <span class={['min-w-0 truncate', {'text-foreground': last()}]}>{step()}</span>
                                 <Show when={!last()}>
-                                    <svg class="size-3 flex-none text-faint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <path d="m9 6 6 6-6 6"/>
-                                    </svg>
+                                    <Icon name={IconName.CaretRight} size="xs" class="text-faint"/>
                                 </Show>
                             </li>
                         );
@@ -40,9 +37,7 @@ function RunBreadcrumb(props: {runner: Runner; onHistory: () => void}) {
         </div>
         <div class="flex flex-none items-center gap-1">
             <Button variant="ghost" size="xs" onClick={() => props.onHistory()}>
-                <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d={HISTORY_ICON}/>
-                </svg>
+                <Icon name={IconName.History} size="sm"/>
                 Test history
             </Button>
             {/* a run that has ended and was kept */}
@@ -54,9 +49,7 @@ function RunBreadcrumb(props: {runner: Runner; onHistory: () => void}) {
                     aria-haspopup="menu"
                     onClick={(e) => openExportMenu(e.currentTarget, props.runner.collection, props.runner.number!)}
                 >
-                    <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d={MenuIcon.export}/>
-                    </svg>
+                    <Icon name={IconName.Export} size="sm"/>
                     Export
                 </Button>
             </Show>

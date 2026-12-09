@@ -199,14 +199,14 @@ Do not approximate or simplify unless asked. Where a design conflicts with `DESI
 The full tokens and component guidelines are in `DESIGN.md`. Always:
 
 - Use the token utilities (`bg-surface`, `text-muted`, `border-border`, `p-4`, `rounded-md`, `type-body`); never hardcode a hex value or font stack. Tailwind's default colours and text sizes are switched off.
-- Use the components in `design-system/`: `Button`, `Checkbox`, `Code`, `CodeEditor`, `ContextMenu`, `Input`, `Field`, `Logo`, `Dropdown`, `MethodDropdown`, `MethodTag`, `Modal`, `Panel`, `Pill`, `ReadOnlyTable`, `Segmented`, `Splitter`, `Stat`, `StatusBadge`, `StatusDot`, `StatusIcon`, `Switch`, `Tabs`. Reuse before building new.
+- Use the components in `design-system/`: `Button`, `Checkbox`, `Code`, `CodeEditor`, `ContextMenu`, `Input`, `Field`, `Logo`, `Dropdown`, `Icon`, `MethodDropdown`, `MethodTag`, `Modal`, `Panel`, `Pill`, `ReadOnlyTable`, `Segmented`, `Splitter`, `Stat`, `StatusBadge`, `StatusDot`, `StatusIcon`, `Switch`, `Tabs`. Reuse before building new.
 - One primary button per view.
 - Status is never colour alone: always a label ("200 OK", not a green dot).
 - Method colours are fixed (GET, POST, PUT, PATCH, DELETE); other methods use `text-muted`.
 - Monospace (`--font-mono`) for anything a developer copies: URLs, headers, JSON, IDs, file paths.
 - Dark first; every screen must also work with `data-theme="light"` on `<html>`.
 - Focus: `focus-field` (muted) on text fields, `focus-ring` (full accent ring) on everything else. Never remove an outline without replacing it.
-- Icons: inline stroke SVG, 24×24 viewBox, 1.5–2px stroke, `currentColor`.
+- Icons: soft and rounded, never edgy. Use `design-system/Icon` (Lucide shapes, 1.5px line, `currentColor`); add a new one there. No inline icon SVG elsewhere (the logo apart).
 
 A new token or component goes into `design-system/` and `DESIGN.md` together.
 

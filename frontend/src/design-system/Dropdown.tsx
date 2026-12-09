@@ -1,4 +1,5 @@
 import {createEffect, createSignal, flush, For, Show} from "solid-js";
+import {Icon, IconName} from "./Icon";
 
 export type Option<T extends string> = {value: T; class?: string};
 
@@ -21,8 +22,8 @@ export function Dropdown<T extends string>(props: {
     ghost?: boolean;
     /** The softer `border` edge in place of `border-strong`, and the value in `text-muted`. */
     soft?: boolean;
-    /** The path of a 24×24 stroke icon before the value, naming what is picked; the label becomes its tooltip. */
-    icon?: string;
+    /** The icon before the value, naming what is picked; the label becomes its tooltip. */
+    icon?: IconName;
     class?: string;
     buttonClass?: string;
 }) {
@@ -113,15 +114,11 @@ export function Dropdown<T extends string>(props: {
             >
                 <Show when={props.icon}>
                     {(icon) => (
-                        <svg class="-mr-0.5 size-3.5 flex-none text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d={icon()}/>
-                        </svg>
+                        <Icon name={icon()} size="sm" class="-mr-0.5 text-muted"/>
                     )}
                 </Show>
                 <span class={['min-w-0 flex-1 truncate', {'text-muted': props.soft}, selectedClass()]}>{props.value}</span>
-                <svg class="size-3 flex-none text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
-                    <path d="m6 9 6 6 6-6"/>
-                </svg>
+                <Icon name={IconName.CaretDown} size="xs" class="text-muted"/>
             </button>
             <Show when={menu()}>
                 {(position) => (
@@ -140,9 +137,7 @@ export function Dropdown<T extends string>(props: {
                                     }}
                                 >
                                     <span class={option.class}>{option.value}</span>
-                                    <svg class={['size-3 flex-none', {invisible: option.value !== props.value}]} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
-                                        <path d="M19 7 10 17l-5-5"/>
-                                    </svg>
+                                    <Icon name={IconName.CheckBold} size="xs" class={{invisible: option.value !== props.value}}/>
                                 </button>
                             )}
                         </For>

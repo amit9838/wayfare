@@ -1,11 +1,10 @@
 import {For, Show} from "solid-js";
-import {MethodTag, methodBorder, StatusDot, tabKey} from "../design-system";
+import {Icon, IconName, MethodTag, methodBorder, StatusDot, tabKey} from "../design-system";
 import {shortcut} from "../lib/platform";
 import {Menu} from "../menus";
-import {closeRunner, Phase, PLAY_ICON, runners, runnerTitle} from "../runner";
+import {closeRunner, Phase, runners, runnerTitle} from "../runner";
 import {active, askClose, askRename, holdsWork, nameOf, openNew, save, show, showRunner, state} from "../store";
 
-const CLOSE_ICON = 'M18 6 6 18M6 6l12 12';
 
 /** Show the tab at a place in the strip, request tabs first and then runner tabs. */
 function showAt(index: number) {
@@ -63,9 +62,7 @@ export function RequestTabs() {
                                 title={requestShown(request.id) ? `Close (${shortcut('W')})` : 'Close'}
                                 onClick={() => askClose(request.id)}
                             >
-                                <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                                    <path d={CLOSE_ICON}/>
-                                </svg>
+                                <Icon name={IconName.Close} size="sm"/>
                             </button>
                         </div>
                     )}
@@ -92,7 +89,7 @@ export function RequestTabs() {
                                         if (next !== undefined) showAt(next);
                                     }}
                                 >
-                                    <svg class="size-2.5 flex-none text-accent" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={PLAY_ICON}/></svg>
+                                    <Icon name={IconName.Play} size="xs" class="text-accent"/>
                                     <span class="max-w-[220px] truncate">{name()}</span>
                                     <Show when={runner.phase === Phase.Running}>
                                         <StatusDot tone="info" label={runner.paused ? 'Paused' : 'Running'}/>
@@ -108,9 +105,7 @@ export function RequestTabs() {
                                     title={shown() ? `Close (${shortcut('W')})` : 'Close'}
                                     onClick={() => closeRunner(runner.id)}
                                 >
-                                    <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                                        <path d={CLOSE_ICON}/>
-                                    </svg>
+                                    <Icon name={IconName.Close} size="sm"/>
                                 </button>
                             </div>
                         );
@@ -129,10 +124,7 @@ export function RequestTabs() {
                 // a runner tab has nothing to save
                 onClick={() => { if (state.runner === undefined) void save(); }}
             >
-                <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
-                    <path d="M17 21v-8H7v8M7 3v5h8"/>
-                </svg>
+                <Icon name={IconName.Save} size="sm"/>
                 Save
             </button>
         </div>

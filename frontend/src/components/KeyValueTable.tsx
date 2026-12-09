@@ -1,5 +1,5 @@
 import {For, Show} from "solid-js";
-import {Checkbox} from "../design-system";
+import {Checkbox, Icon, IconName} from "../design-system";
 import {fileName, isBlank, type Row} from "../lib/rows";
 import {chooseRowFile, clearRowFile, removeRow, setCell, toggleRow, type Table} from "../store";
 
@@ -70,9 +70,7 @@ export function KeyValueTable(props: {table: Table; rows: Row[]; noun: string; d
                                                     title={row().isFile ? 'Send text instead' : 'Send a file'}
                                                     onClick={() => (row().isFile ? clearRowFile(index) : chooseRowFile(index))}
                                                 >
-                                                    <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                        <path d="m21.4 11-9.2 9.2a6 6 0 0 1-8.500-8.500l9.200-9.200a4 4 0 0 1 5.700 5.700l-9.200 9.200a2 2 0 0 1-2.800-2.800l8.500-8.500"/>
-                                                    </svg>
+                                                    <Icon name={IconName.Paperclip} size="sm"/>
                                                 </button>
                                             </Show>
                                         </div>

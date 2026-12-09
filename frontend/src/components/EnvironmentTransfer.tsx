@@ -1,17 +1,11 @@
 import {Clipboard} from "@wailsio/runtime";
 import {createMemo, createSignal, Show} from "solid-js";
 import {Format} from "../../bindings/wayfare/internal/envtransfer";
-import {Button, CodeEditor, Dropdown, Field, Input} from "../design-system";
+import {Button, CodeEditor, Dropdown, Field, Icon, IconName, Input} from "../design-system";
 import {formatJson} from "../lib/json";
 import {
     environments, exportEnvironmentFile, exportEnvironmentText, importEnvironmentFile, importEnvironmentText, type Transferred,
 } from "../environments";
-
-// 24×24 stroke paths
-const BACK = 'M15 6l-6 6 6 6';
-const IMPORT = 'M12 3v12M7 10l5 5 5-5M4 20h16';
-const EXPORT = 'M12 15V3M7 8l5-5 5 5M4 20h16';
-const COPY = 'M9 9h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1zM16 9V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3';
 
 /** What each format is called, in the order to show them, and what to know about it. */
 const formats: {format: Format; label: string; note: string; placeholder: string}[] = [
@@ -104,7 +98,7 @@ export function EnvironmentTransfer(props: {
         <div class="flex h-[480px] flex-col gap-3 p-4">
             <div class="flex items-center gap-3">
                 <Button variant="ghost" size="sm" onClick={props.onBack}>
-                    <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={BACK}/></svg>
+                    <Icon name={IconName.CaretLeft} size="sm"/>
                     Environments
                 </Button>
                 <span class="ml-auto type-small text-muted">Format</span>
@@ -116,7 +110,7 @@ export function EnvironmentTransfer(props: {
                     {/* it indents what it can read, and mends what JSON does not allow, such as a trailing comma */}
                     <Button size="sm" class="flex-none" disabled={!checked()?.text} onClick={() => { const pretty = checked()?.text; if (pretty) setText(pretty); }}>Prettify</Button>
                 </Show>
-                <Button size="sm" class="flex-none" disabled={busy() || !text()} onClick={() => void copy()}><IconPath path={COPY}/>Copy</Button>
+                <Button size="sm" class="flex-none" disabled={busy() || !text()} onClick={() => void copy()}><Icon name={IconName.Copy} size="sm"/>Copy</Button>
             </div>
             <CodeEditor
                 class="min-h-0 flex-1"
@@ -139,12 +133,12 @@ export function EnvironmentTransfer(props: {
                 </Field>
             </Show>
             <div class="flex items-center gap-2">
-                <Button variant="primary" size="sm" disabled={busy() || !text().trim() || !!problem()} onClick={() => void importPasted()}><IconPath path={IMPORT}/>Import text</Button>
+                <Button variant="primary" size="sm" disabled={busy() || !text().trim() || !!problem()} onClick={() => void importPasted()}><Icon name={IconName.Import} size="sm"/>Import text</Button>
                 <Button size="sm" disabled={busy()} onClick={() => void importFile()}>Import from file…</Button>
                 <span class="mx-1 h-5 w-px bg-border" aria-hidden="true"/>
                 <Dropdown label="Environment to export" size="sm" class="min-w-0" value={exportName()} options={environments().map((e) => ({value: e.name}))} onChange={setExportName}/>
                 <Button size="sm" disabled={busy() || !exportId()} onClick={() => void exportText()}>Show text</Button>
-                <Button size="sm" disabled={busy() || !exportId()} onClick={() => void exportFile()}><IconPath path={EXPORT}/>Export to file…</Button>
+                <Button size="sm" disabled={busy() || !exportId()} onClick={() => void exportFile()}><Icon name={IconName.Export} size="sm"/>Export to file…</Button>
             </div>
             <p
                 class={['min-h-4 type-small break-words select-text', result()?.failed ? 'text-danger' : 'text-muted']}
@@ -153,13 +147,5 @@ export function EnvironmentTransfer(props: {
                 {result()?.message}
             </p>
         </div>
-    );
-}
-
-function IconPath(props: {path: string}) {
-    return (
-        <svg class="size-3.5 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d={props.path}/>
-        </svg>
     );
 }
