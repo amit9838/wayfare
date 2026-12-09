@@ -9,3 +9,6 @@ build/linux/wayfare.desktop
 *-plan.md
 
 qa/
+
+# macOS
+.DS_Store
