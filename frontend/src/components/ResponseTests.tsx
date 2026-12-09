@@ -61,7 +61,7 @@ function TestRow(props: {test: Test}) {
 }
 
 /** What one script found, as a section that folds: its tests, error, console and the variables it changed. */
-function Findings(props: {result: Result; title: string; expectsTests?: boolean}) {
+export function Findings(props: {result: Result; title: string; expectsTests?: boolean}) {
     const [open, setOpen] = createSignal(true);
     const tests = () => testsOf(props.result);
     const logs = () => props.result.logs ?? [];

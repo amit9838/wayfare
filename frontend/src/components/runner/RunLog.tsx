@@ -2,16 +2,10 @@ import {For, Show} from "solid-js";
 import {State} from "../../../bindings/wayfare/internal/runner";
 import {MethodTag, StatusIcon} from "../../design-system";
 import {formatTime} from "../../lib/format";
-import {QUEUED, type Runner, type RunStepView} from "../../runner";
+import {QUEUED, testCount, type Runner, type RunStepView} from "../../runner";
 
 const heading = 'h-8 border-b border-border px-3 text-left type-label text-muted';
 const cell = 'h-[34px] border-b border-border px-3 group-last:border-b-0';
-
-/** The tests of a step that passed, and all those that ran (skipped ones aside). */
-export function testCount(step: RunStepView) {
-    const all = [...(step.outcome?.pre?.tests ?? []), ...(step.outcome?.tests?.tests ?? [])].filter((t) => !t.skipped);
-    return {passed: all.filter((t) => t.passed).length, total: all.length};
-}
 
 /** What a step's status column says. */
 function status(step: RunStepView) {
@@ -28,7 +22,7 @@ function status(step: RunStepView) {
 }
 
 /** Every step of a run, in the order sent. */
-export function RunLog(props: {runner: Runner}) {
+export function RunLog(props: {runner: Runner; onSelect?: (step: number) => void}) {
     const items = () => props.runner.ran.length;
     return (
         <table class="w-full table-fixed border-separate border-spacing-0">
@@ -48,15 +42,22 @@ export function RunLog(props: {runner: Runner}) {
                         const tests = () => testCount(step());
                         const ended = () => step().state === State.Passed || step().state === State.Failed;
                         return (
-                            <tr class={['group', {'bg-danger/8': step().state === State.Failed, 'bg-accent-wash': step().state === State.Sending}]}>
+                            <tr class={['group', {'bg-danger/8': step().state === State.Failed, 'bg-accent-wash': step().state === State.Sending, 'bg-selected': props.runner.selected === n}]}>
                                 <td class={[cell, 'type-code-sm text-faint']}>
                                     {props.runner.iterations > 1 ? `${Math.floor(n / items()) + 1}.${(n % items()) + 1}` : n + 1}
                                 </td>
                                 <th scope="row" class={[cell, 'text-left font-normal']}>
-                                    <span class="flex min-w-0 items-center gap-2">
+                                    <button
+                                        type="button"
+                                        class="focus-ring flex w-full min-w-0 items-center gap-2 rounded-sm text-left disabled:cursor-default"
+                                        // a finished row can be looked at while the run goes on
+                                        disabled={!ended() || !props.onSelect}
+                                        aria-pressed={props.runner.selected === n ? 'true' : 'false'}
+                                        onClick={() => props.onSelect?.(n)}
+                                    >
                                         <MethodTag method={row().method} class="w-[52px] flex-none"/>
                                         <span class={['truncate', {'text-muted': !ended()}]}>{row().name}</span>
-                                    </span>
+                                    </button>
                                 </th>
                                 <td class={[cell, 'truncate', {
                                     'text-danger': step().state === State.Failed && !!(step().error || step().outcome?.response.failure),

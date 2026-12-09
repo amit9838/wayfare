@@ -4,8 +4,9 @@ import {Button, Code, MethodTag, Stat, StatusIcon} from "../../design-system";
 import {environments} from "../../environments";
 import {formatTime} from "../../lib/format";
 import {shortcut} from "../../lib/platform";
-import {pauseRun, QUEUED, resumeRun, runnerName, sentBody, setBefore, stopRun, type Runner, type RunStepView} from "../../runner";
-import {RunLog, testCount} from "./RunLog";
+import {pauseRun, QUEUED, resumeRun, runnerName, selectStep, sentBody, setBefore, stopRun, testCount, whyFailed, type Runner} from "../../runner";
+import {RunDetail} from "./RunDetail";
+import {RunLog} from "./RunLog";
 
 const card = 'rounded-lg border border-border bg-surface';
 // Above this many steps the bar has no room for a name under each.
@@ -20,19 +21,6 @@ const segment: Record<State, string> = {
     [State.Failed]: 'bg-danger',
     [State.NotRun]: 'bg-border',
 };
-
-/** Why a failed step failed, in one line: its first failing test, or what stopped it. */
-export function whyFailed(step: RunStepView) {
-    if (step.error) return {title: 'Could not be tried', detail: step.error};
-    const failure = step.outcome?.response.failure;
-    if (failure) return {title: failure.title, detail: failure.message};
-    for (const result of [step.outcome?.pre, step.outcome?.tests]) {
-        const test = result?.tests?.find((t) => !t.passed && !t.skipped);
-        if (test) return {title: test.name, detail: test.error};
-        if (result?.error) return {title: 'The script failed', detail: result.error};
-    }
-    return {title: 'Failed', detail: ''};
-}
 
 /** One segment for each step, in its state's colour, with the request's name under it if there is room. */
 function ProgressBar(props: {runner: Runner}) {
@@ -125,6 +113,7 @@ function FirstFailure(props: {runner: Runner; at: number}) {
                     </Show>
                 </div>
             </div>
+            <Button variant="link" class="self-start type-small" onClick={() => selectStep(props.runner.id, props.at)}>Inspect now</Button>
         </section>
     );
 }
@@ -185,10 +174,16 @@ export function RunLive(props: {runner: Runner}) {
 
             <div class="flex flex-wrap items-start gap-4">
                 <section class={[card, 'min-w-[340px] flex-[999_1_480px] overflow-hidden']} aria-labelledby="live-log">
-                    <div class="border-b border-border px-4 py-2.5"><h2 id="live-log" class="type-subtitle">Live log</h2></div>
-                    <div class="overflow-x-auto"><RunLog runner={props.runner}/></div>
+                    <div class="flex flex-wrap items-center gap-x-3 border-b border-border px-4 py-2.5">
+                        <h2 id="live-log" class="type-subtitle">Live log</h2>
+                        <span class="type-small text-faint">Pick a finished request to look at it while the run goes on</span>
+                    </div>
+                    <div class="overflow-x-auto"><RunLog runner={props.runner} onSelect={(n) => selectStep(props.runner.id, n)}/></div>
                 </section>
                 <aside class="flex min-w-[300px] flex-[1_1_320px] flex-col gap-4" aria-label="Details">
+                    <Show when={props.runner.selected !== undefined && props.runner.steps[props.runner.selected]}>
+                        <RunDetail runner={props.runner} at={props.runner.selected!} onClose={() => selectStep(props.runner.id, undefined)}/>
+                    </Show>
                     <Show when={sending() >= 0}>
                         <NowSending runner={props.runner} at={sending()}/>
                     </Show>

@@ -72,6 +72,8 @@ export type Runner = {
     error?: string;
     started?: number;
     ended?: number;
+    /** The step whose details are shown, if one is chosen. */
+    selected?: number;
 };
 
 const [runners, setRunners] = createStore({open: [] as Runner[]});
@@ -185,13 +187,25 @@ export function moveRow(id: number, from: number, to: number) {
     });
 }
 
-/** Send the checked rows, in order. */
-export async function startRun(id: number) {
+export function selectStep(id: number, step: number | undefined) {
+    change(id, (r) => { r.selected = step; });
+}
+
+/** The paths of the requests that failed in the last run, once each, in run order. */
+export const failedPaths = (runner: Runner) =>
+    [...new Set(runner.steps.flatMap((step, n) => (step.state === State.Failed ? [runner.ran[n % runner.ran.length].path] : [])))];
+
+/**
+ * Send the checked rows, in order; or, given only, those of its paths, in the
+ * list's order, whether checked or not.
+ */
+export async function startRun(id: number, only?: string[]) {
     const runner = runners.open.find((r) => r.id === id);
     if (!runner || runner.phase === Phase.Running) return;
     const saved = new Map((library().requests ?? []).map((r) => [r.path, r]));
+    const wanted = (row: RunRow) => (only ? only.includes(row.path) : row.on);
     // a request deleted since the list was read is left out
-    const ran = runner.rows.filter((row) => row.on && saved.has(row.path));
+    const ran = runner.rows.filter((row) => wanted(row) && saved.has(row.path));
     if (!ran.length) return;
     const sending = ran.map((row) => forRun(saved.get(row.path)!));
     sentAs.set(id, sending);
@@ -203,6 +217,7 @@ export async function startRun(id: number) {
         r.paused = false;
         r.summary = undefined;
         r.error = undefined;
+        r.selected = undefined;
         r.started = Date.now();
         r.ended = undefined;
     });
@@ -243,8 +258,9 @@ export async function startRun(id: number) {
     }
 }
 
-/** The body a step of the last run sends, as written, its variables unfilled. */
-export const sentBody = (id: number, index: number) => sentAs.get(id)?.[index]?.outgoing.body ?? '';
+/** What a request of the last run sends, as written, its variables unfilled. */
+export const sentRequest = (id: number, index: number) => sentAs.get(id)?.[index]?.outgoing;
+export const sentBody = (id: number, index: number) => sentRequest(id, index)?.body ?? '';
 
 /**
  * The variables that steps before one set or removed, each with the latest step
@@ -258,6 +274,25 @@ export function setBefore(runner: Runner, before: number) {
         }
     });
     return by;
+}
+
+/** The tests of a step that passed, and all those that ran (skipped ones aside). */
+export function testCount(step: RunStepView) {
+    const all = [...(step.outcome?.pre?.tests ?? []), ...(step.outcome?.tests?.tests ?? [])].filter((t) => !t.skipped);
+    return {passed: all.filter((t) => t.passed).length, total: all.length};
+}
+
+/** Why a failed step failed, in one line: its first failing test, or what stopped it. */
+export function whyFailed(step: RunStepView) {
+    if (step.error) return {title: 'Could not be tried', detail: step.error};
+    const failure = step.outcome?.response.failure;
+    if (failure) return {title: failure.title, detail: failure.message};
+    for (const result of [step.outcome?.pre, step.outcome?.tests]) {
+        const test = result?.tests?.find((t) => !t.passed && !t.skipped);
+        if (test) return {title: test.name, detail: test.error};
+        if (result?.error) return {title: 'The script failed', detail: result.error};
+    }
+    return {title: 'Failed', detail: ''};
 }
 
 /** Stop a run: the request in flight is cancelled, and the rest are not sent. */
@@ -301,7 +336,8 @@ Events.On(RunStep, (event) => {
     const at = step.iteration * runner.ran.length + step.index;
     change(run, (r) => {
         if (!r.steps[at]) return;
-        r.steps[at] = {state: step.state, outcome: step.outcome ?? undefined, error: step.error || undefined, url: url || undefined};
+        // the address it went to stays, for its details
+        r.steps[at] = {state: step.state, outcome: step.outcome ?? undefined, error: step.error || undefined, url: url || r.steps[at].url};
     });
     if (step.outcome) recordStep(run, runner.collection, step.index, step.outcome);
 });

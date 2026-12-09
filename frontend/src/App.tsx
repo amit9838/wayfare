@@ -15,7 +15,7 @@ import {TopBar} from "./components/TopBar";
 import {UrlBar} from "./components/UrlBar";
 import {closeEnvironments, closeSettings, environmentsOpen, openSettings, settingsDialog} from "./dialogs";
 import {isMac} from "./lib/platform";
-import {closeRunner, Phase, shownRunner, startRun, stopRun} from "./runner";
+import {closeRunner, failedPaths, Phase, shownRunner, startRun, stopRun} from "./runner";
 import {active, askClose, openNew, save, send} from "./store";
 
 const SIDEBAR = 257;
@@ -56,6 +56,8 @@ export function App() {
                 const runner = shownRunner();
                 if (!runner) send();
                 else if (runner.phase === Phase.Running) stopRun(runner.id);
+                // on the results, the primary button: the failed ones again, if any
+                else if (runner.phase === Phase.Done && failedPaths(runner).length) void startRun(runner.id, failedPaths(runner));
                 else void startRun(runner.id);
             }
         };
