@@ -4,12 +4,14 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
+	"strings"
 	"sync"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 
 	"wayfare/internal/environment"
-	"wayfare/internal/postman"
+	"wayfare/internal/envtransfer"
 )
 
 // EnvironmentService keeps the user's environments.
@@ -69,34 +71,56 @@ type EnvironmentTransfer struct {
 	Path string `json:"path"`
 }
 
-// Export asks where, and writes an environment there as Postman does.
-func (s *EnvironmentService) Export(id string) (EnvironmentTransfer, error) {
+// maxPasted is the most text taken from the box on the import page.
+const maxPasted = 5 << 20
+
+// ExportFile asks where, and writes an environment there in a format.
+func (s *EnvironmentService) ExportFile(id string, format envtransfer.Format) (EnvironmentTransfer, error) {
 	e, err := s.get(id)
 	if err != nil {
 		return EnvironmentTransfer{}, err
 	}
 	path, err := application.Get().Dialog.SaveFile().
-		SetFilename(e.ID+".postman_environment.json").
-		AddFilter("Postman environment", "*.json").
+		SetFilename(e.ID+exportSuffix(format)).
+		AddFilter(format.Label()+" environment", "*"+format.Extension()).
 		CanCreateDirectories(true).
 		PromptForSingleSelection()
 	if err != nil || path == "" {
 		return EnvironmentTransfer{}, err
 	}
-	return exportEnvironment(e, path)
+	return exportEnvironment(e, format, path)
 }
 
-// Import asks for a Postman environment and saves it as a new one.
-func (s *EnvironmentService) Import() (EnvironmentTransfer, error) {
+// ExportText gives an environment as text in a format, to be shown or copied.
+func (s *EnvironmentService) ExportText(id string, format envtransfer.Format) (string, error) {
+	e, err := s.get(id)
+	if err != nil {
+		return "", err
+	}
+	data, err := envtransfer.Encode(e, format)
+	return string(data), err
+}
+
+// ImportFile asks for a file in a format and saves what is in it as a new environment.
+func (s *EnvironmentService) ImportFile(format envtransfer.Format) (EnvironmentTransfer, error) {
 	path, err := application.Get().Dialog.OpenFile().
-		SetTitle("Import a Postman environment").
+		SetTitle("Import a "+format.Label()+" environment").
 		CanChooseFiles(true).
-		AddFilter("Postman environment", "*.json").
+		AddFilter(format.Label()+" environment", "*"+format.Extension()).
 		PromptForSingleSelection()
 	if err != nil || path == "" {
 		return EnvironmentTransfer{}, err
 	}
-	return s.importFrom(path)
+	return s.importFrom(path, format)
+}
+
+// ImportText saves the text of an environment in a format as a new one. A
+// format whose files have no name gives it name.
+func (s *EnvironmentService) ImportText(format envtransfer.Format, text, name string) (EnvironmentTransfer, error) {
+	if len(text) > maxPasted {
+		return EnvironmentTransfer{}, errors.New("the text is larger than 5 MB")
+	}
+	return s.add([]byte(text), format, name, "")
 }
 
 func (s *EnvironmentService) get(id string) (environment.Environment, error) {
@@ -109,8 +133,16 @@ func (s *EnvironmentService) get(id string) (environment.Environment, error) {
 	return e, err
 }
 
-func exportEnvironment(e environment.Environment, path string) (EnvironmentTransfer, error) {
-	data, err := postman.EncodeEnvironment(e)
+// exportSuffix is the end of the name that a file of the format is offered under.
+func exportSuffix(format envtransfer.Format) string {
+	if format == envtransfer.Postman {
+		return ".postman_environment.json"
+	}
+	return format.Extension()
+}
+
+func exportEnvironment(e environment.Environment, format envtransfer.Format, path string) (EnvironmentTransfer, error) {
+	data, err := envtransfer.Encode(e, format)
 	if err != nil {
 		return EnvironmentTransfer{}, err
 	}
@@ -121,14 +153,20 @@ func exportEnvironment(e environment.Environment, path string) (EnvironmentTrans
 	return EnvironmentTransfer{ID: e.ID, Name: e.Name, Path: path}, nil
 }
 
-func (s *EnvironmentService) importFrom(path string) (EnvironmentTransfer, error) {
+func (s *EnvironmentService) importFrom(path string, format envtransfer.Format) (EnvironmentTransfer, error) {
 	data, err := readImport(path)
 	if err != nil {
 		return EnvironmentTransfer{}, err
 	}
-	decoded, err := postman.DecodeEnvironment(data)
+	// a file with no name for the environment gives its own
+	name := strings.TrimSuffix(filepath.Base(path), filepath.Ext(path))
+	return s.add(data, format, name, path)
+}
+
+func (s *EnvironmentService) add(data []byte, format envtransfer.Format, name, path string) (EnvironmentTransfer, error) {
+	decoded, err := envtransfer.Decode(data, format, name)
 	if err != nil {
-		return EnvironmentTransfer{}, err
+		return EnvironmentTransfer{}, fmt.Errorf("read it as a %s environment: %w", format.Label(), err)
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()

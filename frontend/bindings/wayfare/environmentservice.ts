@@ -13,6 +13,9 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
 import * as environment$0 from "./internal/environment/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import * as envtransfer$0 from "./internal/envtransfer/models.js";
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
@@ -40,17 +43,32 @@ export function Duplicate(id: string): $CancellablePromise<environment$0.Environ
 }
 
 /**
- * Export asks where, and writes an environment there as Postman does.
+ * ExportFile asks where, and writes an environment there in a format.
  */
-export function Export(id: string): $CancellablePromise<$models.EnvironmentTransfer> {
-    return $Call.ByID(1884732098, id);
+export function ExportFile(id: string, format: envtransfer$0.Format): $CancellablePromise<$models.EnvironmentTransfer> {
+    return $Call.ByID(2724550052, id, format);
 }
 
 /**
- * Import asks for a Postman environment and saves it as a new one.
+ * ExportText gives an environment as text in a format, to be shown or copied.
  */
-export function Import(): $CancellablePromise<$models.EnvironmentTransfer> {
-    return $Call.ByID(1588731705);
+export function ExportText(id: string, format: envtransfer$0.Format): $CancellablePromise<string> {
+    return $Call.ByID(314183305, id, format);
+}
+
+/**
+ * ImportFile asks for a file in a format and saves what is in it as a new environment.
+ */
+export function ImportFile(format: envtransfer$0.Format): $CancellablePromise<$models.EnvironmentTransfer> {
+    return $Call.ByID(2304456031, format);
+}
+
+/**
+ * ImportText saves the text of an environment in a format as a new one. A
+ * format whose files have no name gives it name.
+ */
+export function ImportText(format: envtransfer$0.Format, text: string, name: string): $CancellablePromise<$models.EnvironmentTransfer> {
+    return $Call.ByID(4115439834, format, text, name);
 }
 
 /**

@@ -3,9 +3,10 @@ import {Button, Field, Input, Modal, panelId, StatusDot, tabKey} from "../design
 import {Scope} from "../../bindings/wayfare/internal/script";
 import {currentCollection} from "../collections";
 import {
-    createEnvironment, deleteEnvironment, clearScriptVariables, duplicateEnvironment, environmentError, environments, exportEnvironment, importEnvironment, loadScriptVariables, saveEnvironment, scriptVariables,
+    createEnvironment, deleteEnvironment, clearScriptVariables, duplicateEnvironment, environmentError, environments, loadScriptVariables, saveEnvironment, scriptVariables,
 } from "../environments";
 import {changeSettings, settings} from "../settings";
+import {EnvironmentTransfer} from "./EnvironmentTransfer";
 import {Scripted, ScriptedVariables} from "./ScriptedVariables";
 import {VariableTable} from "./VariableTable";
 
@@ -23,7 +24,6 @@ const PLUS = 'M12 5v14M5 12h14';
 const BIN = 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5';
 // an arrow into a tray, and one out of it
 const IMPORT = 'M12 3v12M7 10l5 5 5-5M4 20h16';
-const EXPORT = 'M12 15V3M7 8l5-5 5 5M4 20h16';
 
 /** One row of the list: a dot, the name, and a pill on the one in use. */
 function Row(props: {id: string; label: string; selected: boolean; active?: boolean; onPick: (id: string) => void; onKey: (e: KeyboardEvent) => void}) {
@@ -69,9 +69,6 @@ export function EnvironmentDialog(props: {open: boolean; onClose: () => void}) {
     // the id of the environment asked about before it is deleted
     const [deleting, setDeleting] = createSignal('');
 
-    // what the last import or export did, shown with the environment it was about
-    const [done, setDone] = createSignal<{id: string; message: string}>();
-
     const add = async () => {
         const id = await createEnvironment();
         if (id) setPicked(id);
@@ -80,118 +77,114 @@ export function EnvironmentDialog(props: {open: boolean; onClose: () => void}) {
         const made = await duplicateEnvironment(id);
         if (made) setPicked(made);
     };
-    const bringIn = async () => {
-        const added = await importEnvironment();
-        if (!added) return;
-        setPicked(added.id);
-        setDone({id: added.id, message: `Imported “${added.name}”. Make it active to fill its values in.`});
-    };
-    const writeOut = async (id: string) => {
-        const written = await exportEnvironment(id);
-        if (written) setDone({id, message: `Written to ${written.path}. Secret values are left out; every other value is in the file.`});
-    };
+    // the page for import and export, which takes the place of the list and its panel
+    const [transferring, setTransferring] = createSignal(false);
+    // opens at the list, as the dialog does
+    createEffect(
+        () => props.open,
+        (open) => { if (!open) setTransferring(false); },
+    );
 
     return (
-        <Modal title="Environments" size="lg" open={props.open} onClose={props.onClose}>
-            <div class="flex h-[480px]">
-                <div class="flex w-52 flex-none flex-col gap-1 overflow-auto border-r border-border p-2">
-                    <div role="tablist" aria-label="Environments" aria-orientation="vertical" class="flex flex-col gap-1">
-                        <For each={environments()} keyed={(e) => e.id}>
-                            {(e) => <Row id={e().id} label={e().name} selected={selected() === e().id} active={e().id === settings().environment} onPick={setPicked} onKey={onKey}/>}
-                        </For>
-                        <button
-                            type="button"
-                            class="focus-ring flex items-center gap-2 rounded-md border border-dashed border-border px-2.5 py-1.5 text-left text-muted hover:text-foreground"
-                            onClick={() => void add()}
-                        >
-                            <Icon path={PLUS}/>New environment
-                        </button>
-                        {/* what scripts set in memory, after the environments, which are files */}
-                        <p class="mt-3 px-2.5 type-label text-faint">Other scopes</p>
-                        <Row id={Scripted.Collection} label="Collection variables" selected={selected() === Scripted.Collection} onPick={setPicked} onKey={onKey}/>
-                        <Row id={Scripted.Globals} label="Global variables" selected={selected() === Scripted.Globals} onPick={setPicked} onKey={onKey}/>
-                    </div>
-                    <Button size="sm" class="mt-auto flex-none" onClick={() => void bringIn()}><Icon path={IMPORT}/>Import JSON</Button>
-                </div>
-                <div class="flex min-w-0 flex-1 flex-col">
-                    <div class="min-h-0 flex-1 overflow-auto p-4">
-                        <Show when={environmentError()}>
-                            <p class="pb-3 type-small break-words text-danger select-text" role="alert">{environmentError()}</p>
-                        </Show>
-                        <Show when={scripted()} fallback={
-                            <Show
-                                when={shown()}
-                                fallback={<p class="text-muted">No environments yet. Make one, then write a variable as <code class="type-code">{'{{name}}'}</code> in a request.</p>}
+        <Modal title={transferring() ? 'Import or export environments' : 'Environments'} size="lg" open={props.open} onClose={props.onClose}>
+            <Show
+                when={!transferring()}
+                fallback={<EnvironmentTransfer id={selected()} onBack={() => setTransferring(false)} onImported={(added) => setPicked(added.id)}/>}
+            >
+                <div class="flex h-[480px]">
+                    <div class="flex w-52 flex-none flex-col gap-1 overflow-auto border-r border-border p-2">
+                        <div role="tablist" aria-label="Environments" aria-orientation="vertical" class="flex flex-col gap-1">
+                            <For each={environments()} keyed={(e) => e.id}>
+                                {(e) => <Row id={e().id} label={e().name} selected={selected() === e().id} active={e().id === settings().environment} onPick={setPicked} onKey={onKey}/>}
+                            </For>
+                            <button
+                                type="button"
+                                class="focus-ring flex items-center gap-2 rounded-md border border-dashed border-border px-2.5 py-1.5 text-left text-muted hover:text-foreground"
+                                onClick={() => void add()}
                             >
-                                {(environment) => (
-                                    <div id={panelId(TABS, environment().id)} role="tabpanel" aria-label={environment().name} class="flex flex-col gap-3">
-                                        <div class="flex items-end gap-2">
-                                            <Field label="Name" class="min-w-0 flex-1">
-                                                <Input
-                                                    value={environment().name}
-                                                    onChange={(e) => {
-                                                        const name = e.currentTarget.value.trim();
-                                                        if (name) saveEnvironment({...environment(), name});
-                                                        else e.currentTarget.value = environment().name;
-                                                    }}
-                                                />
-                                            </Field>
-                                            <Show when={settings().environment !== environment().id}>
-                                                <Button class="flex-none" onClick={() => changeSettings({environment: environment().id})}>Make active</Button>
-                                            </Show>
-                                            <Button class="flex-none" onClick={() => void copy(environment().id)}>Duplicate</Button>
-                                        </div>
-                                        <VariableTable typed rows={environment().variables ?? []} onChange={(variables) => saveEnvironment({...environment(), variables})}/>
-                                        <p class="type-small text-faint">
-                                            Kept on this computer, outside your collections, as plain text. Secret values are hidden on screen and left out of Export JSON.
-                                        </p>
-                                        <Show when={done()?.id === environment().id}>
-                                            <p class="type-small break-words text-muted select-text" role="status">{done()?.message}</p>
-                                        </Show>
-                                    </div>
-                                )}
+                                <Icon path={PLUS}/>New environment
+                            </button>
+                            {/* what scripts set in memory, after the environments, which are files */}
+                            <p class="mt-3 px-2.5 type-label text-faint">Other scopes</p>
+                            <Row id={Scripted.Collection} label="Collection variables" selected={selected() === Scripted.Collection} onPick={setPicked} onKey={onKey}/>
+                            <Row id={Scripted.Globals} label="Global variables" selected={selected() === Scripted.Globals} onPick={setPicked} onKey={onKey}/>
+                        </div>
+                        <Button size="sm" class="mt-auto flex-none" onClick={() => setTransferring(true)}><Icon path={IMPORT}/>Import / Export</Button>
+                    </div>
+                    <div class="flex min-w-0 flex-1 flex-col">
+                        <div class="min-h-0 flex-1 overflow-auto p-4">
+                            <Show when={environmentError()}>
+                                <p class="pb-3 type-small break-words text-danger select-text" role="alert">{environmentError()}</p>
                             </Show>
-                        }>
-                            {(kind) => <ScriptedVariables kind={kind()}/>}
+                            <Show when={scripted()} fallback={
+                                <Show
+                                    when={shown()}
+                                    fallback={<p class="text-muted">No environments yet. Make one, then write a variable as <code class="type-code">{'{{name}}'}</code> in a request.</p>}
+                                >
+                                    {(environment) => (
+                                        <div id={panelId(TABS, environment().id)} role="tabpanel" aria-label={environment().name} class="flex flex-col gap-3">
+                                            <div class="flex items-end gap-2">
+                                                <Field label="Name" class="min-w-0 flex-1">
+                                                    <Input
+                                                        value={environment().name}
+                                                        onChange={(e) => {
+                                                            const name = e.currentTarget.value.trim();
+                                                            if (name) saveEnvironment({...environment(), name});
+                                                            else e.currentTarget.value = environment().name;
+                                                        }}
+                                                    />
+                                                </Field>
+                                                <Show when={settings().environment !== environment().id}>
+                                                    <Button class="flex-none" onClick={() => changeSettings({environment: environment().id})}>Make active</Button>
+                                                </Show>
+                                                <Button class="flex-none" onClick={() => void copy(environment().id)}>Duplicate</Button>
+                                            </div>
+                                            <VariableTable typed rows={environment().variables ?? []} onChange={(variables) => saveEnvironment({...environment(), variables})}/>
+                                            <p class="type-small text-faint">
+                                                Kept on this computer, outside your collections, as plain text. Secret values are hidden on screen and left out of an export.
+                                            </p>
+                                        </div>
+                                    )}
+                                </Show>
+                            }>
+                                {(kind) => <ScriptedVariables kind={kind()}/>}
+                            </Show>
+                        </div>
+                        <Show when={scripted()}>
+                            {(kind) => {
+                                const collection = () => kind() === Scripted.Collection;
+                                const held = () => (collection() ? scriptVariables().collection : scriptVariables().globals) ?? [];
+                                return (
+                                    <div class="flex flex-none items-center justify-end gap-2 border-t border-border px-4 py-1.5">
+                                        <Button
+                                            variant="danger"
+                                            size="sm"
+                                            disabled={!held().length}
+                                            onClick={() => void clearScriptVariables(collection() ? Scope.ScopeCollection : Scope.ScopeGlobals, currentCollection())}
+                                        >
+                                            <Icon path={BIN}/>Clear variables
+                                        </Button>
+                                    </div>
+                                );
+                            }}
+                        </Show>
+                        <Show when={!scripted() && shown()}>
+                            {(environment) => (
+                                <div class="flex flex-none items-center justify-end gap-2 border-t border-border px-4 py-1.5">
+                                    <Show
+                                        when={deleting() === environment().id}
+                                        fallback={<Button variant="danger" size="sm" onClick={() => setDeleting(environment().id)}><Icon path={BIN}/>Delete environment</Button>}
+                                    >
+                                        <p class="type-small text-muted">Delete “{environment().name}” and its variables?</p>
+                                        <Button size="sm" onClick={() => setDeleting('')}>Cancel</Button>
+                                        <Button variant="danger" size="sm" onClick={() => void deleteEnvironment(environment().id)}>Delete</Button>
+                                    </Show>
+                                </div>
+                            )}
                         </Show>
                     </div>
-                    <Show when={scripted()}>
-                        {(kind) => {
-                            const collection = () => kind() === Scripted.Collection;
-                            const held = () => (collection() ? scriptVariables().collection : scriptVariables().globals) ?? [];
-                            return (
-                                <div class="flex flex-none items-center justify-end gap-2 border-t border-border px-4 py-1.5">
-                                    <Button
-                                        variant="danger"
-                                        size="sm"
-                                        disabled={!held().length}
-                                        onClick={() => void clearScriptVariables(collection() ? Scope.ScopeCollection : Scope.ScopeGlobals, currentCollection())}
-                                    >
-                                        <Icon path={BIN}/>Clear variables
-                                    </Button>
-                                </div>
-                            );
-                        }}
-                    </Show>
-                    <Show when={!scripted() && shown()}>
-                        {(environment) => (
-                            <div class="flex flex-none items-center justify-end gap-2 border-t border-border px-4 py-1.5">
-                                <Show when={deleting() !== environment().id}>
-                                    <Button size="sm" class="mr-auto" onClick={() => void writeOut(environment().id)}><Icon path={EXPORT}/>Export JSON</Button>
-                                </Show>
-                                <Show
-                                    when={deleting() === environment().id}
-                                    fallback={<Button variant="danger" size="sm" onClick={() => setDeleting(environment().id)}><Icon path={BIN}/>Delete environment</Button>}
-                                >
-                                    <p class="type-small text-muted">Delete “{environment().name}” and its variables?</p>
-                                    <Button size="sm" onClick={() => setDeleting('')}>Cancel</Button>
-                                    <Button variant="danger" size="sm" onClick={() => void deleteEnvironment(environment().id)}>Delete</Button>
-                                </Show>
-                            </div>
-                        )}
-                    </Show>
                 </div>
-            </div>
+            </Show>
         </Modal>
     );
 }
