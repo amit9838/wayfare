@@ -209,7 +209,7 @@ func withoutSecrets(e Entry) Entry {
 		}
 	}
 	// code is not something that was sent, and may hold a key of its own
-	e.Request.Tests = ""
+	e.Request.Pre, e.Request.Tests = "", ""
 	if len(e.Request.Body.Text) > MaxBody {
 		e.Request.Body.Text = ""
 		e.BodyLeftOut = true

@@ -19,6 +19,9 @@ import * as engine$0 from "./internal/engine/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
 import * as script$0 from "./internal/script/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import * as storage$0 from "./internal/storage/models.js";
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
@@ -40,10 +43,25 @@ export function ClearCookies(collection: string, environmentID: string, address:
 }
 
 /**
+ * ClearScriptVariables forgets a collection's variables, or the global ones.
+ */
+export function ClearScriptVariables(scope: script$0.Scope, collection: string): $CancellablePromise<void> {
+    return $Call.ByID(742775747, scope, collection);
+}
+
+/**
  * Cookies says what a collection's jar would send to an address.
  */
 export function Cookies(collection: string, environmentID: string, address: string): $CancellablePromise<$models.StoredCookies> {
     return $Call.ByID(4028103603, collection, environmentID, address);
+}
+
+/**
+ * ExportRequest asks where, and writes a request there with its scripts, as a
+ * Postman collection of one request. Its token is not part of it.
+ */
+export function ExportRequest(request: storage$0.Request): $CancellablePromise<$models.ScriptTransfer> {
+    return $Call.ByID(1396193951, request);
 }
 
 /**
@@ -52,6 +70,14 @@ export function Cookies(collection: string, environmentID: string, address: stri
  */
 export function FormatCurl(environmentID: string, request: engine$0.Request): $CancellablePromise<string> {
     return $Call.ByID(2493476597, environmentID, request);
+}
+
+/**
+ * ImportScripts asks for a Postman collection and returns the scripts of the
+ * request in it that is named as name, or of the only one there is.
+ */
+export function ImportScripts(name: string): $CancellablePromise<$models.ScriptTransfer> {
+    return $Call.ByID(529952303, name);
 }
 
 /**
@@ -69,18 +95,28 @@ export function RemoveCookie(collection: string, environmentID: string, address:
 }
 
 /**
- * RunTests runs a request's test script against the response it brought. The
- * script cannot change anything, so a failing one never undoes the send.
+ * ScriptVariables lists what scripts have set in memory, for a collection and
+ * for all of them.
  */
-export function RunTests(source: string, response: engine$0.Response): $CancellablePromise<script$0.Result> {
-    return $Call.ByID(3419702846, source, response);
+export function ScriptVariables(collection: string): $CancellablePromise<$models.ScriptVariables> {
+    return $Call.ByID(776915232, collection);
 }
 
 /**
- * Send fills in an environment's variables, sends the request with the cookies
- * of its collection, and returns the response. Cancelling the call in the
- * frontend cancels ctx, which stops the request.
+ * Send runs the Before script, fills in the variables, sends the request with
+ * the cookies of its collection, and runs the other script on the response.
+ * Cancelling the call in the frontend cancels ctx, which stops the request.
+ * A Before script that fails stops the send, and says so as a failure.
  */
-export function Send(collection: string, environmentID: string, request: engine$0.Request): $CancellablePromise<engine$0.Response> {
-    return $Call.ByID(4022550490, collection, environmentID, request);
+export function Send(collection: string, environmentID: string, request: engine$0.Request, scripts: $models.Scripts): $CancellablePromise<$models.Sent> {
+    return $Call.ByID(4022550490, collection, environmentID, request, scripts);
+}
+
+/**
+ * SetScriptVariables replaces a collection's variables, or the global ones, with
+ * an edited list. A row with no name is left out, and of two with the same name
+ * the last stands.
+ */
+export function SetScriptVariables(scope: script$0.Scope, collection: string, variables: $models.ScriptVariable[] | null): $CancellablePromise<void> {
+    return $Call.ByID(4243918920, scope, collection, variables);
 }

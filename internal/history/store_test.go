@@ -100,12 +100,13 @@ func TestWritesNoSecrets(t *testing.T) {
 func TestKeepsNoScript(t *testing.T) {
 	store := Store{Dir: t.TempDir()}
 	e := entry("x")
+	e.Request.Pre = "pm.environment.set('k', 'v')"
 	e.Request.Tests = "test('x', () => {})"
 	if err := store.Add("a", e); err != nil {
 		t.Fatal(err)
 	}
 	got, err := store.List("a")
-	if err != nil || len(got) != 1 || got[0].Request.Tests != "" {
+	if err != nil || len(got) != 1 || got[0].Request.Tests != "" || got[0].Request.Pre != "" {
 		t.Errorf("got %+v, %v", got, err)
 	}
 }

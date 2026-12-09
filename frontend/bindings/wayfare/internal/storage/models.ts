@@ -98,9 +98,10 @@ export interface Request {
     "auth": AuthType;
 
     /**
-     * Tests is a script run on the response after each send; see internal/script.
-     * Files without it read as before, so the version stays.
+     * Pre and Tests are scripts, run before a send and on its response; see
+     * internal/script. Files without them read as before, so the version stays.
      */
+    "pre": string;
     "tests": string;
 }
 

@@ -4,12 +4,16 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
 	"wayfare/internal/engine"
 	"wayfare/internal/environment"
+	"wayfare/internal/script"
+	"wayfare/internal/storage"
 )
 
 func TestCancellingIsNotAFailure(t *testing.T) {
@@ -21,7 +25,7 @@ func TestCancellingIsNotAFailure(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	time.AfterFunc(20*time.Millisecond, cancel)
 
-	if _, err := new(RequestService).Send(ctx, "", "", engine.Request{URL: server.URL}); err != nil {
+	if _, err := new(RequestService).Send(ctx, "", "", engine.Request{URL: server.URL}, Scripts{}); err != nil {
 		t.Error(err)
 	}
 }
@@ -44,13 +48,13 @@ func TestSendsAnEnvironmentsVariables(t *testing.T) {
 	s := &RequestService{environments: store}
 	request := engine.Request{URL: "{{base}}/users", Token: "{{token}}"}
 
-	if _, err := s.Send(context.Background(), "", local.ID, request); err != nil || got != "/users Bearer abc" {
+	if _, err := s.Send(context.Background(), "", local.ID, request, Scripts{}); err != nil || got != "/users Bearer abc" {
 		t.Errorf("sent %q, %v", got, err)
 	}
 	got = ""
-	response, err := s.Send(context.Background(), "", "", request)
-	if err != nil || got != "" || response.Failure == nil || response.Failure.Kind != engine.FailureVariable {
-		t.Errorf("with no environment: sent %q, failure %v, %v", got, response.Failure, err)
+	sent, err := s.Send(context.Background(), "", "", request, Scripts{})
+	if err != nil || got != "" || sent.Response.Failure == nil || sent.Response.Failure.Kind != engine.FailureVariable {
+		t.Errorf("with no environment: sent %q, failure %v, %v", got, sent.Response.Failure, err)
 	}
 }
 
@@ -74,9 +78,257 @@ func TestExportsAndImportsAnEnvironment(t *testing.T) {
 	}
 }
 
-func TestRunTests(t *testing.T) {
-	result := new(RequestService).RunTests(`test('ok', () => expect(response.status).toBe(200))`, engine.Response{Status: 200, Line: "200 OK"})
-	if result.Error != "" || len(result.Tests) != 1 || !result.Tests[0].Passed {
-		t.Errorf("result = %+v", result)
+// scripted is a service with an environment, and a server that says what it was asked.
+func scripted(t *testing.T) (s *RequestService, env environment.Environment, server *httptest.Server, asked *[]string) {
+	t.Helper()
+	asked = new([]string)
+	server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		*asked = append(*asked, r.URL.RequestURI())
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"token":"from-server"}`))
+	}))
+	t.Cleanup(server.Close)
+	store := environment.Store{Dir: t.TempDir()}
+	env, err := store.Create("Local")
+	if err != nil {
+		t.Fatal(err)
+	}
+	env.Variables = []environment.Variable{{Key: "base", Value: server.URL}, {Key: "kept", Value: "1"}}
+	if err := store.Save(env); err != nil {
+		t.Fatal(err)
+	}
+	return &RequestService{environments: store}, env, server, asked
+}
+
+func TestBeforeScriptFillsInVariables(t *testing.T) {
+	s, env, _, asked := scripted(t)
+	request := engine.Request{Method: "GET", URL: "{{base}}/users/{{id}}?by={{who}}"}
+	scripts := Scripts{Pre: `pm.variables.set('id', 7); pm.environment.set('who', 'me');`}
+
+	sent, err := s.Send(context.Background(), "c", env.ID, request, scripts)
+	if err != nil || sent.Response.Failure != nil || sent.Pre == nil || sent.Pre.Error != "" {
+		t.Fatalf("%+v, %v", sent, err)
+	}
+	if len(*asked) != 1 || (*asked)[0] != "/users/7?by=me" {
+		t.Errorf("asked %q", *asked)
+	}
+	// the environment's variable was saved; the local one was not
+	got, err := s.environments.Get(env.ID)
+	if err != nil || got.Values()["who"] != "me" || got.Values()["kept"] != "1" || got.Values()["id"] != "" {
+		t.Errorf("environment = %+v, %v", got.Variables, err)
+	}
+}
+
+func TestAfterScriptReadsTheResponseAndSavesAToken(t *testing.T) {
+	s, env, _, _ := scripted(t)
+	scripts := Scripts{Tests: `
+		wa.test('has a token', () => pm.expect(pm.response.json().token).to.be.a('string'));
+		wa.test('the url was filled in', () => pm.expect(pm.request.url.toString()).to.include('http://'));
+		pm.environment.set('token', pm.response.json().token);
+		pm.environment.unset('kept');
+	`}
+	sent, err := s.Send(context.Background(), "c", env.ID, engine.Request{URL: "{{base}}/login"}, scripts)
+	if err != nil || sent.Tests == nil || sent.Tests.Error != "" || len(sent.Tests.Tests) != 2 {
+		t.Fatalf("%+v, %v", sent, err)
+	}
+	for _, test := range sent.Tests.Tests {
+		if !test.Passed {
+			t.Errorf("%+v", test)
+		}
+	}
+	got, _ := s.environments.Get(env.ID)
+	if got.Values()["token"] != "from-server" || got.Values()["base"] == "" {
+		t.Errorf("environment = %+v", got.Variables)
+	}
+	if _, kept := got.Values()["kept"]; kept {
+		t.Errorf("unset variable was kept: %+v", got.Variables)
+	}
+	if len(sent.Tests.Changes) != 2 {
+		t.Errorf("changes = %+v", sent.Tests.Changes)
+	}
+}
+
+func TestScriptedVariablesWithoutAFileLastTheSession(t *testing.T) {
+	s, env, _, asked := scripted(t)
+	first := Scripts{Pre: `pm.collectionVariables.set('page', '2'); pm.globals.set('who', 'everyone');`}
+	if _, err := s.Send(context.Background(), "c", env.ID, engine.Request{URL: "{{base}}/a"}, first); err != nil {
+		t.Fatal(err)
+	}
+	// another request of the same collection, with no script
+	if _, err := s.Send(context.Background(), "c", env.ID, engine.Request{URL: "{{base}}/b?page={{page}}&who={{who}}"}, Scripts{}); err != nil {
+		t.Fatal(err)
+	}
+	// another collection has no page, but the same globals
+	other, err := s.Send(context.Background(), "d", env.ID, engine.Request{URL: "{{base}}/c?page={{page}}"}, Scripts{})
+	if err != nil || other.Response.Failure == nil || other.Response.Failure.Kind != engine.FailureVariable {
+		t.Errorf("%+v, %v", other.Response.Failure, err)
+	}
+	if len(*asked) != 2 || (*asked)[1] != "/b?page=2&who=everyone" {
+		t.Errorf("asked %q", *asked)
+	}
+	// none of it reached the environment's file
+	got, _ := s.environments.Get(env.ID)
+	if len(got.Variables) != 2 {
+		t.Errorf("environment = %+v", got.Variables)
+	}
+}
+
+func TestFailingBeforeScriptStopsTheSend(t *testing.T) {
+	s, env, _, asked := scripted(t)
+	scripts := Scripts{Pre: `throw new Error('no good');`, Tests: `wa.test('x', () => {})`}
+	sent, err := s.Send(context.Background(), "c", env.ID, engine.Request{URL: "{{base}}/a"}, scripts)
+	if err != nil || len(*asked) != 0 {
+		t.Fatalf("asked %q, %v", *asked, err)
+	}
+	if sent.Response.Failure == nil || sent.Response.Failure.Message != "no good" || sent.Pre == nil || sent.Tests != nil {
+		t.Errorf("%+v", sent)
+	}
+}
+
+func TestSettingAnEnvironmentVariableNeedsAnEnvironment(t *testing.T) {
+	s, _, server, asked := scripted(t)
+	scripts := Scripts{Pre: `pm.environment.set('a', '1');`}
+	sent, err := s.Send(context.Background(), "c", "", engine.Request{URL: server.URL}, scripts)
+	if err != nil || len(*asked) != 0 || sent.Response.Failure == nil || !strings.Contains(sent.Response.Failure.Message, "nowhere to save") {
+		t.Errorf("asked %q, %+v, %v", *asked, sent, err)
+	}
+}
+
+func TestTestsDoNotRunWithoutAResponse(t *testing.T) {
+	s, env, _, _ := scripted(t)
+	sent, err := s.Send(context.Background(), "c", env.ID, engine.Request{URL: "{{missing}}"}, Scripts{Tests: `wa.test('x', () => {})`})
+	if err != nil || sent.Response.Failure == nil || sent.Tests != nil {
+		t.Errorf("%+v, %v", sent, err)
+	}
+}
+
+func TestExportsAndImportsScripts(t *testing.T) {
+	request := storage.Request{
+		Name: "Login", Method: "POST", URL: "{{base}}/login", Auth: storage.AuthBearer,
+		Body:  storage.Body{Type: storage.BodyNone, Format: storage.RawText},
+		Pre:   "pm.variables.set('a', 1);",
+		Tests: "pm.test('ok', () => pm.response.to.be.ok);",
+	}
+	path := filepath.Join(t.TempDir(), "login.json")
+	done, err := exportRequestTo(request, path)
+	if err != nil || len(done.Notes) != 0 {
+		t.Fatalf("%+v, %v", done, err)
+	}
+	// a script written for Wayfare does not run in Postman
+	request.Tests = "wa.test('ok', () => {});"
+	if done, err := exportRequestTo(request, filepath.Join(t.TempDir(), "wa.json")); err != nil || len(done.Notes) != 1 {
+		t.Errorf("%+v, %v", done, err)
+	}
+	request.Tests = "pm.test('ok', () => pm.response.to.be.ok);"
+	// the name matches, whatever the case; so does the only request in a file
+	for _, name := range []string{"login", "Another name"} {
+		got, err := importScriptsFrom(path, name)
+		if err != nil || got.Request != "Login" || got.Scripts.Pre != request.Pre || got.Scripts.Tests != request.Tests {
+			t.Errorf("%q: got %+v, %v", name, got, err)
+		}
+	}
+}
+
+func TestImportingScriptsFromAFileOfSeveralRequests(t *testing.T) {
+	file := func(items string) string {
+		path := filepath.Join(t.TempDir(), "c.json")
+		data := `{"info":{"name":"c","schema":"https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},"item":[` + items + `]}`
+		if err := os.WriteFile(path, []byte(data), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return path
+	}
+	one := func(name, test string) string {
+		return `{"name":"` + name + `","event":[{"listen":"test","script":{"exec":["` + test + `"]}}],"request":{"method":"GET","url":"http://a.test"}}`
+	}
+	path := file(one("A", "a();") + "," + one("B", "b();") + `,{"name":"C","request":{"method":"GET","url":"http://a.test"}}`)
+
+	if got, err := importScriptsFrom(path, "b"); err != nil || got.Scripts.Tests != "b();" {
+		t.Errorf("got %+v, %v", got, err)
+	}
+	if _, err := importScriptsFrom(path, "Z"); err == nil || !strings.Contains(err.Error(), "A, B, C") {
+		t.Errorf("no match: %v", err)
+	}
+	if _, err := importScriptsFrom(path, "C"); err == nil || !strings.Contains(err.Error(), "no scripts") {
+		t.Errorf("no scripts: %v", err)
+	}
+	if _, err := importScriptsFrom(file(""), "x"); err == nil {
+		t.Errorf("an empty file")
+	}
+}
+
+func TestListsAndClearsScriptVariables(t *testing.T) {
+	s, env, _, _ := scripted(t)
+	scripts := Scripts{Pre: `wa.collectionVariables.set('b', '2'); wa.collectionVariables.set('a', '1'); wa.globals.set('g', 'x');`}
+	if _, err := s.Send(context.Background(), "c", env.ID, engine.Request{URL: "{{base}}/a"}, scripts); err != nil {
+		t.Fatal(err)
+	}
+	got := s.ScriptVariables("c")
+	if len(got.Collection) != 2 || got.Collection[0].Name != "a" || got.Collection[1].Value != "2" || len(got.Globals) != 1 {
+		t.Errorf("got %+v", got)
+	}
+	if other := s.ScriptVariables("d"); len(other.Collection) != 0 || len(other.Globals) != 1 || other.Collection == nil {
+		t.Errorf("another collection: %+v", other)
+	}
+	if err := s.ClearScriptVariables(script.ScopeCollection, "c"); err != nil {
+		t.Fatal(err)
+	}
+	if got := s.ScriptVariables("c"); len(got.Collection) != 0 || len(got.Globals) != 1 {
+		t.Errorf("after clearing the collection's: %+v", got)
+	}
+	if err := s.ClearScriptVariables(script.ScopeGlobals, ""); err != nil || len(s.ScriptVariables("c").Globals) != 0 {
+		t.Errorf("after clearing the globals: %v", err)
+	}
+	if err := s.ClearScriptVariables(script.ScopeEnvironment, "c"); err == nil {
+		t.Errorf("the environment is not kept in memory")
+	}
+}
+
+func TestEditsScriptVariables(t *testing.T) {
+	s := &RequestService{}
+	edited := []ScriptVariable{{"b", "2"}, {" a ", "1"}, {"", "no name"}, {"b", "3"}}
+	if err := s.SetScriptVariables(script.ScopeCollection, "c", edited); err != nil {
+		t.Fatal(err)
+	}
+	got := s.ScriptVariables("c").Collection
+	if len(got) != 2 || got[0] != (ScriptVariable{"a", "1"}) || got[1] != (ScriptVariable{"b", "3"}) {
+		t.Errorf("got %+v", got)
+	}
+	// a script sees what was edited
+	scopes := s.scopes("c", environment.Environment{})
+	if scopes.Collection["a"] != "1" {
+		t.Errorf("scopes = %+v", scopes)
+	}
+	if err := s.SetScriptVariables(script.ScopeGlobals, "", []ScriptVariable{{"g", "x"}}); err != nil || len(s.ScriptVariables("other").Globals) != 1 {
+		t.Errorf("globals: %v", err)
+	}
+	// an empty list empties it
+	if err := s.SetScriptVariables(script.ScopeCollection, "c", nil); err != nil || len(s.ScriptVariables("c").Collection) != 0 {
+		t.Errorf("emptied: %v", err)
+	}
+	if err := s.SetScriptVariables(script.ScopeEnvironment, "c", nil); err == nil {
+		t.Errorf("the environment is not kept in memory")
+	}
+	if err := s.SetScriptVariables(script.ScopeGlobals, "", []ScriptVariable{{"big", strings.Repeat("x", script.MaxValue+1)}}); err == nil {
+		t.Errorf("a value over the limit")
+	}
+}
+
+func TestDuplicateCopiesAnEnvironment(t *testing.T) {
+	s := &EnvironmentService{store: environment.Store{Dir: t.TempDir()}}
+	made, err := s.Create("Prod")
+	if err != nil {
+		t.Fatal(err)
+	}
+	made.Variables = []environment.Variable{{Key: "token", Value: "x", Secret: true}}
+	if err := s.Save(made); err != nil {
+		t.Fatal(err)
+	}
+	copied, err := s.Duplicate(made.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if copied.ID == made.ID || copied.Name != "Prod copy" || len(copied.Variables) != 1 || !copied.Variables[0].Secret {
+		t.Errorf("copied %+v", copied)
 	}
 }

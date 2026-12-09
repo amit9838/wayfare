@@ -20,6 +20,11 @@ export {
 
 export type {
     EnvironmentTransfer,
+    ScriptTransfer,
+    ScriptVariable,
+    ScriptVariables,
+    Scripts,
+    Sent,
     Settings,
     StoredCookie,
     StoredCookies,
