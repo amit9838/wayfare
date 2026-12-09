@@ -90,7 +90,7 @@ The system is ported to Tailwind v4 and SolidJS, in `frontend/src/design-system/
 - Spacing: Tailwind's 4px steps match the scale (`p-4` is `--space-4`)
 - Radius: `rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-full`
 - Focus: `focus-field` for text fields, `focus-ring` for everything else
-- Components: `Button`, `Checkbox`, `Code`, `CodeEditor`, `ContextMenu`, `Input`, `Field`, `Logo`, `Dropdown`, `MethodDropdown`, `MethodTag`, `Modal`, `Pill`, `ReadOnlyTable`, `Segmented`, `Splitter`, `Stat`, `StatusBadge`, `StatusDot`, `StatusIcon`, `Tabs`, imported from `frontend/src/design-system`
+- Components: `Button`, `Checkbox`, `Code`, `CodeEditor`, `ContextMenu`, `Input`, `Field`, `Logo`, `Dropdown`, `MethodDropdown`, `MethodTag`, `Modal`, `Panel`, `Pill`, `ReadOnlyTable`, `Segmented`, `Splitter`, `Stat`, `StatusBadge`, `StatusDot`, `StatusIcon`, `Tabs`, imported from `frontend/src/design-system`
 - HTTP methods: the `Method` enum, not strings
 - Tab panels: give each the id from `panelId(name, tab.id)`
 - Theme: `data-theme="dark"` or `"light"` on `<html>`, set from the Theme setting (System, Dark or Light; dark by default)
@@ -276,7 +276,9 @@ The app's own right-click menu, replacing the webview's.
 - Looks like a Dropdown's list: `raised`, `border-strong`, `radius-md`, 4px inside; at least 200px wide.
 - Items are 28px high, `radius-sm`, highlighted with `selected` under the mouse or keys. Shortcuts sit on the right in `code-sm`, `text-faint`, with the platform's modifier.
 - Unavailable items stay in place, at 40% opacity. Group with a thin separator; a group may have a heading in uppercase `label` at 10px and the regular weight, `text-muted`, which lets its items drop the repeated noun.
-- An action that destroys something is written in `danger` and comes last in its group.
+- Each item has a soft icon before its label: a 16px stroke icon (1.5px) in the item's colour at 60% opacity, from `MenuIcon` in `menus.ts`. If any item has one, an item without keeps the space, so labels line up.
+- An action that destroys something is written in `danger`, its icon too, and comes last in its group.
+- A row that has a menu may also offer it from a ⋯ button (20px, `text-faint`), shown under the pointer or the focus, opening the same items under the button. Sidebar folders have one.
 - Opens at the pointer and stays inside the window. Arrows, Home, End and letters move; Enter picks; Escape, Tab, scrolling or a click elsewhere close it.
 - Offer only actions that work.
 
@@ -380,6 +382,15 @@ A green check or a red cross for a result that passed or failed, as on a test ro
 - Shape and colour say it twice, but it is still never alone: a row says "Passed" or "Failed" beside it. Without a label it is hidden from screen readers.
 - `warning` is an amber triangle, for a check that did not fail but needs a look, such as a variable read before anything sets it.
 - Use it, not a hand-drawn check or cross, for a pass or a fail. A neutral state (unsaved, live) stays a StatusDot.
+
+### Panel
+
+A card with a header, stacked with others in a column: a run's Requests and Before you run, its results and Failed tests, Now sending and Failures.
+
+- `surface`, `border`, `radius-lg`. The header is at least 41px, 16px across, with a hairline under it; the title is `subtitle` or, for a smaller side panel, `label`. What else the header shows (a count, a filter, a button) follows the title.
+- `foldable` makes the title a button with a 12px chevron that folds the panel to its header. Give it only when the column holds more than one panel: a lone panel has nothing to give its room to.
+- Panels share the column's height: `fill` takes what is left, `part` what it needs up to 40%, `auto` only what it needs. A folded panel takes its header only, and when the main one folds, the one under it takes `fill`.
+- A list inside scrolls itself, so the column fills the window without the page scrolling. Table headings stay pinned at the top.
 
 ### Pill
 

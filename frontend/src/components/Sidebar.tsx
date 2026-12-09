@@ -6,7 +6,7 @@ import {openDialog, openEnvironments} from "../dialogs";
 import {activeEnvironment, ENVIRONMENTS_ICON} from "../environments";
 import {shortcut} from "../lib/platform";
 import {toTree} from "../lib/tree";
-import {Menu, openLibraryMenu} from "../menus";
+import {Menu, openLibraryMenu, openMenuFrom} from "../menus";
 import {Phase, runners} from "../runner";
 import {active, askMove, openSaved, switchCollection} from "../store";
 import {HistoryList} from "./HistoryList";
@@ -57,10 +57,10 @@ function FolderRun(props: {collection: string; folder: string}) {
     return (
         <>
             <Show when={runner()?.phase === Phase.Running}>
-                <span class="ml-auto"><StatusDot tone="info" label="Running"/></span>
+                <StatusDot tone="info" label="Running"/>
             </Show>
             <Show when={failed()}>
-                <span class="ml-auto flex-none type-code-sm text-danger">{failed()} failed</span>
+                <span class="type-code-sm text-danger">{failed()} failed</span>
             </Show>
         </>
     );
@@ -131,7 +131,7 @@ export function Sidebar(props: {query: string}) {
                         {(folder) => (
                             <details open>
                                 <summary
-                                    class={[treeRow, 'list-none gap-1! text-muted [&::-webkit-details-marker]:hidden']}
+                                    class={[treeRow, 'group list-none gap-1! text-muted [&::-webkit-details-marker]:hidden']}
                                     data-menu={Menu.Folder}
                                     data-target={folder().path}
                                     aria-keyshortcuts="F2 Delete"
@@ -155,7 +155,28 @@ export function Sidebar(props: {query: string}) {
                                         <path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"/>
                                     </svg>
                                     <span class="min-w-0 truncate">{folder().name}</span>
-                                    <FolderRun collection={currentCollection()} folder={folder().name}/>
+                                    <span class="ml-auto flex flex-none items-center gap-1">
+                                        <FolderRun collection={currentCollection()} folder={folder().name}/>
+                                        <button
+                                            type="button"
+                                            // under the pointer, or with the focus on the row or on it
+                                            class="focus-ring flex size-5 items-center justify-center rounded-sm text-faint opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 hover:bg-selected hover:text-foreground focus-visible:opacity-100"
+                                            aria-label={`${folder().name} actions`}
+                                            aria-haspopup="menu"
+                                            title="Folder actions"
+                                            onClick={(e) => {
+                                                // the summary would fold the folder
+                                                e.preventDefault();
+                                                e.stopPropagation();
+                                                openMenuFrom(e.currentTarget);
+                                            }}
+                                            onKeyDown={(e) => e.stopPropagation()}
+                                        >
+                                            <svg class="size-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                                <circle cx="5" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="19" cy="12" r="1.75"/>
+                                            </svg>
+                                        </button>
+                                    </span>
                                 </summary>
                                 <div>
                                     <For each={folder().requests} keyed={(saved) => saved.path}>

@@ -59,6 +59,7 @@ function onKey(e: KeyboardEvent) {
 }
 
 export function ContextMenu() {
+    const withIcons = () => menu()?.items.some((item) => typeof item === 'object' && 'icon' in item && !!item.icon) ?? false;
     // While open, anything else that happens to the window closes it.
     createEffect(
         () => menu() !== null,
@@ -112,7 +113,8 @@ export function ContextMenu() {
                                     }}
                                 >
                                     <span class="flex items-center gap-2">
-                                        <Show when={item.icon}>
+                                        {/* an item with no icon keeps its label in line with those that have one */}
+                                        <Show when={item.icon} fallback={<Show when={withIcons()}><span class="size-4 flex-none"/></Show>}>
                                             {(path) => (
                                                 <svg class="size-4 flex-none opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                     <path d={path()}/>

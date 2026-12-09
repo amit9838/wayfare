@@ -4,6 +4,7 @@ import type {Run} from "../../../bindings/wayfare/internal/runs";
 import {Button, Modal, openContextMenu, StatusIcon} from "../../design-system";
 import {dayOf, formatTime} from "../../lib/format";
 import {exportRun, REPORT_FORMATS, reportName} from "../../runner";
+import {MenuIcon} from "../../menus";
 
 const HISTORY_ICON = 'M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5M12 7v5l4 2';
 const heading = 'h-8 border-b border-border px-3 text-left type-label text-muted';
@@ -14,6 +15,7 @@ export function openExportMenu(button: HTMLElement, collection: string, number: 
     const box = button.getBoundingClientRect();
     openContextMenu(box.left, box.bottom + 4, REPORT_FORMATS.map((format) => ({
         label: `${reportName(format)}…`,
+        icon: MenuIcon.export,
         run: () => void exportRun(collection, number, format),
     })));
 }

@@ -1,5 +1,5 @@
 import {createEffect, createSignal, For, onSettled, Show} from "solid-js";
-import {Button, Checkbox, Dropdown, Field, Input, MethodTag, Pill, StatusIcon, Switch} from "../../design-system";
+import {Button, Checkbox, Dropdown, Field, Input, MethodTag, Panel, Pill, StatusIcon, Switch} from "../../design-system";
 import {environmentChanges, environments} from "../../environments";
 import {shortcut} from "../../lib/platform";
 import {checkAll, checkRow, checkRun, moveRow, PLAY_ICON, runnerName, setRunOption, startRun, type RunCheck, type Runner} from "../../runner";
@@ -7,6 +7,9 @@ import {checkAll, checkRow, checkRun, moveRow, PLAY_ICON, runnerName, setRunOpti
 const NO_ENVIRONMENT = 'No environment';
 // How far a press must move before it is a drag and not a click.
 const DRAG_START = 4;
+// Dragging this close to the list's top or bottom edge scrolls it.
+const SCROLL_EDGE = 32;
+const SCROLL_STEP = 12;
 
 const card = 'rounded-lg border border-border bg-surface';
 const plural = (count: number, one: string) => `${count} ${one}${count === 1 ? '' : 's'}`;
@@ -87,6 +90,13 @@ function RunList(props: {runner: Runner; check?: RunCheck}) {
                                 if (!drag()) {
                                     if (Math.abs(e.clientY - press.y) < DRAG_START) return;
                                     press.row.setPointerCapture(press.pointer);
+                                }
+                                // near an edge of the scrolling list, bring more rows into view
+                                const box = list.closest<HTMLElement>('[data-scrolls]');
+                                if (box) {
+                                    const edge = box.getBoundingClientRect();
+                                    if (e.clientY < edge.top + SCROLL_EDGE) box.scrollTop -= SCROLL_STEP;
+                                    else if (e.clientY > edge.bottom - SCROLL_EDGE) box.scrollTop += SCROLL_STEP;
                                 }
                                 setDrag({from: press.index, slot: slotAt(e.clientY)});
                             }}
@@ -223,26 +233,28 @@ function VariablePills(props: {path: string; check?: RunCheck}) {
 }
 
 /** The checks shown before a run: a tick, or a warning to read before starting. */
-function BeforeYouRun(props: {check: RunCheck}) {
+function BeforeYouRun(props: {check: RunCheck; foldable: boolean; size: 'fill' | 'part'}) {
     const warnings = () => props.check.findings.filter((f) => !f.ok).length;
     return (
-        <section class={card} aria-labelledby="run-checks">
-            <div class="flex items-center gap-3 border-b border-border px-4 py-2.5">
-                <h2 id="run-checks" class="type-subtitle">Before you run</h2>
-                <span class="type-small text-muted">{warnings() ? plural(warnings(), 'warning') : 'No warnings'}</span>
-            </div>
-            <ul class="flex flex-col gap-2 px-4 py-3">
-                <For each={props.check.findings} keyed={false}>
-                    {(finding) => (
-                        <li class="flex items-start gap-2">
-                            <span class="mt-0.5 flex"><StatusIcon tone={finding().ok ? 'success' : 'warning'} label={finding().ok ? 'Fine' : 'Warning'}/></span>
-                            <span class="select-text">{finding().text}</span>
-                        </li>
-                    )}
-                </For>
-            </ul>
-            <p class="border-t border-border px-4 py-2 type-small text-faint">Read from the requests and the text of their scripts, so a name built while the script runs is not seen.</p>
-        </section>
+        <Panel
+            id="run-checks"
+            title="Before you run"
+            size={props.size}
+            foldable={props.foldable}
+            actions={<span class="type-small text-muted">{warnings() ? plural(warnings(), 'warning') : 'No warnings'}</span>}
+        >
+                <ul class="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-4 py-3">
+                    <For each={props.check.findings} keyed={false}>
+                        {(finding) => (
+                            <li class="flex items-start gap-2">
+                                <span class="mt-0.5 flex"><StatusIcon tone={finding().ok ? 'success' : 'warning'} label={finding().ok ? 'Fine' : 'Warning'}/></span>
+                                <span class="select-text">{finding().text}</span>
+                            </li>
+                        )}
+                    </For>
+                </ul>
+                <p class="border-t border-border px-4 py-2 type-small text-faint">Read from the requests and the text of their scripts, so a name built while the script runs is not seen.</p>
+        </Panel>
     );
 }
 
@@ -253,6 +265,9 @@ export function RunSetup(props: {runner: Runner}) {
     const times = () => (props.runner.iterations === 1 ? 'once' : `${props.runner.iterations} times`);
     const environmentName = () => environments().find((e) => e.id === props.runner.environment)?.name;
     const [check, setCheck] = createSignal<RunCheck>();
+    const checksShown = () => !!check()?.findings.length;
+    // folded, the list gives its room to the checks
+    const [requestsOpen, setRequestsOpen] = createSignal(true);
     createEffect(
         () => [props.runner.rows.map((row) => `${row.path}:${row.on}`).join('\n'), props.runner.environment, environmentChanges()] as const,
         () => {
@@ -263,34 +278,43 @@ export function RunSetup(props: {runner: Runner}) {
     );
 
     return (
-        <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-auto px-4 pt-3 pb-6">
+        <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-auto px-4 pt-3 pb-4">
             <div>
                 <div class="type-label text-muted">Normal test</div>
                 <h1 class="type-title">Run {props.runner.folder ? `the ${runnerName(props.runner)} folder` : `the ${runnerName(props.runner)} collection`}</h1>
                 <p class="text-muted">Sends each checked request in order and runs its tests.</p>
             </div>
-            <div class="flex flex-wrap items-start gap-4">
-                <div class="flex min-w-[340px] flex-[999_1_420px] flex-col gap-4">
-                    <section class={[card, 'overflow-hidden']} aria-labelledby="run-requests">
-                        <div class="flex items-center gap-3 border-b border-border px-4 py-2.5">
-                            <h2 id="run-requests" class="type-subtitle">Requests</h2>
-                            <span class="type-code-sm text-muted">{checked().length} of {props.runner.rows.length} checked · {plural(tests(), 'test')}</span>
-                            <Show when={props.runner.rows.length}>
-                                <Button variant="ghost" size="sm" class="ml-auto" onClick={() => checkAll(props.runner.id, !checked().length)}>
-                                    {checked().length ? 'Uncheck all' : 'Check all'}
-                                </Button>
-                            </Show>
-                        </div>
+            <div class="flex min-h-[360px] flex-1 gap-4">
+                <div class="flex min-h-0 min-w-[340px] flex-[999_1_420px] flex-col gap-4">
+                    <Panel
+                        id="run-requests"
+                        title="Requests"
+                        size="fill"
+                        foldable={checksShown()}
+                        onToggle={setRequestsOpen}
+                        actions={
+                            <>
+                                <span class="type-code-sm text-muted">{checked().length} of {props.runner.rows.length} checked · {plural(tests(), 'test')}</span>
+                                <Show when={props.runner.rows.length}>
+                                    <Button variant="ghost" size="sm" class="ml-auto" onClick={() => checkAll(props.runner.id, !checked().length)}>
+                                        {checked().length ? 'Uncheck all' : 'Check all'}
+                                    </Button>
+                                </Show>
+                            </>
+                        }
+                    >
                         <Show when={props.runner.rows.length} fallback={<p class="px-4 py-6 text-muted">No requests in this {props.runner.folder ? 'folder' : 'collection'}.</p>}>
-                            <RunList runner={props.runner} check={check()}/>
+                            <div class="min-h-0 flex-1 overflow-y-auto" data-scrolls>
+                                <RunList runner={props.runner} check={check()}/>
+                            </div>
                             <p class="border-t border-border px-4 py-2 type-small text-faint">Drag to reorder, or Alt ↑ ↓ on a checkbox. Runs top to bottom; the order and the unchecked requests are for this run only.</p>
                         </Show>
-                    </section>
-                    <Show when={check()?.findings.length}>
-                        <BeforeYouRun check={check()!}/>
+                    </Panel>
+                    <Show when={checksShown()}>
+                        <BeforeYouRun check={check()!} foldable size={requestsOpen() ? 'part' : 'fill'}/>
                     </Show>
                 </div>
-                <aside class={[card, 'flex min-w-[320px] flex-[1_1_340px] flex-col']} aria-labelledby="run-settings">
+                <aside class={[card, 'flex min-h-0 min-w-[300px] flex-[1_1_340px] flex-col overflow-y-auto']} aria-labelledby="run-settings">
                     <div class="border-b border-border px-4 py-2.5"><h2 id="run-settings" class="type-subtitle">Run settings</h2></div>
                     <RunSettings runner={props.runner}/>
                     <div class="mt-auto flex flex-wrap items-center gap-3 rounded-b-lg border-t border-border bg-raised px-4 py-3">

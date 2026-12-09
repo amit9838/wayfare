@@ -53,7 +53,7 @@ export function RunDetail(props: {runner: Runner; at: number; onClose?: () => vo
     };
 
     return (
-        <section class="flex min-h-0 flex-col overflow-hidden rounded-lg border border-border bg-surface" aria-labelledby="run-detail-name">
+        <section class="flex min-h-[280px] flex-1 flex-col overflow-hidden rounded-lg border border-border bg-surface" aria-labelledby="run-detail-name">
             <div class="flex flex-col gap-1.5 border-b border-border px-4 py-3">
                 <div class="flex min-w-0 items-center gap-2">
                     <MethodTag method={row().method}/>
@@ -96,7 +96,7 @@ export function RunDetail(props: {runner: Runner; at: number; onClose?: () => vo
                         when={body()}
                         fallback={<p class="text-faint">{response()?.status && !props.runner.keepResponses ? 'Responses were not kept for this run.' : 'No body.'}</p>}
                     >
-                        {(b) => <CodeEditor label="Response body" docKey={b().key} value={b().text} language={b().language} readOnly class="max-h-[420px] overflow-auto"/>}
+                        {(b) => <CodeEditor label="Response body" docKey={b().key} value={b().text} language={b().language} readOnly/>}
                     </Show>
                 </Show>
                 <Show when={section() === Section.Headers}>

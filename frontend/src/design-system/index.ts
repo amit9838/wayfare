@@ -17,6 +17,7 @@ export * from './Logo';
 export * from './Dropdown';
 export * from './MethodDropdown';
 export * from './MethodTag';
+export * from './Panel';
 export * from './Pill';
 export * from './Modal';
 export * from './ReadOnlyTable';

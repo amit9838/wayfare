@@ -1,6 +1,6 @@
-import {createMemo, createSignal, For, onSettled, Show} from "solid-js";
+import {createEffect, createMemo, createSignal, For, onSettled, Show} from "solid-js";
 import {State} from "../../../bindings/wayfare/internal/runner";
-import {Button, Code, MethodTag, Stat, StatusIcon} from "../../design-system";
+import {Button, Code, MethodTag, Panel, Stat, StatusIcon} from "../../design-system";
 import {environments} from "../../environments";
 import {formatTime} from "../../lib/format";
 import {shortcut} from "../../lib/platform";
@@ -54,7 +54,7 @@ function ProgressBar(props: {runner: Runner}) {
 }
 
 /** The request going out: where to, what it carries, and where its variables came from. */
-function NowSending(props: {runner: Runner; at: number}) {
+function NowSending(props: {runner: Runner; at: number; foldable: boolean}) {
     const step = () => props.runner.steps[props.at];
     const index = () => props.at % props.runner.ran.length;
     const row = () => props.runner.ran[index()];
@@ -69,11 +69,13 @@ function NowSending(props: {runner: Runner; at: number}) {
     });
 
     return (
-        <section class={card} aria-labelledby="now-sending">
-            <div class="flex items-center gap-2 border-b border-border px-4 py-2.5">
-                <h2 id="now-sending" class="flex-1 type-label text-muted">Now sending</h2>
-                <span class="type-code-sm text-accent">{props.runner.paused ? 'paused after this' : `request ${props.at + 1}`}</span>
-            </div>
+        <Panel
+            id="now-sending"
+            title="Now sending"
+            heading="label"
+            foldable={props.foldable}
+            actions={<span class="ml-auto type-code-sm text-accent">{props.runner.paused ? 'paused after this' : `request ${props.at + 1}`}</span>}
+        >
             <div class="flex flex-col gap-3 p-4">
                 <div class="flex min-w-0 items-center gap-2">
                     <MethodTag method={row().method}/>
@@ -92,29 +94,42 @@ function NowSending(props: {runner: Runner; at: number}) {
                     <Code code={body()} block/>
                 </Show>
             </div>
-        </section>
+        </Panel>
     );
 }
 
-/** The first step that failed, for a look while the run goes on. */
-function FirstFailure(props: {runner: Runner; at: number}) {
-    const step = () => props.runner.steps[props.at];
-    const why = () => whyFailed(step());
+/** Every step that has failed so far, the first at the top, for a look while the run goes on. */
+function Failures(props: {runner: Runner; at: number[]; foldable: boolean}) {
     return (
-        <section class={[card, 'flex flex-col gap-2 p-4']} aria-labelledby="first-failure">
-            <h2 id="first-failure" class="type-label text-muted">First failure</h2>
-            <div class="flex items-start gap-2">
-                <span class="mt-0.5"><StatusIcon tone="danger"/></span>
-                <div class="min-w-0">
-                    <div>{props.runner.ran[props.at % props.runner.ran.length].name}</div>
-                    <div class="type-small text-danger">{why().title}</div>
-                    <Show when={why().detail}>
-                        <div class="type-code-sm break-words text-muted select-text">{why().detail}</div>
-                    </Show>
-                </div>
-            </div>
-            <Button variant="link" class="self-start type-small" onClick={() => selectStep(props.runner.id, props.at)}>Inspect now</Button>
-        </section>
+        <Panel
+            id="failures"
+            title="Failures"
+            heading="label"
+            size="fill"
+            foldable={props.foldable}
+            actions={<span class="ml-auto type-code-sm text-danger">{props.at.length} failed</span>}
+        >
+            <ul class="flex min-h-0 flex-1 flex-col overflow-y-auto">
+                <For each={props.at}>
+                    {(at) => {
+                        const why = () => whyFailed(props.runner.steps[at]);
+                        return (
+                            <li class="flex items-start gap-2 border-b border-border px-4 py-2.5 last:border-b-0">
+                                <span class="mt-0.5"><StatusIcon tone="danger"/></span>
+                                <div class="flex min-w-0 flex-1 flex-col">
+                                    <span class="truncate">{props.runner.ran[at % props.runner.ran.length].name}</span>
+                                    <span class="type-small text-danger">{why().title}</span>
+                                    <Show when={why().detail}>
+                                        <span class="type-code-sm break-words text-muted select-text">{why().detail}</span>
+                                    </Show>
+                                </div>
+                                <Button variant="link" class="flex-none type-small" onClick={() => selectStep(props.runner.id, at)}>Inspect</Button>
+                            </li>
+                        );
+                    }}
+                </For>
+            </ul>
+        </Panel>
     );
 }
 
@@ -129,16 +144,30 @@ export function RunLive(props: {runner: Runner}) {
     const steps = () => props.runner.steps;
     const count = (state: State) => steps().filter((s) => s.state === state).length;
     const sending = () => steps().findIndex((s) => s.state === State.Sending);
-    const firstFailed = () => steps().findIndex((s) => s.state === State.Failed);
+    const failed = createMemo(() => steps().flatMap((s, n) => (s.state === State.Failed ? [n] : [])));
     const position = () => (sending() >= 0 ? sending() : count(State.Passed) + count(State.Failed)) + 1;
     const assertions = createMemo(() => steps().reduce((sum, step) => {
         const t = testCount(step);
         return {passed: sum.passed + t.passed, total: sum.total + t.total};
     }, {passed: 0, total: 0}));
+    // the log follows the request going out, unless it is being read
+    let log!: HTMLDivElement;
+    let reading = false;
+    createEffect(sending, (at) => {
+        if (at < 0 || reading) return;
+        const row = log.querySelectorAll('tbody tr')[at] as HTMLElement | undefined;
+        const head = log.querySelector('thead')?.offsetHeight ?? 0;
+        if (!row) return;
+        if (row.offsetTop - head < log.scrollTop) log.scrollTop = row.offsetTop - head;
+        else if (row.offsetTop + row.offsetHeight > log.scrollTop + log.clientHeight) log.scrollTop = row.offsetTop + row.offsetHeight - log.clientHeight;
+    });
+    const detailShown = () => props.runner.selected !== undefined && !!props.runner.steps[props.runner.selected];
+    // how many panels share the side: each folds once there is more than one
+    const asideCount = () => [detailShown(), sending() >= 0, failed().length > 0].filter(Boolean).length;
     const environment = () => environments().find((e) => e.id === props.runner.environment)?.name ?? 'No environment';
 
     return (
-        <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-auto px-4 pt-3 pb-6">
+        <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-auto px-4 pt-3 pb-4">
             <div class="flex flex-wrap items-end gap-3">
                 <div class="min-w-0 flex-1" role="status">
                     <div class="flex items-center gap-2 type-label text-accent">
@@ -172,23 +201,31 @@ export function RunLive(props: {runner: Runner}) {
                 </div>
             </section>
 
-            <div class="flex flex-wrap items-start gap-4">
-                <section class={[card, 'min-w-[340px] flex-[999_1_480px] overflow-hidden']} aria-labelledby="live-log">
+            <div class="flex min-h-[320px] flex-1 gap-4">
+                <section class={[card, 'flex min-h-0 min-w-[340px] flex-[999_1_480px] flex-col overflow-hidden']} aria-labelledby="live-log">
                     <div class="flex flex-wrap items-center gap-x-3 border-b border-border px-4 py-2.5">
                         <h2 id="live-log" class="type-subtitle">Live log</h2>
                         <span class="type-small text-faint">Pick a finished request to look at it while the run goes on</span>
                     </div>
-                    <div class="overflow-x-auto"><RunLog runner={props.runner} onSelect={(n) => selectStep(props.runner.id, n)}/></div>
+                    <div
+                        ref={log}
+                        class="min-h-0 flex-1 overflow-auto"
+                        // while the pointer is on it, someone is reading: it stops following
+                        onPointerEnter={() => { reading = true; }}
+                        onPointerLeave={() => { reading = false; }}
+                    >
+                        <RunLog runner={props.runner} onSelect={(n) => selectStep(props.runner.id, n)}/>
+                    </div>
                 </section>
-                <aside class="flex min-w-[300px] flex-[1_1_320px] flex-col gap-4" aria-label="Details">
+                <aside class="flex min-h-0 min-w-[300px] flex-[1_1_320px] flex-col gap-4 overflow-y-auto" aria-label="Details">
                     <Show when={props.runner.selected !== undefined && props.runner.steps[props.runner.selected]}>
                         <RunDetail runner={props.runner} at={props.runner.selected!} onClose={() => selectStep(props.runner.id, undefined)}/>
                     </Show>
                     <Show when={sending() >= 0}>
-                        <NowSending runner={props.runner} at={sending()}/>
+                        <NowSending runner={props.runner} at={sending()} foldable={asideCount() > 1}/>
                     </Show>
-                    <Show when={firstFailed() >= 0}>
-                        <FirstFailure runner={props.runner} at={firstFailed()}/>
+                    <Show when={failed().length}>
+                        <Failures runner={props.runner} at={failed()} foldable={asideCount() > 1}/>
                     </Show>
                 </aside>
             </div>

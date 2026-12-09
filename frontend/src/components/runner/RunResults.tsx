@@ -1,6 +1,6 @@
 import {createMemo, createSignal, For, Show} from "solid-js";
 import {State} from "../../../bindings/wayfare/internal/runner";
-import {Button, MethodTag, Segmented, Stat, StatusIcon} from "../../design-system";
+import {Button, MethodTag, Panel, Segmented, Stat, StatusIcon} from "../../design-system";
 import {environments} from "../../environments";
 import {formatTime} from "../../lib/format";
 import {shortcut} from "../../lib/platform";
@@ -15,7 +15,8 @@ enum Filter {
 }
 
 const card = 'rounded-lg border border-border bg-surface';
-const heading = 'h-8 border-b border-border px-3 text-left type-label text-muted';
+// stays in sight while the table scrolls under it
+const heading = 'sticky top-0 z-10 h-8 border-b border-border bg-surface px-3 text-left type-label text-muted';
 const cell = 'h-[38px] border-b border-border px-3 group-last:border-b-0';
 const plural = (count: number, one: string) => `${count} ${one}${count === 1 ? '' : 's'}`;
 const clock = (at: number) => new Date(at).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', second: '2-digit'});
@@ -131,7 +132,7 @@ function Figures(props: {runner: Runner}) {
 }
 
 /** The steps in run order, filtered, each with a bar for its time; a row picks the step to look at. */
-function ResultTable(props: {runner: Runner; selected: number}) {
+function ResultTable(props: {runner: Runner; selected: number; foldable: boolean; onToggle: (open: boolean) => void}) {
     const [filter, setFilter] = createSignal(Filter.All);
     const items = () => props.runner.ran.length;
     const shown = createMemo(() => props.runner.steps.flatMap((step, n) => {
@@ -147,12 +148,19 @@ function ResultTable(props: {runner: Runner; selected: number}) {
     };
 
     return (
-        <section class={[card, 'overflow-hidden']} aria-labelledby="run-results">
-            <div class="flex flex-wrap items-center gap-2 border-b border-border px-4 py-2">
-                <h2 id="run-results" class="mr-auto type-subtitle">Requests, in run order</h2>
-                <Segmented name={`run-filter-${props.runner.id}`} label="Show" value={filter()} options={[Filter.All, Filter.Failed, Filter.Passed]} grouped onChange={setFilter}/>
-            </div>
-            <div class="overflow-x-auto">
+        <Panel
+            id="run-results"
+            title="Requests, in run order"
+            size="fill"
+            foldable={props.foldable}
+            onToggle={props.onToggle}
+            actions={
+                <span class="ml-auto">
+                    <Segmented name={`run-filter-${props.runner.id}`} label="Show" value={filter()} options={[Filter.All, Filter.Failed, Filter.Passed]} grouped onChange={setFilter}/>
+                </span>
+            }
+        >
+            <div class="min-h-0 flex-1 overflow-auto">
                 <table class="w-full table-fixed border-separate border-spacing-0">
                     <thead>
                         <tr>
@@ -227,39 +235,41 @@ function ResultTable(props: {runner: Runner; selected: number}) {
                     <p class="px-4 py-5 text-faint">No {filter().toLowerCase()} requests.</p>
                 </Show>
             </div>
-        </section>
+        </Panel>
     );
 }
 
+type Failure = {n: number; name: string; title: string; detail?: string};
+
 /** Every failed test of the run, or why a request failed without one. */
-function FailedTests(props: {runner: Runner}) {
-    const failures = createMemo(() => props.runner.steps.flatMap((step, n) => {
+function failuresOf(runner: Runner): Failure[] {
+    return runner.steps.flatMap((step, n) => {
         if (step.state !== State.Failed) return [];
-        const name = props.runner.ran[n % props.runner.ran.length].name;
+        const name = runner.ran[n % runner.ran.length].name;
         const tests = [...(step.outcome?.pre?.tests ?? []), ...(step.outcome?.tests?.tests ?? [])].filter((t) => !t.passed && !t.skipped);
         return tests.length ? tests.map((t) => ({n, name, title: t.name, detail: t.error})) : [{n, name, ...whyFailed(step)}];
-    }));
+    });
+}
+
+function FailedTests(props: {runner: Runner; failures: Failure[]; size: 'fill' | 'part'}) {
     return (
-        <Show when={failures().length}>
-            <section class={[card, 'flex flex-col gap-2 p-4']} aria-labelledby="run-failures">
-                <h2 id="run-failures" class="type-label text-muted">Failed tests</h2>
-                <ul class="flex flex-col gap-2">
-                    <For each={failures()}>
-                        {(f) => (
-                            <li class="flex items-start gap-2">
-                                <span class="mt-0.5"><StatusIcon tone="danger"/></span>
-                                <button type="button" class="focus-ring min-w-0 rounded-sm text-left" onClick={() => selectStep(props.runner.id, f.n)}>
-                                    <span><span class="type-body-strong">{f.name}</span> — {f.title}</span>
-                                    <Show when={f.detail}>
-                                        <span class="block type-code-sm break-words text-muted select-text">{f.detail}</span>
-                                    </Show>
-                                </button>
-                            </li>
-                        )}
-                    </For>
-                </ul>
-            </section>
-        </Show>
+        <Panel id="run-failures" title="Failed tests" heading="label" size={props.size} foldable>
+            <ul class="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-4 py-3">
+                <For each={props.failures}>
+                    {(f) => (
+                        <li class="flex items-start gap-2">
+                            <span class="mt-0.5"><StatusIcon tone="danger"/></span>
+                            <button type="button" class="focus-ring min-w-0 rounded-sm text-left" onClick={() => selectStep(props.runner.id, f.n)}>
+                                <span><span class="type-body-strong">{f.name}</span> — {f.title}</span>
+                                <Show when={f.detail}>
+                                    <span class="block type-code-sm break-words text-muted select-text">{f.detail}</span>
+                                </Show>
+                            </button>
+                        </li>
+                    )}
+                </For>
+            </ul>
+        </Panel>
     );
 }
 
@@ -267,18 +277,23 @@ function FailedTests(props: {runner: Runner}) {
 export function RunResults(props: {runner: Runner}) {
     // the one picked, else the first failure, else the first
     const selected = () => props.runner.selected ?? Math.max(0, props.runner.steps.findIndex((s) => s.state === State.Failed));
+    const failures = createMemo(() => failuresOf(props.runner));
+    // folded, the table gives its room to the failed tests
+    const [tableOpen, setTableOpen] = createSignal(true);
 
     return (
-        <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-auto px-4 pt-3 pb-6">
+        <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-auto px-4 pt-3 pb-4">
             <Banner runner={props.runner}/>
             <Show when={props.runner.steps.length}>
                 <Figures runner={props.runner}/>
-                <div class="flex flex-wrap items-start gap-4">
-                    <div class="flex min-w-[340px] flex-[999_1_480px] flex-col gap-4">
-                        <ResultTable runner={props.runner} selected={selected()}/>
-                        <FailedTests runner={props.runner}/>
+                <div class="flex min-h-[360px] flex-1 gap-4">
+                    <div class="flex min-h-0 min-w-[340px] flex-[999_1_480px] flex-col gap-4">
+                        <ResultTable runner={props.runner} selected={selected()} foldable={failures().length > 0} onToggle={setTableOpen}/>
+                        <Show when={failures().length}>
+                            <FailedTests runner={props.runner} failures={failures()} size={tableOpen() ? 'part' : 'fill'}/>
+                        </Show>
                     </div>
-                    <aside class="flex min-w-[320px] flex-[1_1_360px] flex-col" aria-label="Selected request">
+                    <aside class="flex min-h-0 min-w-[300px] flex-[1_1_360px] flex-col" aria-label="Selected request">
                         <RunDetail runner={props.runner} at={selected()}/>
                     </aside>
                 </div>
