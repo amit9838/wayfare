@@ -10,7 +10,7 @@ export type Tab<T extends string> = {
     /** Draws a tick at the end of the tab, and says what it stands for. */
     tick?: string;
     /** Tints the count's chip green or red, and says what it stands for (read out, and shown as a tooltip). */
-    status?: {tone: 'success' | 'danger'; label: string};
+    status?: {tone: 'success' | 'warning' | 'danger'; label: string};
     /** Draws a green dot after the label, for a section that holds something, and says what it stands for. */
     dot?: string;
 };
@@ -18,6 +18,7 @@ export type Tab<T extends string> = {
 // the tint of the count's chip
 const statusLooks = {
     success: 'bg-success/15 text-success',
+    warning: 'bg-warning/15 text-warning',
     danger: 'bg-danger/15 text-danger',
 };
 
@@ -49,7 +50,7 @@ export function Tabs<T extends string>(props: {
     boxed?: boolean;
 }) {
     const buttonClass = () => props.boxed
-        ? 'focus-ring flex flex-1 items-center justify-center gap-1.5 border-r border-border text-muted last:border-r-0 aria-selected:bg-pane aria-selected:text-foreground'
+        ? 'focus-ring flex flex-1 items-center justify-center gap-1.5 border-r border-border bg-pane text-muted last:border-r-0 aria-selected:bg-surface aria-selected:text-foreground'
         : [
             'focus-ring rounded-md',
             'text-muted aria-selected:bg-selected aria-selected:text-foreground',

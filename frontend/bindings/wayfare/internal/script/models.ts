@@ -24,6 +24,11 @@ export interface Result {
      * Changes are the variables set or removed, other than local ones.
      */
     "changes": Change[] | null;
+
+    /**
+     * Millis is how long the run took, in milliseconds.
+     */
+    "millis": number;
 }
 
 /**

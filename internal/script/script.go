@@ -109,6 +109,8 @@ type Result struct {
 	Error string   `json:"error"`
 	// Changes are the variables set or removed, other than local ones.
 	Changes []Change `json:"changes"`
+	// Millis is how long the run took, in milliseconds.
+	Millis int64 `json:"millis"`
 	// Scopes are the variables as the script left them.
 	Scopes Scopes `json:"-"`
 }
@@ -128,7 +130,10 @@ func (r Result) Value(c Change) string {
 // Run runs source. It never fails: a script that goes wrong is reported in the
 // Result.
 func Run(source string, in Input) Result {
-	return run(source, in, TimeLimit)
+	start := time.Now()
+	result := run(source, in, TimeLimit)
+	result.Millis = time.Since(start).Milliseconds()
+	return result
 }
 
 func run(source string, in Input, limit time.Duration) Result {
