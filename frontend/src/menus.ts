@@ -7,6 +7,7 @@ import {openContextMenu, SEPARATOR, type MenuItem} from "./design-system";
 import {openDialog} from "./dialogs";
 import {deleteEntry, entries} from "./history";
 import {shortcut} from "./lib/platform";
+import {closeRunner, openRunner, runners} from "./runner";
 import {active, askClose, askCloseOthers, askMove, askRename, copyCurl, copyEntryCurl, copySavedCurl, duplicate, exportCollection, importCollection, newInFolder, openEntry, openNew, openSaved, pasteCurl, save, saveEntry, state} from "./store";
 
 /** The menus an element can ask for with data-menu. */
@@ -18,6 +19,13 @@ export enum Menu {
     Folder = 'folder',
     Editor = 'editor',
     History = 'history',
+    Runner = 'runner',
+}
+
+/** A saved request's collection, and its folder or "" if it is in none. */
+function placeOf(path: string) {
+    const parts = path.split('/');
+    return {collection: parts[0], folder: parts.length > 2 ? parts[1] : ''};
 }
 
 type Field = HTMLInputElement | HTMLTextAreaElement;
@@ -109,6 +117,8 @@ const menus: Record<Menu, (element: HTMLElement, target: string) => MenuItem[]> 
             {label: 'Rename…', shortcut: 'F2', run: () => askRename(id)},
             {label: 'Move to…', disabled: !path, run: () => askMove(path!)},
             {label: 'Copy as cURL', disabled: !request?.url.trim(), run: () => copyCurl(request!)},
+            // the tab's folder, or its collection if it is in none
+            {label: path && placeOf(path).folder ? 'Run Folder' : 'Run Collection', disabled: !path, run: () => openRunner(placeOf(path!).collection, placeOf(path!).folder)},
             SEPARATOR,
             {label: 'Duplicate Tab', run: () => duplicate(id)},
             {label: 'Close Tab', shortcut: shortcut('W'), run: () => askClose(id)},
@@ -121,11 +131,21 @@ const menus: Record<Menu, (element: HTMLElement, target: string) => MenuItem[]> 
         return [
             // a closed folder opens, to show what was added
             {label: 'New Request', run: () => newInFolder(path).then(() => { element.closest('details')!.open = true; })},
+            {label: 'Run Folder', run: () => openRunner(path.slice(0, path.indexOf('/')), name)},
             SEPARATOR,
             {label: 'Rename…', shortcut: 'F2', run: () => openDialog({kind: 'renameFolder', path, name})},
             {label: 'Copy Folder Path', run: () => Clipboard.SetText(`${library().dir}/${path}`)},
             SEPARATOR,
             {label: 'Delete…', run: () => openDialog({kind: 'deleteFolder', path, name})},
+        ];
+    },
+    [Menu.Runner]: (_, target) => {
+        const runner = runners.open.find((r) => r.id === Number(target));
+        if (!runner) return [];
+        return [
+            {label: 'New Tab', shortcut: shortcut('T'), run: () => openNew()},
+            SEPARATOR,
+            {label: 'Close Tab', shortcut: shortcut('W'), run: () => closeRunner(runner.id)},
         ];
     },
     [Menu.History]: (_, target) => {
@@ -161,6 +181,7 @@ export function openLibraryMenu(button: HTMLElement) {
     openContextMenu(box.left, box.bottom + 4, [
         {heading: 'Collection'},
         {label: 'Rename', disabled: !name, run: () => openDialog({kind: 'renameCollection', name})},
+        {label: 'Run Collection', disabled: !name, run: () => openRunner(name)},
         {label: 'Export', disabled: !name, run: () => exportCollection(name)},
         {label: 'Delete', danger: true, disabled: !name, run: () => openDialog({kind: 'deleteCollection', name})},
         SEPARATOR,
