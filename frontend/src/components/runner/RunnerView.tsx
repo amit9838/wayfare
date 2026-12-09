@@ -1,7 +1,8 @@
-import {For, Show} from "solid-js";
+import {For, Match, Show, Switch} from "solid-js";
 import {Button} from "../../design-system";
 import {shortcut} from "../../lib/platform";
 import {editRun, pauseRun, Phase, resumeRun, startRun, stopRun, type Runner} from "../../runner";
+import {RunLive} from "./RunLive";
 import {RunLog} from "./RunLog";
 import {RunSetup} from "./RunSetup";
 
@@ -80,9 +81,10 @@ export function RunnerView(props: {runner: Runner}) {
     return (
         <div class="flex min-h-0 flex-1 flex-col bg-pane">
             <RunBreadcrumb runner={props.runner}/>
-            <Show when={props.runner.phase === Phase.Setup} fallback={<RunProgressView runner={props.runner}/>}>
-                <RunSetup runner={props.runner}/>
-            </Show>
+            <Switch fallback={<RunProgressView runner={props.runner}/>}>
+                <Match when={props.runner.phase === Phase.Setup}><RunSetup runner={props.runner}/></Match>
+                <Match when={props.runner.phase === Phase.Running}><RunLive runner={props.runner}/></Match>
+            </Switch>
         </div>
     );
 }

@@ -347,6 +347,14 @@ Pick one of a few choices that should all stay in view, such as the body type.
 - Disabled: 40% opacity.
 - For switching between a pane's sections use Tabs; for a longer list use Dropdown.
 
+### Stat
+
+A figure with its name: the counters of a run while it goes, and the cards of its results.
+
+- The name in `label` (11px uppercase, `faint`) above the value in `subtitle` (15px/600). A time or a size is `mono` (JetBrains Mono, 500).
+- `unit` follows the value in `small`, `muted`: "13 / 15 passed" is the value 13 and the unit "/ 15 passed". `note` is a `small`, `faint` line under it.
+- The value takes a status colour only when it says so in words too (a failed count beside the word Failed).
+
 ### StatusBadge
 
 A result's state — an HTTP response, a test, a rate-limit check, an MCP server's connection.

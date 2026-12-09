@@ -243,6 +243,23 @@ export async function startRun(id: number) {
     }
 }
 
+/** The body a step of the last run sends, as written, its variables unfilled. */
+export const sentBody = (id: number, index: number) => sentAs.get(id)?.[index]?.outgoing.body ?? '';
+
+/**
+ * The variables that steps before one set or removed, each with the latest step
+ * that did, so that a request can say where a value came from.
+ */
+export function setBefore(runner: Runner, before: number) {
+    const by = new Map<string, number>();
+    runner.steps.slice(0, before).forEach((step, n) => {
+        for (const result of [step.outcome?.pre, step.outcome?.tests]) {
+            for (const change of result?.changes ?? []) by.set(change.name, n);
+        }
+    });
+    return by;
+}
+
 /** Stop a run: the request in flight is cancelled, and the rest are not sent. */
 export function stopRun(id: number) {
     calls.get(id)?.cancel();

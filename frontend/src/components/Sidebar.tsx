@@ -7,6 +7,7 @@ import {activeEnvironment, ENVIRONMENTS_ICON} from "../environments";
 import {shortcut} from "../lib/platform";
 import {toTree} from "../lib/tree";
 import {Menu, openLibraryMenu} from "../menus";
+import {Phase, runners} from "../runner";
 import {active, askMove, openSaved, switchCollection} from "../store";
 import {HistoryList} from "./HistoryList";
 
@@ -46,6 +47,22 @@ function SavedRow(props: {saved: Saved; nested?: boolean}) {
             <MethodTag method={props.saved.request.method as Method} class="w-[38px] flex-none"/>
             <span class="min-w-0 truncate">{props.saved.request.name}</span>
         </button>
+    );
+}
+
+/** How the run of a folder is going, while its runner tab is open: running, or how many failed. */
+function FolderRun(props: {collection: string; folder: string}) {
+    const runner = () => runners.open.find((r) => r.collection === props.collection && r.folder === props.folder);
+    const failed = () => (runner()?.phase === Phase.Done ? runner()?.summary?.failed ?? 0 : 0);
+    return (
+        <>
+            <Show when={runner()?.phase === Phase.Running}>
+                <span class="ml-auto"><StatusDot tone="info" label="Running"/></span>
+            </Show>
+            <Show when={failed()}>
+                <span class="ml-auto flex-none type-code-sm text-danger">{failed()} failed</span>
+            </Show>
+        </>
     );
 }
 
@@ -138,6 +155,7 @@ export function Sidebar(props: {query: string}) {
                                         <path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"/>
                                     </svg>
                                     <span class="min-w-0 truncate">{folder().name}</span>
+                                    <FolderRun collection={currentCollection()} folder={folder().name}/>
                                 </summary>
                                 <div>
                                     <For each={folder().requests} keyed={(saved) => saved.path}>

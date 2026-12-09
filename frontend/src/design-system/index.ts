@@ -21,6 +21,7 @@ export * from './Modal';
 export * from './ReadOnlyTable';
 export * from './Segmented';
 export * from './Splitter';
+export * from './Stat';
 export * from './StatusBadge';
 export * from './StatusDot';
 export * from './StatusIcon';
