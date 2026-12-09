@@ -86,6 +86,20 @@ func TestKeepsWhatWasSaved(t *testing.T) {
 	}
 }
 
+func TestKeepsTests(t *testing.T) {
+	s := store(t)
+	r := example("With tests")
+	r.Tests = "test('ok', () => expect(response.status).toBe(200));\n"
+	saved, err := s.Create(col, "", r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	all := list(t, s)
+	if len(all.Requests) != 1 || all.Requests[0].Request.Tests != r.Tests || all.Requests[0].Path != saved.Path {
+		t.Errorf("got %+v", all.Requests)
+	}
+}
+
 func TestMakesCollectionsAndFolders(t *testing.T) {
 	s := store(t)
 	if _, err := s.CreateCollection(" payments "); err != nil {

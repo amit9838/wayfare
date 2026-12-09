@@ -16,6 +16,9 @@ import * as curl$0 from "./internal/curl/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
 import * as engine$0 from "./internal/engine/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import * as script$0 from "./internal/script/models.js";
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
@@ -63,6 +66,14 @@ export function ParseCurl(command: string): $CancellablePromise<curl$0.Command> 
  */
 export function RemoveCookie(collection: string, environmentID: string, address: string, name: string): $CancellablePromise<void> {
     return $Call.ByID(2922521826, collection, environmentID, address, name);
+}
+
+/**
+ * RunTests runs a request's test script against the response it brought. The
+ * script cannot change anything, so a failing one never undoes the send.
+ */
+export function RunTests(source: string, response: engine$0.Response): $CancellablePromise<script$0.Result> {
+    return $Call.ByID(3419702846, source, response);
 }
 
 /**

@@ -96,3 +96,16 @@ func TestWritesNoSecrets(t *testing.T) {
 		t.Errorf("token %q", got[0].Token)
 	}
 }
+
+func TestKeepsNoScript(t *testing.T) {
+	store := Store{Dir: t.TempDir()}
+	e := entry("x")
+	e.Request.Tests = "test('x', () => {})"
+	if err := store.Add("a", e); err != nil {
+		t.Fatal(err)
+	}
+	got, err := store.List("a")
+	if err != nil || len(got) != 1 || got[0].Request.Tests != "" {
+		t.Errorf("got %+v, %v", got, err)
+	}
+}

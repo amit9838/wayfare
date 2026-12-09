@@ -208,6 +208,8 @@ func withoutSecrets(e Entry) Entry {
 			e.Request.Headers[i].Off = true
 		}
 	}
+	// code is not something that was sent, and may hold a key of its own
+	e.Request.Tests = ""
 	if len(e.Request.Body.Text) > MaxBody {
 		e.Request.Body.Text = ""
 		e.BodyLeftOut = true

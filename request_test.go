@@ -73,3 +73,10 @@ func TestExportsAndImportsAnEnvironment(t *testing.T) {
 		t.Errorf("got %+v, %v", got, err)
 	}
 }
+
+func TestRunTests(t *testing.T) {
+	result := new(RequestService).RunTests(`test('ok', () => expect(response.status).toBe(200))`, engine.Response{Status: 200, Line: "200 OK"})
+	if result.Error != "" || len(result.Tests) != 1 || !result.Tests[0].Passed {
+		t.Errorf("result = %+v", result)
+	}
+}

@@ -96,6 +96,12 @@ export interface Request {
     "headers": Row[] | null;
     "body": Body;
     "auth": AuthType;
+
+    /**
+     * Tests is a script run on the response after each send; see internal/script.
+     * Files without it read as before, so the version stays.
+     */
+    "tests": string;
 }
 
 /**
