@@ -21,6 +21,9 @@ const (
 	modeFormData   = "formdata"
 	modeFile       = "file"
 
+	listenBefore = "prerequest"
+	listenAfter  = "test"
+
 	authBearer = "bearer"
 	authNone   = "noauth"
 
@@ -45,11 +48,40 @@ type info struct {
 
 // item is a request, or else a folder of items.
 type item struct {
-	Name    string            `json:"name"`
-	Item    *[]item           `json:"item,omitempty"`
-	Request *request          `json:"request,omitempty"`
-	Auth    *auth             `json:"auth,omitempty"`
-	Event   []json.RawMessage `json:"event,omitempty"`
+	Name    string   `json:"name"`
+	Item    *[]item  `json:"item,omitempty"`
+	Request *request `json:"request,omitempty"`
+	Auth    *auth    `json:"auth,omitempty"`
+	Event   []event  `json:"event,omitempty"`
+}
+
+// event is a script, and when it runs: "prerequest" or "test".
+type event struct {
+	Listen string `json:"listen"`
+	Script script `json:"script"`
+}
+
+type script struct {
+	Type string `json:"type,omitempty"`
+	Exec lines  `json:"exec"`
+}
+
+// lines are the lines of a script. Some tools write one string instead.
+type lines []string
+
+func (l *lines) UnmarshalJSON(data []byte) error {
+	var only string
+	if json.Unmarshal(data, &only) == nil {
+		*l = strings.Split(only, "\n")
+		return nil
+	}
+	var many []string
+	if err := json.Unmarshal(data, &many); err != nil {
+		*l = nil // a script written some other way is no script
+		return nil
+	}
+	*l = many
+	return nil
 }
 
 type request struct {
@@ -226,6 +258,17 @@ func Encode(tree storage.Tree) ([]byte, error) {
 	return append(data, '\n'), nil
 }
 
+// events are a request's scripts, as Postman holds them.
+func events(r storage.Request) []event {
+	var found []event
+	for _, one := range []struct{ listen, source string }{{listenBefore, r.Pre}, {listenAfter, r.Tests}} {
+		if strings.TrimSpace(one.source) != "" {
+			found = append(found, event{Listen: one.listen, Script: script{Type: "text/javascript", Exec: strings.Split(one.source, "\n")}})
+		}
+	}
+	return found
+}
+
 func fromRequest(r storage.Request) item {
 	out := request{Method: r.Method, Header: headers{}, URL: toAddress(r.URL, r.Params), Auth: &auth{Type: authNone}}
 	for _, row := range r.Headers {
@@ -260,7 +303,7 @@ func fromRequest(r storage.Request) item {
 	case storage.BodyBinary:
 		out.Body = &body{Mode: modeFile, File: &filePart{text(r.Body.File)}}
 	}
-	return item{Name: r.Name, Request: &out}
+	return item{Name: r.Name, Request: &out, Event: events(r)}
 }
 
 func fromRow(row storage.Row) pair {
@@ -308,7 +351,8 @@ func toAddress(url string, params []storage.Row) address {
 
 // What an import may have to leave out.
 const (
-	lostScripts   = "Scripts were left out: Wayfare cannot run them yet."
+	lostScripts   = "Scripts of folders and of the whole collection were left out: Wayfare runs the scripts of a request."
+	lostScriptUse = "Some scripts use pm.sendRequest or require(), which Wayfare cannot run."
 	lostVariables = "Collection variables were left out. {{names}} stay in the requests."
 	lostPathVars  = "Values of :path variables were left out."
 	lostAuth      = "Sign-in other than a bearer token was left out."
@@ -356,10 +400,10 @@ func Decode(data []byte) (storage.Tree, []string, error) {
 func (r *reader) items(items []item, names []string, inherited *auth) {
 	index := -1 // of this folder in the tree, once something is put in it
 	for _, it := range items {
-		if len(it.Event) > 0 {
-			r.note(lostScripts)
-		}
 		if it.Item != nil {
+			if len(it.Event) > 0 {
+				r.note(lostScripts)
+			}
 			own := inherited
 			if it.Auth != nil {
 				own = it.Auth
@@ -378,6 +422,7 @@ func (r *reader) items(items []item, names []string, inherited *auth) {
 			continue
 		}
 		saved := r.request(it.Name, *it.Request, inherited)
+		r.scripts(&saved, it.Event)
 		if len(names) == 0 {
 			r.tree.Requests = append(r.tree.Requests, saved)
 			continue
@@ -387,6 +432,27 @@ func (r *reader) items(items []item, names []string, inherited *auth) {
 			r.tree.Folders = append(r.tree.Folders, storage.Folder{Name: strings.Join(names, " - ")})
 		}
 		r.tree.Folders[index].Requests = append(r.tree.Folders[index].Requests, saved)
+	}
+}
+
+// scripts takes the scripts of a request. They are code to run, so they are the
+// one thing taken from the file that does something: Wayfare runs them in a
+// sandbox that can read the response and change variables, nothing else.
+func (r *reader) scripts(into *storage.Request, events []event) {
+	for _, e := range events {
+		source := strings.Join(e.Script.Exec, "\n")
+		if strings.TrimSpace(source) == "" {
+			continue
+		}
+		if strings.Contains(source, "pm.sendRequest") || strings.Contains(source, "require(") {
+			r.note(lostScriptUse)
+		}
+		switch e.Listen {
+		case listenBefore:
+			into.Pre = source
+		case listenAfter:
+			into.Tests = source
+		}
 	}
 }
 
