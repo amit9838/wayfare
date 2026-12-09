@@ -2,7 +2,7 @@ import {createEffect, createSignal, flush, For, Show} from "solid-js";
 
 export type Option<T extends string> = {value: T; class?: string};
 
-const sizes = {sm: 'h-7', md: 'h-9'};
+const sizes = {xs: 'h-[26px] type-small', sm: 'h-7', md: 'h-9'};
 const ITEM = 34; // option height plus the gap after it, in px, used to decide whether the menu fits below
 
 /**
@@ -19,6 +19,10 @@ export function Dropdown<T extends string>(props: {
     joined?: boolean;
     /** No border or fill until the pointer is on it, for a choice that doubles as a heading. */
     ghost?: boolean;
+    /** The softer `border` edge in place of `border-strong`, and the value in `text-muted`. */
+    soft?: boolean;
+    /** The path of a 24×24 stroke icon before the value, naming what is picked; the label becomes its tooltip. */
+    icon?: string;
     class?: string;
     buttonClass?: string;
 }) {
@@ -91,10 +95,12 @@ export function Dropdown<T extends string>(props: {
                 class={[
                     'focus-ring flex w-full items-center justify-between gap-2 text-left',
                     props.joined ? 'h-full rounded-l-[5px] border-r border-border-strong px-3'
-                        : ['rounded-md border', sizes[props.size ?? 'md'], props.ghost ? 'border-transparent bg-transparent px-2 hover:bg-selected aria-expanded:bg-selected' : 'border-border-strong px-3'],
+                        : ['rounded-md border', sizes[props.size ?? 'md'], props.ghost ? 'border-transparent bg-transparent px-2 hover:bg-selected aria-expanded:bg-selected' : [props.soft ? 'border-border' : 'border-border-strong', 'px-3']],
                     props.buttonClass ?? (props.joined ? 'bg-transparent' : !props.ghost && 'bg-field'),
                 ]}
                 aria-label={`${props.label}: ${props.value}`}
+                // an icon says what is chosen only to those who know it
+                title={props.icon ? props.label : undefined}
                 aria-haspopup="listbox"
                 aria-expanded={menu() ? 'true' : 'false'}
                 onClick={() => (menu() ? close() : open())}
@@ -105,7 +111,14 @@ export function Dropdown<T extends string>(props: {
                     }
                 }}
             >
-                <span class={['min-w-0 flex-1 truncate', selectedClass()]}>{props.value}</span>
+                <Show when={props.icon}>
+                    {(icon) => (
+                        <svg class="-mr-0.5 size-3.5 flex-none text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d={icon()}/>
+                        </svg>
+                    )}
+                </Show>
+                <span class={['min-w-0 flex-1 truncate', {'text-muted': props.soft}, selectedClass()]}>{props.value}</span>
                 <svg class="size-3 flex-none text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
                     <path d="m6 9 6 6 6-6"/>
                 </svg>

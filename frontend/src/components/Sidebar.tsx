@@ -3,7 +3,7 @@ import type {Saved} from "../../bindings/wayfare/internal/storage";
 import {collectionNames, currentCollection, library, libraryError} from "../collections";
 import {Button, Dropdown, expand, MethodTag, panelId, StatusDot, Tabs, type Method} from "../design-system";
 import {openDialog, openEnvironments} from "../dialogs";
-import {activeEnvironment} from "../environments";
+import {activeEnvironment, ENVIRONMENTS_ICON} from "../environments";
 import {shortcut} from "../lib/platform";
 import {toTree} from "../lib/tree";
 import {Menu, openLibraryMenu} from "../menus";
@@ -17,8 +17,7 @@ const toolRow = [row, 'min-h-8 px-4 type-small'];
 
 // A tool can end its row with a live dot, and says what it stands for
 const tools: {name: string; icon: string; open: () => void; live?: () => string | undefined}[] = [
-    // sheets laid over one another
-    {name: 'Environments', icon: 'm12 3 9 5-9 5-9-5ZM3 13l9 5 9-5', open: openEnvironments, live: () => {
+    {name: 'Environments', icon: ENVIRONMENTS_ICON, open: openEnvironments, live: () => {
         const used = activeEnvironment();
         return used && `${used.name} is in use`;
     }},
