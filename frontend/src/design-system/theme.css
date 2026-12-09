@@ -70,6 +70,7 @@
   --default-transition-duration: var(--motion);
   --animate-fade: fade var(--motion) ease-out;
   --animate-pop: pop var(--motion) ease-out; /* menus, from just above */
+  --animate-slide-up: slide-up var(--motion) ease-out; /* menus that open upward, from just below */
   --animate-dialog: dialog var(--motion) ease-out;
   /* held back a beat, so that what is over in an instant does not flash */
   --animate-fade-late: fade var(--motion) ease-out var(--motion) backwards;
@@ -81,6 +82,7 @@
 
   @keyframes fade { from { opacity: 0; } }
   @keyframes pop { from { opacity: 0; translate: 0 -4px; } }
+  @keyframes slide-up { from { opacity: 0; translate: 0 8px; } }
   @keyframes dialog { from { opacity: 0; scale: 0.97; } }
   /* a bar a third of the width, from off one side to off the other */
   @keyframes undim { from { opacity: 0.4; } }

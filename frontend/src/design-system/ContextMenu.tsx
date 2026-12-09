@@ -9,7 +9,7 @@ export type MenuItem =
     | {heading: string}
     | typeof SEPARATOR;
 
-const [menu, setMenu] = createSignal<{x: number; y: number; items: MenuItem[]} | null>(null);
+const [menu, setMenu] = createSignal<{x: number; y: number; items: MenuItem[]; above: boolean} | null>(null);
 
 let box: HTMLDivElement | undefined;
 let opener: HTMLElement | null = null; // gets the focus back
@@ -85,7 +85,7 @@ export function ContextMenu() {
                     ref={(el) => { box = el; }}
                     role="menu"
                     tabindex={-1}
-                    class="fixed z-50 flex min-w-[200px] flex-col rounded-md border border-border-strong bg-raised p-1 outline-none motion-safe:animate-pop"
+                    class={['fixed z-50 flex min-w-[200px] flex-col rounded-md border border-border-strong bg-raised p-1 outline-none', current().above ? 'motion-safe:animate-slide-up' : 'motion-safe:animate-pop']}
                     onKeyDown={onKey}
                 >
                     <For each={current().items}>

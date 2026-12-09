@@ -60,7 +60,7 @@ No icon set yet — the screens use inline stroke SVG (24×24, 1.5–2px stroke,
 Short, and only where it shows what has changed. Everything takes `--motion` (120ms), and nothing moves when the system asks for reduced motion or the user turns Animations off in Settings: `motion-safe:` and `motion-reduce:` cover both, so use them for anything that moves.
 
 - Hover and selection colours ease in on buttons and folders, but not in menus and dropdown lists.
-- Menus and dropdown lists fade in from 4px above (`animate-pop`); dialogs fade in and grow from 97%, over a fading scrim (`animate-dialog`, `animate-fade`).
+- Menus and dropdown lists fade in from 4px above (`animate-pop`); a menu that opens upward, from a button at the window's foot, slides up from 8px below (`animate-slide-up`); dialogs fade in and grow from 97%, over a fading scrim (`animate-dialog`, `animate-fade`).
 - A folder's arrow turns and its requests grow into place (`expand`).
 - A fresh response's body data (its bar and the body) reveals with a fade (`animate-reveal`), after the status line and the timing chart.
 - "Saved" and the copy tick fade in (`animate-fade`).
