@@ -30,8 +30,8 @@ function slowest(response: HttpResponse) {
 // one row after another, in the order of the phases
 const delay = (index: number) => ({'animation-delay': `calc(var(--motion) * ${index / 2})`});
 
-/** When the last of a fresh chart is in: its note starts last, and takes two beats. */
-export const TIMING_DONE = `calc(var(--motion) * ${PHASES.length / 2 + 2})`;
+/** When the body follows the chart: as the last row starts, so that the one runs into the other with no gap. */
+export const TIMING_DONE = `calc(var(--motion) * ${PHASES.length / 2})`;
 
 /**
  * Where the time of a send went. Without a response, and for a phase a send did

@@ -62,6 +62,7 @@ Short, and only where it shows what has changed. Everything takes `--motion` (12
 - Hover and selection colours ease in on buttons and folders, but not in menus and dropdown lists.
 - Menus and dropdown lists fade in from 4px above (`animate-pop`); dialogs fade in and grow from 97%, over a fading scrim (`animate-dialog`, `animate-fade`).
 - A folder's arrow turns and its requests grow into place (`expand`).
+- A fresh response's body data (its bar and the body) reveals with a fade (`animate-reveal`), after the status line and the timing chart.
 - "Saved" and the copy tick fade in (`animate-fade`).
 - While a request is out, a 2px `accent` line runs along the top of the response pane (`animate-progress`) and a spinner sits beside "Sending…". The line waits a beat, so that a quick answer does not flash it.
 - The timing chart always has all five rows. While a request is out, and for a phase a send did not have, a row is dimmed to 40% with a centred dot for its time.

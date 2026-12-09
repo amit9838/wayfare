@@ -130,9 +130,11 @@ export function ResponseBody(props: {response: HttpResponse; fresh: boolean; tim
     // The button is in the body's bar, so with no body the chart stays.
     const timingHidden = () => !props.timingOpen && props.response.body !== '';
     const toggleLabel = () => (props.timingOpen ? 'Hide timing' : 'Show timing');
-    // the body follows the status line in, and waits for the timing chart if that is showing
-    const entrance = () => (props.fresh ? 'motion-safe:animate-fade-late' : '');
-    const after = () => (props.fresh && !timingHidden() ? {'animation-delay': TIMING_DONE} : {});
+    // the body follows the status line in, and waits for the timing chart if that is showing;
+    // will-change gives it a layer of its own, so that the fade is not repainted at every frame
+    const entrance = () => (props.fresh ? 'motion-safe:animate-reveal motion-safe:will-change-[opacity]' : '');
+    // one more in the chart's run: the bar, then the body half a beat behind it
+    const after = (step = 0) => (props.fresh ? {'animation-delay': `calc(${timingHidden() ? '0ms' : TIMING_DONE} + var(--motion) * ${step})`} : {});
 
     return (
         <>
@@ -183,7 +185,7 @@ export function ResponseBody(props: {response: HttpResponse; fresh: boolean; tim
                 <Show
                     when={view() === View.Preview}
                     fallback={
-                        <div class={['min-h-[120px] flex-1', entrance()]} style={after()} data-menu={Menu.Response}>
+                        <div class={['min-h-[120px] flex-1', entrance()]} style={after(0.5)} data-menu={Menu.Response}>
                             <CodeEditor
                                 class="h-full"
                                 label="Response body"
@@ -195,7 +197,7 @@ export function ResponseBody(props: {response: HttpResponse; fresh: boolean; tim
                         </div>
                     }
                 >
-                    <div class={['min-h-[120px] flex-1', entrance()]} style={after()}>
+                    <div class={['min-h-[120px] flex-1', entrance()]} style={after(0.5)}>
                         <HtmlPreview html={props.response.body} url={props.response.url}/>
                     </div>
                 </Show>
