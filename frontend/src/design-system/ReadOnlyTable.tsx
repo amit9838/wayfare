@@ -8,6 +8,8 @@ const cell = 'px-2 py-1 align-top break-all text-muted select-text group-even:bg
 export type ReadOnlyRow = {
     name: string;
     value: string;
+    /** A green check or a red cross before the value, which still says the same in words. */
+    status?: 'success' | 'danger';
     /** A fainter line under the value. */
     note?: string;
 };
@@ -34,7 +36,19 @@ export function ReadOnlyTable(props: {headings: [string, string]; rows: ReadOnly
                         <tr class="group h-[30px] type-code">
                             <td class={cell} data-menu={props.menu}>{row.name}</td>
                             <td class={cell}>
-                                <div data-menu={props.menu}>{row.value}</div>
+                                <div class="flex items-start gap-1.5" data-menu={props.menu}>
+                                    <Show when={row.status}>
+                                        {(status) => (
+                                            <svg
+                                                class={['mt-0.5 size-3.5 flex-none', status() === 'success' ? 'text-success' : 'text-danger']}
+                                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+                                            >
+                                                <path d={status() === 'success' ? 'M20 6 9 17l-5-5' : 'M18 6 6 18M6 6l12 12'}/>
+                                            </svg>
+                                        )}
+                                    </Show>
+                                    <span>{row.value}</span>
+                                </div>
                                 <Show when={row.note}>
                                     <div class="type-small text-faint" data-menu={props.menu}>{row.note}</div>
                                 </Show>

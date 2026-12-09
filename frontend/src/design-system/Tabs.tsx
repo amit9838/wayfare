@@ -1,4 +1,5 @@
 import {For} from "solid-js";
+import {StatusDot} from "./StatusDot";
 
 export type Tab<T extends string> = {
     id: T;
@@ -8,6 +9,8 @@ export type Tab<T extends string> = {
     icon?: string;
     /** Draws a tick at the end of the tab, and says what it stands for. */
     tick?: string;
+    /** Draws a dot after the label, green or red, and says what it stands for. */
+    status?: {tone: 'success' | 'danger'; label: string};
 };
 
 /** Arrow, Home and End navigation for a role="tablist". Returns the next index. */
@@ -52,7 +55,7 @@ export function Tabs<T extends string>(props: {
                     <button
                         type="button"
                         role="tab"
-                        class={buttonClass()}
+                        class={[buttonClass(), {'flex items-center': !!tab().status}]}
                         aria-selected={props.value === tab().id ? 'true' : 'false'}
                         aria-controls={panelId(props.name, tab().id)}
                         tabindex={props.value === tab().id ? 0 : -1}
@@ -68,6 +71,11 @@ export function Tabs<T extends string>(props: {
                             </svg>
                         ) : null}
                         {tab().label}{tab().count ? ` ${tab().count}` : ''}
+                        {tab().status ? (
+                            <span class="ml-1.5 flex">
+                                <StatusDot tone={tab().status!.tone} label={tab().status!.label}/>
+                            </span>
+                        ) : null}
                         {tab().tick ? (
                             <svg class="size-3.5 flex-none text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label={tab().tick}>
                                 <path d="M19 7 10 17l-5-5"/>

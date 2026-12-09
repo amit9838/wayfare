@@ -1,7 +1,7 @@
 import {createMemo, createSignal, For, Show} from "solid-js";
 import type {Saved} from "../../bindings/wayfare/internal/storage";
 import {collectionNames, currentCollection, library, libraryError} from "../collections";
-import {Button, Dropdown, expand, MethodTag, panelId, Tabs, type Method} from "../design-system";
+import {Button, Dropdown, expand, MethodTag, panelId, StatusDot, Tabs, type Method} from "../design-system";
 import {openDialog, openEnvironments} from "../dialogs";
 import {activeEnvironment} from "../environments";
 import {shortcut} from "../lib/platform";
@@ -169,7 +169,7 @@ export function Sidebar(props: {query: string}) {
                             </svg>
                             <span class="min-w-0 flex-1 truncate">{tool.name}</span>
                             {tool.live?.() ? (
-                                <span class="size-1.5 flex-none rounded-full bg-success/45" role="img" aria-label={tool.live()} title={tool.live()}/>
+                                <StatusDot tone="success" dim label={tool.live()}/>
                             ) : null}
                         </button>
                     )}

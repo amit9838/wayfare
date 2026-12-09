@@ -1,5 +1,5 @@
 import {For, Show} from "solid-js";
-import {MethodTag, methodBorder, tabKey} from "../design-system";
+import {MethodTag, methodBorder, StatusDot, tabKey} from "../design-system";
 import {shortcut} from "../lib/platform";
 import {Menu} from "../menus";
 import {active, askClose, askRename, holdsWork, nameOf, openNew, save, show, state} from "../store";
@@ -37,8 +37,7 @@ export function RequestTabs() {
                                 <MethodTag method={request.method}/>
                                 <span class="max-w-[220px] truncate">{nameOf(request)}</span>
                                 <Show when={holdsWork(request)}>
-                                    <span class="size-1.5 flex-none rounded-full bg-muted" title="Unsaved changes" aria-hidden="true"/>
-                                    <span class="sr-only">(unsaved changes)</span>
+                                    <StatusDot tone="muted" label="Unsaved changes"/>
                                 </Show>
                             </button>
                             <button

@@ -8,6 +8,7 @@ import './theme.css';
 
 export * from './Button';
 export * from './Checkbox';
+export * from './Code';
 export * from './CodeEditor';
 export * from './ContextMenu';
 export * from './Input';
@@ -20,6 +21,7 @@ export * from './ReadOnlyTable';
 export * from './Segmented';
 export * from './Splitter';
 export * from './StatusBadge';
+export * from './StatusDot';
 export * from './Switch';
 export * from './Tabs';
 export * from './method';

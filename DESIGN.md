@@ -90,7 +90,7 @@ The system is ported to Tailwind v4 and SolidJS, in `frontend/src/design-system/
 - Spacing: Tailwind's 4px steps match the scale (`p-4` is `--space-4`)
 - Radius: `rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-full`
 - Focus: `focus-field` for text fields, `focus-ring` for everything else
-- Components: `Button`, `Checkbox`, `CodeEditor`, `ContextMenu`, `Input`, `Field`, `Logo`, `Dropdown`, `MethodDropdown`, `MethodTag`, `Modal`, `ReadOnlyTable`, `Segmented`, `Splitter`, `StatusBadge`, `Tabs`, imported from `frontend/src/design-system`
+- Components: `Button`, `Checkbox`, `Code`, `CodeEditor`, `ContextMenu`, `Input`, `Field`, `Logo`, `Dropdown`, `MethodDropdown`, `MethodTag`, `Modal`, `ReadOnlyTable`, `Segmented`, `Splitter`, `StatusBadge`, `StatusDot`, `Tabs`, imported from `frontend/src/design-system`
 - HTTP methods: the `Method` enum, not strings
 - Tab panels: give each the id from `panelId(name, tab.id)`
 - Theme: `data-theme="dark"` or `"light"` on `<html>`, set from the Theme setting (System, Dark or Light; dark by default)
@@ -213,7 +213,7 @@ The action a screen wants you to take, in four weights of emphasis (`variant`), 
 - **Hover:** primary brightens by 10%; secondary turns `selected-hover`; outline turns `selected`; ghost turns `selected` with `text`; link brightens; danger takes a 10% `danger` tint and a stronger outline. A disabled button does not change.
 - **Disabled:** 40% opacity, `cursor: not-allowed`. Never gray out text to below 40% — it should still be readable as a label, not vanish.
 
-36px high; the small size, for a pane's toolbar, is 28px; icon buttons are 28px square. Label in `body-strong` (13px/600), or `small` (12px/400) on a ghost button, with an optional 14px icon before it (Send). A button with only an icon needs an `aria-label`. `regular` sets the label in `small` instead, for a button among regular-weight controls, such as Format beside the body types.
+36px high; the small size, for a pane's toolbar, is 28px; icon buttons are 28px square, or 24px (`tool`) in a floating tool group. Label in `body-strong` (13px/600), or `small` (12px/400) on a ghost button, with an optional 14px icon before it (Send). A button with only an icon needs an `aria-label`. `regular` sets the label in `small` instead, for a button among regular-weight controls, such as Format beside the body types.
 
 ### Checkbox
 
@@ -250,13 +250,24 @@ A multi-line editor for code, such as a request body, and the viewer for a respo
 - Looks like an Input: `field` background, `border-strong` outline, `radius-md`, the muted field focus. Text in `code`.
 - Line numbers in `text-faint`; the current line is lightly `selected`.
 - JSON colours match the response: keys `info`, strings `success`, numbers `warning`, `true`/`false`/`null` `method-patch`.
+- JavaScript (the test script) uses the same colours; keywords are `method-patch` too, and comments `text-faint`.
 - Indented HTML and XML: tags `info`, attribute names `warning`, their values `success`, comments and doctype `text-faint`.
 - A mistake is underlined, and said in words beside the editor, never by the underline alone.
 - Tab indents; Escape then Tab moves to the next control.
+- A floating tool group (`raised` background, `border-strong` outline, `radius-md`, ghost 24px `tool` buttons, with a 1px `border-strong` divider between them that stops 4px short of the group's top and bottom) can sit over the editor's bottom-right corner, 16px in from the right to clear the scrollbar, as the Scripts tab's guide and Format buttons do.
+- `wrap` makes an edited editor wrap long lines as a read-only one does, so that only the vertical scroll is left. `controls` gives `format`, which re-indents the text by the language's rules (indentation only; it does not move text between lines).
 - Objects and arrays fold from the arrows beside the line numbers, or with the keyboard.
 - Read-only (a response): uncoloured text is `text-muted`; no box, current-line tint, cursor or focus outline; text can still be selected and copied. Long lines wrap, and Tab moves on.
 - The response pane's header row and the bar above its body share one faint tint (`surface` at 15%).
 - A response body has a 36px bar above it: a chevron that hides or shows the timing chart, the title "Body data" in uppercase `label` and the media type in `code-sm`, `text-faint`, on the left; Pretty/Raw (always there; a body with no better layout looks the same in both), plus Preview for HTML, which draws the page on a light ground, copy (a ghost icon button that shows a tick once copied) and full screen on the right.
+
+### Code
+
+JavaScript that is only read, such as the examples and snippets in the test-script guide.
+
+- Coloured as in CodeEditor: property names `info`, strings `success`, numbers `warning`, keywords and `true`/`false`/`null` `method-patch`, comments `text-faint`; everything else `text`.
+- Inline (`code` type, in a line of text) or `block`: a box with a `field` background, `border` outline, `radius-md` and 12px padding, scrolling sideways if a line is long.
+- Drawn as text nodes, never as HTML. The text can be selected and copied. Use it, not a bare `<code>` or `<pre>`, wherever the guide shows code.
 
 ### Context menu
 
@@ -317,6 +328,7 @@ Rows of a response that are only read: its headers and cookies, and later its te
 - A `label` heading row with a hairline under it; no lines between rows.
 - Every second row is tinted with the sidebar's `surface` at 70%, with `radius-sm` corners. The tint goes on the cells (`border-separate`), as a row cannot be rounded.
 - Text is `text-muted`, in `code`, and can be selected.
+- A row with a `status` starts its value with a 14px check (`success`) or cross (`danger`) icon, as for a test result; the value still says "Passed" or "Failed" in words.
 - Tables that are edited, such as Params, keep their lines and are not tinted.
 
 ### Segmented
@@ -339,6 +351,14 @@ A result's state — an HTTP response, a test, a rate-limit check, an MCP server
 - `success` / `warning` / `danger` map to 2xx / 4xx-and-rate-limited / 5xx-or-failed. `info` is for neutral state (protocol version, connection info), shown as a pill on `selected` background when it needs to stand out in a crowded header.
 - Keep the label specific ("200 OK", "429 Too Many Requests") rather than generic ("Success", "Error") wherever the real text is known — it's one of the first things a developer scans for.
 
+### StatusDot
+
+A small round indicator, used by StatusBadge, a tab's status, the sidebar's live tool, and "Unsaved changes".
+
+- 6px (`sm`, the default) or 8px (`md`, inside a StatusBadge), `radius-full`, in a status colour (`success`, `warning`, `danger`, `info`) with a 6px soft glow of the same colour so that it reads on a dark ground. `muted` is a plain mark with no glow, for "unsaved". `dim` fades it to 45%.
+- Colour alone says nothing: give it a `label` (announced as an image, and shown as a tooltip) unless text beside it says the same; without one it is hidden from screen readers.
+- Do not draw a dot by hand with `rounded-full`; use the component.
+
 ### Splitter
 
 A draggable divider between two side-by-side regions: sidebar and work area, request and response.
@@ -354,5 +374,6 @@ Mutually-exclusive views, in a row, or in a column (`vertical`) down the side of
 - **Section tabs** (Params, Headers…, the response's and Settings'; 24px in a row, 28px in a column): the active one has a `selected` background with `radius-md` and `text` color; the others are `text-muted` with no background.
 - **Boxed tabs** (`boxed`, the sidebar's): 34px boxes sharing the width, divided by `border`. The active one has a `pane` background and `text` color. Each has a 14px icon at 70% before its label.
 - **Open request tabs:** the active one has a `pane` background (so it joins the URL row below, apart from the `surface` tab bar), `text` color and a 2px top border in the request's `method-*` color at 50%. The others are `text-muted` with a transparent border, so text doesn't shift on selection. Each has a close button, a 14px cross in a 20px square that turns `selected` under the pointer; it shows on the active tab, and on others while hovered or focused. A tab with unsaved work (a changed saved request, or a new one typed into) has a 6px `text-muted` dot after its name. While the selected tab has one, the status bar shows the same dot with "Unsaved changes". Saving shows a `success` tick and "Saved" there for two seconds. The tab bar ends with a Save button the full height of the bar: `text-muted` while the selected tab has nothing unsaved, and `text` on `raised` while it has, turning `selected` under the pointer.
+- A tab can end with a 6px dot (`status`), `success` or `danger`, as the response's Tests tab does: green when every test passed, red when any failed or the script could not run. The dot has an accessible name, and a failure also shows its count ("3/4"); a tab where all passed shows only the dot, to stay compact.
 - A tab in a column can end with an `accent` tick (`tick`), as the environment in use does.
 - Always real `<button role="tab">` elements inside a `role="tablist"` container, with `aria-selected`, so arrow-key navigation and screen readers work.

@@ -1,8 +1,9 @@
 import {closeBrackets, closeBracketsKeymap} from "@codemirror/autocomplete";
 import {defaultKeymap, history, historyKeymap, indentWithTab} from "@codemirror/commands";
+import {javascript} from "@codemirror/lang-javascript";
 import {json} from "@codemirror/lang-json";
 import {
-    bracketMatching, ensureSyntaxTree, foldable, foldEffect, foldGutter, foldKeymap, HighlightStyle, indentOnInput, indentUnit, syntaxHighlighting, unfoldAll,
+    bracketMatching, ensureSyntaxTree, foldable, foldEffect, foldGutter, foldKeymap, HighlightStyle, indentOnInput, indentRange, indentUnit, syntaxHighlighting, unfoldAll,
 } from "@codemirror/language";
 import {linter} from "@codemirror/lint";
 import {Compartment, EditorState, type StateEffect} from "@codemirror/state";
@@ -11,7 +12,7 @@ import {tags} from "@lezer/highlight";
 import {createEffect, onSettled} from "solid-js";
 import {markup} from "./markupLanguage";
 
-export type CodeLanguage = 'json' | 'markup' | 'text';
+export type CodeLanguage = 'json' | 'javascript' | 'markup' | 'text';
 /** Finds what is wrong with the text, if anything, to underline it. */
 export type CodeCheck = (text: string) => {at: number; message: string} | undefined;
 
@@ -20,6 +21,8 @@ export type CodeControls = {
     /** Fold what is inside the outermost object or array, to show its shape. */
     collapse: () => void;
     expand: () => void;
+    /** Indent every line by the rules of the language; it does not move text between lines. */
+    format: () => void;
 };
 
 const PARSE_LIMIT = 1000; // ms spent reading a long text before folding it
@@ -77,7 +80,7 @@ const colours = HighlightStyle.define([
     {tag: tags.propertyName, color: 'var(--info)'},
     {tag: tags.string, color: 'var(--success)'},
     {tag: tags.number, color: 'var(--warning)'},
-    {tag: [tags.bool, tags.null], color: 'var(--method-patch)'},
+    {tag: [tags.bool, tags.null, tags.keyword], color: 'var(--method-patch)'},
     // markup
     {tag: tags.tagName, color: 'var(--info)'},
     {tag: tags.attributeName, color: 'var(--warning)'},
@@ -85,7 +88,7 @@ const colours = HighlightStyle.define([
 ]);
 
 const forLanguage = (language: CodeLanguage, check?: CodeCheck) => [
-    language === 'json' ? json() : language === 'markup' ? markup : [],
+    language === 'json' ? json() : language === 'javascript' ? javascript() : language === 'markup' ? markup : [],
     check ? linter((view) => {
         const problem = check(view.state.doc.toString());
         if (!problem) return [];
@@ -98,6 +101,7 @@ const forLanguage = (language: CodeLanguage, check?: CodeCheck) => [
  * A code editor. Each `docKey` keeps its own text, cursor, folds and undo
  * history. Tab indents; Escape then Tab moves on to the next control.
  * With `readOnly` it shows text: long lines wrap and Tab moves on at once.
+ * `wrap` does the same for long lines in one that is edited.
  */
 export function CodeEditor(props: {
     label: string;
@@ -109,6 +113,8 @@ export function CodeEditor(props: {
     onChange?: (value: string) => void;
     /** Fixed for the life of the editor. */
     readOnly?: boolean;
+    /** Wraps long lines, so that only the vertical scroll is left. Fixed for the life of the editor; a read-only editor always wraps. */
+    wrap?: boolean;
     controls?: (controls: CodeControls) => void;
     class?: string;
 }) {
@@ -134,6 +140,7 @@ export function CodeEditor(props: {
                     indentOnInput(),
                     bracketMatching(),
                     closeBrackets(),
+                    props.wrap ? EditorView.lineWrapping : [],
                     keymap.of([...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap, ...foldKeymap, indentWithTab]),
                 ],
             syntaxHighlighting(colours),
@@ -174,6 +181,7 @@ export function CodeEditor(props: {
         props.controls?.({
             collapse: () => view && collapse(view),
             expand: () => view && unfoldAll(view),
+            format: () => view && view.dispatch({changes: indentRange(view.state, 0, view.state.doc.length)}),
         });
         return () => view?.destroy();
     });
