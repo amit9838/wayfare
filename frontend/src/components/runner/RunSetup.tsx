@@ -1,8 +1,8 @@
-import {createSignal, For, onSettled, Show} from "solid-js";
-import {Button, Checkbox, Dropdown, Field, Input, MethodTag, Switch} from "../../design-system";
-import {environments} from "../../environments";
+import {createEffect, createSignal, For, onSettled, Show} from "solid-js";
+import {Button, Checkbox, Dropdown, Field, Input, MethodTag, Pill, StatusIcon, Switch} from "../../design-system";
+import {environmentChanges, environments} from "../../environments";
 import {shortcut} from "../../lib/platform";
-import {checkAll, checkRow, moveRow, PLAY_ICON, runnerName, setRunOption, startRun, type Runner} from "../../runner";
+import {checkAll, checkRow, checkRun, moveRow, PLAY_ICON, runnerName, setRunOption, startRun, type RunCheck, type Runner} from "../../runner";
 
 const NO_ENVIRONMENT = 'No environment';
 // How far a press must move before it is a drag and not a click.
@@ -18,7 +18,7 @@ const GRIP = [6, 12, 18].flatMap((y) => [[9, y], [15, y]]);
  * The list of requests, to tick and to put in order: by dragging a row, or with
  * Alt and the arrow keys on its checkbox.
  */
-function RunList(props: {runner: Runner}) {
+function RunList(props: {runner: Runner; check?: RunCheck}) {
     let list!: HTMLOListElement;
     // where a press started, until it becomes a drag or ends
     let press: {index: number; y: number; pointer: number; row: HTMLElement} | undefined;
@@ -122,7 +122,10 @@ function RunList(props: {runner: Runner}) {
                                 <span class={['truncate type-body-strong', {'text-muted': !row().on}]}>{row().name}</span>
                                 <span class="truncate type-code-sm text-faint">{row().url}</span>
                             </span>
-                            <span class="flex-none type-code-sm text-muted">{plural(row().tests, 'test')}</span>
+                            <Show when={row().on}>
+                                <VariablePills path={row().path} check={props.check}/>
+                            </Show>
+                            <span class="w-14 flex-none text-right type-code-sm text-muted">{plural(row().tests, 'test')}</span>
                         </li>
                     )}
                 </For>
@@ -203,12 +206,61 @@ function RunSettings(props: {runner: Runner}) {
     );
 }
 
+/**
+ * What a request hands on to later ones, and what it takes from earlier ones:
+ * only the variables some request of the run sets.
+ */
+function VariablePills(props: {path: string; check?: RunCheck}) {
+    const uses = () => props.check?.uses.get(props.path);
+    const handed = () => new Set([...(props.check?.uses.values() ?? [])].flatMap((u) => u.sets ?? []));
+    const reads = () => (uses()?.reads ?? []).filter((name) => handed().has(name) && !uses()?.sets?.includes(name));
+    return (
+        <span class="flex max-w-[40%] flex-none flex-wrap justify-end gap-1">
+            <For each={uses()?.sets ?? []}>{(name) => <Pill tone="accent" mono title="A script of this request sets it">sets {name}</Pill>}</For>
+            <For each={reads()}>{(name) => <Pill mono title="An earlier request sets it">reads {name}</Pill>}</For>
+        </span>
+    );
+}
+
+/** The checks shown before a run: a tick, or a warning to read before starting. */
+function BeforeYouRun(props: {check: RunCheck}) {
+    const warnings = () => props.check.findings.filter((f) => !f.ok).length;
+    return (
+        <section class={card} aria-labelledby="run-checks">
+            <div class="flex items-center gap-3 border-b border-border px-4 py-2.5">
+                <h2 id="run-checks" class="type-subtitle">Before you run</h2>
+                <span class="type-small text-muted">{warnings() ? plural(warnings(), 'warning') : 'No warnings'}</span>
+            </div>
+            <ul class="flex flex-col gap-2 px-4 py-3">
+                <For each={props.check.findings} keyed={false}>
+                    {(finding) => (
+                        <li class="flex items-start gap-2">
+                            <span class="mt-0.5 flex"><StatusIcon tone={finding().ok ? 'success' : 'warning'} label={finding().ok ? 'Fine' : 'Warning'}/></span>
+                            <span class="select-text">{finding().text}</span>
+                        </li>
+                    )}
+                </For>
+            </ul>
+            <p class="border-t border-border px-4 py-2 type-small text-faint">Read from the requests and the text of their scripts, so a name built while the script runs is not seen.</p>
+        </section>
+    );
+}
+
 /** The first screen of a runner tab: what to send, and how. */
 export function RunSetup(props: {runner: Runner}) {
     const checked = () => props.runner.rows.filter((row) => row.on);
     const tests = () => checked().reduce((sum, row) => sum + row.tests, 0);
     const times = () => (props.runner.iterations === 1 ? 'once' : `${props.runner.iterations} times`);
     const environmentName = () => environments().find((e) => e.id === props.runner.environment)?.name;
+    const [check, setCheck] = createSignal<RunCheck>();
+    createEffect(
+        () => [props.runner.rows.map((row) => `${row.path}:${row.on}`).join('\n'), props.runner.environment, environmentChanges()] as const,
+        () => {
+            let stale = false;
+            checkRun(props.runner).then((found) => { if (!stale) setCheck(found); }, () => { if (!stale) setCheck(undefined); });
+            return () => { stale = true; };
+        },
+    );
 
     return (
         <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-auto px-4 pt-3 pb-6">
@@ -218,21 +270,26 @@ export function RunSetup(props: {runner: Runner}) {
                 <p class="text-muted">Sends each checked request in order and runs its tests.</p>
             </div>
             <div class="flex flex-wrap items-start gap-4">
-                <section class={[card, 'min-w-[340px] flex-[999_1_420px] overflow-hidden']} aria-labelledby="run-requests">
-                    <div class="flex items-center gap-3 border-b border-border px-4 py-2.5">
-                        <h2 id="run-requests" class="type-subtitle">Requests</h2>
-                        <span class="type-code-sm text-muted">{checked().length} of {props.runner.rows.length} checked · {plural(tests(), 'test')}</span>
-                        <Show when={props.runner.rows.length}>
-                            <Button variant="ghost" size="sm" class="ml-auto" onClick={() => checkAll(props.runner.id, !checked().length)}>
-                                {checked().length ? 'Uncheck all' : 'Check all'}
-                            </Button>
+                <div class="flex min-w-[340px] flex-[999_1_420px] flex-col gap-4">
+                    <section class={[card, 'overflow-hidden']} aria-labelledby="run-requests">
+                        <div class="flex items-center gap-3 border-b border-border px-4 py-2.5">
+                            <h2 id="run-requests" class="type-subtitle">Requests</h2>
+                            <span class="type-code-sm text-muted">{checked().length} of {props.runner.rows.length} checked · {plural(tests(), 'test')}</span>
+                            <Show when={props.runner.rows.length}>
+                                <Button variant="ghost" size="sm" class="ml-auto" onClick={() => checkAll(props.runner.id, !checked().length)}>
+                                    {checked().length ? 'Uncheck all' : 'Check all'}
+                                </Button>
+                            </Show>
+                        </div>
+                        <Show when={props.runner.rows.length} fallback={<p class="px-4 py-6 text-muted">No requests in this {props.runner.folder ? 'folder' : 'collection'}.</p>}>
+                            <RunList runner={props.runner} check={check()}/>
+                            <p class="border-t border-border px-4 py-2 type-small text-faint">Drag to reorder, or Alt ↑ ↓ on a checkbox. Runs top to bottom; the order and the unchecked requests are for this run only.</p>
                         </Show>
-                    </div>
-                    <Show when={props.runner.rows.length} fallback={<p class="px-4 py-6 text-muted">No requests in this {props.runner.folder ? 'folder' : 'collection'}.</p>}>
-                        <RunList runner={props.runner}/>
-                        <p class="border-t border-border px-4 py-2 type-small text-faint">Drag to reorder, or Alt ↑ ↓ on a checkbox. Runs top to bottom; the order and the unchecked requests are for this run only.</p>
+                    </section>
+                    <Show when={check()?.findings.length}>
+                        <BeforeYouRun check={check()!}/>
                     </Show>
-                </section>
+                </div>
                 <aside class={[card, 'flex min-w-[320px] flex-[1_1_340px] flex-col']} aria-labelledby="run-settings">
                     <div class="border-b border-border px-4 py-2.5"><h2 id="run-settings" class="type-subtitle">Run settings</h2></div>
                     <RunSettings runner={props.runner}/>

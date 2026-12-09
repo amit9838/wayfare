@@ -762,7 +762,7 @@ function toSend(request: OpenRequest): HttpRequest {
  */
 export function forRun(saved: Saved) {
     const request = state.open.find((r) => r.path === saved.path) ?? opened(saved);
-    return {outgoing: toSend(request), file: toFile(request), token: request.auth === AuthType.Bearer ? request.token : '', pre: request.pre, tests: request.tests};
+    return {outgoing: toSend(request), file: toFile(request), bearer: request.auth === AuthType.Bearer, token: request.auth === AuthType.Bearer ? request.token : '', pre: request.pre, tests: request.tests};
 }
 
 /** Whose cookies a tab uses; one not saved yet belongs to the collection showing. */

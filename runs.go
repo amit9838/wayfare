@@ -149,6 +149,21 @@ func (s *RunService) keep(collection string, run runs.Run) (runs.Run, error) {
 	return s.store.Add(collection, run)
 }
 
+// Check reads the items, in the order they will be sent, for variables used
+// before anything sets them, as the run would start now in the collection and
+// the environment given.
+func (s *RunService) Check(collection, environmentID string, items []runner.Item) (runner.Review, error) {
+	env, err := s.requests.environments.Get(environmentID)
+	if err != nil {
+		return runner.Review{}, err
+	}
+	defined := map[string]bool{}
+	for name := range merged(s.requests.scopes(collection, env)) {
+		defined[name] = true
+	}
+	return runner.Check(items, defined), nil
+}
+
 // Runs lists the runs kept for a collection, the newest first.
 func (s *RunService) Runs(collection string) ([]runs.Run, error) {
 	s.storeMu.Lock()

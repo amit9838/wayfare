@@ -6,9 +6,12 @@ export {
 } from "./models.js";
 
 export type {
+    Finding,
     Item,
     Outcome,
     Plan,
+    Review,
     Step,
-    Summary
+    Summary,
+    Uses
 } from "./models.js";

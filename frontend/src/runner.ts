@@ -6,7 +6,7 @@ import {createEffect, createRoot, createStore} from "solid-js";
 import {RunService} from "../bindings/wayfare";
 import {RunStep} from "../bindings/events";
 import {FailureKind} from "../bindings/wayfare/internal/engine";
-import {State, type Outcome, type Summary} from "../bindings/wayfare/internal/runner";
+import {State, type Finding, type Item, type Outcome, type Summary, type Uses} from "../bindings/wayfare/internal/runner";
 import {Format} from "../bindings/wayfare/internal/runs";
 import type {Saved} from "../bindings/wayfare/internal/storage";
 import {currentCollection, library} from "./collections";
@@ -205,6 +205,36 @@ export function selectStep(id: number, step: number | undefined) {
 export const failedPaths = (runner: Runner) =>
     [...new Set(runner.steps.flatMap((step, n) => (step.state === State.Failed ? [runner.ran[n % runner.ran.length].path] : [])))];
 
+/** The rows wanted, in order, and what each would send; a request deleted since the list was read is left out. */
+function toSend(rows: RunRow[], wanted: (row: RunRow) => boolean) {
+    const saved = new Map((library().requests ?? []).map((r) => [r.path, r]));
+    const ran = rows.filter((row) => wanted(row) && saved.has(row.path));
+    const sending = ran.map((row) => forRun(saved.get(row.path)!));
+    const items: Item[] = ran.map((row, i) => ({path: row.path, name: row.name, request: sending[i].outgoing, pre: sending[i].pre, tests: sending[i].tests}));
+    return {ran, sending, items};
+}
+
+/** What the checked rows would do with variables, and the checks shown before the run. */
+export type RunCheck = {
+    /** By path: the variables a request sets and reads. */
+    uses: Map<string, Uses>;
+    findings: Finding[];
+};
+
+/** Read the checked rows, in order, for variables used before anything sets them, and bearer tokens missing. */
+export async function checkRun(runner: Runner): Promise<RunCheck> {
+    const {ran, sending, items} = toSend(runner.rows, (row) => row.on);
+    const review = await RunService.Check(runner.collection, runner.environment, items);
+    const noToken = ran.filter((_, i) => sending[i].bearer && !sending[i].token.trim());
+    return {
+        uses: new Map(ran.map((row, i) => [row.path, review.uses?.[i] ?? {sets: [], reads: []}])),
+        findings: [
+            ...(review.findings ?? []),
+            ...noToken.map((row) => ({ok: false, text: `${row.name} sends a bearer token, and has none: tokens are not saved, so open it and enter one`})),
+        ],
+    };
+}
+
 /**
  * Send the checked rows, in order; or, given only, those of its paths, in the
  * list's order, whether checked or not.
@@ -212,12 +242,8 @@ export const failedPaths = (runner: Runner) =>
 export async function startRun(id: number, only?: string[]) {
     const runner = runners.open.find((r) => r.id === id);
     if (!runner || runner.phase === Phase.Running) return;
-    const saved = new Map((library().requests ?? []).map((r) => [r.path, r]));
-    const wanted = (row: RunRow) => (only ? only.includes(row.path) : row.on);
-    // a request deleted since the list was read is left out
-    const ran = runner.rows.filter((row) => wanted(row) && saved.has(row.path));
+    const {ran, sending, items} = toSend(runner.rows, (row) => (only ? only.includes(row.path) : row.on));
     if (!ran.length) return;
-    const sending = ran.map((row) => forRun(saved.get(row.path)!));
     sentAs.set(id, sending);
 
     change(id, (r) => {
@@ -234,7 +260,7 @@ export async function startRun(id: number, only?: string[]) {
         r.ended = undefined;
     });
     const plan = {
-        items: ran.map((row, i) => ({path: row.path, name: row.name, request: sending[i].outgoing, pre: sending[i].pre, tests: sending[i].tests})),
+        items,
         iterations: runner.iterations,
         delay: runner.delay,
         stopOnFailure: runner.stopOnFailure,

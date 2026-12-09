@@ -90,7 +90,7 @@ The system is ported to Tailwind v4 and SolidJS, in `frontend/src/design-system/
 - Spacing: Tailwind's 4px steps match the scale (`p-4` is `--space-4`)
 - Radius: `rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-full`
 - Focus: `focus-field` for text fields, `focus-ring` for everything else
-- Components: `Button`, `Checkbox`, `Code`, `CodeEditor`, `ContextMenu`, `Input`, `Field`, `Logo`, `Dropdown`, `MethodDropdown`, `MethodTag`, `Modal`, `ReadOnlyTable`, `Segmented`, `Splitter`, `StatusBadge`, `StatusDot`, `StatusIcon`, `Tabs`, imported from `frontend/src/design-system`
+- Components: `Button`, `Checkbox`, `Code`, `CodeEditor`, `ContextMenu`, `Input`, `Field`, `Logo`, `Dropdown`, `MethodDropdown`, `MethodTag`, `Modal`, `Pill`, `ReadOnlyTable`, `Segmented`, `Splitter`, `Stat`, `StatusBadge`, `StatusDot`, `StatusIcon`, `Tabs`, imported from `frontend/src/design-system`
 - HTTP methods: the `Method` enum, not strings
 - Tab panels: give each the id from `panelId(name, tab.id)`
 - Theme: `data-theme="dark"` or `"light"` on `<html>`, set from the Theme setting (System, Dark or Light; dark by default)
@@ -378,7 +378,16 @@ A green check or a red cross for a result that passed or failed, as on a test ro
 
 - 14px, 2.5px stroke, `currentColor` in `success` (check) or `danger` (cross).
 - Shape and colour say it twice, but it is still never alone: a row says "Passed" or "Failed" beside it. Without a label it is hidden from screen readers.
+- `warning` is an amber triangle, for a check that did not fail but needs a look, such as a variable read before anything sets it.
 - Use it, not a hand-drawn check or cross, for a pass or a fail. A neutral state (unsaved, live) stays a StatusDot.
+
+### Pill
+
+A small rounded label beside a name: "Active" on the environment in use, "sets post_id" and "reads post_id" on a request to run.
+
+- `radius-full`, 8px across, `small` (12px), or `code-sm` with `mono` for a name a developer would copy, such as a variable.
+- `success` (green on a 15% green wash) for a state that is on, such as Active; `accent` (`accent` on `accent-wash`) for what something gives; `muted` (`muted` on `selected`) for what it takes or plain facts.
+- Always words; it is never coloured alone. Not for a result: that is a StatusBadge.
 
 ### Splitter
 

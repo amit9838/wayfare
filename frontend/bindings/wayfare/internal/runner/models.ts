@@ -9,6 +9,17 @@ import * as engine$0 from "../engine/models.js";
 import * as script$0 from "../script/models.js";
 
 /**
+ * Finding is one line of the checks shown before a run.
+ */
+export interface Finding {
+    /**
+     * OK is a check that passed; otherwise it is a warning.
+     */
+    "ok": boolean;
+    "text": string;
+}
+
+/**
  * Item is one request of a run.
  */
 export interface Item {
@@ -47,6 +58,18 @@ export interface Plan {
      */
     "delay": number;
     "stopOnFailure": boolean;
+}
+
+/**
+ * Review is what a plan does with variables, read from its requests and the
+ * text of its scripts.
+ */
+export interface Review {
+    /**
+     * Uses has one entry for each item, in order.
+     */
+    "uses": Uses[] | null;
+    "findings": Finding[] | null;
 }
 
 /**
@@ -113,4 +136,20 @@ export interface Summary {
      * Stopped says the run was stopped before its end.
      */
     "stopped": boolean;
+}
+
+/**
+ * Uses is what one request does with variables that last beyond it.
+ */
+export interface Uses {
+    /**
+     * Sets are those its scripts set in the environment, the collection or the
+     * globals, which later requests can read.
+     */
+    "sets": string[] | null;
+
+    /**
+     * Reads are the {{names}} in the request and those its scripts get.
+     */
+    "reads": string[] | null;
 }

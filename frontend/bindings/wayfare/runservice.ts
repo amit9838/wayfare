@@ -23,6 +23,15 @@ import * as runs$0 from "./internal/runs/models.js";
 import * as $models from "./models.js";
 
 /**
+ * Check reads the items, in the order they will be sent, for variables used
+ * before anything sets them, as the run would start now in the collection and
+ * the environment given.
+ */
+export function Check(collection: string, environmentID: string, items: runner$0.Item[] | null): $CancellablePromise<runner$0.Review> {
+    return $Call.ByID(3062671312, collection, environmentID, items);
+}
+
+/**
  * Export asks where to save a run's report, and writes it there. It returns the
  * path, or "" if none was chosen.
  */
