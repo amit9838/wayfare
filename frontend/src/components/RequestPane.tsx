@@ -1,8 +1,8 @@
-import {createSignal, Show} from "solid-js";
-import {Button, CodeEditor, Dropdown, Field, Input, panelId, Tabs, type CodeControls} from "../design-system";
+import {createMemo, createSignal, Show} from "solid-js";
+import {Button, checkJavaScript, CodeEditor, Dropdown, Field, Input, panelId, Tabs, type CodeControls} from "../design-system";
 import {countRows} from "../lib/rows";
 import {Menu} from "../menus";
-import {active, AuthType, setAuth, setTests, setToken, Table} from "../store";
+import {active, AuthType, holdsBody, setAuth, setTests, setToken, Table} from "../store";
 import {BodyEditor} from "./BodyEditor";
 import {KeyValueTable} from "./KeyValueTable";
 import {RequestSettings} from "./RequestSettings";
@@ -25,6 +25,8 @@ export function RequestPane() {
     const [section, setSection] = createSignal(Section.Params);
     const [guideOpen, setGuideOpen] = createSignal(false);
     let scriptEditor: CodeControls | undefined;
+    const scriptProblem = createMemo(() => checkJavaScript(active().tests));
+    const scriptLine = (at: number) => active().tests.slice(0, at).split('\n').length;
 
     return (
         <section class="flex min-h-0 flex-col bg-pane" aria-label="Request">
@@ -37,9 +39,9 @@ export function RequestPane() {
                     tabs={[
                         {id: Section.Params, label: 'Params', count: countRows(active().params)},
                         {id: Section.Headers, label: 'Headers', count: countRows(active().headers)},
-                        {id: Section.Body, label: 'Body'},
-                        {id: Section.Auth, label: 'Auth'},
-                        {id: Section.Scripts, label: 'Scripts'},
+                        {id: Section.Body, label: 'Body', dot: holdsBody(active()) ? 'Has a body' : undefined},
+                        {id: Section.Auth, label: 'Auth', dot: active().auth === AuthType.Bearer ? 'Signs in with a token' : undefined},
+                        {id: Section.Scripts, label: 'Scripts', dot: active().tests.trim() ? 'Has a script' : undefined},
                         {id: Section.Settings, label: 'Settings'},
                     ]}
                 />
@@ -79,6 +81,7 @@ export function RequestPane() {
                         docKey={active().id}
                         value={active().tests}
                         language="javascript"
+                        check={checkJavaScript}
                         wrap
                         controls={(controls) => { scriptEditor = controls; }}
                         onChange={setTests}
@@ -86,19 +89,26 @@ export function RequestPane() {
                     {/* floats over the corner of the text, clear of the scrollbar */}
                     <div class="absolute right-4 bottom-2 z-10 flex gap-0.5 rounded-md border border-border-strong bg-raised p-0.5" role="group" aria-label="Script tools">
                         <Button variant="ghost" size="tool" aria-label="Writing tests" title="Writing tests" onClick={() => setGuideOpen(true)}>
-                            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
                             </svg>
                         </Button>
                         {/* a hairline that stops short of the edges */}
                         <span class="my-1 w-px flex-none bg-border-strong" aria-hidden="true"/>
                         <Button variant="ghost" size="tool" aria-label="Format" title="Format: indent the script" onClick={() => scriptEditor?.format()}>
-                            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5a2 2 0 0 0 2 2h1M16 21h1a2 2 0 0 0 2-2v-5a2 2 0 0 1 2-2 2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/>
+                            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m3 8 4 4-4 4M21 6H11M21 12H11M21 18H11"/>
                             </svg>
                         </Button>
                     </div>
                 </div>
+                <Show when={scriptProblem()}>
+                    {(problem) => (
+                        <p class="flex-none type-small text-warning select-text" role="status">
+                            Syntax error. Line {scriptLine(problem().at)}: {problem().message}.
+                        </p>
+                    )}
+                </Show>
                 <ScriptGuide open={guideOpen()} onClose={() => setGuideOpen(false)}/>
             </div>
             <div id={panelId(TABS, Section.Settings)} role="tabpanel" class={panel} hidden={section() !== Section.Settings}>

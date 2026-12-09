@@ -669,6 +669,17 @@ export function bodyContentType(request: OpenRequest): string | undefined {
 
 const ticked = (rows: Row[]) => rows.filter((r) => r.on && r.key);
 
+/** Whether the body would send anything, whatever its type. */
+export function holdsBody(request: OpenRequest) {
+    switch (request.bodyType) {
+        case BodyType.None: return false;
+        case BodyType.UrlEncoded: return ticked(request.form).length > 0;
+        case BodyType.Multipart: return ticked(request.multipart).length > 0;
+        case BodyType.Binary: return request.file !== '';
+        default: return request.body.trim() !== '';
+    }
+}
+
 function bodyToSend(request: OpenRequest): Pick<HttpRequest, 'encoding' | 'body' | 'fields' | 'file'> {
     const none = {encoding: Encoding.EncodingRaw, body: '', fields: [], file: ''};
     const fields = (rows: Row[]) => ticked(rows).map((r) => ({key: r.key, value: r.value, isFile: r.isFile ?? false}));

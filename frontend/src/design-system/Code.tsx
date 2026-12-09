@@ -1,6 +1,6 @@
-import {javascript} from "@codemirror/lang-javascript";
 import {highlightCode, tagHighlighter, tags} from "@lezer/highlight";
 import {createMemo, For} from "solid-js";
+import {parser} from "./javascript";
 
 // The colours of CodeEditor, as classes: written out in full for Tailwind.
 const colours = tagHighlighter([
@@ -10,8 +10,6 @@ const colours = tagHighlighter([
     {tag: [tags.bool, tags.null, tags.keyword], class: 'text-method-patch'},
     {tag: tags.comment, class: 'text-faint'},
 ]);
-
-const parser = javascript().language.parser;
 
 type Piece = {text: string; colour: string};
 
