@@ -3,6 +3,7 @@ import {createSignal} from "solid-js";
 import {EnvironmentService, RequestService, type ScriptVariable, type ScriptVariables} from "../bindings/wayfare";
 import {Scope} from "../bindings/wayfare/internal/script";
 import type {Environment} from "../bindings/wayfare/internal/environment";
+import type {Format} from "../bindings/wayfare/internal/envtransfer";
 import {changeSettings, settings} from "./settings";
 
 const NEW_NAME = 'New environment';
@@ -131,26 +132,31 @@ export async function deleteEnvironment(id: string) {
     }
 }
 
-/** Asks for a file and adds what is in it. Nothing is returned if none was chosen, or it failed. */
-export async function importEnvironment() {
-    try {
-        const done = await EnvironmentService.Import();
-        if (!done.name) return undefined;
-        await loadEnvironments();
-        return done;
-    } catch (error) {
-        failed('Import failed.')(error);
-        return undefined;
-    }
+/** What an import or export did; undefined if the user chose no file. Each of these throws if it failed. */
+export type Transferred = {id: string; name: string; path: string};
+
+/** Asks for a file in a format and adds what is in it as a new environment. */
+export async function importEnvironmentFile(format: Format): Promise<Transferred | undefined> {
+    const done = await EnvironmentService.ImportFile(format);
+    if (!done.name) return undefined;
+    await loadEnvironments();
+    return done;
 }
 
-export async function exportEnvironment(id: string) {
-    try {
-        await saving; // so that the file has what is on screen
-        const done = await EnvironmentService.Export(id);
-        return done.name ? done : undefined;
-    } catch (error) {
-        failed('Export failed.')(error);
-        return undefined;
-    }
+/** Adds the text of an environment in a format. `name` is for a format whose text has none. */
+export async function importEnvironmentText(format: Format, text: string, name: string): Promise<Transferred> {
+    const done = await EnvironmentService.ImportText(format, text, name);
+    await loadEnvironments();
+    return done;
+}
+
+export async function exportEnvironmentFile(id: string, format: Format): Promise<Transferred | undefined> {
+    await saving; // so that the file has what is on screen
+    const done = await EnvironmentService.ExportFile(id, format);
+    return done.name ? done : undefined;
+}
+
+export async function exportEnvironmentText(id: string, format: Format): Promise<string> {
+    await saving;
+    return EnvironmentService.ExportText(id, format);
 }

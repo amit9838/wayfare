@@ -12,6 +12,7 @@ import (
 
 	"wayfare/internal/engine"
 	"wayfare/internal/environment"
+	"wayfare/internal/envtransfer"
 	"wayfare/internal/script"
 	"wayfare/internal/storage"
 )
@@ -65,16 +66,37 @@ func TestExportsAndImportsAnEnvironment(t *testing.T) {
 		t.Fatal(err)
 	}
 	local.Variables = []environment.Variable{{Key: "token", Value: "abc"}}
-	path := filepath.Join(t.TempDir(), "local.json")
-	if _, err := exportEnvironment(local, path); err != nil {
-		t.Fatal(err)
+	for _, format := range envtransfer.Formats {
+		path := filepath.Join(t.TempDir(), "local"+format.Extension())
+		if _, err := exportEnvironment(local, format, path); err != nil {
+			t.Fatal(err)
+		}
+		done, err := s.importFrom(path, format)
+		if err != nil {
+			t.Fatalf("%s: %v", format, err)
+		}
+		if got, err := s.get(done.ID); err != nil || got.Values()["token"] != "abc" {
+			t.Errorf("%s: got %+v, %v", format, got, err)
+		}
 	}
-	done, err := s.importFrom(path)
-	if err != nil || done.Name != "Local 2" {
+}
+
+func TestImportsAndExportsEnvironmentText(t *testing.T) {
+	s := &EnvironmentService{store: environment.Store{Dir: t.TempDir()}}
+	done, err := s.ImportText(envtransfer.Bruno, "vars {\n  host: http://a.test\n}\n", "Dev")
+	if err != nil || done.Name != "Dev" {
 		t.Fatalf("got %+v, %v", done, err)
 	}
-	if got, err := s.get(done.ID); err != nil || got.Values()["token"] != "abc" {
-		t.Errorf("got %+v, %v", got, err)
+	text, err := s.ExportText(done.ID, envtransfer.Wayfare)
+	if err != nil || !strings.Contains(text, "http://a.test") {
+		t.Errorf("got %q, %v", text, err)
+	}
+	// the wrong format is said, not guessed at
+	if _, err := s.ImportText(envtransfer.Postman, text, ""); err == nil || !strings.Contains(err.Error(), "Postman") {
+		t.Errorf("got %v", err)
+	}
+	if _, err := s.ImportText(envtransfer.Bruno, strings.Repeat("x", maxPasted+1), ""); err == nil {
+		t.Error("too large text was taken")
 	}
 }
 
