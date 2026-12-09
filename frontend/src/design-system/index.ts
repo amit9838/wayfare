@@ -12,6 +12,7 @@ export * from './Code';
 export * from './CodeEditor';
 export {checkJavaScript} from './javascript';
 export * from './ContextMenu';
+export * from './Icon';
 export * from './Input';
 export * from './Logo';
 export * from './Dropdown';

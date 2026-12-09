@@ -2,7 +2,7 @@ import {Clipboard} from "@wailsio/runtime";
 import {createMemo, createSignal, Show} from "solid-js";
 import type {Response as HttpResponse} from "../../bindings/wayfare/internal/engine";
 import {formatSize} from "../lib/format";
-import {Button, CodeEditor, Modal, Segmented, type CodeControls, type CodeLanguage} from "../design-system";
+import {Button, CodeEditor, Icon, IconName, Modal, Segmented, type CodeControls, type CodeLanguage} from "../design-system";
 import {EmptyResponse} from "./EmptyResponse";
 import {isJsonType, prettify} from "../lib/pretty";
 import {Menu} from "../menus";
@@ -43,11 +43,7 @@ function CopyBody(props: {response: HttpResponse; words?: boolean}) {
             when={props.words}
             fallback={
                 <Button variant="ghost" size="icon" aria-label={label()} title={label()} onClick={copy}>
-                    <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <Show when={copied()} fallback={<><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2"/></>}>
-                            <path class="motion-safe:animate-fade" d="M19 7 10 17l-5-5"/>
-                        </Show>
-                    </svg>
+                    <Icon name={copied() ? IconName.Check : IconName.Copy} size="sm" class={{'motion-safe:animate-fade': copied()}}/>
                 </Button>
             }
         >
@@ -165,9 +161,7 @@ export function ResponseBody(props: {response: HttpResponse; fresh: boolean; tim
                             onClick={() => props.onToggleTiming()}
                         >
                             {/* the chart is above: up puts it away, down brings it back */}
-                            <svg class={['size-3.5', {'rotate-180': props.timingOpen}]} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="m6 9 6 6 6-6"/>
-                            </svg>
+                            <Icon name={IconName.CaretDown} size="sm" class={{'rotate-180': props.timingOpen}}/>
                         </Button>
                         <h2 class="flex-none type-label text-muted uppercase">Body data</h2>
                         <code class="truncate type-code-sm text-faint" data-menu={Menu.Text}>{mediaType(props.response)}</code>
@@ -176,9 +170,7 @@ export function ResponseBody(props: {response: HttpResponse; fresh: boolean; tim
                         <Segmented name="response-view" label="Body view" value={view()} options={views()} grouped onChange={setView}/>
                         <CopyBody response={props.response}/>
                         <Button variant="ghost" size="icon" aria-label="Full screen" title="Full screen" aria-haspopup="dialog" onClick={() => setFull(true)}>
-                            <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>
-                            </svg>
+                            <Icon name={IconName.Expand} size="sm"/>
                         </Button>
                     </div>
                 </div>

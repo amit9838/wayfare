@@ -1,6 +1,6 @@
 import {createSignal, For, Show} from "solid-js";
 import {Scope, type Change, type Result, type Test} from "../../bindings/wayfare/internal/script";
-import {StatusBadge, StatusIcon} from "../design-system";
+import {Icon, IconName, StatusBadge, StatusIcon} from "../design-system";
 import {Menu} from "../menus";
 import {active} from "../store";
 
@@ -88,9 +88,7 @@ export function Findings(props: {result: Result; title: string; expectsTests?: b
                     aria-controls={body}
                     onClick={() => setOpen(!open())}
                 >
-                    <svg class={['size-3 flex-none text-faint', {'-rotate-90': !open()}]} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="m6 9 6 6 6-6"/>
-                    </svg>
+                    <Icon name={IconName.CaretDown} size="xs" class={['text-faint', {'-rotate-90': !open()}]}/>
                     {props.title}
                 </button>
                 <Show when={run().length}>

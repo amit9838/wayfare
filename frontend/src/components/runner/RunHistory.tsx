@@ -1,13 +1,12 @@
 import {createEffect, createSignal, For, Show} from "solid-js";
 import {RunService} from "../../../bindings/wayfare";
 import type {Run} from "../../../bindings/wayfare/internal/runs";
-import {Button, Modal, openContextMenu, StatusIcon} from "../../design-system";
+import {Button, IconName, Modal, openContextMenu, StatusIcon} from "../../design-system";
 import {dayOf, formatTime} from "../../lib/format";
 import {exportRun, runsCleared, REPORT_FORMATS, reportName} from "../../runner";
 import {MenuIcon} from "../../menus";
 import {openDialog} from "../../dialogs";
 
-export const HISTORY_ICON = 'M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5M12 7v5l4 2';
 const heading = 'h-8 border-b border-border px-3 text-left type-label text-muted';
 const cell = 'h-9 border-b border-border px-3 group-last:border-b-0';
 
@@ -46,7 +45,7 @@ export function RunHistory(props: {open: boolean; collection: string; onClose: (
     );
 
     return (
-        <Modal open={props.open} title={`Test history · ${props.collection}`} icon={HISTORY_ICON} size="xl" onClose={props.onClose}>
+        <Modal open={props.open} title={`Test history · ${props.collection}`} icon={IconName.History} size="xl" onClose={props.onClose}>
             <div class="h-[min(600px,calc(100vh-190px))] overflow-auto p-4">
                 <Show when={!error()} fallback={<p class="text-danger select-text">{error()}</p>}>
                     <Show when={runs().length} fallback={<p class="py-6 text-center text-faint">No runs yet. A run is kept here when it ends.</p>}>

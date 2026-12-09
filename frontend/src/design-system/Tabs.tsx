@@ -1,12 +1,13 @@
 import {For} from "solid-js";
+import {Icon, IconName} from "./Icon";
 import {StatusDot} from "./StatusDot";
 
 export type Tab<T extends string> = {
     id: T;
     label: string;
     count?: string;
-    /** The path of a 24×24 stroke icon drawn before the label. */
-    icon?: string;
+    /** The icon drawn before the label. */
+    icon?: IconName;
     /** Draws a tick at the end of the tab, and says what it stands for. */
     tick?: string;
     /** Tints the count's chip green or red, and says what it stands for (read out, and shown as a tooltip). */
@@ -82,9 +83,7 @@ export function Tabs<T extends string>(props: {
                         }}
                     >
                         {tab().icon ? (
-                            <svg class="size-3.5 flex-none opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d={tab().icon}/>
-                            </svg>
+                            <Icon name={tab().icon!} size="sm" class="opacity-70"/>
                         ) : null}
                         {tab().label}
                         {tab().count ? (
@@ -95,9 +94,7 @@ export function Tabs<T extends string>(props: {
                         {tab().dot ? <span class="ml-1.5 flex"><StatusDot tone="success" label={tab().dot}/></span> : null}
                         {tab().status ? <span class="sr-only"> ({tab().status!.label})</span> : null}
                         {tab().tick ? (
-                            <svg class="ml-auto size-3.5 flex-none text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label={tab().tick}>
-                                <path d="M19 7 10 17l-5-5"/>
-                            </svg>
+                            <span class="ml-auto flex" role="img" aria-label={tab().tick}><Icon name={IconName.CheckBold} size="sm" class="text-accent"/></span>
                         ) : null}
                     </button>
                 )}

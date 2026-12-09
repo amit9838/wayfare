@@ -1,5 +1,6 @@
 import {createEffect} from "solid-js";
 import type {JSX} from "@solidjs/web";
+import {Icon, IconName} from "./Icon";
 
 /**
  * A dialog over the app, built on <dialog> so that focus stays inside it,
@@ -14,8 +15,8 @@ export function Modal(props: {
      * for a margin. Both lay their content out edge to edge.
      */
     size?: 'md' | 'lg' | 'xl' | 'full';
-    /** The path of a 24×24 stroke icon before the title, for a dialog that is a place of its own (Settings, Environments). */
-    icon?: string;
+    /** The icon before the title, for a dialog that is a place of its own (Settings, Environments). */
+    icon?: IconName;
     children: JSX.Element;
 }) {
     let dialog!: HTMLDialogElement;
@@ -54,9 +55,7 @@ export function Modal(props: {
             <div class="flex h-9 flex-none items-center justify-between border-b border-border pl-4">
                 <h2 ref={heading} tabindex={-1} class="flex items-center gap-2 type-body-strong outline-none">
                     {props.icon ? (
-                        <svg class="size-4 flex-none text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d={props.icon}/>
-                        </svg>
+                        <Icon name={props.icon!} class="text-muted"/>
                     ) : null}
                     {props.title}
                 </h2>
@@ -67,9 +66,7 @@ export function Modal(props: {
                     aria-label="Close"
                     onClick={() => dialog.close()}
                 >
-                    <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                        <path d="M18 6 6 18M6 6l12 12"/>
-                    </svg>
+                    <Icon name={IconName.Close}/>
                 </button>
             </div>
             <div class={props.size === 'full' ? 'flex min-h-0 flex-1 flex-col' : {'p-4': props.size !== 'lg' && props.size !== 'xl'}}>{props.children}</div>

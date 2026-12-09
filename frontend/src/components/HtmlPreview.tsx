@@ -1,6 +1,7 @@
 // A response's HTML drawn as a page. It comes from a server nobody here controls,
 // so it gets no scripts, nowhere to go, and nothing from anyone but that server.
 import {createEffect, createMemo, createSignal, Show} from "solid-js";
+import {Icon, IconName} from "../design-system";
 
 const PATIENCE = 5000; // ms before the page is shown with whatever has arrived
 
@@ -52,9 +53,7 @@ export function HtmlPreview(props: {html: string; url: string}) {
             {/* over the frame, which would otherwise show the page before its styles */}
             <Show when={loaded() !== page()}>
                 <div class="absolute inset-0 flex items-center justify-center gap-2 bg-well text-faint" role="status">
-                    <svg class="size-4 animate-spin motion-reduce:animate-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                        <path d="M21 12a9 9 0 1 1-9-9"/>
-                    </svg>
+                    <Icon name={IconName.Spinner} class="animate-spin motion-reduce:animate-none"/>
                     Loading preview…
                 </div>
             </Show>

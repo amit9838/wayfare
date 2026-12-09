@@ -3,7 +3,7 @@
 import {EditorView} from "@codemirror/view";
 import {Clipboard} from "@wailsio/runtime";
 import {currentCollection, library} from "./collections";
-import {openContextMenu, SEPARATOR, type MenuItem} from "./design-system";
+import {IconName, openContextMenu, SEPARATOR, type MenuItem} from "./design-system";
 import {openDialog} from "./dialogs";
 import {deleteEntry, entries} from "./history";
 import {shortcut} from "./lib/platform";
@@ -22,28 +22,28 @@ export enum Menu {
     Runner = 'runner',
 }
 
-/** The 24×24 stroke icons of the menu items, by what they do. */
+/** The icons of the menu items, by what they do. */
 export const MenuIcon = {
-    cut: 'M6 3a3 3 0 1 0 0 6a3 3 0 1 0 0-6M6 15a3 3 0 1 0 0 6a3 3 0 1 0 0-6M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12',
-    copy: 'M9 9h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1zM5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1',
-    paste: 'M9 3h6v3H9zM9 4.5H6a1 1 0 0 0-1 1V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V5.5a1 1 0 0 0-1-1h-3',
-    selectAll: 'M5 3a2 2 0 0 0-2 2M19 3a2 2 0 0 1 2 2M21 19a2 2 0 0 1-2 2M5 21a2 2 0 0 1-2-2M9 3h1M9 21h1M14 3h1M14 21h1M3 9v1M21 9v1M3 14v1M21 14v1',
-    newTab: 'M12 5v14M5 12h14',
-    open: 'M14 3h7v7M21 3l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5',
-    save: 'M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM7 3v5h8M7 21v-7h10v7',
-    rename: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z',
-    move: 'M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1ZM10 13h6M13.5 10.5 16 13l-2.5 2.5',
-    curl: 'm4 17 6-5-6-5M12 19h8',
-    run: 'M7 4l13 8-13 8z',
-    duplicate: 'M9 9h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1zM14 12v6M11 15h6M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1',
-    close: 'M18 6 6 18M6 6l12 12',
-    closeOthers: 'M3 5h18v14H3zM9 9l6 6M15 9l-6 6',
-    path: 'M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1ZM8 13h8',
-    newFolder: 'M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1ZM12 10v6M9 13h6',
-    newCollection: 'M4 5v15M8 8v12M3 20h11M17 8v8M13 12h8',
-    import: 'M12 3v12M7 10l5 5 5-5M5 21h14',
-    export: 'M12 15V3M7 8l5-5 5 5M5 21h14',
-    delete: 'M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1L5 6M10 11v6M14 11v6',
+    cut: IconName.Scissors,
+    copy: IconName.Copy,
+    paste: IconName.Paste,
+    selectAll: IconName.SelectAll,
+    newTab: IconName.Plus,
+    open: IconName.OpenOut,
+    save: IconName.Save,
+    rename: IconName.Rename,
+    move: IconName.Move,
+    curl: IconName.Terminal,
+    run: IconName.Play,
+    duplicate: IconName.Duplicate,
+    close: IconName.Close,
+    closeOthers: IconName.CloseSquare,
+    path: IconName.Path,
+    newFolder: IconName.FolderPlus,
+    newCollection: IconName.StackPlus,
+    import: IconName.Import,
+    export: IconName.Export,
+    delete: IconName.Trash,
 } as const;
 
 /** A saved request's collection, and its folder or "" if it is in none. */

@@ -1,6 +1,6 @@
 import {Show} from "solid-js";
 import {FailureKind, type Failure} from "../../bindings/wayfare/internal/engine";
-import {Button} from "../design-system";
+import {Button, Icon, IconName} from "../design-system";
 import {openEnvironments, openSettings, SettingId} from "../dialogs";
 import {Menu} from "../menus";
 import {send} from "../store";
@@ -17,9 +17,7 @@ export function SendFailure(props: {failure: Failure}) {
     return (
         <div class="m-auto flex max-w-[380px] flex-col items-center gap-3 p-4 text-center" role="alert">
             <span class="flex size-10 flex-none items-center justify-center rounded-full bg-danger/15 text-danger">
-                <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M10.3 4 2.5 18a2 2 0 0 0 1.7 3h15.6a2 2 0 0 0 1.7-3L13.7 4a2 2 0 0 0-3.4 0M12 9v4M12 17h.01"/>
-                </svg>
+                <Icon name={IconName.Warning} size="lg"/>
             </span>
             <div class="flex flex-col gap-1">
                 <p class="type-body-strong">{props.failure.title}</p>

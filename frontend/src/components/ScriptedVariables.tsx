@@ -1,6 +1,7 @@
 import {Scope} from "../../bindings/wayfare/internal/script";
 import {currentCollection} from "../collections";
 import {saveScriptVariables, scriptVariables} from "../environments";
+import {Icon, IconName} from "../design-system";
 import {VariableTable} from "./VariableTable";
 
 /** Which of the two sets that scripts keep in memory. */
@@ -8,9 +9,6 @@ export enum Scripted {
     Collection = 'scripts:collection',
     Globals = 'scripts:globals',
 }
-
-// a circle with an i in it
-const INFO = 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16v-5M12 8h.01';
 
 /** The variables that scripts keep in memory, not in a file: edited here, or cleared. */
 export function ScriptedVariables(props: {kind: Scripted}) {
@@ -26,9 +24,7 @@ export function ScriptedVariables(props: {kind: Scripted}) {
                 onChange={(rows) => saveScriptVariables(scope(), currentCollection(), rows.map((r) => ({name: r.key, value: r.value})))}
             />
             <div class="flex items-start gap-2 rounded-md bg-surface/70 px-3 py-2.5">
-                <svg class="mt-px size-3.5 flex-none text-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d={INFO}/>
-                </svg>
+                <Icon name={IconName.Info} size="sm" class="mt-px text-info"/>
                 <p class="min-w-0 flex-1 type-small text-faint">
                     {collection()
                         ? <>For the collection “{currentCollection()}”, and what scripts set in <code class="type-code">{set()}</code>.</>

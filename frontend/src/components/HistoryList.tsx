@@ -1,7 +1,7 @@
 import {createMemo, For, Show} from "solid-js";
 import type {Entry} from "../../bindings/wayfare/internal/history";
 import {currentCollection} from "../collections";
-import {Button, expand, MethodTag, type Method} from "../design-system";
+import {Button, expand, Icon, IconName, MethodTag, type Method} from "../design-system";
 import {openDialog} from "../dialogs";
 import {deleteEntry, entries, historyError} from "../history";
 import {dayOf, formatTime, statusTone} from "../lib/format";
@@ -74,9 +74,7 @@ export function HistoryList(props: {query: string}) {
                             }}
                         >
                             {/* the arrow reacts to this day's own details element */}
-                            <svg class="size-3.5 flex-none motion-safe:transition-transform [details[open]>summary>&]:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="m9 6 6 6-6 6"/>
-                            </svg>
+                            <Icon name={IconName.CaretRight} size="sm" class="motion-safe:transition-transform [details[open]>summary>&]:rotate-90"/>
                             {group().day}
                         </summary>
                         <div>

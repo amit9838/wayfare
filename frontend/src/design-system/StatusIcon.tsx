@@ -1,7 +1,9 @@
+import {Icon, IconName} from "./Icon";
+
 const tones = {
-    success: {colour: 'text-success', path: 'M20 6 9 17l-5-5'}, // a check
-    danger: {colour: 'text-danger', path: 'M18 6 6 18M6 6l12 12'}, // a cross
-    warning: {colour: 'text-warning', path: 'M10.3 4 2.5 18a2 2 0 0 0 1.7 3h15.6a2 2 0 0 0 1.7-3L13.7 4a2 2 0 0 0-3.4 0M12 9v4M12 17h.01'}, // a triangle
+    success: {colour: 'text-success', icon: IconName.CheckBold}, // a check
+    danger: {colour: 'text-danger', icon: IconName.CloseBold}, // a cross
+    warning: {colour: 'text-warning', icon: IconName.WarningBold}, // a triangle
 };
 
 /**
@@ -12,15 +14,8 @@ const tones = {
  */
 export function StatusIcon(props: {tone: keyof typeof tones; label?: string}) {
     return (
-        <svg
-            class={['size-3.5 flex-none', tones[props.tone].colour]}
-            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
-            role={props.label ? 'img' : undefined}
-            aria-label={props.label}
-            aria-hidden={props.label ? undefined : 'true'}
-        >
-            {props.label ? <title>{props.label}</title> : null}
-            <path d={tones[props.tone].path}/>
-        </svg>
+        <span class="inline-flex flex-none" role={props.label ? 'img' : undefined} aria-label={props.label} title={props.label}>
+            <Icon name={tones[props.tone].icon} size="sm" class={tones[props.tone].colour}/>
+        </span>
     );
 }

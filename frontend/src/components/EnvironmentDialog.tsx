@@ -1,9 +1,9 @@
 import {createEffect, createMemo, createSignal, For, Show} from "solid-js";
-import {Button, Field, Input, Modal, panelId, Pill, StatusDot, tabKey} from "../design-system";
+import {Button, Field, Icon, IconName, Input, Modal, panelId, Pill, StatusDot, tabKey} from "../design-system";
 import {Scope} from "../../bindings/wayfare/internal/script";
 import {currentCollection} from "../collections";
 import {
-    createEnvironment, deleteEnvironment, clearScriptVariables, duplicateEnvironment, environmentError, environments, ENVIRONMENTS_ICON, loadScriptVariables, saveEnvironment, scriptVariables,
+    createEnvironment, deleteEnvironment, clearScriptVariables, duplicateEnvironment, environmentError, environments, loadScriptVariables, saveEnvironment, scriptVariables,
 } from "../environments";
 import {environmentsAt} from "../dialogs";
 import {changeSettings, settings} from "../settings";
@@ -12,19 +12,6 @@ import {Scripted, ScriptedVariables} from "./ScriptedVariables";
 import {VariableTable} from "./VariableTable";
 
 const TABS = 'environments';
-
-function Icon(props: {path: string}) {
-    return (
-        <svg class="size-3.5 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d={props.path}/>
-        </svg>
-    );
-}
-
-const PLUS = 'M12 5v14M5 12h14';
-const BIN = 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5';
-// an arrow into a tray, and one out of it
-const IMPORT = 'M12 3v12M7 10l5 5 5-5M4 20h16';
 
 /** One row of the list: a dot, the name, and a pill on the one in use. */
 function Row(props: {id: string; label: string; selected: boolean; active?: boolean; onPick: (id: string) => void; onKey: (e: KeyboardEvent) => void}) {
@@ -92,7 +79,7 @@ export function EnvironmentDialog(props: {open: boolean; onClose: () => void}) {
     );
 
     return (
-        <Modal title={transferring() ? 'Import or export environments' : 'Environments'} icon={ENVIRONMENTS_ICON} size="lg" open={props.open} onClose={props.onClose}>
+        <Modal title={transferring() ? 'Import or export environments' : 'Environments'} icon={IconName.Layers} size="lg" open={props.open} onClose={props.onClose}>
             <Show
                 when={!transferring()}
                 fallback={<EnvironmentTransfer id={selected()} onBack={() => setTransferring(false)} onImported={(added) => setPicked(added.id)}/>}
@@ -108,14 +95,14 @@ export function EnvironmentDialog(props: {open: boolean; onClose: () => void}) {
                                 class="focus-ring flex items-center gap-2 rounded-md border border-dashed border-border px-2.5 py-1.5 text-left text-muted hover:text-foreground"
                                 onClick={() => void add()}
                             >
-                                <Icon path={PLUS}/>New environment
+                                <Icon name={IconName.Plus} size="sm"/>New environment
                             </button>
                             {/* what scripts set in memory, after the environments, which are files */}
                             <p class="mt-3 px-2.5 type-label text-faint">Other scopes</p>
                             <Row id={Scripted.Collection} label="Collection variables" selected={selected() === Scripted.Collection} onPick={setPicked} onKey={onKey}/>
                             <Row id={Scripted.Globals} label="Global variables" selected={selected() === Scripted.Globals} onPick={setPicked} onKey={onKey}/>
                         </div>
-                        <Button size="sm" class="mt-auto flex-none" onClick={() => setTransferring(true)}><Icon path={IMPORT}/>Import / Export</Button>
+                        <Button size="sm" class="mt-auto flex-none" onClick={() => setTransferring(true)}><Icon name={IconName.Import} size="sm"/>Import / Export</Button>
                     </div>
                     <div class="flex min-w-0 flex-1 flex-col">
                         <div class="min-h-0 flex-1 overflow-auto p-4">
@@ -168,7 +155,7 @@ export function EnvironmentDialog(props: {open: boolean; onClose: () => void}) {
                                             disabled={!held().length}
                                             onClick={() => void clearScriptVariables(collection() ? Scope.ScopeCollection : Scope.ScopeGlobals, currentCollection())}
                                         >
-                                            <Icon path={BIN}/>Clear variables
+                                            <Icon name={IconName.Trash} size="sm"/>Clear variables
                                         </Button>
                                     </div>
                                 );
@@ -179,7 +166,7 @@ export function EnvironmentDialog(props: {open: boolean; onClose: () => void}) {
                                 <div class="flex flex-none items-center justify-end gap-2 border-t border-border px-4 py-1.5">
                                     <Show
                                         when={deleting() === environment().id}
-                                        fallback={<Button variant="danger" size="sm" onClick={() => setDeleting(environment().id)}><Icon path={BIN}/>Delete environment</Button>}
+                                        fallback={<Button variant="danger" size="sm" onClick={() => setDeleting(environment().id)}><Icon name={IconName.Trash} size="sm"/>Delete environment</Button>}
                                     >
                                         <p class="type-small text-muted">Delete “{environment().name}” and its variables?</p>
                                         <Button size="sm" onClick={() => setDeleting('')}>Cancel</Button>

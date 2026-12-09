@@ -1,6 +1,6 @@
 import {createEffect, createMemo, createSignal, For, onSettled, Show} from "solid-js";
 import {State} from "../../../bindings/wayfare/internal/runner";
-import {Button, MethodTag, Panel, Stat, StatusIcon} from "../../design-system";
+import {Button, Icon, IconName, MethodTag, Panel, Stat, StatusIcon} from "../../design-system";
 import {environments} from "../../environments";
 import {formatTime} from "../../lib/format";
 import {shortcut} from "../../lib/platform";
@@ -185,7 +185,7 @@ export function RunLive(props: {runner: Runner}) {
                 </Button>
                 <Button variant="danger" title={`Stop run (${shortcut('Enter')})`} onClick={() => stopRun(props.runner.id)}>
                     <span class="flex items-center gap-2">
-                        <svg class="size-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+                        <Icon name={IconName.Stop} size="sm"/>
                         Stop run
                     </span>
                 </Button>

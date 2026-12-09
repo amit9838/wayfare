@@ -1,9 +1,8 @@
 import {createEffect, createSignal, For, onSettled, Show} from "solid-js";
-import {Button, Checkbox, Dropdown, Field, Input, MethodTag, Panel, Pill, StatusIcon, Switch} from "../../design-system";
+import {Button, Checkbox, Dropdown, Field, Icon, IconName, Input, MethodTag, Panel, Pill, StatusIcon, Switch} from "../../design-system";
 import {environmentChanges, environments} from "../../environments";
 import {shortcut} from "../../lib/platform";
-import {checkAll, checkRow, checkRun, runsCleared, moveRow, PLAY_ICON, runnerName, setRunOption, startRun, type RunCheck, type Runner} from "../../runner";
-import {COLLECTIONS_ICON} from "../Sidebar";
+import {checkAll, checkRow, checkRun, runsCleared, moveRow, runnerName, setRunOption, startRun, type RunCheck, type Runner} from "../../runner";
 import {RunService} from "../../../bindings/wayfare";
 import type {Run} from "../../../bindings/wayfare/internal/runs";
 import {dayOf} from "../../lib/format";
@@ -18,7 +17,6 @@ const SCROLL_EDGE = 32;
 const SCROLL_STEP = 12;
 
 // a folder, as the sidebar draws one
-const FOLDER_ICON = 'M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z';
 
 const clock = (at: number) => new Date(at).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
 
@@ -26,7 +24,6 @@ const card = 'rounded-md border border-border bg-surface';
 const plural = (count: number, one: string) => `${count} ${one}${count === 1 ? '' : 's'}`;
 
 // two columns of three dots
-const GRIP = [6, 12, 18].flatMap((y) => [[9, y], [15, y]]);
 
 /**
  * The list of requests, to tick and to put in order: by dragging a row, or with
@@ -122,9 +119,7 @@ function RunList(props: {runner: Runner; check?: RunCheck}) {
                                 if (!(e.target as Element).closest('input')) checkRow(props.runner.id, index(), !row().on);
                             }}
                         >
-                            <svg class="size-3.5 flex-none text-faint" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                <For each={GRIP}>{([cx, cy]) => <circle cx={cx} cy={cy} r="1.6"/>}</For>
-                            </svg>
+                            <Icon name={IconName.Grip} size="sm" class="text-faint"/>
                             <span class="w-5 flex-none type-code-sm text-faint">{index() + 1}</span>
                             <Checkbox
                                 checked={row().on}
@@ -319,9 +314,7 @@ export function RunSetup(props: {runner: Runner}) {
         <div class="flex min-h-0 flex-1 flex-col gap-2 overflow-auto px-2 pt-2 pb-2">
             <div class="flex min-w-0 items-center gap-3 px-1 py-1">
                 <span class="flex size-9 flex-none items-center justify-center rounded-md bg-selected text-muted" aria-hidden="true">
-                    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                        <path d={props.runner.folder ? FOLDER_ICON : COLLECTIONS_ICON}/>
-                    </svg>
+                    <Icon name={props.runner.folder ? IconName.Folder : IconName.Library} size="lg"/>
                 </span>
                 <div class="min-w-0">
                     <h1 class="truncate type-subtitle">{runnerName(props.runner)}</h1>
@@ -381,7 +374,7 @@ export function RunSetup(props: {runner: Runner}) {
                         </div>
                         <Button variant="primary" disabled={!checked().length} title={`Start run (${shortcut('Enter')})`} onClick={() => void startRun(props.runner.id)}>
                             <span class="flex items-center gap-2">
-                                <svg class="size-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={PLAY_ICON}/></svg>
+                                <Icon name={IconName.Play} size="sm"/>
                                 Start run
                             </span>
                         </Button>

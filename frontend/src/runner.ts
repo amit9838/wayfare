@@ -24,9 +24,6 @@ export enum Phase {
     Done = 'done',
 }
 
-/** A runner tab's icon: a play triangle, filled. */
-export const PLAY_ICON = 'M7 4l13 8-13 8z';
-
 /** A step not started yet: Go's zero value of State. */
 export const QUEUED = State.$zero;
 
