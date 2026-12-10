@@ -12,6 +12,7 @@ Its screens follow the sample design: a collections sidebar, request tabs, a URL
 
 - Roadmap: https://claude.ai/artifact/26P2cErfQH5LNCp7ZsVQkr
 - Design system: `DESIGN.md`
+- Architect skills: `docs/architect-skills.md` (how to plan a feature across Go and the frontend: done, hard-to-reverse decisions, interface first, quality gates; read it before a new feature)
 - Frontend skills: `docs/frontend-skills.md` (how to build frontend features here; read it before any frontend work)
 - Go skills: `docs/go-skills.md` (how to build Go features here; read it before any Go work)
 
@@ -73,7 +74,7 @@ cd frontend && npm install <package>   # frontend dependency (ask first)
 
 Build feature by feature. For every feature:
 
-1. Understand the request.
+1. Understand the request, and plan it with `docs/architect-skills.md`.
 2. Check this file before coding.
 3. Build the smallest useful version first.
 4. Keep the implementation simple; avoid overengineering.
@@ -147,6 +148,7 @@ frontend/
     lib/                    pure helpers: url, rows, json, markup, pretty, format, tree, platform (no Solid imports), each tested in a .test.ts beside it
     design-system/          tokens, Tailwind theme and the base components
 DESIGN.md                   the design system: principles, tokens, component guidelines
+docs/architect-skills.md    how to plan a feature: done first, hard-to-reverse decisions, interface first, small steps, quality gates, review
 docs/frontend-skills.md     how to build frontend features: workflow, components, state, a11y, security, checklist
 docs/go-skills.md           how to build Go features: workflow, errors, concurrency, storage, security, tests, checklist
 ```
