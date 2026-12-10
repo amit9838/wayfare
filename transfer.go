@@ -7,8 +7,6 @@ import (
 	"os"
 	"strings"
 
-	"github.com/wailsapp/wails/v3/pkg/application"
-
 	"wayfare/internal/postman"
 )
 
@@ -26,11 +24,7 @@ type Transfer struct {
 
 // Export asks where, and writes a collection there for Postman and others.
 func (s *CollectionService) Export(collection string) (Transfer, error) {
-	path, err := application.Get().Dialog.SaveFile().
-		SetFilename(collection+".postman_collection.json").
-		AddFilter("Postman collection", "*.json").
-		CanCreateDirectories(true).
-		PromptForSingleSelection()
+	path, err := pickFileToSave(collection+".postman_collection.json", postmanCollection)
 	if err != nil || path == "" {
 		return Transfer{}, err
 	}
@@ -63,11 +57,7 @@ func (s *CollectionService) exportTo(collection, path string) (Transfer, error) 
 
 // Import asks for a Postman collection and saves it as a new collection.
 func (s *CollectionService) Import() (Transfer, error) {
-	path, err := application.Get().Dialog.OpenFile().
-		SetTitle("Import a Postman collection").
-		CanChooseFiles(true).
-		AddFilter("Postman collection", "*.json").
-		PromptForSingleSelection()
+	path, err := pickFileToOpen("Import a Postman collection", postmanCollection)
 	if err != nil || path == "" {
 		return Transfer{}, err
 	}

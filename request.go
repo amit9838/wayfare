@@ -6,8 +6,6 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/wailsapp/wails/v3/pkg/application"
-
 	"wayfare/internal/engine"
 	"wayfare/internal/environment"
 	"wayfare/internal/script"
@@ -159,8 +157,5 @@ func (s *RequestService) ClearCookies(collection, environmentID, address string)
 // ChooseFile asks the user for a file to send and returns its path, or "" if
 // they chose none.
 func (s *RequestService) ChooseFile() (string, error) {
-	return application.Get().Dialog.OpenFile().
-		SetTitle("Choose a file to send").
-		CanChooseFiles(true).
-		PromptForSingleSelection()
+	return pickFileToOpen("Choose a file to send", fileKind{})
 }
