@@ -1,6 +1,6 @@
 import {createMemo, createSignal, flush, For, onSettled, Show} from "solid-js";
 import {findCommands, type Command, type CommandGroup} from "../../commands";
-import {MethodTag} from "../../design-system";
+import {MethodTag, shownModal} from "../../design-system";
 import {shortcut} from "../../lib/platform";
 
 const LIST = 'command-list';
@@ -59,7 +59,7 @@ export function CommandPalette(props: {query: string; onQuery: (query: string) =
         const summon = (e: KeyboardEvent) => {
             if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'k') return;
             e.preventDefault();
-            if (document.querySelector('dialog[open]')) return;
+            if (shownModal()) return;
             input.focus();
             input.select();
             show();

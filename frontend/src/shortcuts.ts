@@ -2,6 +2,7 @@
 // window run from here; the rest belong to a component (a sidebar row, the tab list, the
 // command palette) and are only listed. Add each new shortcut here.
 import {openSettings} from "./dialogs";
+import {shownModal} from "./design-system";
 import {isMac, shortcut} from "./lib/platform";
 import {failedPaths} from "./runResults";
 import {closeRunner, Phase, shownRunner, startRun, stopRun} from "./runner";
@@ -26,8 +27,6 @@ type Bound = Listed & {
     run: (e: KeyboardEvent) => void;
 };
 
-const dialogOpen = () => document.querySelector('dialog[open]') !== null;
-
 // a Mac's delete key is Backspace
 const DELETE_KEYS = isMac ? ['⌫'] : ['Delete', 'Backspace'];
 
@@ -36,7 +35,7 @@ export const SHORTCUTS: (Listed | Bound)[] = [
         group: ShortcutGroup.General, what: 'Send the request', keys: [shortcut('Enter')], key: 'enter',
         run: (e) => {
             // a dialog's own Enter goes to the dialog
-            if (dialogOpen()) return;
+            if (shownModal()) return;
             // ours alone: the body editor would add a line, and a focused button would be pressed
             e.preventDefault();
             e.stopPropagation();
@@ -56,7 +55,7 @@ export const SHORTCUTS: (Listed | Bound)[] = [
         run: (e) => {
             e.preventDefault();
             // not while a dialog is asking something already
-            if (!dialogOpen() && !shownRunner()) void save();
+            if (!shownModal() && !shownRunner()) void save();
         },
     },
     {group: ShortcutGroup.General, what: 'Search and commands', keys: [shortcut('K')]},
@@ -75,14 +74,14 @@ export const SHORTCUTS: (Listed | Bound)[] = [
         group: ShortcutGroup.Tabs, what: 'New tab', keys: [shortcut('T')], key: 't', exact: true,
         run: (e) => {
             e.preventDefault();
-            if (!e.repeat && !dialogOpen()) openNew();
+            if (!e.repeat && !shownModal()) openNew();
         },
     },
     {
         group: ShortcutGroup.Tabs, what: 'Close the current tab', keys: [shortcut('W')], key: 'w', exact: true,
         run: (e) => {
             e.preventDefault();
-            if (e.repeat || dialogOpen()) return;
+            if (e.repeat || shownModal()) return;
             const runner = shownRunner();
             if (runner) closeRunner(runner.id);
             else askClose(active().id);
