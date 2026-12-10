@@ -2,15 +2,13 @@
 // another by Go (RunService), each step pushed back as an event.
 import {CancelError, Events, type CancellablePromise} from "@wailsio/runtime";
 import type {Finished} from "../bindings/wayfare";
-import {createEffect, createRoot, createSignal, createStore} from "solid-js";
+import {createEffect, createRoot, createStore} from "solid-js";
 import {RunService} from "../bindings/wayfare";
 import {RunStep} from "../bindings/events";
 import {FailureKind} from "../bindings/wayfare/internal/engine";
 import {State, type Finding, type Item, type Outcome, type Summary, type Uses} from "../bindings/wayfare/internal/runner";
-import {Format} from "../bindings/wayfare/internal/runs";
 import type {Saved} from "../bindings/wayfare/internal/storage";
 import {currentCollection, library} from "./collections";
-import {openDialog} from "./dialogs";
 import type {Method} from "./design-system/method";
 import {refreshEnvironments} from "./environments";
 import {record} from "./history";
@@ -198,10 +196,6 @@ export function selectStep(id: number, step: number | undefined) {
     change(id, (r) => { r.selected = step; });
 }
 
-/** The paths of the requests that failed in the last run, once each, in run order. */
-export const failedPaths = (runner: Runner) =>
-    [...new Set(runner.steps.flatMap((step, n) => (step.state === State.Failed ? [runner.ran[n % runner.ran.length].path] : [])))];
-
 /** The rows wanted, in order, and what each would send; a request deleted since the list was read is left out. */
 function toSend(rows: RunRow[], wanted: (row: RunRow) => boolean) {
     const saved = new Map((library().requests ?? []).map((r) => [r.path, r]));
@@ -301,49 +295,6 @@ export async function startRun(id: number, only?: string[]) {
 export const sentRequest = (id: number, index: number) => sentAs.get(id)?.[index]?.outgoing;
 export const sentBody = (id: number, index: number) => sentRequest(id, index)?.body ?? '';
 
-/**
- * The variables that steps before one set or removed, each with the latest step
- * that did, so that a request can say where a value came from.
- */
-export function setBefore(runner: Runner, before: number) {
-    const by = new Map<string, number>();
-    runner.steps.slice(0, before).forEach((step, n) => {
-        for (const result of [step.outcome?.pre, step.outcome?.tests]) {
-            for (const change of result?.changes ?? []) by.set(change.name, n);
-        }
-    });
-    return by;
-}
-
-/** The tests of a step that passed, and all those that ran (skipped ones aside). */
-export function testCount(step: RunStepView) {
-    const all = [...(step.outcome?.pre?.tests ?? []), ...(step.outcome?.tests?.tests ?? [])].filter((t) => !t.skipped);
-    return {passed: all.filter((t) => t.passed).length, total: all.length};
-}
-
-/** Why a failed step failed, in one line: its first failing test, or what stopped it. */
-export function whyFailed(step: RunStepView) {
-    if (step.error) return {title: 'Could not be tried', detail: step.error};
-    const failure = step.outcome?.response.failure;
-    if (failure) return {title: failure.title, detail: failure.message};
-    for (const result of [step.outcome?.pre, step.outcome?.tests]) {
-        const test = result?.tests?.find((t) => !t.passed && !t.skipped);
-        if (test) return {title: test.name, detail: test.error};
-        if (result?.error) return {title: 'The script failed', detail: result.error};
-    }
-    return {title: 'Failed', detail: ''};
-}
-
-// Counts the times kept runs were cleared, for the lists of them to read again.
-const [runsCleared, setRunsCleared] = createSignal(0);
-export {runsCleared};
-
-/** Forget every run kept for a collection. */
-export async function clearRuns(collection: string) {
-    await RunService.ClearRuns(collection);
-    setRunsCleared((n) => n + 1);
-}
-
 /** Stop a run: the request in flight is cancelled, and the rest are not sent. It still ends on its results. */
 export function stopRun(id: number) {
     if (calls.has(id)) void RunService.Stop(id);
@@ -367,25 +318,6 @@ export function closeRunner(id: number) {
     const shown = state.runner === id;
     setRunners((s) => { s.open.splice(index, 1); });
     if (shown) showRunner(undefined);
-}
-
-const reportNames: Record<Format, string> = {
-    [Format.$zero]: '',
-    [Format.FormatJSON]: 'JSON report',
-    [Format.FormatJUnit]: 'JUnit XML report',
-};
-export const REPORT_FORMATS = [Format.FormatJSON, Format.FormatJUnit];
-export const reportName = (format: Format) => reportNames[format];
-
-/** Write a kept run as a report, asking where. */
-export async function exportRun(collection: string, number: number, format: Format) {
-    try {
-        const path = await RunService.Export(collection, number, format);
-        if (!path) return;
-        openDialog({kind: 'notice', title: 'Run exported', message: `Run #${number} written to ${path}. It holds names, statuses, times and test results, not responses.`, notes: []});
-    } catch (error) {
-        openDialog({kind: 'notice', title: 'Export failed', message: error instanceof Error ? error.message : String(error), notes: []});
-    }
 }
 
 /** A step that has ended goes into History, as a lone send does. */

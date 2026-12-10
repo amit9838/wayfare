@@ -3,7 +3,7 @@ import {RunService} from "../../../bindings/wayfare";
 import type {Run} from "../../../bindings/wayfare/internal/runs";
 import {Button, IconName, Modal, openContextMenu, StatusIcon} from "../../design-system";
 import {dayOf, formatTime} from "../../lib/format";
-import {exportRun, runsCleared, REPORT_FORMATS, reportName} from "../../runner";
+import {exportRun, REPORT_FORMATS, reportName, runsCleared} from "../../keptRuns";
 import {MenuIcon} from "../../menus";
 import {openDialog} from "../../dialogs";
 

@@ -3,7 +3,8 @@
 // command palette) and are only listed. Add each new shortcut here.
 import {openSettings} from "./dialogs";
 import {isMac, shortcut} from "./lib/platform";
-import {closeRunner, failedPaths, Phase, shownRunner, startRun, stopRun} from "./runner";
+import {failedPaths} from "./runResults";
+import {closeRunner, Phase, shownRunner, startRun, stopRun} from "./runner";
 import {active, askClose, openNew, save, send} from "./store";
 
 /** Where a shortcut is listed in Settings. */

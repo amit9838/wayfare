@@ -2,9 +2,10 @@ import {createMemo, createSignal, For, Show} from "solid-js";
 import {State} from "../../../bindings/wayfare/internal/runner";
 import {Button, MethodTag, Panel, Segmented, Stat, StatusIcon} from "../../design-system";
 import {environments} from "../../environments";
-import {formatTime} from "../../lib/format";
+import {formatTime, plural} from "../../lib/format";
 import {shortcut} from "../../lib/platform";
-import {editRun, failedPaths, runnerName, selectStep, startRun, testCount, whyFailed, type Runner, type RunStepView} from "../../runner";
+import {failedPaths, testCount, whyFailed} from "../../runResults";
+import {editRun, type Runner, runnerName, type RunStepView, selectStep, startRun} from "../../runner";
 import {RunDetail} from "./RunDetail";
 
 enum Filter {
@@ -17,7 +18,6 @@ const card = 'rounded-md border border-border bg-surface';
 // stays in sight while the table scrolls under it
 const heading = 'sticky top-0 z-10 h-8 border-b border-border bg-surface px-3 text-left type-label text-muted';
 const cell = 'h-[38px] border-b border-border px-3 group-last:border-b-0';
-const plural = (count: number, one: string) => `${count} ${one}${count === 1 ? '' : 's'}`;
 const clock = (at: number) => new Date(at).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', second: '2-digit'});
 
 const timeOf = (step: RunStepView) => (step.outcome?.response.status ? step.outcome.response.duration : undefined);

@@ -3,7 +3,7 @@ import {currentCollection, library} from "../../collections";
 import {Button, ErrorText, Field, Input, Modal} from "../../design-system";
 import {closeDialog, dialog, type RequestQuestion} from "../../dialogs";
 import {clearHistory} from "../../history";
-import {clearRuns} from "../../runner";
+import {clearRuns} from "../../keptRuns";
 import {createCollection, createFolder, move, remove, removeCollection, removeFolder, rename, renameCollection, renameFolder, showCollection, switchCollection} from "../../collectionFiles";
 import {close, closeOthers, destination, saveAndClose, saveNew, state} from "../../store";
 import {createFolderChoice, FolderPicker} from "./FolderPicker";
