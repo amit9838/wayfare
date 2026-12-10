@@ -6,6 +6,7 @@ import '@fontsource/jetbrains-mono/500.css';
 import '@fontsource/jetbrains-mono/600.css';
 import './theme.css';
 
+export * from './Breadcrumb';
 export * from './Button';
 export * from './Checkbox';
 export * from './Code';
@@ -16,6 +17,7 @@ export * from './Icon';
 export * from './Input';
 export * from './Logo';
 export * from './Dropdown';
+export * from './ErrorText';
 export * from './MethodDropdown';
 export * from './MethodTag';
 export * from './Panel';

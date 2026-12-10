@@ -1,6 +1,6 @@
 import {createSignal, Show} from "solid-js";
 import type {JSX} from "@solidjs/web";
-import {Dropdown, IconName, Modal, panelId, Switch, Tabs} from "../design-system";
+import {Dropdown, ErrorText, IconName, Modal, panelId, Switch, Tabs} from "../design-system";
 import {SettingId} from "../dialogs";
 import {formatLimit} from "../lib/format";
 import {changeSettings, settings, settingsError, Theme} from "../settings";
@@ -72,7 +72,7 @@ export function SettingsDialog(props: {open: boolean; setting?: SettingId; short
                 </div>
                 <div class="min-w-0 flex-1 overflow-auto p-4">
                     <Show when={settingsError()}>
-                        <p class="pb-3 type-small text-danger select-text" role="alert">{settingsError()}</p>
+                        <ErrorText class="pb-3">{settingsError()}</ErrorText>
                     </Show>
 
                     <div id={panelId(TABS, Section.Appearance)} role="tabpanel" aria-label={Section.Appearance} hidden={section() !== Section.Appearance}>

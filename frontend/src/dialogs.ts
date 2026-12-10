@@ -31,6 +31,10 @@ export {dialog};
 export const openDialog = (next: RequestQuestion) => setDialog(next);
 export const closeDialog = () => setDialog(null);
 
+/** Say what went wrong where there is no form to say it in: a notice titled `title`, with Go's message. */
+export const failed = (title: string) => (error: unknown) =>
+    openDialog({kind: 'notice', title, message: error instanceof Error ? error.message : String(error), notes: []});
+
 /** A setting that Settings can be opened at; also the id of its row there. */
 export enum SettingId {
     Theme = 'setting-theme',

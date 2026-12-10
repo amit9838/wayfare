@@ -1,7 +1,7 @@
 import {Show} from "solid-js";
 import {Button, Modal, ReadOnlyTable} from "../design-system";
 import {Menu} from "../menus";
-import {clearCookies, removeCookie, storedCookies} from "../store";
+import {clearCookies, removeCookie, storedCookies} from "../cookies";
 
 /** The stored cookies that go with the active request, and what can be done with them. */
 export function CookieDialog(props: {open: boolean; onClose: () => void}) {

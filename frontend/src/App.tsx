@@ -1,7 +1,7 @@
 import {createSignal, onSettled, Show} from "solid-js";
 import {ContextMenu, Splitter} from "./design-system";
 import {searchText} from "./commands";
-import {Breadcrumb} from "./components/Breadcrumb";
+import {RequestBreadcrumb} from "./components/RequestBreadcrumb";
 import {EnvironmentDialog} from "./components/EnvironmentDialog";
 import {RequestDialog} from "./components/RequestDialog";
 import {RequestPane} from "./components/RequestPane";
@@ -82,7 +82,7 @@ export function App() {
                         when={shownRunner()}
                         fallback={
                             <>
-                                <Breadcrumb/>
+                                <RequestBreadcrumb/>
                                 <UrlBar/>
                                 <div
                                     ref={panes}

@@ -2,7 +2,8 @@ import {createSignal, Show} from "solid-js";
 import {Icon, IconName, openContextMenu, SEPARATOR, StatusDot, type MenuItem} from "../design-system";
 import {openEnvironmentsAt, openSettings, openShortcuts, SettingId} from "../dialogs";
 import {changeSettings, dark, settings, Theme} from "../settings";
-import {active, holdsWork, justSaved, storedCookies} from "../store";
+import {storedCookies} from "../cookies";
+import {active, holdsWork, justSaved} from "../store";
 import {CookieDialog} from "./CookieDialog";
 import {Scripted} from "./ScriptedVariables";
 

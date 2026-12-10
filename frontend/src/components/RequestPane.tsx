@@ -1,7 +1,8 @@
 import {createSignal, Show} from "solid-js";
 import {Dropdown, Field, Input, panelId, Tabs} from "../design-system";
 import {countRows} from "../lib/rows";
-import {active, AuthType, holdsBody, setAuth, setToken, Table} from "../store";
+import {holdsBody} from "../outgoing";
+import {active, AuthType, setAuth, setToken, Table} from "../store";
 import {BodyEditor} from "./BodyEditor";
 import {KeyValueTable} from "./KeyValueTable";
 import {RequestSettings} from "./RequestSettings";

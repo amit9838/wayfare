@@ -1,9 +1,10 @@
 import {For, onSettled, Show} from "solid-js";
-import {Button, Icon, IconName, MethodDropdown} from "../design-system";
+import {Button, ErrorText, Icon, IconName, MethodDropdown} from "../design-system";
 import {variableNames} from "../environments";
 import {shortcut} from "../lib/platform";
 import {urlParts, type UrlPart} from "../lib/url";
-import {active, cancel, pasteCurl, send, setMethod, setUrl} from "../store";
+import {pasteCurl} from "../curl";
+import {active, cancel, send, setMethod, setUrl} from "../store";
 
 const partClass: Record<UrlPart['kind'], string> = {
     plain: '',
@@ -71,7 +72,7 @@ export function UrlBar() {
                 </Show>
             </Button>
             <Show when={active().saveError}>
-                <p class="w-full type-small break-words text-danger select-text" role="alert">{active().saveError}</p>
+                <ErrorText class="w-full">{active().saveError}</ErrorText>
             </Show>
         </div>
     );

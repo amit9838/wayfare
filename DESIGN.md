@@ -27,7 +27,7 @@ Colors are organized by role, not by hue, so a screen is built from what each co
 
 Inter for interface text, JetBrains Mono for anything technical. Both are bundled with the app through `@fontsource`, so no network is needed.
 
-Three groups: **Display** (page titles, section headings, card headings), **Text** (body copy at three weights/sizes, plus an uppercase `label` style for section headers like "COLLECTIONS"), and **Code** (two mono sizes for snippets and inline values like header text).
+Three groups: **Display** (page titles, section headings, card headings), **Text** (body copy at three weights/sizes, plus an uppercase `label` style for section headers like "COLLECTIONS", and a quieter `label-sm` for headings inside menus), and **Code** (two mono sizes for snippets and inline values like header text).
 
 ## Spacing & radius
 
@@ -86,11 +86,11 @@ The system is ported to Tailwind v4 and SolidJS, in `frontend/src/design-system/
 
 - `tokens.css` holds the values (source: `tokens.json`); `theme.css` exposes them to Tailwind
 - Colours: `bg-ground`, `bg-pane`, `bg-field`, `bg-well`, `bg-surface`, `bg-raised`, `bg-selected`, `text-foreground` (token `text`), `text-muted`, `text-faint`, `border-border`, `border-border-strong`, `text-accent`, `bg-accent-wash`, `text-success`, `text-method-get` and so on. Tailwind's default palette is switched off
-- Type: `type-display`, `type-title`, `type-subtitle`, `type-body`, `type-body-strong`, `type-small`, `type-label`, `type-code`, `type-code-sm`
+- Type: `type-display`, `type-title`, `type-subtitle`, `type-body`, `type-body-strong`, `type-small`, `type-label`, `type-label-sm`, `type-code`, `type-code-sm`
 - Spacing: Tailwind's 4px steps match the scale (`p-4` is `--space-4`)
 - Radius: `rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-full`
 - Focus: `focus-field` for text fields, `focus-ring` for everything else
-- Components: `Button`, `Checkbox`, `Code`, `CodeEditor`, `ContextMenu`, `Input`, `Field`, `Logo`, `Dropdown`, `Icon`, `MethodDropdown`, `MethodTag`, `Modal`, `Panel`, `Pill`, `ReadOnlyTable`, `Segmented`, `Splitter`, `Stat`, `StatusBadge`, `StatusDot`, `StatusIcon`, `Switch`, `Tabs`, imported from `frontend/src/design-system`
+- Components: `Breadcrumb`, `Button`, `Checkbox`, `Code`, `CodeEditor`, `ContextMenu`, `Input`, `Field`, `Logo`, `Dropdown`, `ErrorText`, `Icon`, `MethodDropdown`, `MethodTag`, `Modal`, `Panel`, `Pill`, `ReadOnlyTable`, `Segmented`, `Splitter`, `Stat`, `StatusBadge`, `StatusDot`, `StatusIcon`, `Switch`, `Tabs`, imported from `frontend/src/design-system`
 - HTTP methods: the `Method` enum, not strings
 - Tab panels: give each the id from `panelId(name, tab.id)`
 - Theme: `data-theme="dark"` or `"light"` on `<html>`, set from the Theme setting (System, Dark or Light; dark by default)
@@ -169,6 +169,7 @@ A pane read at length beside a busier one, such as a run step's details, may set
 | `body-strong` | `.body-strong`, `--text-body-strong` | 13px / 20px | 600 | `sans` | Emphasised UI text. |
 | `small` | `.small`, `--text-small` | 12px / 18px | 400 | `sans` | Secondary text, table cells. |
 | `label` | `.label`, `--text-label` | 11px / 16px, letter-spacing 0.6px | 600 | `sans` | Uppercase section labels — apply text-transform: uppercase in use. |
+| `label-sm` | `.label-sm`, `--text-label-sm` | 10px / 16px, letter-spacing 0.6px | 400 | `sans` | Quiet uppercase headings inside a menu, such as a context menu group. |
 | `code` | `.code`, `--text-code` | 12.5px / 20px | 400 | `mono` | Request bodies, response JSON, code snippets. |
 | `code-sm` | `.code-sm`, `--text-code-sm` | 11.5px / 18px | 400 | `mono` | Inline mono text: status chips, header values. |
 
@@ -218,6 +219,14 @@ The action a screen wants you to take, in four weights of emphasis (`variant`), 
 
 36px high; the small size, for a pane's toolbar, is 28px; icon buttons are 28px square, or 24px (`tool`) in a floating tool group. Label in `body` (13px/400), or `small` (12px/400) on a ghost button, with an optional 14px icon before it (Send). A button with only an icon needs an `aria-label`. `regular` sets the label in `small` instead, for a button among regular-weight controls, such as Format beside the body types.
 
+### Breadcrumb
+
+Where something is kept, as a trail above it: collection › folder › request, or collection › folder › Run in a runner tab.
+
+- A 20px row of `small` text in `text-faint`, with a 12px caret `Icon` between steps. The last step is the current one: `text-foreground`, marked `aria-current="page"`.
+- Places are at most 160px wide and the last step takes what is left, so a long name is cut short before the places are.
+- Give it `steps`; where it sits (padding, its ground) comes from `class`. The request tabs and the runner tab both use it.
+
 ### Checkbox
 
 A native `<input type="checkbox">` drawn at 14px with `radius-sm`.
@@ -242,9 +251,24 @@ A single-line text field: params, headers, tool arguments, run settings.
 - **Label** above the field, `small` style (12px), `text-muted` — never inside the field as the only cue (placeholders disappear once a value is typed).
 - **Default:** `border-strong` outline, `field` background so it reads against its pane.
 - **Focus:** a muted outline (`accent` mixed 45% into `border-strong`) plus a faint 2px `accent-wash` glow (`focus-field`). Buttons and other controls use the full ring: `accent` outline plus 3px `accent-wash` (`focus-ring`). Never remove `outline` without replacing it.
-- **Error:** `danger` outline with a short message below in `danger`, `small` style. Pair the color with the message; never rely on the red border alone.
+- **Error:** `danger` outline with a short message below in `danger`, `small` style (`ErrorText`). Pair the color with the message; never rely on the red border alone.
 - Values that are data (URLs, keys, numbers) render in `font-mono`; the label stays in `font-sans`.
 - A control that belongs to a field, such as the method beside the URL, shares its box: one border, a divider between them, and the box shows the field focus (`focus-field-group`).
+
+### Field
+
+A label above its control, for a form in a dialog: a name, a folder, a variable.
+
+- The label is `small`, `text-muted`, 8px above the control, and wraps it in a `<label>`, so a click on the words focuses the field.
+- One control per Field. Its error goes under the whole form, in `ErrorText`.
+
+### ErrorText
+
+What went wrong, as a sentence where the user acted: under a form, a field or a list.
+
+- `small`, in `danger`, broken anywhere so a long path or message never widens its box; selectable, so it can be copied.
+- `role="alert"`, so a screen reader says it as it appears.
+- Spacing comes from `class`. Where there is no form to put it under, use a notice instead (`failed` in `dialogs.ts`).
 
 ### CodeEditor
 
@@ -278,7 +302,7 @@ The app's own right-click menu, replacing the webview's.
 
 - Looks like a Dropdown's list: `raised`, `border-strong`, `radius-md`, 4px inside; at least 200px wide.
 - Items are 28px high, `radius-sm`, highlighted with `selected` under the mouse or keys. Shortcuts sit on the right in `code-sm`, `text-faint`, with the platform's modifier.
-- Unavailable items stay in place, at 40% opacity. Group with a thin separator; a group may have a heading in uppercase `label` at 10px and the regular weight, `text-muted`, which lets its items drop the repeated noun.
+- Unavailable items stay in place, at 40% opacity. Group with a thin separator; a group may have a heading in `label-sm` (uppercase, 10px, regular weight), `text-muted`, which lets its items drop the repeated noun.
 - Each item has a soft icon before its label: a 16px `Icon` in the item's colour at 60% opacity, from `MenuIcon` in `menus.ts`. If any item has one, an item without keeps the space, so labels line up.
 - An action that destroys something is written in `danger`, its icon too, and comes last in its group.
 - A row that has a menu may also offer it from a ⋯ button (20px, `text-faint`), shown under the pointer or the focus, opening the same items under the button. Sidebar folders have one.
@@ -296,6 +320,13 @@ Pick one of a short list: environment, HTTP method, auth type, reason code. It r
 - Menu: `raised` background, `border-strong` outline, 30px options with a 4px gap between them; the chosen one shows a tick.
 - Keyboard is required: Enter, Space or arrows open; arrows, Home, End and letters move; Enter picks; Escape and Tab close.
 - `MethodDropdown` colours the button and each option with its `method-*` token.
+
+### MethodDropdown
+
+The HTTP method picker: a `Dropdown` of the `Method` enum.
+
+- The button and each option are in `code`, semibold, in their `method-*` colour; a method without one is `text-muted`.
+- `joined` drops its own edge so it sits in the URL field's box, sharing the field's focus; alone it takes a `raised` ground.
 
 ### Variables
 

@@ -3,9 +3,8 @@ import {Button, CodeEditor, Dropdown, Segmented} from "../design-system";
 import {formatJson} from "../lib/json";
 import {fileName} from "../lib/rows";
 import {Menu} from "../menus";
-import {
-    active, BodyType, bodyContentType, chooseBodyFile, CONTENT_TYPE, RawFormat, setBody, setBodyType, setFile, setRawFormat, Table,
-} from "../store";
+import {bodyContentType, CONTENT_TYPE} from "../outgoing";
+import {active, BodyType, chooseBodyFile, RawFormat, setBody, setBodyType, setFile, setRawFormat, Table} from "../store";
 import {KeyValueTable} from "./KeyValueTable";
 
 const check = (text: string) => (text.trim() ? formatJson(text).problem : undefined);

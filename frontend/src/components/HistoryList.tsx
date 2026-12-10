@@ -1,7 +1,7 @@
 import {createMemo, For, Show} from "solid-js";
 import type {Entry} from "../../bindings/wayfare/internal/history";
 import {currentCollection} from "../collections";
-import {Button, expand, Icon, IconName, MethodTag, type Method} from "../design-system";
+import {Button, ErrorText, expand, Icon, IconName, MethodTag, type Method} from "../design-system";
 import {openDialog} from "../dialogs";
 import {deleteEntry, entries, historyError} from "../history";
 import {dayOf, formatTime, statusTone} from "../lib/format";
@@ -89,7 +89,7 @@ export function HistoryList(props: {query: string}) {
                 <p class="px-2 text-muted">{query() ? 'No matching requests' : 'Nothing sent yet. Requests you send are listed here.'}</p>
             </Show>
             <Show when={historyError()}>
-                <p class="px-2 pt-2 type-small break-words text-danger select-text" role="alert">{historyError()}</p>
+                <ErrorText class="px-2 pt-2">{historyError()}</ErrorText>
             </Show>
             {/* also the way out of a history that cannot be read */}
             <Show when={entries().length || historyError()}>

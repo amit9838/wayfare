@@ -118,13 +118,17 @@ frontend/
     index.tsx               renders the app
     App.tsx                 the screen's layout
     components/             app components (TopBar, Sidebar, UrlBar, RequestPane, SettingsDialog…); runner/ holds the runner's screens
-    store.ts                open requests and the actions that change them
+    store.ts                open requests (the tabs) and the actions that change them: editing, saving, sending
+    outgoing.ts             what a tab's request becomes when it is sent (rows, body, token)
+    collectionFiles.ts      saved requests, folders and collections made, renamed, moved, deleted, imported and exported, with the tabs kept in step
+    cookies.ts              the stored cookies that go with the active request
+    curl.ts                 a pasted curl command opened as a request; a request copied as one
     saved.ts                between an open request and its file
     collections.ts          the listing of saved requests
     environments.ts         the environments, and the one in use
     history.ts              what has been sent from the collection showing
     runner.ts               the runner tabs: their setup, the run going and its results
-    dialogs.ts              which request is being given a name; Settings, and the setting it opens at
+    dialogs.ts              which request is being given a name; Settings, and the setting it opens at; notices (`failed`)
     request.ts              the choices a request is made of
     settings.ts             the user's settings, loaded from and saved by Go
     menus.ts                what each right-click menu offers
@@ -196,7 +200,7 @@ Solid 2 breaks with 1.x, and it is not React. Before writing a component, read `
 
 ### State
 
-- Shared state lives in `store.ts` (open requests, a Solid store), `settings.ts` (the user's settings) and the area modules (`environments.ts`, `history.ts`, `runner.ts`, `collections.ts`, `dialogs.ts`), and changes only through their exported actions. A new area with shared state gets its own module like these.
+- Shared state lives in `store.ts` (open requests, a Solid store), `settings.ts` (the user's settings) and the area modules (`environments.ts`, `history.ts`, `runner.ts`, `collections.ts`, `cookies.ts`, `dialogs.ts`), and changes only through their exported actions. A new area with shared state gets its own module like these. A module that imports `store.ts` (`cookies.ts`, `curl.ts`, `collectionFiles.ts`, `runner.ts`) is never imported back by it, so the store exists before their module-level effects run.
 - Local UI state (selected section, search text) is a signal in the component that owns it.
 - Anything that must survive a restart (collections, environments, history, settings) is stored by Go on disk, never in `localStorage`.
 - Do not add a state-management library.
@@ -205,7 +209,7 @@ Solid 2 breaks with 1.x, and it is not React. Before writing a component, read `
 
 - Every view that waits on Go has four states: loading, error, empty and filled.
 - There is no sample data: show an empty state until a feature has real data. Never invent data and present it as the user's.
-- Errors from Go start in lower case. Show one as a sentence where the user acted (under the field or form, in `text-danger`); where there is no form, open a notice with `openDialog({kind: 'notice', …})` from `dialogs.ts`. Never swallow one, and never show a stack trace.
+- Errors from Go start in lower case. Show one as a sentence where the user acted, in `ErrorText` under the field, form or list; where there is no form, open a notice with `failed(title)` from `dialogs.ts`. Never swallow one, and never show a stack trace.
 - UI text is plain and short, in full sentences with a full stop for messages ("Could not save.") and sentence case for labels and actions ("Delete a history entry"). Say what happened and what the user can do, without jargon or exclamation marks.
 
 ### Design and styling
