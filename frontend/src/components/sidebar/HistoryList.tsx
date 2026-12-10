@@ -1,9 +1,9 @@
 import {createMemo, For, Show} from "solid-js";
 import type {Entry} from "../../../bindings/wayfare/internal/history";
 import {currentCollection} from "../../collections";
-import {Button, ErrorText, expand, Icon, IconName, MethodTag, type Method} from "../../design-system";
+import {Button, ErrorText, expand, Icon, IconName, Loading, MethodTag, type Method} from "../../design-system";
 import {openDialog} from "../../dialogs";
-import {deleteEntry, entries, historyError} from "../../history";
+import {deleteEntry, entries, historyError, historyLoading} from "../../history";
 import {dayOf, formatTime, statusTone} from "../../lib/format";
 import {urlPath} from "../../lib/url";
 import {Menu} from "../../menus";
@@ -37,7 +37,7 @@ function HistoryRow(props: {entry: Entry}) {
                 deleteEntry(props.entry.id);
             }}
         >
-            <MethodTag method={props.entry.request.method as Method} class="w-[38px] flex-none"/>
+            <MethodTag method={props.entry.request.method as Method} width="sm"/>
             <span class="min-w-0 flex-1 truncate type-code-sm">{urlPath(props.entry.request.url)}</span>
             <span class={['flex-none type-code-sm', props.entry.status ? statusColor[statusTone(props.entry.status)] : 'text-danger']}>
                 {props.entry.status || FAILED}
@@ -62,7 +62,7 @@ export function HistoryList(props: {query: string}) {
 
     return (
         <>
-            <For each={days()} keyed={(group) => group.day}>
+            <For each={historyLoading() ? [] : days()} keyed={(group) => group.day}>
                 {(group) => (
                     <details open>
                         {/* biome-ignore lint/a11y/noStaticElementInteractions: a summary is interactive: it opens its details */}
@@ -86,14 +86,17 @@ export function HistoryList(props: {query: string}) {
                     </details>
                 )}
             </For>
-            <Show when={!days().length && !historyError()}>
+            <Show when={historyLoading()}>
+                <Loading class="px-2">Loading history…</Loading>
+            </Show>
+            <Show when={!days().length && !historyError() && !historyLoading()}>
                 <p class="px-2 text-muted">{query() ? 'No matching requests' : 'Nothing sent yet. Requests you send are listed here.'}</p>
             </Show>
             <Show when={historyError()}>
                 <ErrorText class="px-2 pt-2">{historyError()}</ErrorText>
             </Show>
             {/* also the way out of a history that cannot be read */}
-            <Show when={entries().length || historyError()}>
+            <Show when={!historyLoading() && (entries().length || historyError())}>
                 <div class="px-2 pt-3">
                     <Button variant="link" class="type-small" onClick={() => openDialog({kind: 'clearHistory', collection: currentCollection()})}>
                         Clear history

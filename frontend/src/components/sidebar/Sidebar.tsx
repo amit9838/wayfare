@@ -1,7 +1,7 @@
 import {createMemo, createSignal, For, Show} from "solid-js";
 import type {Saved} from "../../../bindings/wayfare/internal/storage";
-import {collectionNames, currentCollection, library, libraryError} from "../../collections";
-import {Button, Dropdown, ErrorText, expand, Icon, IconName, MethodTag, panelId, StatusDot, Tabs, type Method} from "../../design-system";
+import {collectionNames, currentCollection, library, libraryError, libraryLoading} from "../../collections";
+import {Button, Dropdown, ErrorText, expand, Icon, IconName, Loading, MethodTag, panelId, StatusDot, Tabs, type Method} from "../../design-system";
 import {openDialog, openEnvironments} from "../../dialogs";
 import {activeEnvironment} from "../../environments";
 import {shortcut} from "../../lib/platform";
@@ -56,7 +56,7 @@ function SavedRow(props: {saved: Saved; nested?: boolean}) {
                 e.preventDefault();
             }}
         >
-            <MethodTag method={props.saved.request.method as Method} class="w-[38px] flex-none"/>
+            <MethodTag method={props.saved.request.method as Method} width="sm"/>
             <span class="min-w-0 truncate">{props.saved.request.name}</span>
         </button>
     );
@@ -191,7 +191,10 @@ export function Sidebar(props: {query: string}) {
                     <For each={tree().loose} keyed={(saved) => saved.path}>
                         {(saved) => <SavedRow saved={saved()}/>}
                     </For>
-                    <Show when={empty()}>
+                    <Show when={libraryLoading()}>
+                        <Loading class="px-2">Loading saved requests…</Loading>
+                    </Show>
+                    <Show when={empty() && !libraryLoading()}>
                         <p class="px-2 text-muted">{query() ? 'No matching requests' : `No saved requests yet. Press ${shortcut('S')} to save one.`}</p>
                     </Show>
                     <Show when={libraryError()}>

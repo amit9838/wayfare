@@ -183,7 +183,7 @@ Export and import use Postman Collection v2.1. An imported file is untrusted: to
 
 ### History
 
-Every send is recorded in `wayfare/history/<collection>.json` (with a `version`), the newest 200, with variables unfilled. Nobody chose to keep these, so `internal/history` takes out typed tokens, the values of headers such as `Authorization` and `Cookie`, and a password in the URL; `{{names}}` stay. Responses are not kept, only status and time.
+Every send is recorded in `wayfare/history/<collection>.json` (with a `version`), the newest 200, with variables unfilled. Nobody chose to keep these, so `internal/history` takes out typed tokens, a password in the URL, and the values of headers, query parameters and form fields whose names hold a secret word (`Authorization`, `Cookie`, `X-Api-Key`, `access_token`, `password`); `{{names}}` stay. Responses are not kept, only status and time.
 
 ### Runs
 
@@ -315,6 +315,7 @@ For a UI change, look at it before calling it done:
 Run before declaring a task done:
 
 ```sh
+wails3 build      # first: the Go code embeds the built frontend (frontend/dist)
 gofmt -l .        # prints nothing
 go vet ./...
 golangci-lint run # 0 issues
@@ -322,7 +323,6 @@ go test ./...
 (cd frontend && npx tsc --noEmit)
 (cd frontend && npx biome lint)
 (cd frontend && npm test)
-wails3 build
 ```
 
 For UI changes, also look at the result (see "Looking at the result").

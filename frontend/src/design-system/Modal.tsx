@@ -68,7 +68,7 @@ export function Modal(props: {
                 {/* fills the header's corner; its own corner follows the dialog's, inside the border */}
                 <button
                     type="button"
-                    class="focus-ring flex h-full w-10 flex-none items-center justify-center rounded-tr-[9px] text-muted hover:bg-selected hover:text-foreground"
+                    class="focus-ring flex h-full w-10 flex-none items-center justify-center rounded-tr-lg-inset text-muted hover:bg-selected hover:text-foreground"
                     aria-label="Close"
                     onClick={() => dialog.close()}
                 >

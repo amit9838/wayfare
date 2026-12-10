@@ -150,7 +150,7 @@ export function RunList(props: {runner: Runner; check?: RunCheck}) {
                                     if (to >= 0 && to < props.runner.rows.length) move(index(), to, true);
                                 }}
                             />
-                            <MethodTag method={row().method} class="w-[52px] flex-none"/>
+                            <MethodTag method={row().method} width="md"/>
                             <span class="flex min-w-0 flex-1 flex-col">
                                 <span class={['truncate type-body-strong', {'text-muted': !row().on}]}>{row().name}</span>
                                 <span class="truncate type-code-sm text-faint">{row().url}</span>

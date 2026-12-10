@@ -15,6 +15,7 @@ export {checkJavaScript} from './javascript';
 export * from './ContextMenu';
 export * from './Icon';
 export * from './Input';
+export * from './Loading';
 export * from './Logo';
 export * from './Dropdown';
 export * from './ErrorText';

@@ -7,6 +7,7 @@ import {shortcut} from "../../lib/platform";
 import {failedPaths, testCount, whyFailed} from "../../runResults";
 import {editRun, type Runner, runnerName, type RunStepView, selectStep, startRun} from "../../runner";
 import {RunDetail} from "./RunDetail";
+import {MAIN_COLUMN, PAGE_BODY} from "./layout";
 
 enum Filter {
     All = 'All',
@@ -190,7 +191,7 @@ function ResultTable(props: {runner: Runner; selected: number; foldable: boolean
                                                     choose(next, true);
                                                 }}
                                             >
-                                                <MethodTag method={row().method} class="w-[52px] flex-none"/>
+                                                <MethodTag method={row().method} width="md"/>
                                                 <span class={['truncate', {'type-body-strong': step().state === State.Failed}]}>{row().name}</span>
                                             </button>
                                         </th>
@@ -276,8 +277,8 @@ export function RunResults(props: {runner: Runner}) {
             <Banner runner={props.runner}/>
             <Show when={props.runner.steps.length}>
                 <Figures runner={props.runner}/>
-                <div class="flex min-h-[360px] flex-1 gap-2">
-                    <div class="flex min-h-0 min-w-[340px] flex-[999_1_480px] flex-col gap-2">
+                <div class={PAGE_BODY}>
+                    <div class={[MAIN_COLUMN, 'flex flex-[999_1_480px] flex-col gap-2']}>
                         <ResultTable runner={props.runner} selected={selected()} foldable={failures().length > 0} onToggle={setTableOpen}/>
                         <Show when={failures().length}>
                             <FailedTests runner={props.runner} failures={failures()} size={tableOpen() ? 'part' : 'fill'}/>

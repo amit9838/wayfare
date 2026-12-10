@@ -8,6 +8,7 @@ import {RunList} from "./RunList";
 import {RunService} from "../../../bindings/wayfare";
 import type {Run} from "../../../bindings/wayfare/internal/runs";
 import {dayOf, plural} from "../../lib/format";
+import {MAIN_COLUMN, PAGE_BODY} from "./layout";
 
 const NO_ENVIRONMENT = 'No environment';
 
@@ -165,8 +166,8 @@ export function RunSetup(props: {runner: Runner}) {
                     </div>
                 </div>
             </div>
-            <div class="flex min-h-[360px] flex-1 gap-2">
-                <div class="flex min-h-0 min-w-[340px] flex-[999_1_420px] flex-col gap-2">
+            <div class={PAGE_BODY}>
+                <div class={[MAIN_COLUMN, 'flex flex-[999_1_420px] flex-col gap-2']}>
                     <Panel
                         id="run-requests"
                         title="Requests"
