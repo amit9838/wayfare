@@ -2,7 +2,8 @@ import {For, Show} from "solid-js";
 import {State} from "../../../bindings/wayfare/internal/runner";
 import {MethodTag, StatusIcon} from "../../design-system";
 import {formatTime} from "../../lib/format";
-import {QUEUED, testCount, type Runner, type RunStepView} from "../../runner";
+import {testCount} from "../../runResults";
+import {QUEUED, type Runner, type RunStepView} from "../../runner";
 
 // stays in sight while the log scrolls under it
 const heading = 'sticky top-0 z-10 h-8 border-b border-border bg-surface px-3 text-left type-label text-muted';

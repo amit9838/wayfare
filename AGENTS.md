@@ -130,7 +130,9 @@ frontend/
     collections.ts          the listing of saved requests
     environments.ts         the environments, and the one in use
     history.ts              what has been sent from the collection showing
-    runner.ts               the runner tabs: their setup, the run going and its results
+    runner.ts               the runner tabs: their setup, and the run going
+    runResults.ts           reading a run's results: what failed, why, and where a variable came from
+    keptRuns.ts             the runs kept on disk: cleared, and written as a report
     dialogs.ts              which request is being given a name; Settings, and the setting it opens at; notices (`failed`)
     request.ts              the choices a request is made of
     settings.ts             the user's settings, loaded from and saved by Go
@@ -204,7 +206,7 @@ Solid 2 breaks with 1.x, and it is not React. Before writing a component, read `
 
 ### State
 
-- Shared state lives in `store.ts` (open requests, a Solid store), `settings.ts` (the user's settings) and the area modules (`environments.ts`, `history.ts`, `runner.ts`, `collections.ts`, `cookies.ts`, `dialogs.ts`), and changes only through their exported actions. A new area with shared state gets its own module like these. A module that imports `store.ts` (`cookies.ts`, `curl.ts`, `collectionFiles.ts`, `runner.ts`) is never imported back by it, so the store exists before their module-level effects run.
+- Shared state lives in `store.ts` (open requests, a Solid store), `settings.ts` (the user's settings) and the area modules (`environments.ts`, `history.ts`, `runner.ts`, `keptRuns.ts`, `collections.ts`, `cookies.ts`, `dialogs.ts`), and changes only through their exported actions. A new area with shared state gets its own module like these. A module that imports `store.ts` (`cookies.ts`, `curl.ts`, `collectionFiles.ts`, `runner.ts`) is never imported back by it, so the store exists before their module-level effects run.
 - Local UI state (selected section, search text) is a signal in the component that owns it.
 - Anything that must survive a restart (collections, environments, history, settings) is stored by Go on disk, never in `localStorage`.
 - Do not add a state-management library.

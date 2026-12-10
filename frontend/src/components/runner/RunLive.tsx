@@ -4,7 +4,8 @@ import {Button, Icon, IconName, MethodTag, Panel, Stat, StatusIcon} from "../../
 import {environments} from "../../environments";
 import {formatTime} from "../../lib/format";
 import {shortcut} from "../../lib/platform";
-import {pauseRun, QUEUED, resumeRun, runnerName, selectStep, sentBody, setBefore, stopRun, testCount, whyFailed, type Runner} from "../../runner";
+import {setBefore, testCount, whyFailed} from "../../runResults";
+import {pauseRun, QUEUED, resumeRun, type Runner, runnerName, selectStep, sentBody, stopRun} from "../../runner";
 import {RunDetail} from "./RunDetail";
 import {RunLog} from "./RunLog";
 import {SentBody} from "./SentBody";

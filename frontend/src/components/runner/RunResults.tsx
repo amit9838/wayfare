@@ -4,7 +4,8 @@ import {Button, MethodTag, Panel, Segmented, Stat, StatusIcon} from "../../desig
 import {environments} from "../../environments";
 import {formatTime, plural} from "../../lib/format";
 import {shortcut} from "../../lib/platform";
-import {editRun, failedPaths, runnerName, selectStep, startRun, testCount, whyFailed, type Runner, type RunStepView} from "../../runner";
+import {failedPaths, testCount, whyFailed} from "../../runResults";
+import {editRun, type Runner, runnerName, type RunStepView, selectStep, startRun} from "../../runner";
 import {RunDetail} from "./RunDetail";
 
 enum Filter {
