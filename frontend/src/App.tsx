@@ -14,9 +14,8 @@ import {StatusBar} from "./components/StatusBar";
 import {TopBar} from "./components/TopBar";
 import {UrlBar} from "./components/UrlBar";
 import {closeEnvironments, closeSettings, environmentsOpen, openSettings, settingsDialog} from "./dialogs";
-import {isMac} from "./lib/platform";
-import {closeRunner, failedPaths, Phase, shownRunner, startRun, stopRun} from "./runner";
-import {active, askClose, openNew, save, send} from "./store";
+import {shownRunner} from "./runner";
+import {listenForShortcuts} from "./shortcuts";
 
 const SIDEBAR = 257;
 const REQUEST_SHARE = 1 / 2.07; // of the work area; the response gets the rest
@@ -28,43 +27,7 @@ export function App() {
     const [share, setShare] = createSignal(REQUEST_SHARE);
     let panes!: HTMLDivElement;
 
-    onSettled(() => {
-        const shortcuts = (e: KeyboardEvent) => {
-            if (!e.metaKey && !e.ctrlKey) return;
-            // a Mac keeps Ctrl with these for editing text
-            const tabKey = (isMac ? e.metaKey : e.ctrlKey) && !e.shiftKey && !e.altKey ? e.key.toLowerCase() : '';
-            if (tabKey === 't' || tabKey === 'w') {
-                e.preventDefault();
-                if (e.repeat || document.querySelector('dialog[open]')) return;
-                const runner = shownRunner();
-                if (tabKey === 't') openNew();
-                else if (runner) closeRunner(runner.id);
-                else askClose(active().id);
-            } else if (e.key === ',') {
-                e.preventDefault();
-                openSettings();
-            } else if (e.key.toLowerCase() === 's') {
-                e.preventDefault();
-                // not while a dialog is asking something already
-                if (!document.querySelector('dialog[open]') && !shownRunner()) save();
-            } else if (e.key === 'Enter' && !document.querySelector('dialog[open]')) {
-                // ours alone: the body editor would add a line, and a focused button would be pressed
-                e.preventDefault();
-                e.stopPropagation();
-                if (e.repeat) return;
-                // in a runner tab: start a run, or stop the one going on
-                const runner = shownRunner();
-                if (!runner) send();
-                else if (runner.phase === Phase.Running) stopRun(runner.id);
-                // on the results, the primary button: the failed ones again, if any
-                else if (runner.phase === Phase.Done && failedPaths(runner).length) void startRun(runner.id, failedPaths(runner));
-                else void startRun(runner.id);
-            }
-        };
-        // before whatever has the focus gets the key
-        document.addEventListener('keydown', shortcuts, true);
-        return () => document.removeEventListener('keydown', shortcuts, true);
-    });
+    onSettled(() => listenForShortcuts());
 
     return (
         <>

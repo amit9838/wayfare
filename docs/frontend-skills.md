@@ -61,7 +61,7 @@ Build the smallest working slice end to end first: Go binding, then state, then 
 - Tabs use `role="tablist"` and the arrow keys. ARIA states are strings: `aria-selected={on ? 'true' : 'false'}`.
 - Focus is always visible: `focus-field` on text fields, `focus-ring` on everything else. Modals trap focus and return it to whatever opened them.
 - Status is never colour alone: "200 OK", not a green dot. Icons that act get an `aria-label` and a tooltip.
-- Show shortcuts with the platform's modifier (⌘ on macOS, Ctrl elsewhere), and list new ones in `components/ShortcutSettings.tsx`.
+- Show shortcuts with the platform's modifier (⌘ on macOS, Ctrl elsewhere), and add new ones to `shortcuts.ts`, which Settings lists.
 - Anything that moves uses `motion-safe:` and `motion-reduce:`, so reduced motion and the Animations setting both work.
 - Check every screen in dark and in `data-theme="light"`, and at the 960×600 minimum window.
 
@@ -102,5 +102,5 @@ A desktop webview has no network cost for the bundle, so what matters is how fas
 - [ ] Looks right in dark and light, and at 960×600.
 - [ ] No Solid dev-mode warnings in the console.
 - [ ] Untrusted content shown as text only.
-- [ ] `DESIGN.md` updated if a token or component was added; `ShortcutSettings.tsx` updated if a shortcut was added.
+- [ ] `DESIGN.md` updated if a token or component was added; `shortcuts.ts` updated if a shortcut was added.
 - [ ] The validation commands in `AGENTS.md` pass.
