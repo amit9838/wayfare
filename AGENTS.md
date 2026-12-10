@@ -99,6 +99,7 @@ scripttransfer.go           the Scripts tab's import from and export to a Postma
 history.go                  the history service
 runs.go                     the run service: runs a list of requests (a Normal test), pushes each step as an event, keeps and exports the runs
 transfer.go                 its export and import
+pickers.go                  the system's file pickers, which every service opens through
 *.go                        Go services (one per area: requests, collections, environments…)
 internal/engine/            sends HTTP requests and times them; plain Go, no Wails imports
 internal/environment/       environments, one YAML file each; plain Go, no Wails imports
@@ -243,7 +244,7 @@ The full tokens and component guidelines are in `DESIGN.md`.
 - Minimum window 960×600 (set in `main.go`); the layout must hold from there up.
 - The top bar is the title bar, dragging by `--wails-draggable: drag`; anything in it that is clicked or typed in sets `--wails-draggable: no-drag`.
 - macOS uses a hidden inset title bar, so the bar keeps 88px of left padding for the native window buttons. On Windows and Linux the window is frameless and the bar ends with `WindowControls`.
-- File pickers and system dialogs come from Wails. In-app tasks, such as Settings, use `Modal`.
+- File pickers and system dialogs come from Wails, opened in Go through `pickers.go` (`pickFileToOpen`, `pickFileToSave`). In-app tasks, such as Settings, use `Modal`.
 
 **Keyboard and menus**
 

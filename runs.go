@@ -180,11 +180,7 @@ func (s *RunService) ClearRuns(collection string) error {
 // path, or "" if none was chosen.
 func (s *RunService) Export(collection string, number int, format runs.Format) (string, error) {
 	name := fmt.Sprintf("%s run %d%s", collection, number, format.Extension())
-	path, err := application.Get().Dialog.SaveFile().
-		SetFilename(name).
-		AddFilter(strings.ToUpper(string(format))+" report", "*"+format.Extension()).
-		CanCreateDirectories(true).
-		PromptForSingleSelection()
+	path, err := pickFileToSave(name, fileKind{strings.ToUpper(string(format)) + " report", format.Extension()})
 	if err != nil || path == "" {
 		return "", err
 	}

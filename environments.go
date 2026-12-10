@@ -8,8 +8,6 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/wailsapp/wails/v3/pkg/application"
-
 	"wayfare/internal/environment"
 	"wayfare/internal/envtransfer"
 )
@@ -80,11 +78,7 @@ func (s *EnvironmentService) ExportFile(id string, format envtransfer.Format) (E
 	if err != nil {
 		return EnvironmentTransfer{}, err
 	}
-	path, err := application.Get().Dialog.SaveFile().
-		SetFilename(e.ID+exportSuffix(format)).
-		AddFilter(format.Label()+" environment", "*"+format.Extension()).
-		CanCreateDirectories(true).
-		PromptForSingleSelection()
+	path, err := pickFileToSave(e.ID+exportSuffix(format), environmentFile(format))
 	if err != nil || path == "" {
 		return EnvironmentTransfer{}, err
 	}
@@ -103,11 +97,7 @@ func (s *EnvironmentService) ExportText(id string, format envtransfer.Format) (s
 
 // ImportFile asks for a file in a format and saves what is in it as a new environment.
 func (s *EnvironmentService) ImportFile(format envtransfer.Format) (EnvironmentTransfer, error) {
-	path, err := application.Get().Dialog.OpenFile().
-		SetTitle("Import a "+format.Label()+" environment").
-		CanChooseFiles(true).
-		AddFilter(format.Label()+" environment", "*"+format.Extension()).
-		PromptForSingleSelection()
+	path, err := pickFileToOpen("Import a "+format.Label()+" environment", environmentFile(format))
 	if err != nil || path == "" {
 		return EnvironmentTransfer{}, err
 	}

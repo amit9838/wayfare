@@ -6,8 +6,6 @@ import (
 	"os"
 	"strings"
 
-	"github.com/wailsapp/wails/v3/pkg/application"
-
 	"wayfare/internal/postman"
 	"wayfare/internal/storage"
 )
@@ -24,11 +22,7 @@ type ScriptTransfer struct {
 // ExportRequest asks where, and writes a request there with its scripts, as a
 // Postman collection of one request. Its token is not part of it.
 func (s *RequestService) ExportRequest(request storage.Request) (ScriptTransfer, error) {
-	path, err := application.Get().Dialog.SaveFile().
-		SetFilename(request.Name+".postman_collection.json").
-		AddFilter("Postman collection", "*.json").
-		CanCreateDirectories(true).
-		PromptForSingleSelection()
+	path, err := pickFileToSave(request.Name+".postman_collection.json", postmanCollection)
 	if err != nil || path == "" {
 		return ScriptTransfer{}, err
 	}
@@ -53,11 +47,7 @@ func exportRequestTo(request storage.Request, path string) (ScriptTransfer, erro
 // ImportScripts asks for a Postman collection and returns the scripts of the
 // request in it that is named as name, or of the only one there is.
 func (s *RequestService) ImportScripts(name string) (ScriptTransfer, error) {
-	path, err := application.Get().Dialog.OpenFile().
-		SetTitle("Import scripts from a Postman collection").
-		CanChooseFiles(true).
-		AddFilter("Postman collection", "*.json").
-		PromptForSingleSelection()
+	path, err := pickFileToOpen("Import scripts from a Postman collection", postmanCollection)
 	if err != nil || path == "" {
 		return ScriptTransfer{}, err
 	}
