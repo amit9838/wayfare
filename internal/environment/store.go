@@ -14,6 +14,8 @@ import (
 	"unicode"
 
 	"go.yaml.in/yaml/v3"
+
+	"wayfare/internal/diskfile"
 )
 
 const (
@@ -69,10 +71,11 @@ type Store struct {
 }
 
 func (s Store) open() (*os.Root, error) {
-	if err := os.MkdirAll(s.Dir, 0o700); err != nil {
-		return nil, fmt.Errorf("create the environments folder: %w", err)
+	root, err := diskfile.OpenFolder(s.Dir)
+	if err != nil {
+		return nil, fmt.Errorf("open the environments folder: %w", err)
 	}
-	return os.OpenRoot(s.Dir)
+	return root, nil
 }
 
 // List returns the environments in the order of their names.
@@ -260,12 +263,8 @@ func write(root *os.Root, e Environment) error {
 	if err := encoder.Close(); err != nil {
 		return fmt.Errorf("encode environment: %w", err)
 	}
-	temp := e.ID + extension + ".tmp"
-	if err := root.WriteFile(temp, data.Bytes(), 0o600); err != nil {
+	if err := diskfile.Write(root, e.ID+extension, data.Bytes()); err != nil {
 		return fmt.Errorf("write environment: %w", err)
-	}
-	if err := root.Rename(temp, e.ID+extension); err != nil {
-		return fmt.Errorf("replace environment: %w", err)
 	}
 	return nil
 }

@@ -15,6 +15,8 @@ import (
 	"unicode"
 
 	"go.yaml.in/yaml/v3"
+
+	"wayfare/internal/diskfile"
 )
 
 const (
@@ -73,10 +75,11 @@ type Store struct {
 }
 
 func (s Store) open() (*os.Root, error) {
-	if err := os.MkdirAll(s.Dir, 0o700); err != nil {
-		return nil, fmt.Errorf("create collections folder: %w", err)
+	root, err := diskfile.OpenFolder(s.Dir)
+	if err != nil {
+		return nil, fmt.Errorf("open the collections folder: %w", err)
 	}
-	return os.OpenRoot(s.Dir)
+	return root, nil
 }
 
 // List returns the saved requests. A file that cannot be read is reported and
@@ -548,12 +551,8 @@ func write(root *os.Root, at string, r Request) error {
 	if err := encoder.Close(); err != nil {
 		return fmt.Errorf("encode request: %w", err)
 	}
-	temp := at + ".tmp"
-	if err := root.WriteFile(temp, data.Bytes(), 0o600); err != nil {
+	if err := diskfile.Write(root, at, data.Bytes()); err != nil {
 		return fmt.Errorf("write request: %w", err)
-	}
-	if err := root.Rename(temp, at); err != nil {
-		return fmt.Errorf("replace request: %w", err)
 	}
 	return nil
 }

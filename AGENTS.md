@@ -105,6 +105,7 @@ internal/environment/       environments, one YAML file each; plain Go, no Wails
 internal/history/           what has been sent, a JSON file for each collection; plain Go, no Wails imports
 internal/runner/            sends a plan of requests in order (delay, iterations, pause, stop) and checks it before it starts; plain Go, no Wails imports
 internal/runs/              the runs kept, summaries only, a JSON file for each collection, and their JSON and JUnit reports; plain Go, no Wails imports
+internal/diskfile/          the app's folders, only the user's to read, and files written whole (one per collection for history and runs); plain Go, no Wails imports
 internal/storage/           saved requests, one YAML file each; plain Go, no Wails imports
 internal/script/            runs a script (JavaScript, in goja): the `wa.*` API, with `pm.*` for Postman's; plain Go, no Wails imports
 internal/envtransfer/        environments written and read in Wayfare's, Postman's and Bruno's formats; plain Go, no Wails imports

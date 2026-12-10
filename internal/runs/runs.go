@@ -4,12 +4,9 @@ package runs
 
 import (
 	"encoding/json"
-	"errors"
 	"fmt"
-	"io/fs"
-	"os"
-	"strings"
 
+	"wayfare/internal/diskfile"
 	"wayfare/internal/runner"
 	"wayfare/internal/script"
 )
@@ -105,37 +102,18 @@ type Store struct {
 	Dir string
 }
 
-func (s Store) open() (*os.Root, error) {
-	if err := os.MkdirAll(s.Dir, 0o700); err != nil {
-		return nil, fmt.Errorf("create the runs folder: %w", err)
-	}
-	return os.OpenRoot(s.Dir)
-}
-
-func fileOf(collection string) (string, error) {
-	if collection == "" || strings.ContainsAny(collection, `/\`) {
-		return "", fmt.Errorf("%q is not a collection", collection)
-	}
-	return collection + extension, nil
+func (s Store) files() diskfile.PerCollection {
+	return diskfile.PerCollection{Dir: s.Dir, Extension: extension, What: "the runs"}
 }
 
 // List returns a collection's runs, the newest first.
 func (s Store) List(collection string) ([]Run, error) {
-	name, err := fileOf(collection)
+	data, err := s.files().Read(collection)
 	if err != nil {
 		return nil, err
 	}
-	root, err := s.open()
-	if err != nil {
-		return nil, err
-	}
-	defer root.Close()
-	data, err := root.ReadFile(name)
-	if errors.Is(err, fs.ErrNotExist) {
+	if data == nil {
 		return []Run{}, nil
-	}
-	if err != nil {
-		return nil, fmt.Errorf("read the runs: %w", err)
 	}
 	var f file
 	if err := json.Unmarshal(data, &f); err != nil {
@@ -180,63 +158,18 @@ func (s Store) Add(collection string, run Run) (Run, error) {
 
 // Clear forgets a collection's runs, even if they cannot be read.
 func (s Store) Clear(collection string) error {
-	name, err := fileOf(collection)
-	if err != nil {
-		return err
-	}
-	root, err := s.open()
-	if err != nil {
-		return err
-	}
-	defer root.Close()
-	if err := root.Remove(name); err != nil && !errors.Is(err, fs.ErrNotExist) {
-		return fmt.Errorf("clear the runs: %w", err)
-	}
-	return nil
+	return s.files().Remove(collection)
 }
 
 // Rename moves the runs of a collection that has been renamed.
 func (s Store) Rename(from, to string) error {
-	old, err := fileOf(from)
-	if err != nil {
-		return err
-	}
-	next, err := fileOf(to)
-	if err != nil {
-		return err
-	}
-	root, err := s.open()
-	if err != nil {
-		return err
-	}
-	defer root.Close()
-	if err := root.Rename(old, next); err != nil && !errors.Is(err, fs.ErrNotExist) {
-		return fmt.Errorf("move the runs: %w", err)
-	}
-	return nil
+	return s.files().Rename(from, to)
 }
 
-// write replaces the file in one step, so that a crash cannot leave half of it.
 func (s Store) write(collection string, all []Run) error {
-	name, err := fileOf(collection)
-	if err != nil {
-		return err
-	}
 	data, err := json.Marshal(file{version, all})
 	if err != nil {
 		return fmt.Errorf("encode the runs: %w", err)
 	}
-	root, err := s.open()
-	if err != nil {
-		return err
-	}
-	defer root.Close()
-	temp := name + ".tmp"
-	if err := root.WriteFile(temp, data, 0o600); err != nil {
-		return fmt.Errorf("write the runs: %w", err)
-	}
-	if err := root.Rename(temp, name); err != nil {
-		return fmt.Errorf("replace the runs: %w", err)
-	}
-	return nil
+	return s.files().Write(collection, data)
 }
