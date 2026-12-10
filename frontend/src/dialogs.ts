@@ -25,6 +25,9 @@ export type RequestQuestion =
      */
     | {kind: 'close'; ids: number[]; name: string; keep?: number; switchTo?: string};
 
+/** One kind of question, narrowed: Question<'move'>. */
+export type Question<K extends RequestQuestion['kind']> = Extract<RequestQuestion, {kind: K}>;
+
 const [dialog, setDialog] = createSignal<RequestQuestion | null>(null);
 export {dialog};
 

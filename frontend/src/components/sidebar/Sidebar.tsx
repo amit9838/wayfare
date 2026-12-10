@@ -25,6 +25,17 @@ const tools: {name: string; icon: IconName; open: () => void; live?: () => strin
     }},
 ];
 
+const SIDEBAR_ID = 'sidebar';
+
+// Focus a row once a dialog has closed: renaming or moving rebuilds it under its new path, which drops the focus.
+const focusIn = (selector: string) => requestAnimationFrame(() => {
+    document.getElementById(SIDEBAR_ID)?.querySelector<HTMLElement>(selector)?.focus();
+});
+/** Focus a saved request's row, by its path. */
+export const focusRequestRow = (path: string) => focusIn(`[data-target="${CSS.escape(path)}"]`);
+/** Focus a folder's row, by its path. */
+export const focusFolderRow = (path: string) => focusIn(`summary[data-target="${CSS.escape(path)}"]`);
+
 function SavedRow(props: {saved: Saved; nested?: boolean}) {
     return (
         <button
@@ -88,7 +99,7 @@ export function Sidebar(props: {query: string}) {
     const empty = () => !tree().folders.length && !tree().loose.length;
 
     return (
-        <aside class="flex min-h-0 min-w-0 flex-col overflow-hidden border-r border-border bg-surface">
+        <aside id={SIDEBAR_ID} class="flex min-h-0 min-w-0 flex-col overflow-hidden border-r border-border bg-surface">
             <Tabs
                 name={TABS}
                 label="Sidebar view"
