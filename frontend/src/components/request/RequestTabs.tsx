@@ -5,12 +5,18 @@ import {Menu} from "../../menus";
 import {closeRunner, Phase, runners, runnerTitle} from "../../runner";
 import {active, askClose, askRename, holdsWork, nameOf, openNew, save, show, showRunner, state} from "../../store";
 
-
 /** Show the tab at a place in the strip, request tabs first and then runner tabs. */
 function showAt(index: number) {
     if (index < state.open.length) show(state.open[index].id);
     else showRunner(runners.open[index - state.open.length]?.id);
 }
+
+const STRIP_ID = 'request-tabs';
+
+/** Focus the tab shown, once a dialog has closed and given the focus back. */
+export const focusShownTab = () => requestAnimationFrame(() => {
+    document.getElementById(STRIP_ID)?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus();
+});
 
 const tabCount = () => state.open.length + runners.open.length;
 const requestShown = (id: number) => state.activeId === id && state.runner === undefined;
@@ -18,7 +24,7 @@ const requestShown = (id: number) => state.activeId === id && state.runner === u
 export function RequestTabs() {
     return (
         <div class="flex h-[34px] flex-none border-b border-border bg-surface">
-            <div class="flex min-w-0 overflow-x-auto" role="tablist" aria-label="Open requests">
+            <div id={STRIP_ID} class="flex min-w-0 overflow-x-auto" role="tablist" aria-label="Open requests">
                 <For each={state.open}>
                     {(request, index) => (
                         <div

@@ -7,6 +7,8 @@ import {clearRuns} from "../../keptRuns";
 import {createCollection, createFolder, move, remove, removeCollection, removeFolder, rename, renameCollection, renameFolder, showCollection, switchCollection} from "../../collectionFiles";
 import {close, closeOthers, destination, saveAndClose, saveNew, state} from "../../store";
 import {createFolderChoice, FolderPicker} from "./FolderPicker";
+import {focusShownTab} from "../request/RequestTabs";
+import {focusFolderRow, focusRequestRow} from "../sidebar/Sidebar";
 
 const titles: Record<Exclude<RequestQuestion['kind'], 'notice'>, string> = {
     save: 'Save request',
@@ -25,12 +27,6 @@ const titles: Record<Exclude<RequestQuestion['kind'], 'notice'>, string> = {
 };
 
 type Question<K extends RequestQuestion['kind']> = Extract<RequestQuestion, {kind: K}>;
-
-/** Focus something once the dialog has closed and given the focus back. */
-const focusAfter = (selector: string) => requestAnimationFrame(() => {
-    document.querySelector<HTMLElement>(selector)?.focus();
-});
-const ACTIVE_TAB = '[aria-label="Open requests"] [aria-selected="true"]';
 
 function NameForm(props: {question: Question<'save'> | Question<'rename'>}) {
     let input!: HTMLInputElement;
@@ -60,13 +56,13 @@ function NameForm(props: {question: Question<'save'> | Question<'rename'>}) {
                 closeDialog();
                 if (question.thenClose) {
                     close(question.id);
-                    focusAfter(ACTIVE_TAB);
+                    focusShownTab();
                 }
             } else {
                 const path = await rename(question, name().trim());
                 closeDialog();
                 // Renaming a sidebar row rebuilds it under its new path, which drops the focus.
-                if (question.id === undefined && path) focusAfter(`aside [data-target="${CSS.escape(path)}"]`);
+                if (question.id === undefined && path) focusRequestRow(path);
             }
         } catch (failure) {
             setError(failure instanceof Error ? failure.message : String(failure));
@@ -108,7 +104,7 @@ function MoveForm(props: {question: Question<'move'>}) {
             const path = await move(props.question.path, folder.folder());
             closeDialog();
             // the row is rebuilt in its new place
-            focusAfter(`aside [data-target="${CSS.escape(path)}"]`);
+            focusRequestRow(path);
         } catch (failure) {
             setError(failure instanceof Error ? failure.message : String(failure));
             setBusy(false);
@@ -140,7 +136,7 @@ function ConfirmDelete(props: {message: string; action?: string; run: () => Prom
         try {
             await props.run();
             closeDialog();
-            focusAfter(ACTIVE_TAB);
+            focusShownTab();
         } catch (failure) {
             setError(failure instanceof Error ? failure.message : String(failure));
             setBusy(false);
@@ -233,7 +229,7 @@ function CloseQuestion(props: {question: Question<'close'>}) {
         if (switchTo !== undefined) showCollection(switchTo);
         else if (keep === undefined) close(ids[0]);
         else closeOthers(keep);
-        focusAfter(ACTIVE_TAB);
+        focusShownTab();
     };
 
     return (
@@ -302,7 +298,7 @@ export function RequestDialog() {
                         <TextForm label="Folder name" initial={question().name} action="Rename" run={async (name) => {
                             const next = await renameFolder(question().path, name);
                             closeDialog();
-                            focusAfter(`aside summary[data-target="${CSS.escape(next)}"]`);
+                            focusFolderRow(next);
                         }}/>
                     )}
                 </Match>
