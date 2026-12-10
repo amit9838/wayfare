@@ -66,8 +66,8 @@ Build the smallest working slice end to end first: `internal/` logic with a test
 ## Files and storage
 
 - Everything lives under `wayfare/` in the user's config folder, in folders created with `0o700`, so only the user can read them.
-- Open a folder with `os.OpenRoot` and work inside it, so a name from a collection or an import cannot reach outside (`../`).
-- Write a file whole: to a temporary file first, then rename it over the old one, so a crash never leaves half a file.
+- Open a folder with `diskfile.OpenFolder` (it creates it with `0o700` and returns an `os.Root`) and work inside it, so a name from a collection or an import cannot reach outside (`../`).
+- Write a file whole with `diskfile.Write`: to a temporary file first, then renamed over the old one, so a crash never leaves half a file. A file for each collection (history, runs) goes through `diskfile.PerCollection`.
 - Every file format has a `version`. When the format changes, raise it and add a migration that reads the old one.
 - Read a file starting from the defaults, so a field missing from an older file keeps its default, and validate what was read.
 
