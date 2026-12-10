@@ -27,7 +27,7 @@ Colors are organized by role, not by hue, so a screen is built from what each co
 
 Inter for interface text, JetBrains Mono for anything technical. Both are bundled with the app through `@fontsource`, so no network is needed.
 
-Three groups: **Display** (page titles, section headings, card headings), **Text** (body copy at three weights/sizes, plus an uppercase `label` style for section headers like "COLLECTIONS"), and **Code** (two mono sizes for snippets and inline values like header text).
+Three groups: **Display** (page titles, section headings, card headings), **Text** (body copy at three weights/sizes, plus an uppercase `label` style for section headers like "COLLECTIONS", and a quieter `label-sm` for headings inside menus), and **Code** (two mono sizes for snippets and inline values like header text).
 
 ## Spacing & radius
 
@@ -86,7 +86,7 @@ The system is ported to Tailwind v4 and SolidJS, in `frontend/src/design-system/
 
 - `tokens.css` holds the values (source: `tokens.json`); `theme.css` exposes them to Tailwind
 - Colours: `bg-ground`, `bg-pane`, `bg-field`, `bg-well`, `bg-surface`, `bg-raised`, `bg-selected`, `text-foreground` (token `text`), `text-muted`, `text-faint`, `border-border`, `border-border-strong`, `text-accent`, `bg-accent-wash`, `text-success`, `text-method-get` and so on. Tailwind's default palette is switched off
-- Type: `type-display`, `type-title`, `type-subtitle`, `type-body`, `type-body-strong`, `type-small`, `type-label`, `type-code`, `type-code-sm`
+- Type: `type-display`, `type-title`, `type-subtitle`, `type-body`, `type-body-strong`, `type-small`, `type-label`, `type-label-sm`, `type-code`, `type-code-sm`
 - Spacing: Tailwind's 4px steps match the scale (`p-4` is `--space-4`)
 - Radius: `rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-full`
 - Focus: `focus-field` for text fields, `focus-ring` for everything else
@@ -169,6 +169,7 @@ A pane read at length beside a busier one, such as a run step's details, may set
 | `body-strong` | `.body-strong`, `--text-body-strong` | 13px / 20px | 600 | `sans` | Emphasised UI text. |
 | `small` | `.small`, `--text-small` | 12px / 18px | 400 | `sans` | Secondary text, table cells. |
 | `label` | `.label`, `--text-label` | 11px / 16px, letter-spacing 0.6px | 600 | `sans` | Uppercase section labels — apply text-transform: uppercase in use. |
+| `label-sm` | `.label-sm`, `--text-label-sm` | 10px / 16px, letter-spacing 0.6px | 400 | `sans` | Quiet uppercase headings inside a menu, such as a context menu group. |
 | `code` | `.code`, `--text-code` | 12.5px / 20px | 400 | `mono` | Request bodies, response JSON, code snippets. |
 | `code-sm` | `.code-sm`, `--text-code-sm` | 11.5px / 18px | 400 | `mono` | Inline mono text: status chips, header values. |
 
@@ -278,7 +279,7 @@ The app's own right-click menu, replacing the webview's.
 
 - Looks like a Dropdown's list: `raised`, `border-strong`, `radius-md`, 4px inside; at least 200px wide.
 - Items are 28px high, `radius-sm`, highlighted with `selected` under the mouse or keys. Shortcuts sit on the right in `code-sm`, `text-faint`, with the platform's modifier.
-- Unavailable items stay in place, at 40% opacity. Group with a thin separator; a group may have a heading in uppercase `label` at 10px and the regular weight, `text-muted`, which lets its items drop the repeated noun.
+- Unavailable items stay in place, at 40% opacity. Group with a thin separator; a group may have a heading in `label-sm` (uppercase, 10px, regular weight), `text-muted`, which lets its items drop the repeated noun.
 - Each item has a soft icon before its label: a 16px `Icon` in the item's colour at 60% opacity, from `MenuIcon` in `menus.ts`. If any item has one, an item without keeps the space, so labels line up.
 - An action that destroys something is written in `danger`, its icon too, and comes last in its group.
 - A row that has a menu may also offer it from a ⋯ button (20px, `text-faint`), shown under the pointer or the focus, opening the same items under the button. Sidebar folders have one.

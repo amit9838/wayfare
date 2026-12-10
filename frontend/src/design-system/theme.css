@@ -98,6 +98,7 @@
 @utility type-body-strong { font: var(--text-body-strong); }
 @utility type-small { font: var(--text-small); }
 @utility type-label { font: var(--text-label); letter-spacing: 0.6px; text-transform: uppercase; }
+@utility type-label-sm { font: var(--text-label-sm); letter-spacing: 0.6px; text-transform: uppercase; }
 @utility type-code { font: var(--text-code); }
 @utility type-code-sm { font: var(--text-code-sm); }
 

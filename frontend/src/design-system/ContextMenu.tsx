@@ -101,7 +101,7 @@ export function ContextMenu() {
                             item === SEPARATOR ? (
                                 <div role="separator" class="mx-2 my-1 h-px bg-border-strong"/>
                             ) : 'heading' in item ? (
-                                <div role="presentation" class="max-w-[240px] truncate px-2 py-1 type-label text-[10px]! font-normal! text-muted">{item.heading}</div>
+                                <div role="presentation" class="max-w-[240px] truncate px-2 py-1 type-label-sm text-muted">{item.heading}</div>
                             ) : (
                                 <button
                                     type="button"
