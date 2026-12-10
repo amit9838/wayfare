@@ -1,5 +1,7 @@
 .task
 .wails
+.claude
+.vscode
 bin
 frontend/dist
 frontend/node_modules
