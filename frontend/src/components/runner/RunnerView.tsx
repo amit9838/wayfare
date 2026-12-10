@@ -1,5 +1,5 @@
-import {createSignal, For, Match, Show, Switch} from "solid-js";
-import {Button, Icon, IconName} from "../../design-system";
+import {createSignal, Match, Show, Switch} from "solid-js";
+import {Breadcrumb, Button, Icon, IconName} from "../../design-system";
 import {Phase, type Runner} from "../../runner";
 import {openExportMenu, RunHistory} from "./RunHistory";
 import {RunLive} from "./RunLive";
@@ -15,23 +15,7 @@ function RunBreadcrumb(props: {runner: Runner; onHistory: () => void}) {
     return (
         <div class="flex flex-none items-center gap-3 px-3 pt-2">
         <div class="flex min-w-0 flex-1 items-center gap-2">
-        <nav class="min-w-0" aria-label="Breadcrumb">
-            <ol class="flex h-5 min-w-0 items-center gap-1 type-small text-faint">
-                <For each={steps()} keyed={false}>
-                    {(step, index) => {
-                        const last = () => index === steps().length - 1;
-                        return (
-                            <li class={['flex items-center gap-1', last() ? 'min-w-0' : 'max-w-[160px] flex-none']} aria-current={last() ? 'page' : 'false'}>
-                                <span class={['min-w-0 truncate', {'text-foreground': last()}]}>{step()}</span>
-                                <Show when={!last()}>
-                                    <Icon name={IconName.CaretRight} size="xs" class="text-faint"/>
-                                </Show>
-                            </li>
-                        );
-                    }}
-                </For>
-            </ol>
-        </nav>
+        <Breadcrumb steps={steps()}/>
         {/* the kind of run; a load test will have its own */}
         <span class="flex flex-none items-center gap-2 type-label text-accent"><span class="text-faint" aria-hidden="true">•</span>{RUN_KIND}</span>
         </div>

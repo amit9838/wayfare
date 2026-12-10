@@ -90,7 +90,7 @@ The system is ported to Tailwind v4 and SolidJS, in `frontend/src/design-system/
 - Spacing: Tailwind's 4px steps match the scale (`p-4` is `--space-4`)
 - Radius: `rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-full`
 - Focus: `focus-field` for text fields, `focus-ring` for everything else
-- Components: `Button`, `Checkbox`, `Code`, `CodeEditor`, `ContextMenu`, `Input`, `Field`, `Logo`, `Dropdown`, `Icon`, `MethodDropdown`, `MethodTag`, `Modal`, `Panel`, `Pill`, `ReadOnlyTable`, `Segmented`, `Splitter`, `Stat`, `StatusBadge`, `StatusDot`, `StatusIcon`, `Switch`, `Tabs`, imported from `frontend/src/design-system`
+- Components: `Breadcrumb`, `Button`, `Checkbox`, `Code`, `CodeEditor`, `ContextMenu`, `Input`, `Field`, `Logo`, `Dropdown`, `Icon`, `MethodDropdown`, `MethodTag`, `Modal`, `Panel`, `Pill`, `ReadOnlyTable`, `Segmented`, `Splitter`, `Stat`, `StatusBadge`, `StatusDot`, `StatusIcon`, `Switch`, `Tabs`, imported from `frontend/src/design-system`
 - HTTP methods: the `Method` enum, not strings
 - Tab panels: give each the id from `panelId(name, tab.id)`
 - Theme: `data-theme="dark"` or `"light"` on `<html>`, set from the Theme setting (System, Dark or Light; dark by default)
@@ -218,6 +218,14 @@ The action a screen wants you to take, in four weights of emphasis (`variant`), 
 - **Sizes:** `md` 36px, `sm` 28px, `xs` 24px with 8px across. `xs` is for a ghost action in a thin row, such as Test history and Export beside a runner's breadcrumb, divided by a 1px `border-strong` line 14px high.
 
 36px high; the small size, for a pane's toolbar, is 28px; icon buttons are 28px square, or 24px (`tool`) in a floating tool group. Label in `body` (13px/400), or `small` (12px/400) on a ghost button, with an optional 14px icon before it (Send). A button with only an icon needs an `aria-label`. `regular` sets the label in `small` instead, for a button among regular-weight controls, such as Format beside the body types.
+
+### Breadcrumb
+
+Where something is kept, as a trail above it: collection › folder › request, or collection › folder › Run in a runner tab.
+
+- A 20px row of `small` text in `text-faint`, with a 12px caret `Icon` between steps. The last step is the current one: `text-foreground`, marked `aria-current="page"`.
+- Places are at most 160px wide and the last step takes what is left, so a long name is cut short before the places are.
+- Give it `steps`; where it sits (padding, its ground) comes from `class`. The request tabs and the runner tab both use it.
 
 ### Checkbox
 
