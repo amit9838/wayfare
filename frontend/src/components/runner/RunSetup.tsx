@@ -5,7 +5,7 @@ import {shortcut} from "../../lib/platform";
 import {checkAll, checkRow, checkRun, runsCleared, moveRow, runnerName, setRunOption, startRun, type RunCheck, type Runner} from "../../runner";
 import {RunService} from "../../../bindings/wayfare";
 import type {Run} from "../../../bindings/wayfare/internal/runs";
-import {dayOf} from "../../lib/format";
+import {dayOf, plural} from "../../lib/format";
 
 const NO_ENVIRONMENT = 'No environment';
 // How far a press must move before it is a drag and not a click.
@@ -16,14 +16,9 @@ const MAX_PILLS = 3;
 const SCROLL_EDGE = 32;
 const SCROLL_STEP = 12;
 
-// a folder, as the sidebar draws one
-
 const clock = (at: number) => new Date(at).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
 
 const card = 'rounded-md border border-border bg-surface';
-const plural = (count: number, one: string) => `${count} ${one}${count === 1 ? '' : 's'}`;
-
-// two columns of three dots
 
 /**
  * The list of requests, to tick and to put in order: by dragging a row, or with

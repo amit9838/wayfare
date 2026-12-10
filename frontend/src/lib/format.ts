@@ -28,3 +28,6 @@ export function dayOf(at: number, now = Date.now()) {
     if (day.toDateString() === yesterday.toDateString()) return 'Yesterday';
     return day.toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric'});
 }
+
+/** A count and its noun: "1 request", "3 requests". */
+export const plural = (count: number, one: string) => `${count} ${one}${count === 1 ? '' : 's'}`;

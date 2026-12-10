@@ -4,6 +4,7 @@ import {CollectionService} from "../bindings/wayfare";
 import {currentCollection, library, loadCollections} from "./collections";
 import {failed, openDialog} from "./dialogs";
 import {historyChanged} from "./history";
+import {plural} from "./lib/format";
 import {changeSettings} from "./settings";
 import {emptyFile, followFile, forgetFiles, holdsWork, nameOf, openSaved, renameTab, resetTabs, retarget, state} from "./store";
 
@@ -83,8 +84,6 @@ export async function removeCollection(collection: string) {
     historyChanged(); // one that stays, being the last, has the same name
 }
 
-const requestCount = (count: number) => (count === 1 ? '1 request' : `${count} requests`);
-
 export async function exportCollection(collection: string) {
     try {
         const done = await CollectionService.Export(collection);
@@ -92,7 +91,7 @@ export async function exportCollection(collection: string) {
         openDialog({
             kind: 'notice',
             title: 'Collection exported',
-            message: `${requestCount(done.requests)} from “${done.collection}” written to ${done.path}. Tokens are not included.`,
+            message: `${plural(done.requests, 'request')} from “${done.collection}” written to ${done.path}. Tokens are not included.`,
             notes: done.notes ?? [],
         });
     } catch (error) {
@@ -114,7 +113,7 @@ export async function importCollection() {
         openDialog({
             kind: 'notice',
             title: 'Collection imported',
-            message: `${requestCount(done.requests)} imported into “${done.collection}”.${staying}`,
+            message: `${plural(done.requests, 'request')} imported into “${done.collection}”.${staying}`,
             notes: done.notes ?? [],
         });
     } catch (error) {
