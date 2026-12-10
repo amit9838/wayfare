@@ -3,7 +3,8 @@ import {Button, ErrorText, Icon, IconName, MethodDropdown} from "../design-syste
 import {variableNames} from "../environments";
 import {shortcut} from "../lib/platform";
 import {urlParts, type UrlPart} from "../lib/url";
-import {active, cancel, pasteCurl, send, setMethod, setUrl} from "../store";
+import {pasteCurl} from "../curl";
+import {active, cancel, send, setMethod, setUrl} from "../store";
 
 const partClass: Record<UrlPart['kind'], string> = {
     plain: '',

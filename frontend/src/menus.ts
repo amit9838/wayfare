@@ -8,7 +8,9 @@ import {openDialog} from "./dialogs";
 import {deleteEntry, entries} from "./history";
 import {shortcut} from "./lib/platform";
 import {closeRunner, openRunner, runners} from "./runner";
-import {active, askClose, askCloseOthers, askMove, askRename, copyCurl, copyEntryCurl, copySavedCurl, duplicate, exportCollection, importCollection, newInFolder, openEntry, openNew, openSaved, pasteCurl, save, saveEntry, state} from "./store";
+import {askMove, exportCollection, importCollection, newInFolder} from "./collectionFiles";
+import {copyCurl, copyEntryCurl, copySavedCurl, pasteCurl} from "./curl";
+import {active, askClose, askCloseOthers, askRename, duplicate, openEntry, openNew, openSaved, save, saveEntry, state} from "./store";
 
 /** The menus an element can ask for with data-menu. */
 export enum Menu {

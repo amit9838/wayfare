@@ -8,7 +8,8 @@ import {shortcut} from "../lib/platform";
 import {toTree} from "../lib/tree";
 import {Menu, openLibraryMenu, openMenuFrom} from "../menus";
 import {Phase, runners} from "../runner";
-import {active, askMove, openSaved, switchCollection} from "../store";
+import {askMove, switchCollection} from "../collectionFiles";
+import {active, openSaved} from "../store";
 import {HistoryList} from "./HistoryList";
 
 const row = 'focus-ring flex w-full items-center gap-2 text-left hover:bg-selected/60';

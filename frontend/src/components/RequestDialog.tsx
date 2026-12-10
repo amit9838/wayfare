@@ -4,7 +4,8 @@ import {Button, ErrorText, Field, Input, Modal} from "../design-system";
 import {closeDialog, dialog, type RequestQuestion} from "../dialogs";
 import {clearHistory} from "../history";
 import {clearRuns} from "../runner";
-import {close, closeOthers, createCollection, createFolder, move, remove, removeCollection, removeFolder, rename, renameCollection, renameFolder, saveAndClose, saveNew, showCollection, switchCollection, destination, state} from "../store";
+import {createCollection, createFolder, move, remove, removeCollection, removeFolder, rename, renameCollection, renameFolder, showCollection, switchCollection} from "../collectionFiles";
+import {close, closeOthers, destination, saveAndClose, saveNew, state} from "../store";
 import {createFolderChoice, FolderPicker} from "./FolderPicker";
 
 const titles: Record<Exclude<RequestQuestion['kind'], 'notice'>, string> = {

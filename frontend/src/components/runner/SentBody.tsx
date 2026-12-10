@@ -2,7 +2,7 @@ import {createMemo, Show} from "solid-js";
 import {CodeEditor} from "../../design-system";
 import {prettify} from "../../lib/pretty";
 import {sentRequest} from "../../runner";
-import {CONTENT_TYPE} from "../../store";
+import {CONTENT_TYPE} from "../../outgoing";
 
 let docKeys = 0;
 

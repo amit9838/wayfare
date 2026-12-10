@@ -6,7 +6,8 @@ import {Button, CodeEditor, Icon, IconName, Modal, Segmented, type CodeControls,
 import {EmptyResponse} from "./EmptyResponse";
 import {isJsonType, prettify} from "../lib/pretty";
 import {Menu} from "../menus";
-import {active, CONTENT_TYPE} from "../store";
+import {CONTENT_TYPE} from "../outgoing";
+import {active} from "../store";
 import {HtmlPreview} from "./HtmlPreview";
 import {TimingChart, TIMING_DONE, TIMING_ID} from "./TimingChart";
 

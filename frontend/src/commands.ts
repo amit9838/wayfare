@@ -7,7 +7,9 @@ import {formatLimit} from "./lib/format";
 import {shortcut} from "./lib/platform";
 import {openRunner} from "./runner";
 import {changeSettings, settings, Theme} from "./settings";
-import {active, copyCurl, importCollection, openNew, openSaved, save, switchCollection} from "./store";
+import {importCollection, switchCollection} from "./collectionFiles";
+import {copyCurl} from "./curl";
+import {active, openNew, openSaved, save} from "./store";
 
 export type CommandGroup = 'Requests' | 'Switch' | 'Actions' | 'Settings' | 'Groups';
 
