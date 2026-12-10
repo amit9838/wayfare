@@ -8,8 +8,8 @@ import {Menu} from "../../menus";
 import {sentRequest, testCount, whyFailed, type Runner} from "../../runner";
 import {copySavedCurl} from "../../curl";
 import {openSaved, send} from "../../store";
-import {mediaType} from "../ResponseBody";
-import {Findings} from "../ResponseTests";
+import {mediaType} from "../response/ResponseBody";
+import {Findings} from "../response/ResponseTests";
 import {SentBody} from "./SentBody";
 
 enum Section {

@@ -1,0 +1,96 @@
+import {createMemo, Match, Show, Switch} from "solid-js";
+import {Button, CodeEditor, Dropdown, Segmented} from "../../design-system";
+import {formatJson} from "../../lib/json";
+import {fileName} from "../../lib/rows";
+import {Menu} from "../../menus";
+import {bodyContentType, CONTENT_TYPE} from "../../outgoing";
+import {active, BodyType, chooseBodyFile, RawFormat, setBody, setBodyType, setFile, setRawFormat, Table} from "../../store";
+import {KeyValueTable} from "./KeyValueTable";
+
+const check = (text: string) => (text.trim() ? formatJson(text).problem : undefined);
+
+export function BodyEditor() {
+    const type = () => active().bodyType;
+    const isJson = () => type() === BodyType.Json;
+    const isText = () => isJson() || type() === BodyType.Raw;
+    const result = createMemo(() => (isJson() && active().body.trim() ? formatJson(active().body) : undefined));
+    const line = (at: number) => active().body.slice(0, at).split('\n').length;
+    // A header of the user's own wins, except over form-data, whose boundary the engine sets.
+    const contentType = () => {
+        const own = type() !== BodyType.Multipart
+            && active().headers.find((h) => h.on && h.key.toLowerCase() === CONTENT_TYPE.toLowerCase());
+        return own ? own.value : bodyContentType(active());
+    };
+
+    return (
+        <>
+            <div class="flex flex-none flex-wrap items-center gap-2">
+                <Segmented name="body-type" label="Body type" value={type()} options={Object.values(BodyType)} solid onChange={setBodyType}/>
+                <div class="ml-auto flex items-center gap-2">
+                    <Show when={type() === BodyType.Raw}>
+                        <Dropdown
+                            label="Format"
+                            size="sm"
+                            value={active().rawFormat}
+                            options={Object.values(RawFormat).map((value) => ({value}))}
+                            onChange={setRawFormat}
+                        />
+                    </Show>
+                    <Show when={isJson()}>
+                        {/* never faded: with nothing it can format it does nothing, and the line below says why */}
+                        <Button size="sm" regular onClick={() => { const text = result()?.text; if (text) setBody(text); }}>Format</Button>
+                    </Show>
+                </div>
+            </div>
+
+            <div class="flex min-h-0 flex-1 flex-col gap-2">
+                <Switch>
+                    <Match when={isText()}>
+                        <div class="min-h-0 flex-1" data-menu={Menu.Editor}>
+                            <CodeEditor
+                                class="h-full"
+                                label="Request body"
+                                placeholder="Request body"
+                                docKey={active().id}
+                                value={active().body}
+                                language={isJson() ? 'json' : 'text'}
+                                check={isJson() ? check : undefined}
+                                onChange={setBody}
+                            />
+                        </div>
+                    </Match>
+                    <Match when={type() === BodyType.UrlEncoded}>
+                        <KeyValueTable table={Table.Form} rows={active().form} noun="Field"/>
+                    </Match>
+                    <Match when={type() === BodyType.Multipart}>
+                        <KeyValueTable table={Table.Multipart} rows={active().multipart} noun="Field" files/>
+                    </Match>
+                    <Match when={type() === BodyType.Binary}>
+                        <div class="flex items-center gap-2">
+                            <Button size="sm" regular class="flex-none" onClick={chooseBodyFile}>Choose file…</Button>
+                            <Show when={active().file} fallback={<span class="text-faint">No file chosen</span>}>
+                                <code class="min-w-0 truncate type-code" title={active().file} data-menu={Menu.Text}>{fileName(active().file)}</code>
+                                <Button variant="ghost" size="sm" class="flex-none" onClick={() => setFile('')}>Remove</Button>
+                            </Show>
+                        </div>
+                    </Match>
+                    <Match when={type() === BodyType.None}>
+                        <p class="text-faint">This request is sent without a body.</p>
+                    </Match>
+                </Switch>
+                <div class="flex flex-none items-start gap-3">
+                    <p class="min-w-0 flex-1 type-small text-warning select-text" role="status">
+                        <Show when={result()?.problem}>
+                            {(problem) => <>Not valid JSON. Line {line(problem().at)}: {problem().message}.</>}
+                        </Show>
+                    </p>
+                    <Show when={type() !== BodyType.None && contentType()}>
+                        <p class="flex-none type-code-sm text-faint">
+                            {CONTENT_TYPE}: <code data-menu={Menu.Text}>{contentType()}</code>
+                        </p>
+                    </Show>
+                </div>
+            </div>
+        </>
+    );
+}
