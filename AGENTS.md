@@ -88,6 +88,7 @@ Prefer the Go standard library and Wails' own runtime over third-party packages.
 
 ```
 main.go                     app and window setup; registers services
+folders.go                  where the app keeps its files (settings, collections, environments, history, runs) under wayfare/ in the user's config folder
 settings.go                 the settings service (theme, animations, redirects, retries, connection reuse, cookies, timeout, TLS verification, collection, environment), saved as JSON in the user's config folder
 request.go                  the request service: hands a request to the engine
 curl.go                     reading and writing curl commands, for the request service
