@@ -1,6 +1,6 @@
 import {createEffect, createSignal, flush, For, Show} from "solid-js";
 import {Portal} from "@solidjs/web";
-import {Icon, IconName} from "./Icon";
+import {Icon, type IconName} from "./Icon";
 import {shownModal} from "./Modal";
 
 export const SEPARATOR = 'separator';
@@ -100,6 +100,7 @@ export function ContextMenu() {
                     <For each={current().items}>
                         {(item) =>
                             item === SEPARATOR ? (
+                                // biome-ignore lint/a11y/useSemanticElements: the separator of a role="menu", as the ARIA menu pattern draws it
                                 <div role="separator" class="mx-2 my-1 h-px bg-border-strong"/>
                             ) : 'heading' in item ? (
                                 <div role="presentation" class="max-w-[240px] truncate px-2 py-1 type-label-sm text-muted">{item.heading}</div>

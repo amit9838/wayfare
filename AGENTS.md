@@ -27,6 +27,7 @@ Its screens follow the sample design: a collections sidebar, request tabs, a URL
 - `golang.org/x/net/publicsuffix` for the cookie jars
 - `github.com/dop251/goja` for the scripts of a request (pure Go JavaScript, no cgo)
 - npm (`frontend/package-lock.json`)
+- Linters: golangci-lint for Go (`.golangci.yml`), Biome for the frontend (`frontend/biome.json`). Fix what they find; where a finding is wrong, suppress that one line with a comment that says why (`// biome-ignore lint/…: reason`), never a whole rule. Biome's formatter is off: keep the style of the file you are in (4 spaces, double quotes on imports, single quotes elsewhere).
 
 Planned in the roadmap, not installed yet: TanStack Virtual (Phase 3).
 
@@ -60,6 +61,7 @@ gofmt -w .                  # format Go
 go vet ./...                # vet Go
 golangci-lint run           # lint Go (.golangci.yml)
 go test ./...               # Go tests
+cd frontend && npx biome lint          # lint the frontend (biome.json)
 cd frontend && npm install <package>   # frontend dependency (ask first)
 ```
 
@@ -315,6 +317,7 @@ go vet ./...
 golangci-lint run # 0 issues
 go test ./...
 (cd frontend && npx tsc --noEmit)
+(cd frontend && npx biome lint)
 wails3 build
 ```
 

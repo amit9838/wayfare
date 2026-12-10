@@ -12,6 +12,7 @@ export function Switch(props: JSX.InputHTMLAttributes<HTMLInputElement>) {
             <input
                 {...rest}
                 type="checkbox"
+                // biome-ignore lint/a11y/useAriaPropsForRole: a checkbox gives its checked state to role="switch"; aria-checked would repeat it
                 role="switch"
                 class="focus-ring peer size-full cursor-pointer appearance-none rounded-full border border-faint bg-transparent hover:border-muted checked:border-accent checked:bg-accent"
             />

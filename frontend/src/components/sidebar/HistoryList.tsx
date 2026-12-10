@@ -65,6 +65,7 @@ export function HistoryList(props: {query: string}) {
             <For each={days()} keyed={(group) => group.day}>
                 {(group) => (
                     <details open>
+                        {/* biome-ignore lint/a11y/noStaticElementInteractions: a summary is interactive: it opens its details */}
                         <summary
                             class="focus-ring flex min-h-[26px] list-none items-center gap-1 rounded-sm px-2 type-label text-faint hover:bg-selected/60 [&::-webkit-details-marker]:hidden"
                             onClick={(e) => {

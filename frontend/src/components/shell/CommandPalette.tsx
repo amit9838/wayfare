@@ -128,10 +128,13 @@ export function CommandPalette(props: {query: string; onQuery: (query: string) =
                     </Show>
                     <For each={groups()} keyed={(group) => group.name}>
                         {(group) => (
+                            // biome-ignore lint/a11y/useSemanticElements: a group of options, not a form's fieldset
                             <div role="group" aria-label={group().name}>
                                 <p class="px-2 pt-1.5 pb-1 type-label text-faint" aria-hidden="true">{group().name}</p>
                                 <For each={group().items} keyed={(item) => item.command.id}>
                                     {(item) => (
+                                        // biome-ignore lint/a11y/useFocusableInteractive: the focus stays in the search field, which picks options with the arrow keys and aria-activedescendant
+                                        // biome-ignore lint/a11y/useKeyWithClickEvents: the focus stays in the search field, which picks options with the arrow keys and aria-activedescendant
                                         <div
                                             id={optionId(item().index)}
                                             role="option"

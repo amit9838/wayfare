@@ -11,6 +11,7 @@ export function Input(props: JSX.InputHTMLAttributes<HTMLInputElement>) {
 /** A label above its control. */
 export function Field(props: ParentProps<{label: string; class?: string}>) {
     return (
+        // biome-ignore lint/a11y/noLabelWithoutControl: the control is in the children
         <label class={['flex flex-col gap-2 type-small text-muted', props.class]}>
             {props.label}
             {props.children}

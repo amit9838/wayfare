@@ -99,6 +99,7 @@ export function RunList(props: {runner: Runner; check?: RunCheck}) {
             <ol ref={list} class={['flex flex-col', {'cursor-grabbing': !!drag()}]} aria-label="Requests to run">
                 <For each={props.runner.rows} keyed={(row) => row.path}>
                     {(row, index) => (
+                        // biome-ignore lint/a11y/useKeyWithClickEvents: a click on the row ticks its checkbox, which takes the keys
                         <li
                             class={[
                                 'flex min-h-[44px] touch-none items-center gap-3 border-b border-border px-4 py-1.5 last:border-b-0 hover:bg-selected/40',

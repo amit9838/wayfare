@@ -181,7 +181,7 @@ export function CodeEditor(props: {
         props.controls?.({
             collapse: () => view && collapse(view),
             expand: () => view && unfoldAll(view),
-            format: () => view && view.dispatch({changes: indentRange(view.state, 0, view.state.doc.length)}),
+            format: () => view?.dispatch({changes: indentRange(view.state, 0, view.state.doc.length)}),
         });
         return () => view?.destroy();
     });

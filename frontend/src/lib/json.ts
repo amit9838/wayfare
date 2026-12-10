@@ -45,6 +45,7 @@ export function formatJson(source: string): JsonResult {
 
     function string(raw: string, start: number): string {
         if (raw[0] === "'") note('strings need double quotes', start);
+        // biome-ignore lint/suspicious/noControlCharactersInRegex: it finds the raw control characters JSON does not allow in a string
         const text = raw.slice(1, -1).replace(/\\u[0-9a-fA-F]{4}|\\[\s\S]|["\u0000-\u001f]/g, (part) => {
             if (part.length === 6 || /^\\["\\/bfnrt]$/.test(part)) return part;
             if (part === "\\'") return "'";

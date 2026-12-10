@@ -32,6 +32,7 @@ export function Splitter(props: {
     });
 
     return (
+        // biome-ignore lint/a11y/useSemanticElements: a separator dragged to resize, which an hr cannot be
         <div
             ref={el}
             role="separator"
