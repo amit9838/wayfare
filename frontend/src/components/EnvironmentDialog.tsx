@@ -1,5 +1,5 @@
 import {createEffect, createMemo, createSignal, For, Show} from "solid-js";
-import {Button, Field, Icon, IconName, Input, Modal, panelId, Pill, StatusDot, tabKey} from "../design-system";
+import {Button, ErrorText, Field, Icon, IconName, Input, Modal, panelId, Pill, StatusDot, tabKey} from "../design-system";
 import {Scope} from "../../bindings/wayfare/internal/script";
 import {currentCollection} from "../collections";
 import {
@@ -107,7 +107,7 @@ export function EnvironmentDialog(props: {open: boolean; onClose: () => void}) {
                     <div class="flex min-w-0 flex-1 flex-col">
                         <div class="min-h-0 flex-1 overflow-auto p-4">
                             <Show when={environmentError()}>
-                                <p class="pb-3 type-small break-words text-danger select-text" role="alert">{environmentError()}</p>
+                                <ErrorText class="pb-3">{environmentError()}</ErrorText>
                             </Show>
                             <Show when={scripted()} fallback={
                                 <Show

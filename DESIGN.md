@@ -90,7 +90,7 @@ The system is ported to Tailwind v4 and SolidJS, in `frontend/src/design-system/
 - Spacing: Tailwind's 4px steps match the scale (`p-4` is `--space-4`)
 - Radius: `rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-full`
 - Focus: `focus-field` for text fields, `focus-ring` for everything else
-- Components: `Breadcrumb`, `Button`, `Checkbox`, `Code`, `CodeEditor`, `ContextMenu`, `Input`, `Field`, `Logo`, `Dropdown`, `Icon`, `MethodDropdown`, `MethodTag`, `Modal`, `Panel`, `Pill`, `ReadOnlyTable`, `Segmented`, `Splitter`, `Stat`, `StatusBadge`, `StatusDot`, `StatusIcon`, `Switch`, `Tabs`, imported from `frontend/src/design-system`
+- Components: `Breadcrumb`, `Button`, `Checkbox`, `Code`, `CodeEditor`, `ContextMenu`, `Input`, `Field`, `Logo`, `Dropdown`, `ErrorText`, `Icon`, `MethodDropdown`, `MethodTag`, `Modal`, `Panel`, `Pill`, `ReadOnlyTable`, `Segmented`, `Splitter`, `Stat`, `StatusBadge`, `StatusDot`, `StatusIcon`, `Switch`, `Tabs`, imported from `frontend/src/design-system`
 - HTTP methods: the `Method` enum, not strings
 - Tab panels: give each the id from `panelId(name, tab.id)`
 - Theme: `data-theme="dark"` or `"light"` on `<html>`, set from the Theme setting (System, Dark or Light; dark by default)
@@ -251,9 +251,17 @@ A single-line text field: params, headers, tool arguments, run settings.
 - **Label** above the field, `small` style (12px), `text-muted` — never inside the field as the only cue (placeholders disappear once a value is typed).
 - **Default:** `border-strong` outline, `field` background so it reads against its pane.
 - **Focus:** a muted outline (`accent` mixed 45% into `border-strong`) plus a faint 2px `accent-wash` glow (`focus-field`). Buttons and other controls use the full ring: `accent` outline plus 3px `accent-wash` (`focus-ring`). Never remove `outline` without replacing it.
-- **Error:** `danger` outline with a short message below in `danger`, `small` style. Pair the color with the message; never rely on the red border alone.
+- **Error:** `danger` outline with a short message below in `danger`, `small` style (`ErrorText`). Pair the color with the message; never rely on the red border alone.
 - Values that are data (URLs, keys, numbers) render in `font-mono`; the label stays in `font-sans`.
 - A control that belongs to a field, such as the method beside the URL, shares its box: one border, a divider between them, and the box shows the field focus (`focus-field-group`).
+
+### ErrorText
+
+What went wrong, as a sentence where the user acted: under a form, a field or a list.
+
+- `small`, in `danger`, broken anywhere so a long path or message never widens its box; selectable, so it can be copied.
+- `role="alert"`, so a screen reader says it as it appears.
+- Spacing comes from `class`. Where there is no form to put it under, use a notice instead (`failed` in `dialogs.ts`).
 
 ### CodeEditor
 

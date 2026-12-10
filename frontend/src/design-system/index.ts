@@ -17,6 +17,7 @@ export * from './Icon';
 export * from './Input';
 export * from './Logo';
 export * from './Dropdown';
+export * from './ErrorText';
 export * from './MethodDropdown';
 export * from './MethodTag';
 export * from './Panel';

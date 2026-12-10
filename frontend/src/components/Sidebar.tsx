@@ -1,7 +1,7 @@
 import {createMemo, createSignal, For, Show} from "solid-js";
 import type {Saved} from "../../bindings/wayfare/internal/storage";
 import {collectionNames, currentCollection, library, libraryError} from "../collections";
-import {Button, Dropdown, expand, Icon, IconName, MethodTag, panelId, StatusDot, Tabs, type Method} from "../design-system";
+import {Button, Dropdown, ErrorText, expand, Icon, IconName, MethodTag, panelId, StatusDot, Tabs, type Method} from "../design-system";
 import {openDialog, openEnvironments} from "../dialogs";
 import {activeEnvironment} from "../environments";
 import {shortcut} from "../lib/platform";
@@ -182,7 +182,7 @@ export function Sidebar(props: {query: string}) {
                         <p class="px-2 text-muted">{query() ? 'No matching requests' : `No saved requests yet. Press ${shortcut('S')} to save one.`}</p>
                     </Show>
                     <Show when={libraryError()}>
-                        <p class="px-2 pt-2 type-small break-words text-danger select-text" role="alert">{libraryError()}</p>
+                        <ErrorText class="px-2 pt-2">{libraryError()}</ErrorText>
                     </Show>
                     <For each={library().problems ?? []}>
                         {(problem) => <p class="px-2 pt-2 type-small break-words text-warning select-text">Could not read {problem}</p>}

@@ -1,6 +1,6 @@
 import {createSignal, For, Match, onSettled, Show, Switch, untrack} from "solid-js";
 import {currentCollection, library} from "../collections";
-import {Button, Field, Input, Modal} from "../design-system";
+import {Button, ErrorText, Field, Input, Modal} from "../design-system";
 import {closeDialog, dialog, type RequestQuestion} from "../dialogs";
 import {clearHistory} from "../history";
 import {clearRuns} from "../runner";
@@ -82,7 +82,7 @@ function NameForm(props: {question: Question<'save'> | Question<'rename'>}) {
                 <FolderPicker value={folder} collection={currentCollection()}/>
             </Show>
             <Show when={error()}>
-                <p class="type-small break-words text-danger select-text" role="alert">{error()}</p>
+                <ErrorText>{error()}</ErrorText>
             </Show>
             <div class="flex justify-end gap-2">
                 <Button onClick={closeDialog}>Cancel</Button>
@@ -119,7 +119,7 @@ function MoveForm(props: {question: Question<'move'>}) {
             <p class="break-words">Move “{props.question.name}” to:</p>
             <FolderPicker value={folder} collection={props.question.collection}/>
             <Show when={error()}>
-                <p class="type-small break-words text-danger select-text" role="alert">{error()}</p>
+                <ErrorText>{error()}</ErrorText>
             </Show>
             <div class="flex justify-end gap-2">
                 <Button onClick={closeDialog}>Cancel</Button>
@@ -150,7 +150,7 @@ function ConfirmDelete(props: {message: string; action?: string; run: () => Prom
         <div class="flex flex-col gap-3">
             <p class="break-words">{props.message}</p>
             <Show when={error()}>
-                <p class="type-small break-words text-danger select-text" role="alert">{error()}</p>
+                <ErrorText>{error()}</ErrorText>
             </Show>
             <div class="flex justify-end gap-2">
                 <Button onClick={closeDialog}>Cancel</Button>
@@ -197,7 +197,7 @@ function TextForm(props: {label: string; initial?: string; action: string; run: 
                 <Input data-autofocus value={name()} onInput={(e) => setName(e.currentTarget.value)}/>
             </Field>
             <Show when={error()}>
-                <p class="type-small break-words text-danger select-text" role="alert">{error()}</p>
+                <ErrorText>{error()}</ErrorText>
             </Show>
             <div class="flex justify-end gap-2">
                 <Button onClick={closeDialog}>Cancel</Button>
