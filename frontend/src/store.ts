@@ -459,6 +459,8 @@ export function duplicate(id: number) {
             file: original.file,
             auth: original.auth,
             token: original.token,
+            pre: original.pre,
+            tests: original.tests,
         };
         s.open.splice(index + 1, 0, copy);
         s.activeId = copy.id;

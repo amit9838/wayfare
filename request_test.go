@@ -2,11 +2,13 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -26,7 +28,7 @@ func TestCancellingIsNotAFailure(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	time.AfterFunc(20*time.Millisecond, cancel)
 
-	if _, err := new(RequestService).Send(ctx, "", "", engine.Request{URL: server.URL}, Scripts{}); err != nil {
+	if _, err := (&RequestService{environments: &EnvironmentService{}}).Send(ctx, "", "", engine.Request{URL: server.URL}, Scripts{}); err != nil {
 		t.Error(err)
 	}
 }
@@ -46,7 +48,7 @@ func TestSendsAnEnvironmentsVariables(t *testing.T) {
 	if err := store.Save(local); err != nil {
 		t.Fatal(err)
 	}
-	s := &RequestService{environments: store}
+	s := &RequestService{environments: &EnvironmentService{store: store}}
 	request := engine.Request{URL: "{{base}}/users", Token: "{{token}}"}
 
 	if _, err := s.Send(context.Background(), "", local.ID, request, Scripts{}); err != nil || got != "/users Bearer abc" {
@@ -119,7 +121,7 @@ func scripted(t *testing.T) (s *RequestService, env environment.Environment, ser
 	if err := store.Save(env); err != nil {
 		t.Fatal(err)
 	}
-	return &RequestService{environments: store}, env, server, asked
+	return &RequestService{environments: &EnvironmentService{store: store}}, env, server, asked
 }
 
 func TestBeforeScriptFillsInVariables(t *testing.T) {
@@ -135,7 +137,7 @@ func TestBeforeScriptFillsInVariables(t *testing.T) {
 		t.Errorf("asked %q", *asked)
 	}
 	// the environment's variable was saved; the local one was not
-	got, err := s.environments.Get(env.ID)
+	got, err := s.environments.load(env.ID)
 	if err != nil || got.Values()["who"] != "me" || got.Values()["kept"] != "1" || got.Values()["id"] != "" {
 		t.Errorf("environment = %+v, %v", got.Variables, err)
 	}
@@ -158,7 +160,7 @@ func TestAfterScriptReadsTheResponseAndSavesAToken(t *testing.T) {
 			t.Errorf("%+v", test)
 		}
 	}
-	got, _ := s.environments.Get(env.ID)
+	got, _ := s.environments.load(env.ID)
 	if got.Values()["token"] != "from-server" || got.Values()["base"] == "" {
 		t.Errorf("environment = %+v", got.Variables)
 	}
@@ -167,6 +169,42 @@ func TestAfterScriptReadsTheResponseAndSavesAToken(t *testing.T) {
 	}
 	if len(sent.Tests.Changes) != 2 {
 		t.Errorf("changes = %+v", sent.Tests.Changes)
+	}
+}
+
+func TestSendsAtOnceKeepEveryEnvironmentChange(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
+	defer server.Close()
+	environments := &EnvironmentService{store: environment.Store{Dir: t.TempDir()}}
+	env, err := environments.Create("Local")
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := &RequestService{environments: environments}
+
+	// Each send sets its own variable. Without one lock around reading and
+	// writing the file, one send's save writes over another's.
+	const sends = 20
+	var wg sync.WaitGroup
+	for i := range sends {
+		wg.Go(func() {
+			scripts := Scripts{Pre: fmt.Sprintf("pm.environment.set('v%d', 'set');", i)}
+			sent, err := s.Send(context.Background(), "c", env.ID, engine.Request{URL: server.URL}, scripts)
+			if err != nil || sent.Pre == nil || sent.Pre.Error != "" {
+				t.Errorf("send %d: %+v, %v", i, sent.Pre, err)
+			}
+		})
+	}
+	wg.Wait()
+
+	got, err := environments.load(env.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := range sends {
+		if got.Values()[fmt.Sprintf("v%d", i)] != "set" {
+			t.Errorf("v%d was lost: %+v", i, got.Variables)
+		}
 	}
 }
 
@@ -189,7 +227,7 @@ func TestScriptedVariablesWithoutAFileLastTheSession(t *testing.T) {
 		t.Errorf("asked %q", *asked)
 	}
 	// none of it reached the environment's file
-	got, _ := s.environments.Get(env.ID)
+	got, _ := s.environments.load(env.ID)
 	if len(got.Variables) != 2 {
 		t.Errorf("environment = %+v", got.Variables)
 	}
@@ -204,6 +242,25 @@ func TestFailingBeforeScriptStopsTheSend(t *testing.T) {
 	}
 	if sent.Response.Failure == nil || sent.Response.Failure.Message != "no good" || sent.Pre == nil || sent.Tests != nil {
 		t.Errorf("%+v", sent)
+	}
+}
+
+func TestCancellingStopsTheBeforeScriptAndKeepsNothing(t *testing.T) {
+	s, env, _, asked := scripted(t)
+	ctx, cancel := context.WithCancel(context.Background())
+	time.AfterFunc(50*time.Millisecond, cancel)
+	scripts := Scripts{Pre: `pm.environment.set('half', 'done'); while (true) {}`}
+
+	start := time.Now()
+	sent, err := s.Send(ctx, "c", env.ID, engine.Request{URL: "{{base}}/a"}, scripts)
+	if took := time.Since(start); took > time.Second {
+		t.Errorf("stopped after %s", took)
+	}
+	if err != nil || sent.Pre != nil || len(*asked) != 0 {
+		t.Errorf("sent %+v, asked %q, %v", sent, *asked, err)
+	}
+	if got, _ := s.environments.load(env.ID); got.Values()["half"] != "" {
+		t.Errorf("a cancelled script's change was saved: %+v", got.Variables)
 	}
 }
 
@@ -307,7 +364,7 @@ func TestListsAndClearsScriptVariables(t *testing.T) {
 }
 
 func TestEditsScriptVariables(t *testing.T) {
-	s := &RequestService{}
+	s := &RequestService{environments: &EnvironmentService{}}
 	edited := []ScriptVariable{{"b", "2"}, {" a ", "1"}, {"", "no name"}, {"b", "3"}}
 	if err := s.SetScriptVariables(script.ScopeCollection, "c", edited); err != nil {
 		t.Fatal(err)
@@ -368,7 +425,7 @@ func TestARunCarriesVariablesWithoutKeepingThem(t *testing.T) {
 	if len(*asked) != 2 || (*asked)[1] != "/me?t=from-server&page=3" {
 		t.Errorf("asked %q", *asked)
 	}
-	got, _ := s.environments.Get(env.ID)
+	got, _ := s.environments.load(env.ID)
 	if _, kept := got.Values()["token"]; kept {
 		t.Errorf("environment = %+v", got.Variables)
 	}

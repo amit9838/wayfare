@@ -9,6 +9,7 @@ import {FailureKind} from "../bindings/wayfare/internal/engine";
 import {State, type Finding, type Item, type Outcome, type Summary, type Uses} from "../bindings/wayfare/internal/runner";
 import type {Saved} from "../bindings/wayfare/internal/storage";
 import {currentCollection, library} from "./collections";
+import {failed} from "./dialogs";
 import type {Method} from "./design-system/method";
 import {refreshEnvironments} from "./environments";
 import {record} from "./history";
@@ -297,17 +298,20 @@ export const sentBody = (id: number, index: number) => sentRequest(id, index)?.b
 
 /** Stop a run: the request in flight is cancelled, and the rest are not sent. It still ends on its results. */
 export function stopRun(id: number) {
-    if (calls.has(id)) void RunService.Stop(id);
+    if (calls.has(id)) RunService.Stop(id).catch(failed('Could not stop the run'));
 }
 
+/** Hold a run after the request in flight. It shows as paused once Go has it. */
 export function pauseRun(id: number) {
-    void RunService.Pause(id);
-    change(id, (r) => { r.paused = true; });
+    RunService.Pause(id)
+        .then(() => change(id, (r) => { r.paused = true; }))
+        .catch(failed('Could not pause the run'));
 }
 
 export function resumeRun(id: number) {
-    void RunService.Resume(id);
-    change(id, (r) => { r.paused = false; });
+    RunService.Resume(id)
+        .then(() => change(id, (r) => { r.paused = false; }))
+        .catch(failed('Could not resume the run'));
 }
 
 /** Close a runner tab, stopping its run. The request tabs are shown again. */
@@ -315,6 +319,8 @@ export function closeRunner(id: number) {
     calls.get(id)?.cancel();
     sentAs.delete(id);
     const index = runners.open.findIndex((r) => r.id === id);
+    // splice(-1) would close the last runner tab instead
+    if (index < 0) return;
     const shown = state.runner === id;
     setRunners((s) => { s.open.splice(index, 1); });
     if (shown) showRunner(undefined);

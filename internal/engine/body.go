@@ -36,6 +36,24 @@ const (
 	unknownType = "application/octet-stream"
 )
 
+// MaxUpload is the largest file that is sent, as a body or a form field. Files
+// are read whole into memory, so that a redirect can send them again; a larger
+// one could take more memory than the app has.
+const MaxUpload = 100 << 20
+
+// readUpload reads a file to send, refusing one larger than MaxUpload before
+// reading any of it.
+func readUpload(path string) ([]byte, error) {
+	info, err := os.Stat(path)
+	if err != nil {
+		return nil, err
+	}
+	if info.Size() > MaxUpload {
+		return nil, fmt.Errorf("the file %s is larger than 100 MB, the most that can be sent", filepath.Base(path))
+	}
+	return os.ReadFile(path)
+}
+
 // encodeBody returns the body to send, nil for none, and the Content-Type that
 // goes with it, empty if the request's headers decide. Files are read whole, so
 // that a redirect can send them again.
@@ -57,7 +75,7 @@ func encodeBody(r Request) (io.Reader, string, error) {
 		if r.File == "" {
 			return nil, "", fmt.Errorf("choose a file to send")
 		}
-		data, err := os.ReadFile(r.File)
+		data, err := readUpload(r.File)
 		if err != nil {
 			return nil, "", fmt.Errorf("read body: %w", err)
 		}
@@ -83,7 +101,7 @@ func encodeMultipart(fields []Field) (io.Reader, string, error) {
 			}
 			continue
 		}
-		data, err := os.ReadFile(f.Value)
+		data, err := readUpload(f.Value)
 		if err != nil {
 			return nil, "", fmt.Errorf("field %q: %w", f.Key, err)
 		}

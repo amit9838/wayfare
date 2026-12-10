@@ -1,7 +1,8 @@
 package main
 
 import (
-	"log"
+	"errors"
+	"fmt"
 	"sync"
 
 	"wayfare/internal/storage"
@@ -30,40 +31,53 @@ func (s *CollectionService) CreateCollection(name string) (string, error) {
 	return s.store.CreateCollection(name)
 }
 
-// RenameCollection renames a collection.
+// RenameCollection renames a collection, and its history and runs with it.
 func (s *CollectionService) RenameCollection(collection, name string) (string, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	next, err := s.store.RenameCollection(collection, name)
-	if err == nil {
-		s.cookies.rename(collection, next)
-		// the collection has its new name whether or not this works
-		if err := s.history.rename(collection, next); err != nil {
-			log.Printf("rename %s: %v", collection, err)
-		}
-		if err := s.runs.rename(collection, next); err != nil {
-			log.Printf("rename the runs of %s: %v", collection, err)
-		}
+	if err != nil {
+		return "", err
 	}
-	return next, err
+	// History and runs left under the old name would go to the next collection
+	// given it, so if they cannot follow, the rename is undone.
+	if err := s.moveKept(collection, next); err != nil {
+		_, undo := s.store.RenameCollection(next, collection)
+		return "", errors.Join(err, undo)
+	}
+	s.cookies.rename(collection, next)
+	return next, nil
+}
+
+// moveKept moves a collection's history and runs to its new name. If the runs
+// cannot move, the history is moved back, so the two stay together.
+func (s *CollectionService) moveKept(from, to string) error {
+	if err := s.history.rename(from, to); err != nil {
+		return fmt.Errorf("move the history: %w", err)
+	}
+	if err := s.runs.rename(from, to); err != nil {
+		return errors.Join(fmt.Errorf("move the runs: %w", err), s.history.rename(to, from))
+	}
+	return nil
 }
 
 // DeleteCollection removes a collection's requests, and the collection if that
-// empties it.
+// empties it. Its history and runs are cleared first: if they cannot be, the
+// collection stays, as a later one of the same name would get them.
 func (s *CollectionService) DeleteCollection(collection string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	err := s.store.DeleteCollection(collection)
-	if err == nil {
-		s.cookies.drop(collection)
-		if err := s.history.drop(collection); err != nil {
-			log.Printf("delete %s: %v", collection, err)
-		}
-		if err := s.runs.drop(collection); err != nil {
-			log.Printf("delete the runs of %s: %v", collection, err)
-		}
+	if err := s.history.drop(collection); err != nil {
+		return fmt.Errorf("clear the history: %w", err)
 	}
-	return err
+	if err := s.runs.drop(collection); err != nil {
+		return fmt.Errorf("clear the runs: %w", err)
+	}
+	if err := s.store.DeleteCollection(collection); err != nil {
+		return err
+	}
+	s.cookies.drop(collection)
+	return nil
 }
 
 // CreateFolder makes an empty folder in a collection.

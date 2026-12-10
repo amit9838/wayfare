@@ -113,6 +113,31 @@ func (s *EnvironmentService) ImportText(format envtransfer.Format, text, name st
 	return s.add([]byte(text), format, name, "")
 }
 
+// load reads an environment as it is on disk now. An ID of "", or of one that
+// is gone, gives an empty environment.
+func (s *EnvironmentService) load(id string) (environment.Environment, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.store.Get(id)
+}
+
+// change edits an environment as it is on disk now and saves it. Reading and
+// writing happen under one lock, so that a save from the Environments dialog,
+// or from another send's script, cannot land in between and be lost.
+func (s *EnvironmentService) change(id string, edit func(*environment.Environment)) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	e, err := s.store.Get(id)
+	if err != nil {
+		return err
+	}
+	if e.ID == "" {
+		return errors.New("the environment is gone")
+	}
+	edit(&e)
+	return s.store.Save(e)
+}
+
 func (s *EnvironmentService) get(id string) (environment.Environment, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
