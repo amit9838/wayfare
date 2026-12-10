@@ -4,7 +4,6 @@ import (
 	"embed"
 	"log"
 	"os"
-	"path/filepath"
 	"runtime"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
@@ -25,15 +24,14 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	settings := &SettingsService{path: filepath.Join(configDir, "wayfare", "settings.json")}
+	folders := foldersIn(configDir)
+	settings := &SettingsService{path: folders.Settings}
 	cookies := &cookieJars{}
-	sent := &HistoryService{store: history.Store{Dir: filepath.Join(configDir, "wayfare", "history")}}
-	collections := &CollectionService{store: storage.Store{Dir: filepath.Join(configDir, "wayfare", "collections")}, cookies: cookies, history: sent}
-
-	// beside the collections, not inside them, which people put in Git
-	environments := environment.Store{Dir: filepath.Join(configDir, "wayfare", "environments")}
+	sent := &HistoryService{store: history.Store{Dir: folders.History}}
+	collections := &CollectionService{store: storage.Store{Dir: folders.Collections}, cookies: cookies, history: sent}
+	environments := environment.Store{Dir: folders.Environments}
 	requests := &RequestService{cookies: cookies, environments: environments}
-	ran := &RunService{requests: requests, store: runs.Store{Dir: filepath.Join(configDir, "wayfare", "runs")}}
+	ran := &RunService{requests: requests, store: runs.Store{Dir: folders.Runs}}
 	collections.runs = ran
 
 	app := application.New(application.Options{
