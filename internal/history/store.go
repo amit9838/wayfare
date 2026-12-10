@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"regexp"
 	"slices"
-	"strings"
 
 	"wayfare/internal/diskfile"
 	"wayfare/internal/storage"
@@ -122,9 +121,6 @@ var (
 	password = regexp.MustCompile(`^(\s*[A-Za-z][A-Za-z0-9+.-]*://[^/?#@:]*):[^/?#]*@`)
 )
 
-// The headers whose values are secrets.
-var secretHeaders = []string{"authorization", "proxy-authorization", "cookie", "x-api-key", "api-key", "x-auth-token"}
-
 // withoutSecrets takes out what should not be written to disk unasked: a record
 // is made of every send, whether or not the user meant to keep anything. A
 // variable's name is no secret.
@@ -133,15 +129,11 @@ func withoutSecrets(e Entry) Entry {
 		e.Token = ""
 	}
 	e.Request.URL = password.ReplaceAllString(e.Request.URL, "$1@")
-	e.Request.Headers = slices.Clone(e.Request.Headers)
-	for i, header := range e.Request.Headers {
-		secret := slices.Contains(secretHeaders, strings.ToLower(strings.TrimSpace(header.Key)))
-		if secret && header.Value != "" && !onlyVariables.MatchString(header.Value) {
-			// switched off too, so that it is not sent empty
-			e.Request.Headers[i].Value = ""
-			e.Request.Headers[i].Off = true
-		}
-	}
+	e.Request.URL = withoutSecretQuery(e.Request.URL)
+	e.Request.Params = withoutSecretRows(e.Request.Params)
+	e.Request.Headers = withoutSecretRows(e.Request.Headers)
+	e.Request.Body.Form = withoutSecretRows(e.Request.Body.Form)
+	e.Request.Body.Multipart = withoutSecretRows(e.Request.Body.Multipart)
 	// code is not something that was sent, and may hold a key of its own
 	e.Request.Pre, e.Request.Tests = "", ""
 	if len(e.Request.Body.Text) > MaxBody {

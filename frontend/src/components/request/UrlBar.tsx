@@ -8,12 +8,12 @@ import {active, cancel, send, setMethod, setUrl} from "../../store";
 
 const partClass: Record<UrlPart['kind'], string> = {
     plain: '',
-    variable: 'rounded-[1px] bg-accent-wash text-accent shadow-[0_0_0_3px_var(--accent-wash)]',
+    variable: 'rounded-xs bg-accent-wash text-accent shadow-[0_0_0_3px_var(--accent-wash)]',
     value: 'text-warning',
 };
 
 // A variable with no value: underlined as a mistake is, so not told by colour alone.
-const unknownVariable = 'rounded-[1px] bg-danger/15 text-danger underline decoration-wavy underline-offset-4';
+const unknownVariable = 'rounded-xs bg-danger/15 text-danger underline decoration-wavy underline-offset-4';
 
 // The input and the highlighted copy under it must use identical text metrics.
 const text = 'px-3 type-code [font-variant-ligatures:none]';

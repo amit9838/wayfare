@@ -31,7 +31,7 @@ Three groups: **Display** (page titles, section headings, card headings), **Text
 
 ## Spacing & radius
 
-A 4px-based spacing scale (`space-1` through `space-8`) and four radius steps. Compact controls (tags, inputs) use `radius-sm`/`radius-md`; cards and panels use `radius-lg`; pills and status dots use `radius-full`.
+A 4px-based spacing scale (`space-1` through `space-8`) and five radius steps, plus two insets for a corner inside a border. `radius-xs` is only for a highlight inside a field. Compact controls (tags, inputs) use `radius-sm`/`radius-md`; cards and panels use `radius-lg`; pills and status dots use `radius-full`.
 
 ## Layout
 
@@ -40,15 +40,17 @@ The window is dense: it favors seeing more of a request and its response over ro
 | region | size |
 | --- | --- |
 | Window | at least 960 × 600 |
-| Top bar | 37px, 36px inside its bottom border, so the 26px search field and environment picker have 5px above and below; it is the window's title bar; the environment picker sits beside Settings, then on Windows and Linux minimise, maximise and close, each 46px wide and the bar's height, close turning `danger` on hover |
+| Top bar | 37px, 36px inside its bottom border, with 88px of left padding on macOS for the native window buttons (16px elsewhere), so the 26px search field and environment picker have 5px above and below; it is the window's title bar; the environment picker sits beside Settings, then on Windows and Linux minimise, maximise and close, each 46px wide and the bar's height, close turning `danger` on hover |
 | Sidebar | 257px, resizable from 180px to 480px |
 | Sidebar rows | saved requests and folders are 26px with `radius-sm`; the tools pinned to the bottom are 32px, full width and square, in `type-small`, with 14px icons at 70%. The Environments row ends with a live dot while one is in use: 6px of `success` at 45%, named in its tooltip. A `border` line separates one tool from the next. Under the pointer a row takes `selected` at 60% |
 | Request tab bar | 34px |
 | Breadcrumb | 20px row of `small` text, 8px above it: collection > folder > request (for a tab not saved yet, where it would go), the request in `text` and the rest in `text-faint` |
-| URL row | 36px field and button, 6px above and 12px around the rest |
+| URL row | 36px field and button, 6px above and 12px around the rest. The field is 34px inside its border: the highlighted copy of the URL drawn under the input takes that as its line height, so its text sits exactly where the input's does |
 | Request and response panes | about half each, resizable, at least 280px |
 | Section tab rows | 34px like the request tab bar, above the request and the response |
 | Parameter table | 28px header, 30px rows |
+| Method column | `MethodTag` widths, so methods line up: 38px in a list row (sidebar, history, command palette), 52px in a runner table |
+| Runner pages | a main column of at least 340px with a panel beside it, which goes under it when narrower; the body at least 360px tall (320px on the live page, under its figures), scrolling below that. In `components/runner/layout.ts` |
 | Status bar | 26px: unsaved or saved on the left; on the right, how many stored cookies go with the request, if any, as a button that opens them in a Modal. While TLS certificates are not verified, a `warning` button on the left says so and opens that setting |
 
 ## Iconography
@@ -196,9 +198,12 @@ A pane read at length beside a busier one, such as a run step's details, may set
 
 | token | value | usage |
 | --- | --- | --- |
+| `--radius-xs` | 1px | A highlighted word inside a field, such as a URL's variable. |
 | `--radius-sm` | 4px | Chips, tags, checkboxes. |
 | `--radius-md` | 6px | Buttons, inputs, tabs. |
 | `--radius-lg` | 10px | Cards, panels, dialogs. |
+| `--radius-md-inset` | `radius-md` − 1px | A corner inside a 1px border of `radius-md`, such as a joined dropdown's. |
+| `--radius-lg-inset` | `radius-lg` − 1px | A corner inside a 1px border of `radius-lg`, such as a dialog's close button. |
 | `--radius-full` | 999px | Pills, status dots, avatars. |
 
 ## Components
@@ -269,6 +274,14 @@ What went wrong, as a sentence where the user acted: under a form, a field or a 
 - `small`, in `danger`, broken anywhere so a long path or message never widens its box; selectable, so it can be copied.
 - `role="alert"`, so a screen reader says it as it appears.
 - Spacing comes from `class`. Where there is no form to put it under, use a notice instead (`failed` in `dialogs.ts`).
+
+### Loading
+
+A view waiting on Go, where its list or table will be: a 14px spinning `Spinner` and what is loading ("Loading history…"), in `small` and `text-faint`.
+
+- `role="status"`, so a screen reader says it. The spinner stands still when motion is reduced.
+- Shown only on a first load, or when the view moves to other data (another collection); a refresh keeps what is on screen.
+- Spacing comes from `class`.
 
 ### CodeEditor
 
@@ -361,6 +374,7 @@ A request's HTTP method, shown as colored mono text — in the sidebar, request 
 - `font-mono`, `code-sm` size (11.5px), weight 600, no background or border — it's a label, not a button.
 - Color comes from the matching `method-*` token. The five colors are fixed and never reassigned, so a method is recognizable by color alone across the whole app — but always keep the three-to-six-letter word visible too; never color alone.
 - Do not invent a new color for another method (QUERY, and any added later): reuse `text-muted` with the word itself carrying the meaning.
+- `width` lines methods up in a column: `sm` (38px) in a list row, `md` (52px) in a runner table. Without it the tag is as wide as its word, as in a request tab.
 
 ### Read-only table
 

@@ -63,7 +63,7 @@ export function RunLog(props: {runner: Runner; onSelect?: (step: number) => void
                                         disabled={!ended() || !props.onSelect}
                                         aria-pressed={props.runner.selected === n ? 'true' : 'false'}
                                     >
-                                        <MethodTag method={row().method} class="w-[52px] flex-none"/>
+                                        <MethodTag method={row().method} width="md"/>
                                         <span class={['truncate', {'text-muted': !ended()}]}>{row().name}</span>
                                     </button>
                                 </th>

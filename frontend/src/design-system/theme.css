@@ -54,9 +54,12 @@
   --color-timing-download: var(--timing-download);
 
   --radius-*: initial;
+  --radius-xs: var(--radius-xs);
   --radius-sm: var(--radius-sm);
   --radius-md: var(--radius-md);
   --radius-lg: var(--radius-lg);
+  --radius-md-inset: var(--radius-md-inset);
+  --radius-lg-inset: var(--radius-lg-inset);
 
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);

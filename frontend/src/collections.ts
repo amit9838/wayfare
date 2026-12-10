@@ -6,7 +6,9 @@ import {settings} from "./settings";
 
 const [library, show] = createSignal<Library>({dir: '', collections: [], requests: [], problems: []});
 const [libraryError, setError] = createSignal('');
-export {library, libraryError};
+/** True until the first listing has come back, or failed; later ones keep the last on screen. */
+const [libraryLoading, setLoading] = createSignal(true);
+export {library, libraryError, libraryLoading};
 
 export const collectionNames = () => (library().collections ?? []).map((c) => c.name);
 
@@ -22,7 +24,9 @@ export async function loadCollections() {
     try {
         show(await CollectionService.List());
         setError('');
+        setLoading(false);
     } catch (error) {
         setError(`Saved requests could not be loaded. ${error instanceof Error ? error.message : error}`);
+        setLoading(false);
     }
 }

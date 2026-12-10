@@ -6,9 +6,14 @@ import {currentCollection} from "./collections";
 
 const [entries, show] = createSignal<Entry[]>([]);
 const [historyError, setError] = createSignal('');
+/** The collection whose history is on screen, or null before any has come back. */
+const [shownFor, setShownFor] = createSignal<string | null>(null);
 /** Counts the times what is on disk has changed. */
 const [changes, setChanges] = createSignal(0);
 export {entries, historyError};
+
+/** Whether the showing collection's history is still on its way. A refresh of the same one keeps it on screen. */
+export const historyLoading = () => shownFor() !== currentCollection();
 
 export const historyChanged = () => setChanges((n) => n + 1);
 
@@ -24,11 +29,13 @@ createRoot(() => createEffect(
                 if (stale) return;
                 show(found ?? []);
                 setError('');
+                setShownFor(collection);
             },
             (error) => {
                 if (stale) return;
                 show([]);
                 failed('History could not be loaded.')(error);
+                setShownFor(collection);
             },
         );
         return () => { stale = true; };

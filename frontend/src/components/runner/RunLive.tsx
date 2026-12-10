@@ -9,6 +9,7 @@ import {pauseRun, QUEUED, resumeRun, type Runner, runnerName, selectStep, sentBo
 import {RunDetail} from "./RunDetail";
 import {RunLog} from "./RunLog";
 import {SentBody} from "./SentBody";
+import {MAIN_COLUMN} from "./layout";
 
 const card = 'rounded-md border border-border bg-surface';
 // Above this many steps the bar has no room for a name under each.
@@ -204,7 +205,7 @@ export function RunLive(props: {runner: Runner}) {
             </section>
 
             <div class="flex min-h-[320px] flex-1 gap-2">
-                <section class={[card, 'flex min-h-0 min-w-[340px] flex-[999_1_480px] flex-col overflow-hidden']} aria-labelledby="live-log">
+                <section class={[card, MAIN_COLUMN, 'flex flex-[999_1_480px] flex-col overflow-hidden']} aria-labelledby="live-log">
                     <div class="flex flex-wrap items-center gap-x-3 border-b border-border px-4 py-2.5">
                         <h2 id="live-log" class="type-subtitle">Live log</h2>
                         <span class="type-small text-faint">Pick a finished request to look at it while the run goes on</span>

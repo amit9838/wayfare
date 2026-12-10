@@ -143,7 +143,7 @@ export function CommandPalette(props: {query: string; onQuery: (query: string) =
                                             onPointerMove={() => setPicked(item().index)}
                                             onClick={() => run(item().command)}
                                         >
-                                            {item().command.method ? <MethodTag method={item().command.method!} class="w-[38px] flex-none"/> : null}
+                                            {item().command.method ? <MethodTag method={item().command.method!} width="sm"/> : null}
                                             <span class="min-w-0 flex-1 truncate">{item().command.label}</span>
                                             <span class="max-w-[40%] flex-none truncate type-small text-faint">{item().command.hint}</span>
                                         </div>
