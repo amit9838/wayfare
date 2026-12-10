@@ -91,6 +91,7 @@ A desktop webview has no network cost for the bundle, so what matters is how fas
 ## Writing testable code
 
 - Pure logic (parsing, formatting, URL and row handling, trees) goes in `lib/`, with no Solid imports, so it can be tested without a window.
+- Each `lib/` file has its tests beside it (`url.ts`, `url.test.ts`), run by Vitest in Node: `npm test`. A new helper, or a change to one, comes with a test.
 - Logic that matters to correctness (variable filling, timing, file formats) goes in Go, with Go tests.
 - Keep event handlers short: name the work and call a helper or an area action.
 - Do not read the current time or random values deep inside a component. Pass them in, or take them from Go.
