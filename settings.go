@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"sync"
 
+	"wayfare/internal/diskfile"
 	"wayfare/internal/engine"
 )
 
@@ -95,15 +96,13 @@ func (s *SettingsService) Save(settings Settings) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
-	if err := os.MkdirAll(filepath.Dir(s.path), 0o700); err != nil {
-		return fmt.Errorf("create settings folder: %w", err)
+	root, err := diskfile.OpenFolder(filepath.Dir(s.path))
+	if err != nil {
+		return fmt.Errorf("open the settings folder: %w", err)
 	}
-	temp := s.path + ".tmp"
-	if err := os.WriteFile(temp, data, 0o600); err != nil {
+	defer root.Close()
+	if err := diskfile.Write(root, filepath.Base(s.path), data); err != nil {
 		return fmt.Errorf("write settings: %w", err)
-	}
-	if err := os.Rename(temp, s.path); err != nil {
-		return fmt.Errorf("replace settings: %w", err)
 	}
 	return nil
 }
