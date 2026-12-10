@@ -1,6 +1,7 @@
 package script
 
 import (
+	"context"
 	"strings"
 	"testing"
 	"time"
@@ -45,7 +46,7 @@ func before() Input {
 // passes runs a script of tests, and wants every one to pass.
 func passes(t *testing.T, in Input, source string) Result {
 	t.Helper()
-	r := Run(source, in)
+	r := Run(context.Background(), source, in)
 	if r.Error != "" {
 		t.Fatalf("Error = %q", r.Error)
 	}
@@ -61,7 +62,7 @@ func passes(t *testing.T, in Input, source string) Result {
 }
 
 func TestPassAndFail(t *testing.T) {
-	r := Run(`
+	r := Run(context.Background(), `
 		wa.test('status is 200', () => wa.expect(wa.response.status).toBe(200));
 		wa.test('status is 404', () => wa.expect(wa.response.status).toBe(404));
 	`, after())
@@ -173,7 +174,7 @@ func TestChaiChecks(t *testing.T) {
 }
 
 func TestChaiMessages(t *testing.T) {
-	r := Run(`
+	r := Run(context.Background(), `
 		wa.test('a', () => wa.expect(1).to.equal(2));
 		wa.test('b', () => wa.expect(1).to.not.equal(1));
 		wa.test('c', () => wa.expect([1]).to.have.lengthOf(3));
@@ -197,14 +198,14 @@ func TestChaiMessages(t *testing.T) {
 }
 
 func TestNotFailsWhenItHolds(t *testing.T) {
-	r := Run(`wa.test('x', () => wa.expect(1).not.toBe(1));`, after())
+	r := Run(context.Background(), `wa.test('x', () => wa.expect(1).not.toBe(1));`, after())
 	if r.Tests[0].Passed || r.Tests[0].Error != "expected 1 not to be 1" {
 		t.Errorf("%+v", r.Tests[0])
 	}
 }
 
 func TestSkip(t *testing.T) {
-	r := Run(`
+	r := Run(context.Background(), `
 		wa.test.skip('later', () => { throw new Error('never run'); });
 		pm.test.skip('also later');
 		wa.test('now', () => {});
@@ -215,7 +216,7 @@ func TestSkip(t *testing.T) {
 }
 
 func TestThrowInTest(t *testing.T) {
-	r := Run(`wa.test('boom', () => { throw new Error('boom'); });
+	r := Run(context.Background(), `wa.test('boom', () => { throw new Error('boom'); });
 	          wa.test('after', () => {});`, after())
 	if len(r.Tests) != 2 || r.Tests[0].Error != "boom" || !r.Tests[1].Passed {
 		t.Errorf("%+v", r.Tests)
@@ -225,35 +226,35 @@ func TestThrowInTest(t *testing.T) {
 func TestBadJSONFailsOnlyThatTest(t *testing.T) {
 	in := after()
 	in.Response.Body = "<html>"
-	r := Run(`wa.test('json', () => wa.response.json());`, in)
+	r := Run(context.Background(), `wa.test('json', () => wa.response.json());`, in)
 	if r.Error != "" || r.Tests[0].Passed || r.Tests[0].Error == "" {
 		t.Errorf("%+v", r)
 	}
 }
 
 func TestSyntaxError(t *testing.T) {
-	r := Run(`wa.test('x', () => {`, after())
+	r := Run(context.Background(), `wa.test('x', () => {`, after())
 	if r.Error == "" || len(r.Tests) != 0 {
 		t.Errorf("%+v", r)
 	}
 }
 
 func TestThrowOutsideTestKeepsEarlierTests(t *testing.T) {
-	r := Run(`wa.test('first', () => {}); throw new Error('late');`, after())
+	r := Run(context.Background(), `wa.test('first', () => {}); throw new Error('late');`, after())
 	if r.Error != "late" || len(r.Tests) != 1 {
 		t.Errorf("%+v", r)
 	}
 }
 
 func TestTestNeedsAFunction(t *testing.T) {
-	r := Run(`wa.test('x', 1);`, after())
+	r := Run(context.Background(), `wa.test('x', 1);`, after())
 	if !strings.Contains(r.Error, "needs a function") {
 		t.Errorf("Error = %q", r.Error)
 	}
 }
 
 func TestDoneCallbackStyle(t *testing.T) {
-	r := Run(`
+	r := Run(context.Background(), `
 		pm.test('ok', function (done) { done(); });
 		pm.test('bad', function (done) { done(new Error('nope')); });
 	`, after())
@@ -263,14 +264,14 @@ func TestDoneCallbackStyle(t *testing.T) {
 }
 
 func TestConsole(t *testing.T) {
-	r := Run(`console.log('a', 1, {b: 2}, [3]); console.warn('w'); console.error('e');`, after())
+	r := Run(context.Background(), `console.log('a', 1, {b: 2}, [3]); console.warn('w'); console.error('e');`, after())
 	if len(r.Logs) != 3 || r.Logs[0] != `a 1 {"b":2} [3]` || r.Logs[1] != "w" {
 		t.Errorf("Logs = %q", r.Logs)
 	}
 }
 
 func TestLogsAreCapped(t *testing.T) {
-	r := Run(`for (let i = 0; i < 5000; i++) console.log(i);`, after())
+	r := Run(context.Background(), `for (let i = 0; i < 5000; i++) console.log(i);`, after())
 	if len(r.Logs) != MaxLogs {
 		t.Errorf("%d logs", len(r.Logs))
 	}
@@ -282,7 +283,7 @@ func TestNothingToReachOutside(t *testing.T) {
 		wa.expect(typeof require).toBe('undefined');
 		wa.expect(typeof XMLHttpRequest).toBe('undefined');
 	});`)
-	r := Run(`pm.sendRequest('https://a.test', () => {});`, after())
+	r := Run(context.Background(), `pm.sendRequest('https://a.test', () => {});`, after())
 	if !strings.Contains(r.Error, "not supported") {
 		t.Errorf("Error = %q", r.Error)
 	}
@@ -290,9 +291,22 @@ func TestNothingToReachOutside(t *testing.T) {
 
 func TestEndlessLoopIsStopped(t *testing.T) {
 	// the test ends the run, and the tests of a script after it are not run
-	r := run(`wa.test('loops', () => { while (true) {} }); wa.test('never', () => {});`, after(), 100*time.Millisecond)
+	r := run(context.Background(), `wa.test('loops', () => { while (true) {} }); wa.test('never', () => {});`, after(), 100*time.Millisecond)
 	if !strings.Contains(r.Error, "was stopped") || len(r.Tests) != 0 {
 		t.Errorf("%+v", r)
+	}
+}
+
+func TestCancellingStopsAScriptAtOnce(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	time.AfterFunc(50*time.Millisecond, cancel)
+	start := time.Now()
+	r := Run(ctx, `while (true) {}`, after())
+	if took := time.Since(start); took > time.Second {
+		t.Errorf("stopped after %s", took)
+	}
+	if !strings.Contains(r.Error, "cancelled") {
+		t.Errorf("Error = %q", r.Error)
 	}
 }
 
@@ -324,7 +338,7 @@ func TestPostmanResponse(t *testing.T) {
 			pm.response.to.have.body(/Ada/);
 		});
 	`)
-	r := Run(`
+	r := Run(context.Background(), `
 		pm.test('wrong status', () => pm.response.to.have.status(201));
 		pm.test('not an error', () => pm.response.to.be.error);
 		pm.test('missing header', () => pm.response.to.have.header('X-Missing'));
@@ -453,7 +467,7 @@ func TestClear(t *testing.T) {
 func TestNoEnvironmentToSaveTo(t *testing.T) {
 	in := after()
 	in.HasEnvironment = false
-	r := Run(`wa.test('x', () => { pm.environment.set('a', '1'); });`, in)
+	r := Run(context.Background(), `wa.test('x', () => { pm.environment.set('a', '1'); });`, in)
 	if r.Tests[0].Passed || !strings.Contains(r.Tests[0].Error, "nowhere to save") {
 		t.Errorf("%+v", r.Tests)
 	}
@@ -462,18 +476,18 @@ func TestNoEnvironmentToSaveTo(t *testing.T) {
 }
 
 func TestLimitsOnVariables(t *testing.T) {
-	r := Run(`pm.globals.set('big', 'x'.repeat(`+"2000000"+`));`, after())
+	r := Run(context.Background(), `pm.globals.set('big', 'x'.repeat(`+"2000000"+`));`, after())
 	if !strings.Contains(r.Error, "longer than") {
 		t.Errorf("Error = %q", r.Error)
 	}
-	r = Run(`for (let i = 0; i < 3000; i++) pm.globals.set('v' + i, '1');`, after())
+	r = Run(context.Background(), `for (let i = 0; i < 3000; i++) pm.globals.set('v' + i, '1');`, after())
 	if !strings.Contains(r.Error, "no more than") {
 		t.Errorf("Error = %q", r.Error)
 	}
 }
 
 func TestBeforeScript(t *testing.T) {
-	r := Run(`
+	r := Run(context.Background(), `
 		pm.environment.set('token', 'made-up');
 		pm.variables.set('stamp', '123');
 		console.log(pm.request.method, pm.request.url.toString());
@@ -488,22 +502,22 @@ func TestBeforeScript(t *testing.T) {
 }
 
 func TestNoResponseBeforeTheRequest(t *testing.T) {
-	r := Run(`console.log(wa.response.status);`, before())
+	r := Run(context.Background(), `console.log(wa.response.status);`, before())
 	if !strings.Contains(r.Error, "no response yet") {
 		t.Errorf("Error = %q", r.Error)
 	}
-	r = Run(`console.log(pm.response.code);`, before())
+	r = Run(context.Background(), `console.log(pm.response.code);`, before())
 	if !strings.Contains(r.Error, "no response yet") {
 		t.Errorf("Error = %q", r.Error)
 	}
 	// the rest is there
-	if r := Run(`pm.environment.set('a', '1');`, before()); r.Error != "" {
+	if r := Run(context.Background(), `pm.environment.set('a', '1');`, before()); r.Error != "" {
 		t.Errorf("Error = %q", r.Error)
 	}
 }
 
 func TestLocalVariablesCarryOver(t *testing.T) {
-	first := Run(`pm.variables.set('stamp', '123');`, before())
+	first := Run(context.Background(), `pm.variables.set('stamp', '123');`, before())
 	in := after()
 	in.Scopes.Local = first.Scopes.Local
 	passes(t, in, `wa.test('x', () => wa.expect(pm.variables.get('stamp')).to.equal('123'));`)
@@ -550,7 +564,7 @@ func TestWaResponseChecks(t *testing.T) {
 			wa.expect(wa.info.eventName).to.equal('test');
 		});
 	`)
-	r := Run(`wa.test('x', () => wa.response.to.have.status(404));`, after())
+	r := Run(context.Background(), `wa.test('x', () => wa.response.to.have.status(404));`, after())
 	if r.Tests[0].Passed || !strings.Contains(r.Tests[0].Error, "have the status 404") {
 		t.Errorf("%+v", r.Tests)
 	}

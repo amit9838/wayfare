@@ -144,6 +144,32 @@ func TestEncodesForms(t *testing.T) {
 	}
 }
 
+func TestRefusesAFileLargerThanTheLimit(t *testing.T) {
+	var asked bool
+	server := serve(t, func(http.ResponseWriter, *http.Request) { asked = true })
+	path := filepath.Join(t.TempDir(), "big.bin")
+	// a sparse file: as large as the limit says, without writing it out
+	if err := os.WriteFile(path, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Truncate(path, MaxUpload+1); err != nil {
+		t.Fatal(err)
+	}
+
+	for _, r := range []Request{
+		{URL: server.URL, Encoding: EncodingFile, File: path},
+		{URL: server.URL, Encoding: EncodingMultipart, Fields: []Field{{Key: "doc", Value: path, IsFile: true}}},
+	} {
+		_, err := new(Sender).Send(context.Background(), r)
+		if err == nil || !strings.Contains(err.Error(), "larger than 100 MB") {
+			t.Errorf("%s: got %v", r.Encoding, err)
+		}
+	}
+	if asked {
+		t.Error("the server was asked")
+	}
+}
+
 func TestErrorStatusIsAResponse(t *testing.T) {
 	server := serve(t, http.NotFound)
 	// no scheme: http is assumed

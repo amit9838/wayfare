@@ -54,13 +54,13 @@ func TestRunsAPlanAndPushesItsSteps(t *testing.T) {
 		t.Errorf("first outcome %+v", done)
 	}
 	// variables not kept
-	if got, _ := requests.environments.Get(env.ID); got.Values()["token"] != "" {
+	if got, _ := requests.environments.load(env.ID); got.Values()["token"] != "" {
 		t.Errorf("environment = %+v", got.Variables)
 	}
 }
 
 func TestARunIsCheckedBeforeItStarts(t *testing.T) {
-	s := &RunService{requests: &RequestService{}, emit: func(RunStep) { t.Error("pushed a step") }}
+	s := &RunService{requests: &RequestService{environments: &EnvironmentService{}}, emit: func(RunStep) { t.Error("pushed a step") }}
 	if _, err := s.Start(context.Background(), 1, "", runner.Plan{Iterations: 1}, RunOptions{}); err == nil {
 		t.Error("ran an empty plan")
 	}

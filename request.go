@@ -15,13 +15,13 @@ import (
 type RequestService struct {
 	sender       engine.Sender
 	cookies      *cookieJars
-	environments environment.Store
-	session      sessionVariables // what scripts set that has no file
+	environments *EnvironmentService // read and changed under its lock
+	session      sessionVariables    // what scripts set that has no file
 }
 
 // values are the variables of an environment, given by its ID.
 func (s *RequestService) values(id string) (map[string]string, error) {
-	e, err := s.environments.Get(id)
+	e, err := s.environments.load(id)
 	if err != nil {
 		return nil, err
 	}
@@ -33,7 +33,7 @@ func (s *RequestService) values(id string) (map[string]string, error) {
 // Cancelling the call in the frontend cancels ctx, which stops the request.
 // A Before script that fails stops the send, and says so as a failure.
 func (s *RequestService) Send(ctx context.Context, collection, environmentID string, request engine.Request, scripts Scripts) (Sent, error) {
-	env, err := s.environments.Get(environmentID)
+	env, err := s.environments.load(environmentID)
 	if err != nil {
 		return Sent{}, err
 	}
@@ -50,8 +50,10 @@ func (s *RequestService) send(ctx context.Context, collection string, env enviro
 	in := script.Input{Request: scriptRequest(request), Scopes: *scopes, HasEnvironment: env.ID != ""}
 	var sent Sent
 	run := func(source string) *script.Result {
-		result := script.Run(source, in)
-		if keep {
+		result := script.Run(ctx, source, in)
+		// A script stopped by a cancel did not finish, so what it changed
+		// is not saved.
+		if keep && !cancelled(ctx) {
 			s.keep(collection, env, &result)
 		}
 		in.Scopes, *scopes = result.Scopes, result.Scopes
@@ -61,6 +63,9 @@ func (s *RequestService) send(ctx context.Context, collection string, env enviro
 	if strings.TrimSpace(scripts.Pre) != "" {
 		in.Event = script.Before
 		result := run(scripts.Pre)
+		if cancelled(ctx) {
+			return Sent{}, nil
+		}
 		sent.Pre = result
 		if result.Error != "" {
 			sent.Response = engine.Response{Failure: &engine.Failure{
@@ -77,9 +82,7 @@ func (s *RequestService) send(ctx context.Context, collection string, env enviro
 	}
 	request.Jar = jar
 	response, err := s.sender.Send(ctx, request)
-	// The frontend has stopped listening, and an error returned now would be
-	// logged on both sides as a failure.
-	if errors.Is(ctx.Err(), context.Canceled) {
+	if cancelled(ctx) {
 		return Sent{}, nil
 	}
 	// returned as a value, so that the screen gets its parts and not one line
@@ -97,8 +100,18 @@ func (s *RequestService) send(ctx context.Context, collection string, env enviro
 		// the request as it went out, with its variables filled
 		in.Event, in.Request, in.Response = script.After, scriptRequest(request), &response
 		sent.Tests = run(scripts.Tests)
+		if cancelled(ctx) {
+			return Sent{}, nil
+		}
 	}
 	return sent, nil
+}
+
+// cancelled says that the frontend cancelled the send. It has stopped
+// listening then, and an error returned would be logged on both sides as a
+// failure, so a cancelled send returns nothing.
+func cancelled(ctx context.Context) bool {
+	return errors.Is(ctx.Err(), context.Canceled)
 }
 
 // StoredCookie is one that is kept; the jar tells no more about it.

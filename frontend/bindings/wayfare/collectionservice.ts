@@ -48,7 +48,8 @@ export function Delete(path: string): $CancellablePromise<void> {
 
 /**
  * DeleteCollection removes a collection's requests, and the collection if that
- * empties it.
+ * empties it. Its history and runs are cleared first: if they cannot be, the
+ * collection stays, as a later one of the same name would get them.
  */
 export function DeleteCollection(collection: string): $CancellablePromise<void> {
     return $Call.ByID(3352778394, collection);
@@ -97,7 +98,7 @@ export function Rename(path: string, name: string): $CancellablePromise<storage$
 }
 
 /**
- * RenameCollection renames a collection.
+ * RenameCollection renames a collection, and its history and runs with it.
  */
 export function RenameCollection(collection: string, name: string): $CancellablePromise<string> {
     return $Call.ByID(2615649835, collection, name);

@@ -86,7 +86,7 @@ func (s *RunService) Start(ctx context.Context, id int, folder string, plan runn
 	if err := plan.Check(); err != nil {
 		return Finished{}, err
 	}
-	env, err := s.requests.environments.Get(options.Environment)
+	env, err := s.requests.environments.load(options.Environment)
 	if err != nil {
 		return Finished{}, err
 	}
@@ -153,7 +153,7 @@ func (s *RunService) keep(collection string, run runs.Run) (runs.Run, error) {
 // before anything sets them, as the run would start now in the collection and
 // the environment given.
 func (s *RunService) Check(collection, environmentID string, items []runner.Item) (runner.Review, error) {
-	env, err := s.requests.environments.Get(environmentID)
+	env, err := s.requests.environments.load(environmentID)
 	if err != nil {
 		return runner.Review{}, err
 	}

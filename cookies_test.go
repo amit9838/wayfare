@@ -71,7 +71,7 @@ func TestNoCookieForAWholeSuffix(t *testing.T) {
 
 func TestClearingOneSite(t *testing.T) {
 	jars := &cookieJars{}
-	s := &RequestService{cookies: jars}
+	s := &RequestService{cookies: jars, environments: &EnvironmentService{}}
 	sent := func(collection, address string) StoredCookies {
 		stored, err := s.Cookies(collection, "", address)
 		if err != nil {
@@ -132,7 +132,7 @@ func TestClearingOneSite(t *testing.T) {
 
 func TestRemovingOneCookie(t *testing.T) {
 	jars := &cookieJars{}
-	s := &RequestService{cookies: jars}
+	s := &RequestService{cookies: jars, environments: &EnvironmentService{}}
 	sent := func(collection, address string) StoredCookies {
 		stored, err := s.Cookies(collection, "", address)
 		if err != nil {

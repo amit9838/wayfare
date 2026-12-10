@@ -29,7 +29,7 @@ func main() {
 	cookies := &cookieJars{}
 	sent := &HistoryService{store: history.Store{Dir: folders.History}}
 	collections := &CollectionService{store: storage.Store{Dir: folders.Collections}, cookies: cookies, history: sent}
-	environments := environment.Store{Dir: folders.Environments}
+	environments := &EnvironmentService{store: environment.Store{Dir: folders.Environments}}
 	requests := &RequestService{cookies: cookies, environments: environments}
 	ran := &RunService{requests: requests, store: runs.Store{Dir: folders.Runs}}
 	collections.runs = ran
@@ -41,7 +41,7 @@ func main() {
 			application.NewService(settings),
 			application.NewService(requests),
 			application.NewService(ran),
-			application.NewService(&EnvironmentService{store: environments}),
+			application.NewService(environments),
 			application.NewService(collections),
 			application.NewService(sent),
 		},

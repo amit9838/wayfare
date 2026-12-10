@@ -107,13 +107,13 @@ func (s *RequestService) keep(collection string, env environment.Environment, re
 // keepEnvironment writes the changes into the environment as it is on disk now,
 // so that an edit made meanwhile is not lost.
 func (s *RequestService) keepEnvironment(id string, result *script.Result) error {
-	fresh, err := s.environments.Get(id)
-	if err != nil {
-		return err
-	}
-	if fresh.ID == "" {
-		return errors.New("the environment is gone")
-	}
+	return s.environments.change(id, func(fresh *environment.Environment) {
+		applyChanges(fresh, result)
+	})
+}
+
+// applyChanges puts what a script changed in the environment into fresh.
+func applyChanges(fresh *environment.Environment, result *script.Result) {
 	for _, change := range result.Changes {
 		if change.Scope != script.ScopeEnvironment {
 			continue
@@ -131,7 +131,6 @@ func (s *RequestService) keepEnvironment(id string, result *script.Result) error
 			fresh.Variables = append(fresh.Variables, environment.Variable{Key: change.Name, Value: value})
 		}
 	}
-	return s.environments.Save(fresh)
 }
 
 func lastIndex(variables []environment.Variable, match func(environment.Variable) bool) int {

@@ -5,6 +5,7 @@
 package script
 
 import (
+	"context"
 	_ "embed"
 	"encoding/json"
 	"errors"
@@ -128,15 +129,15 @@ func (r Result) Value(c Change) string {
 }
 
 // Run runs source. It never fails: a script that goes wrong is reported in the
-// Result.
-func Run(source string, in Input) Result {
+// Result. Cancelling ctx stops the script at once, as the time limit does.
+func Run(ctx context.Context, source string, in Input) Result {
 	start := time.Now()
-	result := run(source, in, TimeLimit)
+	result := run(ctx, source, in, TimeLimit)
 	result.Millis = time.Since(start).Milliseconds()
 	return result
 }
 
-func run(source string, in Input, limit time.Duration) Result {
+func run(ctx context.Context, source string, in Input, limit time.Duration) Result {
 	result := Result{Tests: []Test{}, Logs: []string{}, Changes: []Change{}}
 	vm := goja.New()
 	scopes := map[Scope]map[string]string{
@@ -248,6 +249,8 @@ func run(source string, in Input, limit time.Duration) Result {
 	// The interrupt stays set once raised, so a script cannot carry on after it.
 	timer := time.AfterFunc(limit, func() { vm.Interrupt("time limit") })
 	defer timer.Stop()
+	cancelled := context.AfterFunc(ctx, func() { vm.Interrupt("cancelled") })
+	defer cancelled()
 
 	if setErr != nil {
 		result.Error = "The script could not start: " + setErr.Error()
@@ -255,9 +258,12 @@ func run(source string, in Input, limit time.Duration) Result {
 		result.Error = "The script could not start: " + message(err)
 	} else if _, err := vm.RunString(source); err != nil {
 		var stopped *goja.InterruptedError
-		if errors.As(err, &stopped) {
+		switch {
+		case errors.As(err, &stopped) && ctx.Err() != nil:
+			result.Error = "The script was stopped, as the send was cancelled."
+		case errors.As(err, &stopped):
 			result.Error = fmt.Sprintf("The script ran for more than %s and was stopped.", limit)
-		} else {
+		default:
 			result.Error = message(err)
 		}
 	}
