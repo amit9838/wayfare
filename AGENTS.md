@@ -134,6 +134,7 @@ frontend/
     settings.ts             the user's settings, loaded from and saved by Go
     menus.ts                what each right-click menu offers
     commands.ts             what the command palette offers
+    shortcuts.ts            every keyboard shortcut: the window-wide ones run from here, and Settings lists them all
     lib/                    pure helpers: url, rows, json, markup, pretty, format, tree, platform (no Solid imports)
     design-system/          tokens, Tailwind theme and the base components
 DESIGN.md                   the design system: principles, tokens, component guidelines
@@ -248,7 +249,7 @@ The full tokens and component guidelines are in `DESIGN.md`.
 
 - Every action is reachable by keyboard; tabs move with the arrow keys (`role="tablist"`).
 - Start from native elements (`<button>`, `<input>`). A custom control, such as `Dropdown`, provides its own keyboard behaviour.
-- Shortcuts are shown with the platform's modifier (⌘ on macOS, Ctrl elsewhere). `components/ShortcutSettings.tsx` is the list of shortcuts, shown to the user in Settings; read it before adding one, and add a new or changed one there.
+- Shortcuts are shown with the platform's modifier (⌘ on macOS, Ctrl elsewhere). `shortcuts.ts` holds every shortcut: the window-wide ones run from there, and Settings lists them all from it. Read it before adding one, and add a new or changed one there.
 - Right-click menus are our own `ContextMenu`: give an element `data-menu` and add its items in `menus.ts`. Offer only actions that work.
 
 **Density and selection**
