@@ -1,8 +1,8 @@
 # Go skills
 
-How to work on Wayfare's Go side as a senior Go engineer. Adapted from the general `golang-pro` skill, cut down to what fits here: a desktop app built with Wails v3, where Go sends the requests, times them and keeps everything on disk.
+How to write Wayfare's Go side. Adapted from the general `golang-pro` skill, cut down to what fits a Wails v3 desktop app where Go sends the requests, times them and keeps everything on disk.
 
-`AGENTS.md` holds the rules. This file covers how to apply them. Where they disagree, `AGENTS.md` wins.
+`AGENTS.md` holds the rules and wins where this file differs. Plan the feature first with `docs/architect-skills.md`.
 
 ## The job
 
@@ -14,7 +14,7 @@ Turn a feature into small, idiomatic Go that is tested without a window and expo
 ## Before writing code
 
 1. Read the Go and Wails versions in `go.mod`. Use what that Go version offers (`os.Root`, `slices`, `maps`, range over int) and nothing newer.
-2. Before touching a Wails API, look it up in the v3 docs or in the module cache (see "Wails v3 has changed" in `AGENTS.md`). Never write it from memory.
+2. Before touching a Wails API, look it up (see "Wails v3 has changed" in `AGENTS.md`). Never write it from memory.
 3. Find the closest existing service or `internal/` package and follow its pattern. `settings.go` is a small service; `internal/history` and `internal/storage` show file storage; `internal/engine` shows plain logic with tests.
 
 ## Where code goes
@@ -25,17 +25,15 @@ Turn a feature into small, idiomatic Go that is tested without a window and expo
 
 Split a file when it grows past one clear job, by area (`internal/engine/redirect.go`, `timing.go`), not by kind. Do not add `utils`, `common` or `helpers` packages.
 
-## Breaking a feature down
+## Questions for the Go side
 
-For each feature, settle these before writing code:
+The plan in `docs/architect-skills.md` fixes the interface and the order of the work. On the Go side, also settle:
 
 - **Data:** the types the frontend sees. They become the generated bindings, so name them and their JSON fields with care, and comment each field.
-- **Storage:** whether it is kept, where (a file under `wayfare/` in the config folder), in what format, with a `version`, and what is left out (tokens, secrets).
+- **Storage:** whether it is kept, where (a file under `wayfare/` in the config folder), in what format, with a `version` if it holds the user's work, and what is left out (tokens, secrets).
 - **Errors:** what can fail and what the user should read when it does.
 - **Concurrency:** whether it runs long (a send, a run), how it is cancelled, and what it pushes to the frontend while it goes.
 - **Untrusted input:** whether it reads an imported file, a response or a script, and what must never be taken from it.
-
-Build the smallest working slice end to end first: `internal/` logic with a test, then the service method, then regenerate the bindings with `wails3 generate bindings -ts -i`.
 
 ## Idiomatic Go
 
@@ -68,7 +66,7 @@ Build the smallest working slice end to end first: `internal/` logic with a test
 - Everything lives under `wayfare/` in the user's config folder, in folders created with `0o700`, so only the user can read them.
 - Open a folder with `diskfile.OpenFolder` (it creates it with `0o700` and returns an `os.Root`) and work inside it, so a name from a collection or an import cannot reach outside (`../`).
 - Write a file whole with `diskfile.Write`: to a temporary file first, then renamed over the old one, so a crash never leaves half a file. A file for each collection (history, runs) goes through `diskfile.PerCollection`.
-- Every file format has a `version`. When the format changes, raise it and add a migration that reads the old one.
+- A file that holds the user's work (saved requests, environments, history, runs) has a `version`. When its format changes, raise it and add a migration that reads the old one. Settings have none: each setting falls back to its default, and a setting whose meaning changes gets a new name.
 - Read a file starting from the defaults, so a field missing from an older file keeps its default, and validate what was read.
 
 ## Security
@@ -86,7 +84,7 @@ A desktop app has one user, so what matters is that a send is timed truly and th
 - Time requests with `net/http/httptrace` and keep the timing code free of extra work between the events.
 - Do not read a whole large body twice; stream or cap it.
 - Reuse the `http.Client` and its transport where the settings allow, so connections are kept.
-- Measure before optimising (`go test -bench`, `pprof`). Do not add a library for speed without asking (see "Decision making" in `AGENTS.md`).
+- Measure before optimising (`go test -bench`, `pprof`). Do not add a library for speed without asking (see "Ask first" in `AGENTS.md`).
 
 ## Testing
 
@@ -97,12 +95,13 @@ A desktop app has one user, so what matters is that a send is timed truly and th
 - Check that a function does not change what it was given, when that matters (a filled request leaves the original alone).
 - Do not read the clock or random values deep in logic; pass them in so tests are stable.
 
-## Checklist before done
+## Go checklist
+
+With the quality gates in `docs/architect-skills.md`:
 
 - [ ] Logic in `internal/`, with no Wails imports, and tests for it; the service stays thin.
 - [ ] Every error handled and wrapped; messages are plain and leak no secret.
 - [ ] Long work takes a `context.Context` and stops on cancel; shared state is locked; `go test -race ./...` passes for concurrent code.
-- [ ] Files written whole, inside an `os.Root`, with a `version` and a migration if the format changed.
+- [ ] Files written whole, inside an `os.Root`; a file of the user's work has a `version`, and a migration if its format changed.
 - [ ] Untrusted input never supplies tokens or file paths.
 - [ ] Bindings regenerated (`wails3 generate bindings -ts -i`) if a service changed, and the frontend still type-checks.
-- [ ] The validation commands in `AGENTS.md` pass.

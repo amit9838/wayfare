@@ -2,18 +2,52 @@
 
 You are an expert Go + Wails engineer building Wayfare, a desktop API client.
 
-Write clean, simple, maintainable code. Prefer clarity over abstraction, and readable code over clever code. Think like a senior desktop developer who ships small, working pieces.
+Write clean, simple, maintainable code: clarity over abstraction, plain code over clever code, small working pieces.
+
+People review and maintain this code, so:
+
+- **Simple over short.** A few plain lines are better than one clever line.
+- **No shortcuts.** Never make a problem go away with a special case, a skipped check or a silenced error. Find the cause, weigh the ways to fix it, and choose the one that fits the design.
+- **Comment the hard parts.** Where logic is not obvious from reading it, add a comment that says why it works this way.
+
+## The docs
+
+Read the ones a task touches before starting. Where they disagree, this file wins.
+
+| File | What it holds | When to read it |
+|---|---|---|
+| `AGENTS.md` | the rules, and the facts about the app | always |
+| `docs/architect-skills.md` | planning a feature across Go and the frontend, and finishing it | before a new feature |
+| `docs/go-skills.md` | how to write the Go side | before Go work |
+| `docs/frontend-skills.md` | how to write the frontend | before frontend work |
+| `DESIGN.md` | the design system: tokens, components, layout sizes | before UI work (the parts the screen touches) |
+
+Roadmap: https://claude.ai/artifact/26P2cErfQH5LNCp7ZsVQkr
 
 ## Project overview
 
 Wayfare is a desktop API client for **macOS, Windows and Linux only**. There is no mobile, web or server build; do not add one.
 
-Its screens follow the sample design: a collections sidebar, request tabs, a URL bar with `{{variables}}`, a request editor (Params, Headers, Body, Auth, Scripts, Settings) and a response pane (status, time, size, timing, body, headers, cookies, tests). Planned areas: History, Environments, Load tests, MCP servers.
+Its screens follow the sample design: a collections sidebar, request tabs, a URL bar with `{{variables}}`, a request editor (Params, Headers, Body, Auth, Scripts, Settings), a response pane (status, time, size, timing, body, headers, cookies, tests), History, Environments and the runner. Planned: Load tests, MCP servers.
 
-- Roadmap: https://claude.ai/artifact/26P2cErfQH5LNCp7ZsVQkr
-- Design system: `DESIGN.md`
-- Frontend skills: `docs/frontend-skills.md` (how to build frontend features here; read it before any frontend work)
-- Go skills: `docs/go-skills.md` (how to build Go features here; read it before any Go work)
+## How to work
+
+1. Understand the request. If it is unclear, ask. If there is a better approach, suggest it.
+2. Plan it with `docs/architect-skills.md`, then read the skills doc for each side it touches.
+3. Build the smallest useful version end to end, following the existing patterns. Keep the change focused: do not rewrite unrelated code.
+4. Keep it simple. Refactor only when repetition or complexity appears.
+5. Fix every error, run the commands under "Validation", and for a UI change look at the result.
+6. Report briefly: what changed, how to test it, and only what was actually checked.
+
+Suggest only what solves a real problem in this app. A general rule that buys nothing here is left out, not proposed.
+
+### Ask first
+
+Ask the user, and wait for a yes, before:
+
+- **Adding a library**, in Go or npm. Say what it saves, for example: "This could be done by hand, but TanStack Virtual would keep long lists fast. Do you want me to add it?" Prefer the Go standard library and Wails' own runtime.
+- **Changing the format of a file that holds the user's work**, or deleting the user's files.
+- **Committing, or merging into `main`** (see "Git").
 
 ## Tech stack
 
@@ -34,7 +68,7 @@ Planned in the roadmap, not installed yet: TanStack Virtual (Phase 3).
 
 `frontend/.npmrc` asks for releases at least 7 days old. npm ignores that setting, so check the publish date (`npm view <pkg> time`) before installing.
 
-Do not introduce other major libraries (a component kit, a router, a state library) unless there is a strong reason; see "Decision making".
+Do not add other major libraries (a component kit, a router, a state library) without a strong reason; see "Ask first".
 
 ## Wails v3 has changed — do not trust your training data
 
@@ -69,26 +103,6 @@ cd frontend && npm install <package>   # frontend dependency (ask first)
 
 `wails3 build` also regenerates bindings and builds the frontend. The bindings are committed.
 
-## Development philosophy
-
-Build feature by feature. For every feature:
-
-1. Understand the request.
-2. Check this file before coding.
-3. Build the smallest useful version first.
-4. Keep the implementation simple; avoid overengineering.
-5. Refactor only when repetition or complexity appears.
-
-## Decision making and clarifications
-
-If something is unclear or could be better, suggest the better approach.
-
-If a library would significantly simplify the work, recommend it, say why, and **ask before installing it**. Example:
-
-> "This could be done by hand, but TanStack Virtual would keep long lists fast. Do you want me to add it?"
-
-Prefer the Go standard library and Wails' own runtime over third-party packages.
-
 ## Architecture
 
 ```
@@ -96,17 +110,16 @@ main.go                     app and window setup; registers services
 folders.go                  where the app keeps its files (settings, collections, environments, history, runs) under wayfare/ in the user's config folder
 settings.go                 the settings service (theme, animations, redirects, retries, connection reuse, cookies, timeout, TLS verification, collection, environment), saved as JSON in the user's config folder
 request.go                  the request service: hands a request to the engine
-curl.go                     reading and writing curl commands, for the request service
+curl.go                     curl commands read and written, for the request service
 cookies.go                  the cookie jars, one for each collection, in memory only
 environments.go             the environment service, with its export and import
-collections.go              the collection service: saved requests
+collections.go              the collection service: saved requests, folders and collections
 scripts.go                  the scripts of a send: runs them around it, and keeps the variables they set, for the request service
 scripttransfer.go           the Scripts tab's import from and export to a Postman collection
 history.go                  the history service
 runs.go                     the run service: runs a list of requests (a Normal test), pushes each step as an event, keeps and exports the runs
-transfer.go                 its export and import
+transfer.go                 the collection service's Postman export and import
 pickers.go                  the system's file pickers, which every service opens through
-*.go                        Go services (one per area: requests, collections, environments…)
 internal/engine/            sends HTTP requests and times them; plain Go, no Wails imports
 internal/environment/       environments, one YAML file each; plain Go, no Wails imports
 internal/history/           what has been sent, a JSON file for each collection; plain Go, no Wails imports
@@ -115,7 +128,7 @@ internal/runs/              the runs kept, summaries only, a JSON file for each 
 internal/diskfile/          the app's folders, only the user's to read, and files written whole (one per collection for history and runs); plain Go, no Wails imports
 internal/storage/           saved requests, one YAML file each; plain Go, no Wails imports
 internal/script/            runs a script (JavaScript, in goja): the `wa.*` API, with `pm.*` for Postman's; plain Go, no Wails imports
-internal/envtransfer/        environments written and read in Wayfare's, Postman's and Bruno's formats; plain Go, no Wails imports
+internal/envtransfer/       environments written and read in Wayfare's, Postman's and Bruno's formats; plain Go, no Wails imports
 internal/curl/              curl commands, read and written; plain Go, no Wails imports
 internal/postman/           Postman collections (v2.1) and environments, read and written; plain Go, no Wails imports
 build/                      per-OS packaging: darwin, windows, linux (generated by Wails; edit only config.yml, Info.plist, icons, and for Linux `desktop`, `nfpm.yaml` and the desktop file task)
@@ -147,6 +160,7 @@ frontend/
     lib/                    pure helpers: url, rows, json, markup, pretty, format, tree, platform (no Solid imports), each tested in a .test.ts beside it
     design-system/          tokens, Tailwind theme and the base components
 DESIGN.md                   the design system: principles, tokens, component guidelines
+docs/architect-skills.md    how to plan a feature: done first, hard-to-reverse decisions, interface first, small steps, quality gates, review
 docs/frontend-skills.md     how to build frontend features: workflow, components, state, a11y, security, checklist
 docs/go-skills.md           how to build Go features: workflow, errors, concurrency, storage, security, tests, checklist
 ```
@@ -154,8 +168,6 @@ docs/go-skills.md           how to build Go features: workflow, errors, concurre
 When a file grows past one clear job, split it by area (for example `components/sidebar/HistoryList.tsx`, `lib/url.ts`), not by kind.
 
 ### Go ↔ frontend
-
-Before Go work, read `docs/go-skills.md`: where code goes, errors, concurrency, files, security and tests, plus a checklist before done. The rules here win where the two differ.
 
 - Go does the work: HTTP requests, timing, file access, persistence. The frontend draws and handles input.
 - **Requests to the APIs being tested are sent from Go, never with `fetch` from the webview.** The webview would apply CORS and could not report DNS, TCP and TLS timings.
@@ -187,7 +199,7 @@ Import and export are on one page of the Environments dialog (Import / Export), 
 
 ## Frontend
 
-Before frontend work, read `docs/frontend-skills.md` (how to break a feature down, build components, handle state and talk to Go, and a checklist before done) and the parts of `DESIGN.md` the screen touches. Each rule below is one line; those files explain them. The rules here win where they differ.
+Each rule below is one line; `docs/frontend-skills.md` and `DESIGN.md` explain them.
 
 ### Solid 2 has changed — do not trust your training data
 
@@ -298,17 +310,6 @@ For a UI change, look at it before calling it done:
 - `gofmt`, handle every error, return errors to the frontend rather than panicking, no global mutable state outside services.
 - Never put secret keys in the app. Tokens a user enters stay on their machine.
 
-## Feature implementation rules
-
-When asked to build a feature:
-
-1. Read this file first.
-2. Identify the files to change.
-3. Keep changes focused; do not rewrite unrelated code.
-4. Follow existing patterns.
-5. Make it work end to end.
-6. Fix errors before finishing.
-
 ## Validation
 
 Run before declaring a task done:
@@ -328,15 +329,10 @@ For UI changes, also look at the result (see "Looking at the result").
 
 `.github/workflows/build.yml` runs these on macOS, Windows and Linux. A `v*` tag also packages the app and drafts a release.
 
-## Communication style
-
-Be concise. Say what changed and how to test it.
-
 ## Git
 
-- Never commit until asked.
+- Commit only when the user asks you to. Never on your own, not even at the end of a task.
 - Build every new feature on its own branch, `feature/<short-name>`, created from an up-to-date `main` before the first change. Merge into `main` only when asked.
-- Commit phase by phase.
+- When asked to commit a feature built in phases, make one commit for each phase.
 - Do not add Claude as a co-author.
-- Name plan documents with the `-plan.md` suffix (for example `docs/requests-plan.md`) so `.gitignore` catches them.
-- Never commit plan documents; they stay local.
+- Plan documents end in `-plan.md` (for example `docs/requests-plan.md`), so `.gitignore` keeps them out. They stay local; never commit them.

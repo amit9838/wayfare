@@ -1,8 +1,8 @@
 # Frontend skills
 
-How to work on Wayfare's frontend as a senior frontend engineer. Adapted from the general `senior-frontend-engineer` skill, cut down to what fits here: a desktop app in a Wails webview, built with SolidJS 2, TypeScript, Tailwind v4 and our own design system.
+How to write Wayfare's frontend. Adapted from the general `senior-frontend-engineer` skill, cut down to what fits a desktop app in a Wails webview, built with SolidJS 2, TypeScript, Tailwind v4 and our own design system.
 
-`AGENTS.md` holds the rules and `DESIGN.md` the design system. This file covers how to apply them. Where they disagree, `AGENTS.md` wins.
+`AGENTS.md` holds the rules and wins where this file differs; `DESIGN.md` holds the design system. Plan the feature first with `docs/architect-skills.md`.
 
 ## The job
 
@@ -13,22 +13,20 @@ Turn a feature request or design image into working, accessible, keyboard-first 
 
 ## Before writing code
 
-1. Read `frontend/node_modules/solid-js/CHEATSHEET.md`. Solid 2 is not Solid 1, and it is not React.
+1. Read `frontend/node_modules/solid-js/CHEATSHEET.md` and the Solid 2 rules in `AGENTS.md`. Solid 2 is not Solid 1, and it is not React.
 2. Read the parts of `DESIGN.md` that the screen touches (layout sizes, tokens, components).
 3. Find the closest existing screen or component and follow its pattern. `components/` holds app screens in a folder for each area (`request/`, `response/`, `sidebar/`, `runner/`…), `design-system/` the base parts, and `lib/` pure helpers. A new component goes in its area's folder.
 4. Check `design-system/index.ts` for a component that already does the job.
 
-## Breaking a feature down
+## Questions for the frontend
 
-For each feature, settle these before writing JSX:
+The plan in `docs/architect-skills.md` fixes the interface and the order of the work. On the frontend, also settle these before writing JSX:
 
 - **Data:** where it comes from (a Go service binding, a `run:step` style event, or a store), and its type (the generated binding type, never a copy).
 - **State:** whether it is shared (`store.ts`, `settings.ts`, or the area's module such as `environments.ts`, changed only through exported actions), local (a signal in the component that owns it), or derived (a function or `createMemo` computed from existing state, never stored twice).
 - **States on screen:** loading, error, empty and filled. Every async view needs all four. Empty means a real empty state, never sample data.
 - **Keyboard:** how every action is reached without a mouse, which shortcut (if any) it gets, and where focus goes after it.
 - **Menus and commands:** whether it belongs in a right-click menu (`menus.ts`, `data-menu`) or the command palette (`commands.ts`).
-
-Build the smallest working slice end to end first: Go binding, then state, then UI. Polish after that.
 
 ## Components
 
@@ -37,16 +35,9 @@ Build the smallest working slice end to end first: Go binding, then state, then 
 - **Props:** read `props.x` and never destructure it. Use `omit` to forward the rest. Add a prop (`size`, `variant`) instead of passing a class that fights one the component sets.
 - **Events go out, data comes in.** A presentational component takes values and `onX` callbacks. The owner (a screen, or an area module) calls Go and updates state.
 - **Lists:** `<For>` with `keyed={(x) => x.id}` or `keyed={false}` for derived lists, so rows are not rebuilt. Long lists will use TanStack Virtual (planned, Phase 3); ask before adding it.
+- **Derived over copied:** compute a value from state (a function or `createMemo`) rather than copying it with an effect.
 - **Setup and cleanup:** `onSettled` returns its cleanup. Every `Events.On`, listener or timer that is set up is also torn down.
 - **Editors:** all code editing goes through `design-system/CodeEditor`. Never import CodeMirror into a screen.
-
-## State with Solid 2
-
-- Setters are batched, so a read straight after a write returns the old value. Do the follow-up work inside the same setter.
-- Store setters take a draft: `setState((s) => { s.activeId = id; })`.
-- `createEffect(compute, apply)` takes two functions. Prefer derived values to effects that copy state.
-- Treat dev-mode warnings from Solid as bugs and fix them before finishing.
-- Anything that must survive a restart is saved by Go. Never use `localStorage`.
 
 ## Talking to Go
 
@@ -68,8 +59,8 @@ Build the smallest working slice end to end first: Go binding, then state, then 
 
 ## Security
 
-- Response bodies, headers, imported collections, environments and curl commands are untrusted. Put them on screen as text (`textContent`, JSX text, `CodeEditor`), never `innerHTML`.
-- `HtmlPreview` is the only place a body is drawn as HTML, in a sandboxed `iframe` with a strict policy. Never loosen it.
+The rules are under "Security" in `AGENTS.md`. Also:
+
 - Tokens and secrets stay on the user's machine and are saved only by Go. Never log them to the console, and never put them in an error message.
 - Hide a Secret variable's value until the user asks to see it.
 
@@ -80,13 +71,14 @@ A desktop webview has no network cost for the bundle, so what matters is how fas
 - Keep typing and scrolling smooth: no heavy work in a reactive computation that runs on each keystroke, and debounce what calls Go as the user types.
 - Large bodies stay in `CodeEditor`. Do not re-create an editor when its content changes; update it.
 - Pretty-printing, parsing and searching big responses belong in `lib/` (pure and testable) or in Go.
-- Do not reach for a library to fix speed. Measure first, then ask (see "Decision making" in `AGENTS.md`).
+- Do not reach for a library to fix speed. Measure first, then ask (see "Ask first" in `AGENTS.md`).
 
 ## TypeScript
 
-- Strict, no `any`. Narrow `unknown` with a type guard when parsing JSON or reading untrusted input.
-- A fixed set of values shared between files is a string `enum`. A single value code depends on is a named constant. A value from Go uses the generated type.
-- Use `??` for defaults and `?.` for optional parts. Keep types next to the code that owns them until they are shared.
+The rules are under "TypeScript" in `AGENTS.md`. Also:
+
+- Narrow `unknown` with a type guard when parsing JSON or reading untrusted input.
+- Use `??` for defaults and `?.` for optional parts.
 
 ## Writing testable code
 
@@ -96,7 +88,9 @@ A desktop webview has no network cost for the bundle, so what matters is how fas
 - Keep event handlers short: name the work and call a helper or an area action.
 - Do not read the current time or random values deep inside a component. Pass them in, or take them from Go.
 
-## Checklist before done
+## Frontend checklist
+
+With the quality gates in `docs/architect-skills.md`:
 
 - [ ] Uses design-system components and token utilities only (no hex, no default Tailwind colours or sizes, class names written out in full).
 - [ ] Loading, error, empty and filled states all handled; no invented data.
@@ -105,4 +99,3 @@ A desktop webview has no network cost for the bundle, so what matters is how fas
 - [ ] No Solid dev-mode warnings in the console.
 - [ ] Untrusted content shown as text only.
 - [ ] `DESIGN.md` updated if a token or component was added; `shortcuts.ts` updated if a shortcut was added.
-- [ ] The validation commands in `AGENTS.md` pass.
