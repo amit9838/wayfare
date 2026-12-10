@@ -59,6 +59,12 @@ jobs:
         if: runner.os == 'Linux'
         run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
       - run: go vet ./...
+      - name: Lint Go
+        if: runner.os == 'Linux'
+        uses: golangci/golangci-lint-action@v9
+        with:
+          # keep in step with AGENTS.md
+          version: v2.15.0
       - run: go test ./...
       - run: npx tsc --noEmit
         working-directory: frontend

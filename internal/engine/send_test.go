@@ -47,7 +47,7 @@ func TestSendsWhatWasAsked(t *testing.T) {
 		w.Header().Add("X-Two", "a")
 		w.Header().Add("X-Two", "b")
 		w.WriteHeader(http.StatusCreated)
-		io.WriteString(w, "made")
+		_, _ = io.WriteString(w, "made")
 	})
 
 	response := mustSend(t, Request{
@@ -223,7 +223,7 @@ func TestGivesUpAfterTheRetries(t *testing.T) {
 
 func TestKeepsOnlyTheStartOfALargeBody(t *testing.T) {
 	server := serve(t, func(w http.ResponseWriter, r *http.Request) {
-		w.Write(make([]byte, MaxBody+10))
+		_, _ = w.Write(make([]byte, MaxBody+10))
 	})
 	response := mustSend(t, Request{URL: server.URL})
 	if len(response.Body) != MaxBody || response.Size != MaxBody+10 || !response.Truncated {
@@ -258,7 +258,7 @@ func TestSaysWhenTheConnectionIsCutShort(t *testing.T) {
 				t.Error(err)
 				return
 			}
-			io.WriteString(conn, sent)
+			_, _ = io.WriteString(conn, sent)
 			conn.Close()
 		})
 		_, err := new(Sender).Send(context.Background(), Request{URL: server.URL})
@@ -288,7 +288,7 @@ func TestStopsWhenCancelledOrOutOfTime(t *testing.T) {
 }
 
 func TestReusesAConnectionOnlyWhenAsked(t *testing.T) {
-	server := serve(t, func(w http.ResponseWriter, r *http.Request) { io.WriteString(w, r.RemoteAddr) })
+	server := serve(t, func(w http.ResponseWriter, r *http.Request) { _, _ = io.WriteString(w, r.RemoteAddr) })
 	sender := new(Sender)
 	send := func(reuse bool) Response {
 		t.Helper()

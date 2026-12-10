@@ -48,7 +48,7 @@ Never answer from memory.
 
 ## Commands
 
-The Wails CLI lives in `~/go/bin`; it must be on `PATH`.
+The Wails CLI and golangci-lint live in `~/go/bin`; it must be on `PATH`. Install golangci-lint at the version CI uses: `go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0`.
 
 ```sh
 wails3 dev                  # run with live reload (Go and frontend)
@@ -58,6 +58,7 @@ wails3 generate bindings -ts -i  # regenerate frontend/bindings after changing a
 wails3 doctor               # check the toolchain
 gofmt -w .                  # format Go
 go vet ./...                # vet Go
+golangci-lint run           # lint Go (.golangci.yml)
 go test ./...               # Go tests
 cd frontend && npm install <package>   # frontend dependency (ask first)
 ```
@@ -311,6 +312,7 @@ Run before declaring a task done:
 ```sh
 gofmt -l .        # prints nothing
 go vet ./...
+golangci-lint run # 0 issues
 go test ./...
 (cd frontend && npx tsc --noEmit)
 wails3 build

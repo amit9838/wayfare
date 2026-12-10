@@ -90,7 +90,7 @@ func (j *siteJar) remove(u *url.URL, name string) error {
 		}
 		cookie := s.cookie
 		alone.Jar.SetCookies(&s.from, []*http.Cookie{&cookie})
-		if len(alone.Jar.Cookies(u)) == 0 {
+		if len(alone.Cookies(u)) == 0 {
 			continue
 		}
 		cookie.MaxAge = -1

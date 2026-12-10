@@ -151,11 +151,9 @@ func checkJSON(data []byte) error {
 	at := min(max(int(syntax.Offset)-1, 0), len(data))
 	line := 1 + strings.Count(string(data[:at]), "\n")
 	start := strings.LastIndexByte(string(data[:at]), '\n') + 1
-	end := at
+	end := len(data)
 	if i := strings.IndexByte(string(data[at:]), '\n'); i >= 0 {
 		end = at + i
-	} else {
-		end = len(data)
 	}
 	shown := strings.TrimSpace(string(data[start:end]))
 	if len(shown) > 80 {
