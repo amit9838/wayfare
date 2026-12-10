@@ -117,7 +117,7 @@ frontend/
   src/
     index.tsx               renders the app
     App.tsx                 the screen's layout
-    components/             app components (TopBar, Sidebar, UrlBar, RequestPane, SettingsDialog…); runner/ holds the runner's screens
+    components/             app components, a folder for each area: request/, response/, sidebar/, environments/, settings/, dialogs/, runner/, and shell/ (the window's frame: top bar, status bar, command palette)
     store.ts                open requests (the tabs) and the actions that change them: editing, saving, sending
     outgoing.ts             what a tab's request becomes when it is sent (rows, body, token)
     collectionFiles.ts      saved requests, folders and collections made, renamed, moved, deleted, imported and exported, with the tabs kept in step
@@ -140,7 +140,7 @@ docs/frontend-skills.md     how to build frontend features: workflow, components
 docs/go-skills.md           how to build Go features: workflow, errors, concurrency, storage, security, tests, checklist
 ```
 
-When a file grows past one clear job, split it by area (for example `components/Sidebar.tsx`, `lib/url.ts`), not by kind.
+When a file grows past one clear job, split it by area (for example `components/sidebar/HistoryList.tsx`, `lib/url.ts`), not by kind.
 
 ### Go ↔ frontend
 

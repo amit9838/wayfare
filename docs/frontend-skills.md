@@ -15,7 +15,7 @@ Turn a feature request or design image into working, accessible, keyboard-first 
 
 1. Read `frontend/node_modules/solid-js/CHEATSHEET.md`. Solid 2 is not Solid 1, and it is not React.
 2. Read the parts of `DESIGN.md` that the screen touches (layout sizes, tokens, components).
-3. Find the closest existing screen or component and follow its pattern. `components/` holds app screens, `design-system/` the base parts, and `lib/` pure helpers.
+3. Find the closest existing screen or component and follow its pattern. `components/` holds app screens in a folder for each area (`request/`, `response/`, `sidebar/`, `runner/`…), `design-system/` the base parts, and `lib/` pure helpers. A new component goes in its area's folder.
 4. Check `design-system/index.ts` for a component that already does the job.
 
 ## Breaking a feature down
