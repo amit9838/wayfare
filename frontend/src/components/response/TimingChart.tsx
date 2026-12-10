@@ -42,7 +42,8 @@ export function TimingChart(props: {response?: HttpResponse; fresh?: boolean; hi
     const percent = (ms: number) => (ms / props.response!.duration) * 100;
 
     return (
-        <div id={TIMING_ID} class={['flex-none border-b border-border p-3 type-small text-muted', props.class]} aria-label="Timing" hidden={props.hidden}>
+        // biome-ignore lint/a11y/useSemanticElements: a named part of the pane, not a form's fieldset
+        <div id={TIMING_ID} class={['flex-none border-b border-border p-3 type-small text-muted', props.class]} role="group" aria-label="Timing" hidden={props.hidden}>
             <For each={PHASES}>
                 {(phase, index) => {
                     const timing = () => props.response?.timing?.find((t) => t.phase === phase);

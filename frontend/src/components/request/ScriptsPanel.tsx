@@ -58,6 +58,7 @@ export function ScriptsPanel() {
                     onChange={before() ? setPre : setTests}
                 />
                 {/* floats over the corner of the text, clear of the scrollbar */}
+                {/* biome-ignore lint/a11y/useSemanticElements: a toolbar of buttons, not a form's fieldset */}
                 <div class="absolute right-4 bottom-2 z-10 flex gap-0.5 rounded-md border border-border-strong bg-raised p-0.5" role="group" aria-label="Script tools">
                     <Button variant="ghost" size="tool" aria-label="Writing scripts" title="Writing scripts" onClick={() => setGuideOpen(true)}>
                         <Icon name={IconName.Guide}/>

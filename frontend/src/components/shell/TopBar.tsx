@@ -14,6 +14,7 @@ export function TopBar(props: {query: string; onQuery: (query: string) => void; 
         // On macOS the left padding clears the window buttons (hidden inset title bar);
         // elsewhere the window has no frame, and the bar ends with its own.
         // 36px inside its 1px bottom border, so the 26px fields have 5px above and below.
+        // biome-ignore lint/a11y/noStaticElementInteractions: a double click on the title bar zooms the window, as on a native one
         <header
             class={['flex h-[37px] flex-none items-center gap-3 border-b border-border bg-surface whitespace-nowrap [--wails-draggable:drag]', isMac ? 'pr-4 pl-[88px]' : 'pl-4']}
             onDblClick={(e) => {

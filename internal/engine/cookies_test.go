@@ -16,7 +16,7 @@ func TestKeepsCookiesBetweenRequests(t *testing.T) {
 			http.SetCookie(w, &http.Cookie{Name: "session", Value: "abc", Path: "/", HttpOnly: true})
 			http.Redirect(w, r, "/me", http.StatusFound)
 		default:
-			io.WriteString(w, r.Header.Get("Cookie"))
+			_, _ = io.WriteString(w, r.Header.Get("Cookie"))
 		}
 	})
 	jar, err := cookiejar.New(nil)

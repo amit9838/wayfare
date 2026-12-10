@@ -27,6 +27,7 @@ Its screens follow the sample design: a collections sidebar, request tabs, a URL
 - `golang.org/x/net/publicsuffix` for the cookie jars
 - `github.com/dop251/goja` for the scripts of a request (pure Go JavaScript, no cgo)
 - npm (`frontend/package-lock.json`)
+- Linters: golangci-lint for Go (`.golangci.yml`), Biome for the frontend (`frontend/biome.json`). Fix what they find; where a finding is wrong, suppress that one line with a comment that says why (`// biome-ignore lint/…: reason`), never a whole rule. Biome's formatter is off: keep the style of the file you are in (4 spaces, double quotes on imports, single quotes elsewhere).
 
 Planned in the roadmap, not installed yet: TanStack Virtual (Phase 3).
 
@@ -48,7 +49,7 @@ Never answer from memory.
 
 ## Commands
 
-The Wails CLI lives in `~/go/bin`; it must be on `PATH`.
+The Wails CLI and golangci-lint live in `~/go/bin`; it must be on `PATH`. Install golangci-lint at the version CI uses: `go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0`.
 
 ```sh
 wails3 dev                  # run with live reload (Go and frontend)
@@ -58,7 +59,9 @@ wails3 generate bindings -ts -i  # regenerate frontend/bindings after changing a
 wails3 doctor               # check the toolchain
 gofmt -w .                  # format Go
 go vet ./...                # vet Go
+golangci-lint run           # lint Go (.golangci.yml)
 go test ./...               # Go tests
+cd frontend && npx biome lint          # lint the frontend (biome.json)
 cd frontend && npm install <package>   # frontend dependency (ask first)
 ```
 
@@ -311,8 +314,10 @@ Run before declaring a task done:
 ```sh
 gofmt -l .        # prints nothing
 go vet ./...
+golangci-lint run # 0 issues
 go test ./...
 (cd frontend && npx tsc --noEmit)
+(cd frontend && npx biome lint)
 wails3 build
 ```
 

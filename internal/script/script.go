@@ -171,13 +171,20 @@ func run(source string, in Input, limit time.Duration) Result {
 		}
 		return values
 	}
-	vm.Set("__vget", func(call goja.FunctionCall) goja.Value {
+	// the first error from handing the script a value, which stops it starting
+	var setErr error
+	set := func(name string, value any) {
+		if err := vm.Set(name, value); err != nil && setErr == nil {
+			setErr = err
+		}
+	}
+	set("__vget", func(call goja.FunctionCall) goja.Value {
 		if value, ok := variables(call)[call.Argument(1).String()]; ok {
 			return vm.ToValue(value)
 		}
 		return goja.Undefined()
 	})
-	vm.Set("__vset", func(call goja.FunctionCall) goja.Value {
+	set("__vset", func(call goja.FunctionCall) goja.Value {
 		values, name, value := writable(call), call.Argument(1).String(), call.Argument(2).String()
 		if len(value) > MaxValue {
 			fail("The value of %s is longer than %d bytes.", name, MaxValue)
@@ -188,15 +195,15 @@ func run(source string, in Input, limit time.Duration) Result {
 		values[name] = value
 		return goja.Undefined()
 	})
-	vm.Set("__vunset", func(call goja.FunctionCall) goja.Value {
+	set("__vunset", func(call goja.FunctionCall) goja.Value {
 		delete(writable(call), call.Argument(1).String())
 		return goja.Undefined()
 	})
-	vm.Set("__vclear", func(call goja.FunctionCall) goja.Value {
+	set("__vclear", func(call goja.FunctionCall) goja.Value {
 		clear(writable(call))
 		return goja.Undefined()
 	})
-	vm.Set("__vall", func(call goja.FunctionCall) goja.Value {
+	set("__vall", func(call goja.FunctionCall) goja.Value {
 		all := vm.NewObject()
 		for name, value := range variables(call) {
 			_ = all.Set(name, value)
@@ -209,13 +216,13 @@ func run(source string, in Input, limit time.Duration) Result {
 		result.Error = "The script could not start: " + err.Error()
 		return result
 	}
-	vm.Set("__input", string(data))
-	vm.Set("__log", func(line string) {
+	set("__input", string(data))
+	set("__log", func(line string) {
 		if len(result.Logs) < MaxLogs {
 			result.Logs = append(result.Logs, line)
 		}
 	})
-	vm.Set("__test", func(call goja.FunctionCall) goja.Value {
+	set("__test", func(call goja.FunctionCall) goja.Value {
 		name := call.Argument(0).String()
 		if call.Argument(2).ToBoolean() {
 			result.Tests = append(result.Tests, Test{Name: name, Skipped: true})
@@ -242,7 +249,9 @@ func run(source string, in Input, limit time.Duration) Result {
 	timer := time.AfterFunc(limit, func() { vm.Interrupt("time limit") })
 	defer timer.Stop()
 
-	if _, err := vm.RunString(prelude); err != nil {
+	if setErr != nil {
+		result.Error = "The script could not start: " + setErr.Error()
+	} else if _, err := vm.RunString(prelude); err != nil {
 		result.Error = "The script could not start: " + message(err)
 	} else if _, err := vm.RunString(source); err != nil {
 		var stopped *goja.InterruptedError

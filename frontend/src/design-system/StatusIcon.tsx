@@ -14,6 +14,7 @@ const tones = {
  */
 export function StatusIcon(props: {tone: keyof typeof tones; label?: string}) {
     return (
+        // biome-ignore lint/a11y/useAriaPropsSupportedByRole: the role is img whenever there is a label
         <span class="inline-flex flex-none" role={props.label ? 'img' : undefined} aria-label={props.label} title={props.label}>
             <Icon name={tones[props.tone].icon} size="sm" class={tones[props.tone].colour}/>
         </span>

@@ -1,0 +1,12 @@
+# golangci-lint v2: go vet, errcheck, staticcheck, ineffassign and unused.
+version: "2"
+
+linters:
+  exclusions:
+    # an unchecked Close, Flush or write to a response, as the standard library's own examples do
+    presets:
+      - std-error-handling
+
+issues:
+  # show every finding, not the first three of a kind
+  max-same-issues: 0

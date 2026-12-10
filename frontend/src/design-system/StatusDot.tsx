@@ -18,6 +18,7 @@ const sizes = {sm: 'size-1.5', md: 'size-2'};
  */
 export function StatusDot(props: {tone: keyof typeof tones; size?: keyof typeof sizes; label?: string; dim?: boolean; glow?: boolean}) {
     return (
+        // biome-ignore lint/a11y/useAriaPropsSupportedByRole: the role is img whenever there is a label
         <span
             class={['flex-none rounded-full', sizes[props.size ?? 'sm'], tones[props.tone], {'opacity-45': props.dim, 'shadow-[0_0_6px_currentColor]': props.glow}]}
             role={props.label ? 'img' : undefined}

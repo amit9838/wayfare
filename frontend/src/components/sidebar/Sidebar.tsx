@@ -137,6 +137,7 @@ export function Sidebar(props: {query: string}) {
                     <For each={tree().folders} keyed={(folder) => folder.name}>
                         {(folder) => (
                             <details open>
+                                {/* biome-ignore lint/a11y/noStaticElementInteractions: a summary is interactive: it opens its details */}
                                 <summary
                                     class={[treeRow, 'group list-none gap-1! text-muted [&::-webkit-details-marker]:hidden']}
                                     data-menu={Menu.Folder}
