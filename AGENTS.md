@@ -12,6 +12,8 @@ Its screens follow the sample design: a collections sidebar, request tabs, a URL
 
 - Roadmap: https://claude.ai/artifact/26P2cErfQH5LNCp7ZsVQkr
 - Design system: `DESIGN.md`
+- Frontend skills: `docs/frontend-skills.md` (how to build frontend features here; read it before any frontend work)
+- Go skills: `docs/go-skills.md` (how to build Go features here; read it before any Go work)
 
 ## Tech stack
 
@@ -43,21 +45,6 @@ Before writing code that touches a Wails API:
 3. When the docs are thin, read the source in the module cache: `$(go env GOMODCACHE)/github.com/wailsapp/wails/v3@<version>/pkg/application/`.
 
 Never answer from memory.
-
-## Solid 2 has changed — do not trust your training data
-
-Solid 2 breaks with 1.x, and it is not React. Before writing a component, read `frontend/node_modules/solid-js/CHEATSHEET.md`. The mistakes that matter most here:
-
-- DOM APIs come from `@solidjs/web`; stores come from `solid-js`.
-- Setters are batched: a read right after a write returns the old value. Do follow-up work inside the same store setter.
-- Store setters take a draft: `setState((s) => { s.activeId = id; })`.
-- `createEffect(compute, apply)` takes two functions; use `onSettled` (returning a cleanup) for setup.
-- Never destructure props; read `props.x`. Use `omit` to forward the rest.
-- A boolean attribute is presence or absence, so ARIA states need strings: `aria-selected={on ? 'true' : 'false'}`.
-- `<For>` rebuilds rows when the objects are new. For derived lists use `keyed={false}` or `keyed={(x) => x.id}` (the item is then an accessor).
-- Conditional classes use the array or object form: `class={['a', {b: on()}]}`.
-
-Dev-mode console warnings from Solid are real bugs; fix them.
 
 ## Commands
 
@@ -145,11 +132,15 @@ frontend/
     lib/                    pure helpers: url, rows, json, markup, pretty, format, tree, platform (no Solid imports)
     design-system/          tokens, Tailwind theme and the base components
 DESIGN.md                   the design system: principles, tokens, component guidelines
+docs/frontend-skills.md     how to build frontend features: workflow, components, state, a11y, security, checklist
+docs/go-skills.md           how to build Go features: workflow, errors, concurrency, storage, security, tests, checklist
 ```
 
 When a file grows past one clear job, split it by area (for example `components/Sidebar.tsx`, `lib/url.ts`), not by kind.
 
 ### Go ↔ frontend
+
+Before Go work, read `docs/go-skills.md`: where code goes, errors, concurrency, files, security and tests, plus a checklist before done. The rules here win where the two differ.
 
 - Go does the work: HTTP requests, timing, file access, persistence. The frontend draws and handles input.
 - **Requests to the APIs being tested are sent from Go, never with `fetch` from the webview.** The webview would apply CORS and could not report DNS, TCP and TLS timings.
@@ -179,79 +170,117 @@ A script's `wa.environment.set` is written to the active environment's file, so 
 
 Import and export are on one page of the Environments dialog (Import / Export), in a format picked there, each as a file or as text in a box (`internal/envtransfer`): Wayfare's own JSON, Postman's environment JSON (which Bruno also reads) and Bruno's `.bru` file. A variable can be a Secret: its value is hidden on screen until the eye is clicked, and an export leaves it out in every format (Postman: type `secret`, no value; Bruno: the name in `vars:secret`), but every other value is in the file or text, so say so. What is read is untrusted, and a wrong format is refused by name, never guessed. The Environments dialog can duplicate an environment, and marks the one in use with an Active pill. An imported one is not put to use until the user chooses it.
 
-### Placeholders
+## Frontend
 
-There is no sample data: show an empty state until a feature has real data. Never invent data and present it as the user's.
+Before frontend work, read `docs/frontend-skills.md` (how to break a feature down, build components, handle state and talk to Go, and a checklist before done) and the parts of `DESIGN.md` the screen touches. Each rule below is one line; those files explain them. The rules here win where they differ.
 
-## UI implementation rules (very important)
+### Solid 2 has changed — do not trust your training data
 
-When a design image is provided, replicate it exactly:
+Solid 2 breaks with 1.x, and it is not React. Before writing a component, read `frontend/node_modules/solid-js/CHEATSHEET.md`. The mistakes that matter most:
 
-- layout, spacing, padding, alignment and proportions
-- font sizes and hierarchy
-- colours, border radius, borders
-- every visible element
+- DOM APIs come from `@solidjs/web`; stores come from `solid-js`.
+- Setters are batched: do follow-up work inside the same setter, not in a read after it.
+- Store setters take a draft: `setState((s) => { s.activeId = id; })`.
+- `createEffect(compute, apply)` takes two functions; setup goes in `onSettled`, which returns its cleanup.
+- Never destructure props; read `props.x`, and forward the rest with `omit`.
+- ARIA states are strings: `aria-selected={on ? 'true' : 'false'}`.
+- Derived lists use `<For keyed={false}>` or `keyed={(x) => x.id}` (the item is then an accessor).
+- Conditional classes use the array or object form: `class={['a', {b: on()}]}`.
+- Dev-mode console warnings from Solid are real bugs; fix them.
 
-Do not approximate or simplify unless asked. Where a design conflicts with `DESIGN.md` (for example a method colour), follow `DESIGN.md` and say so.
+### Building from a design
 
-### Design rules
+- A design image is replicated exactly: layout, spacing, padding, alignment, proportions, font sizes and hierarchy, colours, radius, borders, and every visible element. Do not approximate or simplify unless asked.
+- Where a design conflicts with `DESIGN.md` (for example a method colour), follow `DESIGN.md` and say so.
+- What the image shows is built exactly; behaviour it does not show starts as the smallest working slice.
 
-The full tokens and component guidelines are in `DESIGN.md`. Always:
+### State
+
+- Shared state lives in `store.ts` (open requests, a Solid store), `settings.ts` (the user's settings) and the area modules (`environments.ts`, `history.ts`, `runner.ts`, `collections.ts`, `dialogs.ts`), and changes only through their exported actions. A new area with shared state gets its own module like these.
+- Local UI state (selected section, search text) is a signal in the component that owns it.
+- Anything that must survive a restart (collections, environments, history, settings) is stored by Go on disk, never in `localStorage`.
+- Do not add a state-management library.
+
+### What a screen shows
+
+- Every view that waits on Go has four states: loading, error, empty and filled.
+- There is no sample data: show an empty state until a feature has real data. Never invent data and present it as the user's.
+- Errors from Go start in lower case. Show one as a sentence where the user acted (under the field or form, in `text-danger`); where there is no form, open a notice with `openDialog({kind: 'notice', …})` from `dialogs.ts`. Never swallow one, and never show a stack trace.
+- UI text is plain and short, in full sentences with a full stop for messages ("Could not save.") and sentence case for labels and actions ("Delete a history entry"). Say what happened and what the user can do, without jargon or exclamation marks.
+
+### Design and styling
+
+The full tokens and component guidelines are in `DESIGN.md`.
 
 - Use the token utilities (`bg-surface`, `text-muted`, `border-border`, `p-4`, `rounded-md`, `type-body`); never hardcode a hex value or font stack. Tailwind's default colours and text sizes are switched off.
-- Use the components in `design-system/`: `Button`, `Checkbox`, `Code`, `CodeEditor`, `ContextMenu`, `Input`, `Field`, `Logo`, `Dropdown`, `Icon`, `MethodDropdown`, `MethodTag`, `Modal`, `Panel`, `Pill`, `ReadOnlyTable`, `Segmented`, `Splitter`, `Stat`, `StatusBadge`, `StatusDot`, `StatusIcon`, `Switch`, `Tabs`. Reuse before building new.
+- Arbitrary values (`h-[26px]`) only for the layout sizes listed under "Layout" in `DESIGN.md`, never for colour, type or radius. A size used in more than one place becomes a token or a component prop.
+- Use the components in `design-system/`; `design-system/index.ts` lists them all. Reuse before building new.
+- A pattern used by several screens becomes a design-system component, not a copied class string.
+- Tokens live in `design-system/tokens.css` and reach Tailwind through `design-system/theme.css`. Keep `tokens.json`, `tokens.css`, `theme.css` and `DESIGN.md` in step.
+- A new token or component goes into `design-system/` and `DESIGN.md` together.
+- Style with Tailwind classes in the component. There is no app stylesheet.
+- Write class names out in full (`text-method-get`, not `` `text-method-${m}` ``), or Tailwind cannot find them.
+- Do not pass a class that conflicts with one a component already sets; add a prop (`size`, `variant`) instead.
+- Inline styles only for values computed at runtime (for example timing bar positions).
 - One primary button per view.
 - Status is never colour alone: always a label ("200 OK", not a green dot).
 - Method colours are fixed (GET, POST, PUT, PATCH, DELETE); other methods use `text-muted`.
 - Monospace (`--font-mono`) for anything a developer copies: URLs, headers, JSON, IDs, file paths.
 - Dark first; every screen must also work with `data-theme="light"` on `<html>`.
 - Focus: `focus-field` (muted) on text fields, `focus-ring` (full accent ring) on everything else. Never remove an outline without replacing it.
-- Icons: soft and rounded, never edgy. Use `design-system/Icon` (Lucide shapes, 1.5px line, `currentColor`); add a new one there. No inline icon SVG elsewhere (the logo apart).
+- Icons: soft and rounded, from `design-system/Icon` (Lucide shapes, 1.5px line, `currentColor`); add a new one there. No inline icon SVG elsewhere (the logo apart).
 
-A new token or component goes into `design-system/` and `DESIGN.md` together.
+### Desktop
 
-### Desktop rules
+**Window**
 
 - Minimum window 960×600 (set in `main.go`); the layout must hold from there up.
-- The top bar is the title bar, dragging by `--wails-draggable: drag`; anything in it that is clicked or typed in sets `--wails-draggable: no-drag`. macOS uses a hidden inset title bar, so the bar keeps 88px of left padding for the native window buttons. On Windows and Linux the window is frameless and the bar ends with `WindowControls`.
-- Keyboard first: every action reachable by keyboard, tabs with arrow keys (`role="tablist"`), shortcuts shown with the platform's modifier (⌘ on macOS, Ctrl elsewhere).
-- Start from native elements (`<button>`, `<input>`) for free keyboard and screen-reader support. A custom control, such as `Dropdown`, must provide the keyboard behaviour itself.
+- The top bar is the title bar, dragging by `--wails-draggable: drag`; anything in it that is clicked or typed in sets `--wails-draggable: no-drag`.
+- macOS uses a hidden inset title bar, so the bar keeps 88px of left padding for the native window buttons. On Windows and Linux the window is frameless and the bar ends with `WindowControls`.
 - File pickers and system dialogs come from Wails. In-app tasks, such as Settings, use `Modal`.
-- Right-click menus are our own `ContextMenu`; give an element `data-menu` and add its items in `menus.ts`. Offer only actions that work.
-- Shortcuts so far: ⌘/Ctrl K search and commands, ⌘/Ctrl Enter send, ⌘/Ctrl , settings, ⌘/Ctrl S save, ⌘/Ctrl T new tab, ⌘/Ctrl W close tab, F2 rename (on a tab or a saved request), M move (on a saved request), Delete or Backspace delete (on a saved request); F2 and Delete work on a folder too, and Delete on a history entry. In a runner tab ⌘/Ctrl Enter starts the run, stops it while it goes, and after one with failures runs those again; Alt/⌥ ↑ ↓ on a request's checkbox moves it. Settings lists them for the user (`components/ShortcutSettings.tsx`): a new or changed shortcut goes there too.
-- UI chrome cannot be selected. Add `select-text` to text a developer would copy (inputs, `pre` and `code` already are).
+
+**Keyboard and menus**
+
+- Every action is reachable by keyboard; tabs move with the arrow keys (`role="tablist"`).
+- Start from native elements (`<button>`, `<input>`). A custom control, such as `Dropdown`, provides its own keyboard behaviour.
+- Shortcuts are shown with the platform's modifier (⌘ on macOS, Ctrl elsewhere). `components/ShortcutSettings.tsx` is the list of shortcuts, shown to the user in Settings; read it before adding one, and add a new or changed one there.
+- Right-click menus are our own `ContextMenu`: give an element `data-menu` and add its items in `menus.ts`. Offer only actions that work.
+
+**Density and selection**
+
 - The layout is deliberately dense; keep to the sizes under "Layout" in `DESIGN.md`.
+- UI chrome cannot be selected. Add `select-text` to text a developer would copy (inputs, `pre` and `code` already are).
 
-### Security in the frontend
+### Security
 
-Response bodies, headers and collection files are untrusted. Put them on screen with `textContent` or built DOM nodes, never `innerHTML` (`CodeEditor` shows a response body as text). The one place a body is drawn as HTML is `HtmlPreview`: an `iframe` with an empty `sandbox` and a policy that loads only styles, images and fonts, and only from the server that answered. Never loosen either.
+- Response bodies, headers, collection files and anything imported are untrusted: put them on screen as text (JSX text, `textContent`, `CodeEditor`), never with `innerHTML`.
+- `HtmlPreview` is the one place a body is drawn as HTML: an `iframe` with an empty `sandbox` and a policy that loads only styles, images and fonts, from the server that answered. Never loosen either.
+- Requests to the APIs being tested are sent from Go, never with `fetch` (see "Go ↔ frontend").
 
-## Styling rules
+### TypeScript
 
-- Style with Tailwind classes in the component. There is no app stylesheet.
-- Tokens live in `design-system/tokens.css` and reach Tailwind through `design-system/theme.css`. Keep `tokens.json`, `tokens.css`, `theme.css` and `DESIGN.md` in step.
-- Write class names out in full (`text-method-get`, not `` `text-method-${m}` ``), or Tailwind cannot find them.
-- A pattern used by several screens becomes a design-system component, not a copied class string.
-- Do not pass a class that conflicts with one a component already sets; add a prop (`size`, `variant`) instead.
-- Inline styles only for values computed at runtime (for example timing bar positions).
-
-## State
-
-- Shared state lives in `store.ts` (open requests, a Solid store) and `settings.ts` (the user's settings), and changes only through their exported actions.
-- Local UI state (selected section, search text) is a signal in the component that owns it.
-- Anything that must survive a restart (collections, environments, history, settings) is stored by Go on disk, not in `localStorage`.
-- Do not add a state-management library.
-
-## TypeScript and Go rules
-
-- TypeScript strictly; no `any`. Keep types next to the code that owns them until they are shared.
+- Strict, no `any`. `strict` and `noImplicitAny` stay on in `frontend/tsconfig.json`; never loosen the compiler to make an error go away.
+- Keep types next to the code that owns them until they are shared.
+- A value that comes from Go uses the generated binding (`Theme`); do not declare it again.
 - No bare strings that code depends on:
   - A fixed set of values shared between files, or listed at runtime, is a string `enum` (`Method`, `AuthType`, `Table`, `Menu`). Export it from the file that owns it.
   - A single value (a message, a default, a marker) is a named constant (`NEW_NAME`, `SEPARATOR`).
   - Build a repeated string with one helper (`panelId`, `shortcut`).
   - Leave as written: UI text used once, class names, DOM names (events, keys, roles) and literal unions TypeScript already checks, such as `variant="primary"`.
-- A value that comes from Go uses the generated binding (`Theme`); do not declare it again.
-- Go: `gofmt`, handle every error, return errors to the frontend rather than panicking, no global mutable state outside services.
+
+### Looking at the result
+
+For a UI change, look at it before calling it done:
+
+1. Run `wails3 dev` and open the screen you changed.
+2. Try it with the keyboard alone, and check that focus is visible and lands somewhere sensible.
+3. Switch the theme in Settings (⌘/Ctrl ,) → Appearance → Theme, and check it in Dark and in Light.
+4. Shrink the window to its 960×600 minimum and check that nothing overlaps or is cut off.
+5. Check the dev console for Solid warnings.
+
+## Go rules
+
+- `gofmt`, handle every error, return errors to the frontend rather than panicking, no global mutable state outside services.
 - Never put secret keys in the app. Tokens a user enters stay on their machine.
 
 ## Feature implementation rules
@@ -277,7 +306,7 @@ go test ./...
 wails3 build
 ```
 
-For UI changes, also look at the result, in dark and light.
+For UI changes, also look at the result (see "Looking at the result").
 
 `.github/workflows/build.yml` runs these on macOS, Windows and Linux. A `v*` tag also packages the app and drafts a release.
 
