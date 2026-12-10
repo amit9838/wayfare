@@ -27,6 +27,7 @@ Its screens follow the sample design: a collections sidebar, request tabs, a URL
 - `golang.org/x/net/publicsuffix` for the cookie jars
 - `github.com/dop251/goja` for the scripts of a request (pure Go JavaScript, no cgo)
 - npm (`frontend/package-lock.json`)
+- Vitest for the frontend's tests: the pure helpers in `src/lib/`, each with a `.test.ts` beside it
 - Linters: golangci-lint for Go (`.golangci.yml`), Biome for the frontend (`frontend/biome.json`). Fix what they find; where a finding is wrong, suppress that one line with a comment that says why (`// biome-ignore lint/…: reason`), never a whole rule. Biome's formatter is off: keep the style of the file you are in (4 spaces, double quotes on imports, single quotes elsewhere).
 
 Planned in the roadmap, not installed yet: TanStack Virtual (Phase 3).
@@ -62,6 +63,7 @@ go vet ./...                # vet Go
 golangci-lint run           # lint Go (.golangci.yml)
 go test ./...               # Go tests
 cd frontend && npx biome lint          # lint the frontend (biome.json)
+cd frontend && npm test                # frontend tests (Vitest, src/lib/*.test.ts)
 cd frontend && npm install <package>   # frontend dependency (ask first)
 ```
 
@@ -142,7 +144,7 @@ frontend/
     menus.ts                what each right-click menu offers
     commands.ts             what the command palette offers
     shortcuts.ts            every keyboard shortcut: the window-wide ones run from here, and Settings lists them all
-    lib/                    pure helpers: url, rows, json, markup, pretty, format, tree, platform (no Solid imports)
+    lib/                    pure helpers: url, rows, json, markup, pretty, format, tree, platform (no Solid imports), each tested in a .test.ts beside it
     design-system/          tokens, Tailwind theme and the base components
 DESIGN.md                   the design system: principles, tokens, component guidelines
 docs/frontend-skills.md     how to build frontend features: workflow, components, state, a11y, security, checklist
@@ -318,6 +320,7 @@ golangci-lint run # 0 issues
 go test ./...
 (cd frontend && npx tsc --noEmit)
 (cd frontend && npx biome lint)
+(cd frontend && npm test)
 wails3 build
 ```
 

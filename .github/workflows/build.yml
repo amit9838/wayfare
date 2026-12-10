@@ -70,6 +70,8 @@ jobs:
         working-directory: frontend
       - run: npx biome lint
         working-directory: frontend
+      - run: npm test
+        working-directory: frontend
 
       - name: Package for macOS
         if: github.ref_type == 'tag' && runner.os == 'macOS'
