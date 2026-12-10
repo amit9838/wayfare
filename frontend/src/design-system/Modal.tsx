@@ -3,6 +3,12 @@ import type {JSX} from "@solidjs/web";
 import {Icon, IconName} from "./Icon";
 
 /**
+ * The modal dialog on screen, if there is one. It leaves the rest of the window
+ * dead to the pointer and keys, so window-wide shortcuts wait for it to close.
+ */
+export const shownModal = () => document.querySelector<HTMLDialogElement>('dialog[open]');
+
+/**
  * A dialog over the app, built on <dialog> so that focus stays inside it,
  * Escape closes it and focus returns to where it was.
  */

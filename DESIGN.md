@@ -351,6 +351,7 @@ A short task over the app that doesn't need the screen behind it, such as Settin
 - A 36px header with the title in `body-strong` and a close button that fills its right corner, 40px wide; Escape and a click on the scrim also close it.
 - A bigger dialog that is a place of its own puts a 16px `icon` in `text-muted` before its title, the one that opens it elsewhere: Settings' cog, the Environments sheets and the Writing scripts book. Short questions, such as naming a request, have none.
 - Built on `<dialog>`, so focus stays inside and returns to the opener. It opens with the focus on its title, so no control looks chosen; Tab moves to the first one. A dialog that asks for typing starts in that field instead (`data-autofocus`), with its text selected.
+- `shownModal()` gives the modal on screen, or null. Window-wide shortcuts and the command palette wait while one is open, and a context menu opened inside one is drawn in it.
 - Changes apply as they are made, so there is no Save button.
 
 ### MethodTag

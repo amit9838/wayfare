@@ -1,6 +1,7 @@
 import {createEffect, createSignal, flush, For, Show} from "solid-js";
 import {Portal} from "@solidjs/web";
 import {Icon, IconName} from "./Icon";
+import {shownModal} from "./Modal";
 
 export const SEPARATOR = 'separator';
 
@@ -35,7 +36,7 @@ export function openContextMenu(x: number, y: number, items: MenuItem[], above =
     opener = document.activeElement as HTMLElement | null;
     // A modal dialog is drawn above the page, and leaves the rest of it dead to
     // the pointer and keys: the menu of something in it must be drawn in it.
-    const host = document.querySelector('dialog[open]') ?? document.body;
+    const host = shownModal() ?? document.body;
     setMenu({x, y, items, above, host});
     flush(); // it must be on screen to be measured and focused
     if (!box) return;
