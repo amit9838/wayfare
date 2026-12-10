@@ -255,6 +255,13 @@ A single-line text field: params, headers, tool arguments, run settings.
 - Values that are data (URLs, keys, numbers) render in `font-mono`; the label stays in `font-sans`.
 - A control that belongs to a field, such as the method beside the URL, shares its box: one border, a divider between them, and the box shows the field focus (`focus-field-group`).
 
+### Field
+
+A label above its control, for a form in a dialog: a name, a folder, a variable.
+
+- The label is `small`, `text-muted`, 8px above the control, and wraps it in a `<label>`, so a click on the words focuses the field.
+- One control per Field. Its error goes under the whole form, in `ErrorText`.
+
 ### ErrorText
 
 What went wrong, as a sentence where the user acted: under a form, a field or a list.
@@ -313,6 +320,13 @@ Pick one of a short list: environment, HTTP method, auth type, reason code. It r
 - Menu: `raised` background, `border-strong` outline, 30px options with a 4px gap between them; the chosen one shows a tick.
 - Keyboard is required: Enter, Space or arrows open; arrows, Home, End and letters move; Enter picks; Escape and Tab close.
 - `MethodDropdown` colours the button and each option with its `method-*` token.
+
+### MethodDropdown
+
+The HTTP method picker: a `Dropdown` of the `Method` enum.
+
+- The button and each option are in `code`, semibold, in their `method-*` colour; a method without one is `text-muted`.
+- `joined` drops its own edge so it sits in the URL field's box, sharing the field's focus; alone it takes a `raised` ground.
 
 ### Variables
 
