@@ -1,4 +1,4 @@
-import {For, Show} from "solid-js";
+import {createEffect, For, Show} from "solid-js";
 import {Icon, IconName, MethodTag, methodBorder, StatusDot, tabKey} from "../../design-system";
 import {shortcut} from "../../lib/platform";
 import {Menu} from "../../menus";
@@ -22,9 +22,27 @@ const tabCount = () => state.open.length + runners.open.length;
 const requestShown = (id: number) => state.activeId === id && state.runner === undefined;
 
 export function RequestTabs() {
+    let strip!: HTMLDivElement;
+
+    // Keeps the selected tab in view when there are more tabs than fit. The tab count is
+    // watched too, as closing a tab to its left moves it.
+    createEffect(
+        () => [state.activeId, state.runner, tabCount()],
+        () => {
+            const tab = strip.querySelector('[role="tab"][aria-selected="true"]')?.parentElement;
+            if (!tab) return;
+            // Reports once as it starts, and again when the strip narrows (the window or the
+            // sidebar is resized) or the tab widens (a longer name, the unsaved dot).
+            const observer = new ResizeObserver(() => tab.scrollIntoView({block: 'nearest', inline: 'nearest'}));
+            observer.observe(strip);
+            observer.observe(tab);
+            return () => observer.disconnect();
+        },
+    );
+
     return (
         <div class="flex h-[34px] flex-none border-b border-border bg-surface">
-            <div id={STRIP_ID} class="flex min-w-0 overflow-x-auto" role="tablist" aria-label="Open requests">
+            <div ref={strip} id={STRIP_ID} class="flex min-w-0 overflow-x-auto" role="tablist" aria-label="Open requests">
                 <For each={state.open}>
                     {(request, index) => (
                         <div
