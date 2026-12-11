@@ -42,13 +42,10 @@ func (s *CollectionService) exportTo(collection, path string) (Transfer, error) 
 	if err != nil {
 		return Transfer{}, err
 	}
-	if err := os.WriteFile(path, data, 0o644); err != nil {
-		return Transfer{}, fmt.Errorf("write the file: %w", err)
+	if err := writeExport(path, data, 0o644); err != nil {
+		return Transfer{}, err
 	}
-	done := Transfer{Collection: collection, Path: path, Requests: len(tree.Requests), Notes: []string{}}
-	for _, folder := range tree.Folders {
-		done.Requests += len(folder.Requests)
-	}
+	done := Transfer{Collection: collection, Path: path, Requests: len(allRequests(tree)), Notes: []string{}}
 	if len(problems) > 0 {
 		done.Notes = append(done.Notes, "Left out, as they could not be read: "+strings.Join(problems, "; "))
 	}
@@ -62,6 +59,15 @@ func (s *CollectionService) Import() (Transfer, error) {
 		return Transfer{}, err
 	}
 	return s.importFrom(path)
+}
+
+// writeExport writes a file to where the user chose to export it. perm is
+// 0o600 for a file that holds keys, so that a new one is the user's alone.
+func writeExport(path string, data []byte, perm os.FileMode) error {
+	if err := os.WriteFile(path, data, perm); err != nil {
+		return fmt.Errorf("write the file: %w", err)
+	}
+	return nil
 }
 
 // readImport reads a file to be imported, unless it is too large.
@@ -97,9 +103,5 @@ func (s *CollectionService) importFrom(path string) (Transfer, error) {
 	if err != nil {
 		return Transfer{}, err
 	}
-	done := Transfer{Collection: name, Path: path, Requests: len(tree.Requests), Notes: notes}
-	for _, folder := range tree.Folders {
-		done.Requests += len(folder.Requests)
-	}
-	return done, nil
+	return Transfer{Collection: name, Path: path, Requests: len(allRequests(tree)), Notes: notes}, nil
 }

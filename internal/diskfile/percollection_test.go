@@ -60,3 +60,27 @@ func TestPerCollectionRefusesANameThatIsAPath(t *testing.T) {
 		}
 	}
 }
+
+func TestPerCollectionKeepsJSONOfOneVersion(t *testing.T) {
+	type file struct {
+		Version int      `json:"version"`
+		Names   []string `json:"names"`
+	}
+	p := PerCollection{Dir: t.TempDir(), Extension: ".json", What: "the names"}
+
+	var none file
+	if err := p.ReadJSON("a", 1, &none); err != nil || none.Names != nil {
+		t.Fatalf("before a write: %+v, %v", none, err)
+	}
+	if err := p.WriteJSON("a", file{1, []string{"x"}}); err != nil {
+		t.Fatal(err)
+	}
+	var got file
+	if err := p.ReadJSON("a", 1, &got); err != nil || len(got.Names) != 1 || got.Names[0] != "x" {
+		t.Errorf("got %+v, %v", got, err)
+	}
+	// a later format is refused, not read as this one
+	if err := p.ReadJSON("a", 2, &got); err == nil {
+		t.Error("read a file of another version")
+	}
+}

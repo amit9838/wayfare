@@ -88,7 +88,7 @@ func TestWhatFails(t *testing.T) {
 		"every test passed":    {Outcome{Tests: &script.Result{Tests: []script.Test{{Passed: true}}}}, false},
 	}
 	for name, c := range cases {
-		if Failing(c.outcome) != c.fails {
+		if failing(c.outcome) != c.fails {
 			t.Errorf("%s: failing = %v", name, !c.fails)
 		}
 	}
@@ -171,7 +171,7 @@ func TestPausesAfterTheRequestInFlight(t *testing.T) {
 		t.Fatalf("sent %s while paused", got)
 	case <-time.After(50 * time.Millisecond):
 	}
-	if !r.Paused() {
+	if !r.isPaused() {
 		t.Error("not paused")
 	}
 	r.Resume()

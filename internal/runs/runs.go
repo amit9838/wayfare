@@ -3,7 +3,6 @@
 package runs
 
 import (
-	"encoding/json"
 	"fmt"
 
 	"wayfare/internal/diskfile"
@@ -108,19 +107,9 @@ func (s Store) files() diskfile.PerCollection {
 
 // List returns a collection's runs, the newest first.
 func (s Store) List(collection string) ([]Run, error) {
-	data, err := s.files().Read(collection)
-	if err != nil {
-		return nil, err
-	}
-	if data == nil {
-		return []Run{}, nil
-	}
 	var f file
-	if err := json.Unmarshal(data, &f); err != nil {
-		return nil, fmt.Errorf("read the runs: %w", err)
-	}
-	if f.Version != version {
-		return nil, fmt.Errorf("unsupported runs version %d", f.Version)
+	if err := s.files().ReadJSON(collection, version, &f); err != nil {
+		return nil, err
 	}
 	if f.Runs == nil {
 		f.Runs = []Run{}
@@ -167,9 +156,5 @@ func (s Store) Rename(from, to string) error {
 }
 
 func (s Store) write(collection string, all []Run) error {
-	data, err := json.Marshal(file{version, all})
-	if err != nil {
-		return fmt.Errorf("encode the runs: %w", err)
-	}
-	return s.files().Write(collection, data)
+	return s.files().WriteJSON(collection, file{version, all})
 }

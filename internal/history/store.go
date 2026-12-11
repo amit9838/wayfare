@@ -3,8 +3,6 @@
 package history
 
 import (
-	"encoding/json"
-	"fmt"
 	"regexp"
 	"slices"
 
@@ -53,19 +51,9 @@ func (s Store) files() diskfile.PerCollection {
 
 // List returns a collection's entries, the newest first.
 func (s Store) List(collection string) ([]Entry, error) {
-	data, err := s.files().Read(collection)
-	if err != nil {
-		return nil, err
-	}
-	if data == nil {
-		return []Entry{}, nil
-	}
 	var f file
-	if err := json.Unmarshal(data, &f); err != nil {
-		return nil, fmt.Errorf("read the history: %w", err)
-	}
-	if f.Version != version {
-		return nil, fmt.Errorf("unsupported history version %d", f.Version)
+	if err := s.files().ReadJSON(collection, version, &f); err != nil {
+		return nil, err
 	}
 	if f.Entries == nil {
 		f.Entries = []Entry{}
@@ -107,11 +95,7 @@ func (s Store) Rename(from, to string) error {
 }
 
 func (s Store) write(collection string, entries []Entry) error {
-	data, err := json.Marshal(file{version, entries})
-	if err != nil {
-		return fmt.Errorf("encode the history: %w", err)
-	}
-	return s.files().Write(collection, data)
+	return s.files().WriteJSON(collection, file{version, entries})
 }
 
 var (

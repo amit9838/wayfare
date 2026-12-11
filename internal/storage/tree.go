@@ -9,6 +9,8 @@ import (
 	"path"
 	"strings"
 	"unicode"
+
+	"wayfare/internal/diskfile"
 )
 
 // Tree is a collection with everything in it.
@@ -144,11 +146,11 @@ func folderName(name, fallback string) string {
 		}
 		return c
 	}, name))
-	clean := strings.Trim(string(runes[:min(len(runes), maxName)]), " .")
+	clean := strings.Trim(string(runes[:min(len(runes), diskfile.MaxSlug)]), " .")
 	switch {
 	case clean == "":
 		return fallback
-	case reserved(clean):
+	case diskfile.Reserved(clean):
 		return "_" + clean
 	}
 	return clean

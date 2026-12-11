@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"os"
 	"strings"
 	"sync"
 	"time"
@@ -198,10 +197,7 @@ func (s *RunService) exportTo(collection string, number int, format runs.Format,
 	if err != nil {
 		return err
 	}
-	if err := os.WriteFile(path, data, 0o644); err != nil {
-		return fmt.Errorf("write the file: %w", err)
-	}
-	return nil
+	return writeExport(path, data, 0o644)
 }
 
 // rename moves a renamed collection's runs with it.
