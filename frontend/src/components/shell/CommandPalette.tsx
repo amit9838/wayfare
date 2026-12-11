@@ -153,7 +153,7 @@ export function CommandPalette(props: {query: string; onQuery: (query: string) =
                         )}
                     </For>
                     <Show when={!props.query}>
-                        <p class="px-2 pt-2 pb-1 type-small text-faint">Type / to look in one group</p>
+                        <p class="px-2 pt-2 pb-1 type-small text-faint">Type /req to find a request, or /tabs an open tab</p>
                     </Show>
                 </div>
             </Show>
