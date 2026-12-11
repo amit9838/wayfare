@@ -4,7 +4,7 @@ export type JsonProblem = {at: number; message: string};
  * What can be made of a body: `text` is it as indented JSON, absent if it cannot
  * be converted; `problem` is the first reason it is not already JSON.
  */
-export type JsonResult = {text?: string; problem?: JsonProblem};
+type JsonResult = {text?: string; problem?: JsonProblem};
 
 const SPACE = /(?:\s|\/\/[^\n]*|\/\*[\s\S]*?\*\/)+/y;
 const STRING = /"[^"\\\n]*(?:\\[\s\S][^"\\\n]*)*"|'[^'\\\n]*(?:\\[\s\S][^'\\\n]*)*'/y;

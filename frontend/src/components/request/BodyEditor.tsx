@@ -4,7 +4,8 @@ import {formatJson} from "../../lib/json";
 import {fileName} from "../../lib/rows";
 import {Menu} from "../../menus";
 import {bodyContentType, CONTENT_TYPE} from "../../outgoing";
-import {active, BodyType, chooseBodyFile, RawFormat, setBody, setBodyType, setFile, setRawFormat, Table} from "../../store";
+import {chooseBodyFile, setBody, setBodyType, setFile, setRawFormat, Table} from "../../editing";
+import {active, BodyType, RawFormat} from "../../store";
 import {KeyValueTable} from "./KeyValueTable";
 
 const check = (text: string) => (text.trim() ? formatJson(text).problem : undefined);

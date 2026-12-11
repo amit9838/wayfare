@@ -1,13 +1,14 @@
 import {For, Show} from "solid-js";
 import {State} from "../../../bindings/wayfare/internal/runner";
-import {MethodTag, StatusIcon} from "../../design-system";
+import {MethodTag, StatusText} from "../../design-system";
 import {formatTime} from "../../lib/format";
 import {testCount} from "../../runResults";
 import {QUEUED, type Runner, type RunStepView} from "../../runner";
+import {CELL, STICKY_HEADING, TABLE} from "./layout";
 
 // stays in sight while the log scrolls under it
-const heading = 'sticky top-0 z-10 h-8 border-b border-border bg-surface px-3 text-left type-label text-muted';
-const cell = 'h-[34px] border-b border-border px-3 group-last:border-b-0';
+const heading = STICKY_HEADING;
+const cell = ['h-[34px]', CELL];
 
 /** What a step's status column says. */
 function status(step: RunStepView) {
@@ -27,7 +28,7 @@ function status(step: RunStepView) {
 export function RunLog(props: {runner: Runner; onSelect?: (step: number) => void}) {
     const items = () => props.runner.ran.length;
     return (
-        <table class="w-full table-fixed border-separate border-spacing-0">
+        <table class={TABLE}>
             <thead>
                 <tr>
                     <th class={[heading, 'w-12']}>#</th>
@@ -79,10 +80,9 @@ export function RunLog(props: {runner: Runner; onSelect?: (step: number) => void
                                 </td>
                                 <td class={[cell, 'text-right type-code-sm']}>
                                     <Show when={ended() && tests().total} fallback={<span class="text-faint">—</span>}>
-                                        <span class={['inline-flex items-center gap-1.5', tests().passed === tests().total ? 'text-success' : 'text-danger']}>
-                                            <StatusIcon tone={tests().passed === tests().total ? 'success' : 'danger'}/>
+                                        <StatusText tone={tests().passed === tests().total ? 'success' : 'danger'}>
                                             {tests().passed}/{tests().total}
-                                        </span>
+                                        </StatusText>
                                     </Show>
                                 </td>
                             </tr>

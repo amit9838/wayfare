@@ -1,7 +1,7 @@
 import {createEffect, createSignal, flush, For, Show} from "solid-js";
 import {Icon, IconName} from "./Icon";
 
-export type Option<T extends string> = {value: T; class?: string};
+type Option<T extends string> = {value: T; class?: string};
 
 const sizes = {xs: 'h-[26px] type-small', sm: 'h-7', md: 'h-9'};
 const ITEM = 34; // option height plus the gap after it, in px, used to decide whether the menu fits below

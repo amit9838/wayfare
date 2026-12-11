@@ -1,7 +1,7 @@
 import {For, Show} from "solid-js";
 import {Checkbox, Icon, IconName} from "../../design-system";
 import {fileName, isBlank, type Row} from "../../lib/rows";
-import {chooseRowFile, clearRowFile, removeRow, setCell, toggleRow, type Table} from "../../store";
+import {chooseRowFile, clearRowFile, removeRow, setCell, toggleRow, type Table} from "../../editing";
 
 const cellInput = 'focus-field h-[26px] w-full rounded-md px-2 placeholder:text-faint';
 

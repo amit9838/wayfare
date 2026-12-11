@@ -1,13 +1,13 @@
 import {createMemo, createSignal, For, Show} from "solid-js";
 import {State} from "../../../bindings/wayfare/internal/runner";
-import {Button, MethodTag, Panel, Segmented, Stat, StatusIcon} from "../../design-system";
+import {Button, MethodTag, Panel, Segmented, Stat, StatusIcon, StatusText} from "../../design-system";
 import {environments} from "../../environments";
-import {formatTime, plural} from "../../lib/format";
+import {clock, formatTime, plural} from "../../lib/format";
 import {shortcut} from "../../lib/platform";
 import {failedPaths, testCount, whyFailed} from "../../runResults";
 import {editRun, type Runner, runnerName, type RunStepView, selectStep, startRun} from "../../runner";
 import {RunDetail} from "./RunDetail";
-import {MAIN_COLUMN, PAGE_BODY} from "./layout";
+import {CELL, MAIN_COLUMN, PAGE_BODY, STICKY_HEADING, TABLE} from "./layout";
 
 enum Filter {
     All = 'All',
@@ -17,9 +17,8 @@ enum Filter {
 
 const card = 'rounded-md border border-border bg-surface';
 // stays in sight while the table scrolls under it
-const heading = 'sticky top-0 z-10 h-8 border-b border-border bg-surface px-3 text-left type-label text-muted';
-const cell = 'h-[38px] border-b border-border px-3 group-last:border-b-0';
-const clock = (at: number) => new Date(at).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', second: '2-digit'});
+const heading = STICKY_HEADING;
+const cell = ['h-[38px]', CELL];
 
 const timeOf = (step: RunStepView) => (step.outcome?.response.status ? step.outcome.response.duration : undefined);
 
@@ -52,7 +51,7 @@ function Banner(props: {runner: Runner}) {
             <div class="min-w-[240px] flex-1">
                 <h1 class="type-title">{title()}</h1>
                 <p class="type-small text-muted">
-                    <Show when={r().error} fallback={<>{runnerName(r())} · {environment()} · {formatTime(r().summary?.millis ?? 0)} · finished {clock(r().ended ?? Date.now())}</>}>
+                    <Show when={r().error} fallback={<>{runnerName(r())} · {environment()} · {formatTime(r().summary?.millis ?? 0)} · finished {clock(r().ended ?? Date.now(), true)}</>}>
                         <span class="text-danger select-text">{r().error}</span>
                     </Show>
                 </p>
@@ -149,7 +148,7 @@ function ResultTable(props: {runner: Runner; selected: number; foldable: boolean
             }
         >
             <div class="min-h-0 flex-1 overflow-auto">
-                <table class="w-full table-fixed border-separate border-spacing-0">
+                <table class={TABLE}>
                     <thead>
                         <tr>
                             <th class={[heading, 'w-12']}>#</th>
@@ -210,10 +209,9 @@ function ResultTable(props: {runner: Runner; selected: number; foldable: boolean
                                         </td>
                                         <td class={[cell, 'text-right type-code-sm']}>
                                             <Show when={tests().total} fallback={<span class="text-faint">—</span>}>
-                                                <span class={['inline-flex items-center gap-1.5', tests().passed === tests().total ? 'text-success' : 'text-danger']}>
-                                                    <StatusIcon tone={tests().passed === tests().total ? 'success' : 'danger'}/>
+                                                <StatusText tone={tests().passed === tests().total ? 'success' : 'danger'}>
                                                     {tests().passed}/{tests().total}
-                                                </span>
+                                                </StatusText>
                                             </Show>
                                         </td>
                                     </tr>

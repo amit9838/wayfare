@@ -14,7 +14,7 @@ import {markup} from "./markupLanguage";
 
 export type CodeLanguage = 'json' | 'javascript' | 'markup' | 'text';
 /** Finds what is wrong with the text, if anything, to underline it. */
-export type CodeCheck = (text: string) => {at: number; message: string} | undefined;
+type CodeCheck = (text: string) => {at: number; message: string} | undefined;
 
 /** What can be asked of an editor from outside. */
 export type CodeControls = {

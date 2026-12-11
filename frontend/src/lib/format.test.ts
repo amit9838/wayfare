@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {dayOf, formatLimit, formatPhase, formatSize, formatTime, plural, statusTone} from './format';
+import {clock, dayOf, formatLimit, formatPhase, formatSize, formatTime, plural, statusTone} from './format';
 
 describe('formatTime', () => {
     it('shows tenths below 10 ms, whole ms below a second, then seconds', () => {
@@ -61,5 +61,16 @@ describe('plural', () => {
         expect(plural(1, 'test')).toBe('1 test');
         expect(plural(0, 'test')).toBe('0 tests');
         expect(plural(3, 'request')).toBe('3 requests');
+    });
+});
+
+describe('clock', () => {
+    // 13:05:09 local time; the format follows the system's locale
+    const at = new Date(2026, 0, 1, 13, 5, 9).getTime();
+
+    it('shows the minute, and the second only when asked', () => {
+        expect(clock(at)).toContain('05');
+        expect(clock(at)).not.toContain('09');
+        expect(clock(at, true)).toContain('09');
     });
 });
