@@ -1,16 +1,21 @@
-The third alpha of Wayfare, a desktop API client for macOS, Windows and Linux. It is an early test build: expect rough edges.
+The fifth alpha of Wayfare, a desktop API client for macOS, Windows and Linux. It is an early test build: expect rough edges.
 
-## Changed since alpha.2
+## Highlights
 
-- **Scripts:** each request has a Before request script and an After response script, written on the Scripts tab, which has a guide. They use `wa.*`, and Postman's `pm.*` and Chai-style assertions work too. A script can read the request and response and change variables, and nothing else. It stops after 5 seconds.
-- **Tests tab:** each script that ran is a section that folds, with its tests, a summary such as "5 passed, 1 failed" and its run time. The count on the tab is green when all passed, orange when some failed and red when none passed.
-- **Variables:** environment, collection and global variables, which scripts can set. A script's change to an environment is saved to it, and the Tests tab lists what a script changed.
-- **Environments:** the dialog is redesigned, with secret variables, duplicate, and an Active mark. Import and export are on one page, in Wayfare's, Postman's or Bruno's format.
-- **Postman:** a request's scripts go in and out with its collection.
-- **Timing:** the body data is part of the timing chart.
-- **Sidebar:** the Collections and History tabs swap their backgrounds when active.
+- **Search open tabs:** type `/tabs` in the command palette to jump to one, or `/req` to find a saved request. A plain search finds commands.
+- **Request tabs:** the selected tab stays in view when there are more than fit.
+- **Loading states:** Collections, History and Run history show when they are still loading.
+- **Safer history:** the values of headers, query parameters and form fields with secret names, such as `api_key` or `X-Access-Token`, are left out.
+- **Large uploads:** files over 100 MB are refused before they are read.
 
-If you installed an earlier alpha's `.deb`, remove it first (`sudo apt remove wayfare`): they all carry the same package version.
+## Fixes
+
+- Requests sent at the same time no longer overwrite each other's environment changes.
+- Cancelling a request stops its script at once, and saves nothing the script changed.
+- A collection's history and runs now stay with it when it is renamed, and are cleared when it is deleted.
+- Duplicating a tab copies its scripts.
+- A failure to pause, resume or stop a run is now reported.
+- Closing a runner tab that is already gone no longer closes another.
 
 ## What's in it
 
@@ -19,12 +24,15 @@ If you installed an earlier alpha's `.deb`, remove it first (`sudo apt remove wa
 - **Collections:** saved requests and folders, one YAML file each, with Postman import and export.
 - **Environments:** `{{variables}}` filled in as you send, with import and export in three formats.
 - **Scripts and tests:** run before a send and on its response, with the results on the Tests tab.
+- **Runner:** run a folder or a whole collection in order, with a live log, the last 50 runs kept, and JSON or JUnit reports.
 - **History:** what you sent, for each collection, ready to open again.
 - **cURL:** paste a command into the URL bar, or copy any request as one.
-- **Keyboard:** a command palette (⌘K or Ctrl K), and ⌘/Ctrl T, W, S and Enter.
+- **Keyboard:** a command palette (⌘K or Ctrl K) that runs commands and finds requests and tabs, and ⌘/Ctrl T, W, S and Enter.
 - **Settings:** theme, redirects, retries, timeout, TLS verification and cookies.
 
 ## Downloads
+
+If you have an earlier `.deb` installed, remove it first (`sudo apt remove wayfare`), as the package version is the same.
 
 | System | File |
 |---|---|
@@ -38,7 +46,7 @@ These builds are **not signed**, so your system will warn you the first time. Th
 
 ## Before you use it
 
-- History leaves out typed tokens and headers such as `Authorization`, but keeps URLs and request bodies as you typed them.
+- History leaves out typed tokens, passwords in URLs and values with secret names, but keeps the rest of a URL, and JSON and text bodies, as you typed them.
 - **Environment values are stored as plain text**, API keys included. A secret variable is left out of an export, but every other value is in it.
 - A script an imported collection brings can change an environment, such as a base URL. Read it first; the Tests tab lists what it changed.
 - Scripts that use `wa.*` do not run in Postman.
