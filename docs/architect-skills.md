@@ -1,6 +1,6 @@
 # Architect skills
 
-How to plan a Wayfare feature that crosses Go and the frontend, and how to finish it. Adapted from the general `senior-engineering` skill, cut down to what fits a Wails v3 desktop app where Go does the work and SolidJS draws it.
+How to plan a Wayfare feature that crosses Go and the frontend, and how to finish it.
 
 `AGENTS.md` holds the rules and wins where this file differs. `docs/go-skills.md` and `docs/frontend-skills.md` cover writing each side.
 
