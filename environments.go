@@ -3,7 +3,6 @@ package main
 import (
 	"errors"
 	"fmt"
-	"os"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -161,9 +160,9 @@ func exportEnvironment(e environment.Environment, format envtransfer.Format, pat
 	if err != nil {
 		return EnvironmentTransfer{}, err
 	}
-	// it holds keys, so a new file is the user's alone
-	if err := os.WriteFile(path, data, 0o600); err != nil {
-		return EnvironmentTransfer{}, fmt.Errorf("write the file: %w", err)
+	// it holds keys
+	if err := writeExport(path, data, 0o600); err != nil {
+		return EnvironmentTransfer{}, err
 	}
 	return EnvironmentTransfer{ID: e.ID, Name: e.Name, Path: path}, nil
 }

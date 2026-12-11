@@ -12,7 +12,6 @@ import (
 	"path"
 	"slices"
 	"strings"
-	"unicode"
 
 	"go.yaml.in/yaml/v3"
 
@@ -23,7 +22,6 @@ const (
 	// version is written in every file, so that a later format can be told apart.
 	version   = 1
 	extension = ".yaml"
-	maxName   = 60 // runes of a request's name that go into its file name
 	maxFile   = 10 << 20
 
 	// DefaultCollection is made when there is none, so that there is always one.
@@ -146,49 +144,6 @@ func (s Store) List() (Library, error) {
 	return all, nil
 }
 
-// CreateCollection makes an empty collection and returns its name.
-func (s Store) CreateCollection(name string) (string, error) {
-	name = strings.TrimSpace(name)
-	if err := checkFolder(name); err != nil {
-		return "", err
-	}
-	root, err := s.open()
-	if err != nil {
-		return "", err
-	}
-	defer root.Close()
-	return name, makeNew(root, name, name)
-}
-
-// CreateFolder makes an empty folder in a collection.
-func (s Store) CreateFolder(collection, name string) error {
-	name = strings.TrimSpace(name)
-	if err := checkFolder(name); err != nil {
-		return err
-	}
-	root, err := s.open()
-	if err != nil {
-		return err
-	}
-	defer root.Close()
-	if _, err := dirInfo(root, collection, 1); err != nil {
-		return err
-	}
-	return makeNew(root, path.Join(collection, name), name)
-}
-
-// makeNew makes a directory that must not be there yet.
-func makeNew(root *os.Root, at, name string) error {
-	err := root.Mkdir(at, 0o700)
-	if errors.Is(err, fs.ErrExist) {
-		return fmt.Errorf("there is already a folder or file named %q", name)
-	}
-	if err != nil {
-		return fmt.Errorf("create %q: %w", name, err)
-	}
-	return nil
-}
-
 // destination is the directory for a request: in a collection, which must exist,
 // and in a folder of it, made if need be, or "" for the collection's top.
 func destination(root *os.Root, collection, folder string) (string, error) {
@@ -268,7 +223,7 @@ func (s Store) Rename(at, name string) (Saved, error) {
 	}
 	next := at
 	// Only a change that shows in the file name moves the file.
-	if slug(r.Name)+extension != path.Base(at) {
+	if diskfile.Slug(r.Name, "request")+extension != path.Base(at) {
 		if next, err = freePath(root, path.Dir(at), r.Name); err != nil {
 			return Saved{}, err
 		}
@@ -332,130 +287,6 @@ func (s Store) Delete(at string) error {
 	return nil
 }
 
-// RenameCollection renames a collection and returns its new name. It must not
-// take another's.
-func (s Store) RenameCollection(old, name string) (string, error) {
-	return s.renameDir(old, name, 1)
-}
-
-// RenameFolder renames a folder, given as collection/folder, and returns its new
-// path. It must not take another's name.
-func (s Store) RenameFolder(old, name string) (string, error) {
-	return s.renameDir(old, name, 2)
-}
-
-func (s Store) renameDir(old, name string, depth int) (string, error) {
-	name = strings.TrimSpace(name)
-	if err := checkFolder(name); err != nil {
-		return "", err
-	}
-	root, err := s.open()
-	if err != nil {
-		return "", err
-	}
-	defer root.Close()
-
-	was, err := dirInfo(root, old, depth)
-	if err != nil {
-		return "", err
-	}
-	next := path.Join(path.Dir(old), name)
-	// Where capitals do not count, a change of them finds the folder itself.
-	if taken, err := root.Lstat(next); err == nil && !os.SameFile(was, taken) {
-		return "", fmt.Errorf("there is already a folder or file named %q", name)
-	} else if err != nil && !errors.Is(err, fs.ErrNotExist) {
-		return "", fmt.Errorf("check %s: %w", name, err)
-	}
-	if err := root.Rename(old, next); err != nil {
-		return "", fmt.Errorf("rename folder: %w", err)
-	}
-	return next, nil
-}
-
-// DeleteCollection removes the request files in a collection and its folders,
-// and then the directories, unless the user keeps something else in them.
-func (s Store) DeleteCollection(name string) error {
-	return s.deleteDir(name, 1)
-}
-
-// DeleteFolder removes the request files in a folder, and then the folder, unless
-// the user keeps something else in it.
-func (s Store) DeleteFolder(name string) error {
-	return s.deleteDir(name, 2)
-}
-
-func (s Store) deleteDir(name string, depth int) error {
-	root, err := s.open()
-	if err != nil {
-		return err
-	}
-	defer root.Close()
-
-	if _, err := dirInfo(root, name, depth); err != nil {
-		return err
-	}
-	// a collection has one level of folders under it, a folder none
-	_, err = removeRequests(root, name, 2-depth)
-	return err
-}
-
-// removeRequests deletes the request files in a directory and the levels of
-// folders under it, and says whether the directory could go too.
-func removeRequests(root *os.Root, dir string, levels int) (bool, error) {
-	entries, err := fs.ReadDir(root.FS(), dir)
-	if err != nil {
-		return false, fmt.Errorf("list folder: %w", err)
-	}
-	others := false
-	for _, entry := range entries {
-		file := entry.Name()
-		hidden := strings.HasPrefix(file, ".")
-		if entry.IsDir() && !hidden && levels > 0 {
-			gone, err := removeRequests(root, path.Join(dir, file), levels-1)
-			if err != nil {
-				return false, err
-			}
-			others = others || !gone
-			continue
-		}
-		request := entry.Type().IsRegular() && strings.HasSuffix(file, extension) && !hidden
-		// .DS_Store is the Mac's own, and would keep every folder alive
-		if !request && file != ".DS_Store" {
-			others = true
-			continue
-		}
-		if err := root.Remove(path.Join(dir, file)); err != nil {
-			return false, fmt.Errorf("delete %s: %w", file, err)
-		}
-	}
-	if others {
-		return false, nil
-	}
-	if err := root.Remove(dir); err != nil {
-		return false, fmt.Errorf("delete folder: %w", err)
-	}
-	return true, nil
-}
-
-// dirInfo finds a collection (one deep) or a folder (two deep), which must be a
-// directory of its own and no link.
-func dirInfo(root *os.Root, at string, depth int) (fs.FileInfo, error) {
-	parts := strings.Split(at, "/")
-	if len(parts) != depth || slices.ContainsFunc(parts, func(part string) bool {
-		return part == "" || strings.HasPrefix(part, ".") || strings.Contains(part, `\`)
-	}) {
-		return nil, fmt.Errorf("%q is not a folder here", at)
-	}
-	info, err := root.Lstat(at)
-	if err != nil {
-		return nil, fmt.Errorf("find %q: %w", at, err)
-	}
-	if !info.IsDir() {
-		return nil, fmt.Errorf("%q is not a folder", at)
-	}
-	return info, nil
-}
-
 func clean(r *Request) error {
 	r.Name = strings.TrimSpace(r.Name)
 	if r.Name == "" {
@@ -464,44 +295,9 @@ func clean(r *Request) error {
 	return nil
 }
 
-// checkFolder refuses names that some system cannot use for a folder.
-func checkFolder(name string) error {
-	if strings.ContainsAny(name, `/\:*?"<>|`) || strings.ContainsFunc(name, unicode.IsControl) ||
-		strings.HasPrefix(name, ".") || strings.HasSuffix(name, ".") || reserved(name) {
-		return fmt.Errorf("%q cannot be used as a folder name", name)
-	}
-	return nil
-}
-
-// reserved says that Windows keeps the name for a device.
-func reserved(name string) bool {
-	base, _, _ := strings.Cut(strings.ToLower(name), ".")
-	switch base {
-	case "con", "prn", "aux", "nul":
-		return true
-	}
-	return len(base) == 4 && (strings.HasPrefix(base, "com") || strings.HasPrefix(base, "lpt")) && unicode.IsDigit(rune(base[3]))
-}
-
-// slug turns a request's name into a file name: "List users!" is "list-users".
-func slug(name string) string {
-	words := strings.FieldsFunc(strings.ToLower(name), func(c rune) bool {
-		return !unicode.IsLetter(c) && !unicode.IsDigit(c) && !unicode.IsMark(c)
-	})
-	runes := []rune(strings.Join(words, "-"))
-	s := strings.Trim(string(runes[:min(len(runes), maxName)]), "-")
-	switch {
-	case s == "":
-		return "request"
-	case reserved(s):
-		return s + "-request"
-	}
-	return s
-}
-
 // freePath finds a file name that is not taken: list.yaml, then list-2.yaml.
 func freePath(root *os.Root, folder, name string) (string, error) {
-	base := slug(name)
+	base := diskfile.Slug(name, "request")
 	for n := 1; ; n++ {
 		candidate := base
 		if n > 1 {

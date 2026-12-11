@@ -1,7 +1,8 @@
 import {createMemo, createSignal, Show} from "solid-js";
 import {Button, checkJavaScript, CodeEditor, Icon, IconName, Segmented, type CodeControls} from "../../design-system";
 import {Menu} from "../../menus";
-import {active, exportScripts, importScripts, setPre, setTests} from "../../store";
+import {exportScripts, importScripts, setPre, setTests} from "../../editing";
+import {active} from "../../store";
 import {ScriptGuide} from "./ScriptGuide";
 
 /** Which of a request's two scripts is on screen; the values are what the switch says. */

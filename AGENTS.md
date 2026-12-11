@@ -61,7 +61,7 @@ Ask the user, and wait for a yes, before:
 - `golang.org/x/net/publicsuffix` for the cookie jars
 - `github.com/dop251/goja` for the scripts of a request (pure Go JavaScript, no cgo)
 - npm (`frontend/package-lock.json`)
-- Vitest for the frontend's tests: the pure helpers in `src/lib/`, each with a `.test.ts` beside it
+- Vitest for the frontend's tests: the pure helpers in `src/lib/`, and `saved.ts` and `runResults.ts`, each with a `.test.ts` beside it
 - Linters: golangci-lint for Go (`.golangci.yml`), Biome for the frontend (`frontend/biome.json`). Fix what they find; where a finding is wrong, suppress that one line with a comment that says why (`// biome-ignore lint/…: reason`), never a whole rule. Biome's formatter is off: keep the style of the file you are in (4 spaces, double quotes on imports, single quotes elsewhere).
 
 Planned in the roadmap, not installed yet: TanStack Virtual (Phase 3).
@@ -97,7 +97,7 @@ go vet ./...                # vet Go
 golangci-lint run           # lint Go (.golangci.yml)
 go test ./...               # Go tests
 cd frontend && npx biome lint          # lint the frontend (biome.json)
-cd frontend && npm test                # frontend tests (Vitest, src/lib/*.test.ts)
+cd frontend && npm test                # frontend tests (Vitest, src/**/*.test.ts)
 cd frontend && npm install <package>   # frontend dependency (ask first)
 ```
 
@@ -125,7 +125,7 @@ internal/environment/       environments, one YAML file each; plain Go, no Wails
 internal/history/           what has been sent, a JSON file for each collection; plain Go, no Wails imports
 internal/runner/            sends a plan of requests in order (delay, iterations, pause, stop) and checks it before it starts; plain Go, no Wails imports
 internal/runs/              the runs kept, summaries only, a JSON file for each collection, and their JSON and JUnit reports; plain Go, no Wails imports
-internal/diskfile/          the app's folders, only the user's to read, and files written whole (one per collection for history and runs); plain Go, no Wails imports
+internal/diskfile/          the app's folders, only the user's to read, files written whole (one per collection for history and runs), and file names made from the user's words; plain Go, no Wails imports
 internal/storage/           saved requests, one YAML file each; plain Go, no Wails imports
 internal/script/            runs a script (JavaScript, in goja): the `wa.*` API, with `pm.*` for Postman's; plain Go, no Wails imports
 internal/envtransfer/       environments written and read in Wayfare's, Postman's and Bruno's formats; plain Go, no Wails imports
@@ -139,7 +139,8 @@ frontend/
     index.tsx               renders the app
     App.tsx                 the screen's layout
     components/             app components, a folder for each area: request/, response/, sidebar/, environments/, settings/, dialogs/, runner/, and shell/ (the window's frame: top bar, status bar, command palette)
-    store.ts                open requests (the tabs) and the actions that change them: editing, saving, sending
+    store.ts                open requests (the tabs) and the actions on them: opening, closing, saving, sending
+    editing.ts              changing what is in the active request: its fields, key/value tables and scripts
     outgoing.ts             what a tab's request becomes when it is sent (rows, body, token)
     collectionFiles.ts      saved requests, folders and collections made, renamed, moved, deleted, imported and exported, with the tabs kept in step
     cookies.ts              the stored cookies that go with the active request
@@ -223,7 +224,7 @@ Solid 2 breaks with 1.x, and it is not React. Before writing a component, read `
 
 ### State
 
-- Shared state lives in `store.ts` (open requests, a Solid store), `settings.ts` (the user's settings) and the area modules (`environments.ts`, `history.ts`, `runner.ts`, `keptRuns.ts`, `collections.ts`, `cookies.ts`, `dialogs.ts`), and changes only through their exported actions. A new area with shared state gets its own module like these. A module that imports `store.ts` (`cookies.ts`, `curl.ts`, `collectionFiles.ts`, `runner.ts`) is never imported back by it, so the store exists before their module-level effects run.
+- Shared state lives in `store.ts` (open requests, a Solid store), `settings.ts` (the user's settings) and the area modules (`environments.ts`, `history.ts`, `runner.ts`, `keptRuns.ts`, `collections.ts`, `cookies.ts`, `dialogs.ts`), and changes only through their exported actions. A new area with shared state gets its own module like these. A module that imports `store.ts` (`cookies.ts`, `curl.ts`, `collectionFiles.ts`, `runner.ts`, `editing.ts`) is never imported back by it, so the store exists before their module-level effects run.
 - Local UI state (selected section, search text) is a signal in the component that owns it.
 - Anything that must survive a restart (collections, environments, history, settings) is stored by Go on disk, never in `localStorage`.
 - Do not add a state-management library.

@@ -1,7 +1,7 @@
 // Indents HTML and XML so that it can be read. It only moves white space between
 // tags: what is shown is still the source, and nothing in it is run or rendered.
 
-export type Markup = 'html' | 'xml';
+type Markup = 'html' | 'xml';
 
 const INDENT = '  ';
 const MAX_DEPTH = 60; // deeper lines stay here, so a hostile body cannot grow without end

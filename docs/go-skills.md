@@ -1,6 +1,6 @@
 # Go skills
 
-How to write Wayfare's Go side. Adapted from the general `golang-pro` skill, cut down to what fits a Wails v3 desktop app where Go sends the requests, times them and keeps everything on disk.
+How to write Wayfare's Go side.
 
 `AGENTS.md` holds the rules and wins where this file differs. Plan the feature first with `docs/architect-skills.md`.
 
@@ -65,14 +65,15 @@ The plan in `docs/architect-skills.md` fixes the interface and the order of the 
 
 - Everything lives under `wayfare/` in the user's config folder, in folders created with `0o700`, so only the user can read them.
 - Open a folder with `diskfile.OpenFolder` (it creates it with `0o700` and returns an `os.Root`) and work inside it, so a name from a collection or an import cannot reach outside (`../`).
-- Write a file whole with `diskfile.Write`: to a temporary file first, then renamed over the old one, so a crash never leaves half a file. A file for each collection (history, runs) goes through `diskfile.PerCollection`.
+- Write a file whole with `diskfile.Write`: to a temporary file first, then renamed over the old one, so a crash never leaves half a file. A file for each collection (history, runs) goes through `diskfile.PerCollection`, with `ReadJSON` and `WriteJSON`. A file name made from the user's words goes through `diskfile.Slug`.
 - A file that holds the user's work (saved requests, environments, history, runs) has a `version`. When its format changes, raise it and add a migration that reads the old one. Settings have none: each setting falls back to its default, and a setting whose meaning changes gets a new name.
 - Read a file starting from the defaults, so a field missing from an older file keeps its default, and validate what was read.
 
 ## Security
 
-- Imported collections, environments, curl commands, responses and scripts are untrusted. Never take a token or the path of a file to upload from them, and refuse a wrong format by name rather than guess.
-- Scripts run in goja with the `wa.*` and `pm.*` API only: no network, no files, and a 5-second limit. Never add a way out of that.
+What may be taken from an import, and what a script can reach, are under "Saved requests" and "Environments and variables" in `AGENTS.md`. Never add a way out of the script's sandbox. Also:
+
+- Responses are untrusted too.
 - Tokens and Secret variables are never written to collection or history files, and never logged.
 - Limit what is read: cap the size of bodies and files kept (`history.MaxBody`), and of anything read from an import.
 - Keep TLS verification on by default; it is off only when the user turns it off.

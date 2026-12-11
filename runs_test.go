@@ -2,9 +2,17 @@ package main
 
 import (
 	"context"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync/atomic"
 	"testing"
+	"time"
 
 	"wayfare/internal/engine"
+	"wayfare/internal/environment"
 	"wayfare/internal/runner"
 	"wayfare/internal/runs"
 )
@@ -63,5 +71,117 @@ func TestARunIsCheckedBeforeItStarts(t *testing.T) {
 	s := &RunService{requests: &RequestService{environments: &EnvironmentService{}}, emit: func(RunStep) { t.Error("pushed a step") }}
 	if _, err := s.Start(context.Background(), 1, "", runner.Plan{Iterations: 1}, RunOptions{}); err == nil {
 		t.Error("ran an empty plan")
+	}
+}
+
+// threeRequests is a plan of three requests to {{base}}.
+func threeRequests() runner.Plan {
+	return runner.Plan{Iterations: 1, Items: []runner.Item{
+		{Name: "one", Request: engine.Request{URL: "{{base}}/1"}},
+		{Name: "two", Request: engine.Request{URL: "{{base}}/2"}},
+		{Name: "three", Request: engine.Request{URL: "{{base}}/3"}},
+	}}
+}
+
+// heldRun starts threeRequests as run 1, with its first request held by the
+// server until release is closed, so that a test can act while it is in
+// flight. ended gets each step that has ended; finished what Start returns.
+func heldRun(t *testing.T) (s *RunService, release chan struct{}, ended chan runner.Step, finished chan Finished, asked *atomic.Int32) {
+	t.Helper()
+	release, asked = make(chan struct{}), new(atomic.Int32)
+	server := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+		asked.Add(1)
+		if r.URL.Path == "/1" {
+			<-release
+		}
+	}))
+	t.Cleanup(server.Close)
+	environments := &EnvironmentService{store: environment.Store{Dir: t.TempDir()}}
+	env, err := environments.Create("Local")
+	if err != nil {
+		t.Fatal(err)
+	}
+	env.Variables = []environment.Variable{{Key: "base", Value: server.URL}}
+	if err := environments.Save(env); err != nil {
+		t.Fatal(err)
+	}
+
+	ended, finished = make(chan runner.Step, 10), make(chan Finished, 1)
+	s = &RunService{requests: &RequestService{environments: environments}, store: runs.Store{Dir: t.TempDir()}}
+	// steps are pushed from the run's goroutine, so they are passed on, not acted on there
+	s.emit = func(step RunStep) {
+		if step.Step.State != runner.Sending {
+			ended <- step.Step
+		}
+	}
+	go func() {
+		done, err := s.Start(context.Background(), 1, "", threeRequests(), RunOptions{Collection: "c", Environment: env.ID})
+		if err != nil {
+			t.Error(err)
+		}
+		finished <- done
+	}()
+	for asked.Load() == 0 {
+		time.Sleep(time.Millisecond)
+	}
+	return s, release, ended, finished, asked
+}
+
+func TestAPausedRunWaitsUntilResumed(t *testing.T) {
+	s, release, ended, finished, asked := heldRun(t)
+	// paused while the first request is in flight: the run holds after it
+	s.Pause(1)
+	close(release)
+	<-ended
+
+	select {
+	case step := <-ended:
+		t.Fatalf("a paused run went on: %+v", step)
+	case <-time.After(100 * time.Millisecond):
+	}
+	s.Resume(1)
+	done := <-finished
+	if done.Summary.Passed != 3 || done.Summary.Stopped || asked.Load() != 3 {
+		t.Errorf("finished %+v, asked %d", done, asked.Load())
+	}
+}
+
+func TestAStoppedRunEndsAndIsKept(t *testing.T) {
+	s, release, _, finished, asked := heldRun(t)
+	defer close(release)
+	// the request in flight is cancelled, and the rest are not sent
+	s.Stop(1)
+
+	done := <-finished
+	if !done.Summary.Stopped || done.Summary.Passed != 0 || asked.Load() != 1 {
+		t.Errorf("finished %+v, asked %d", done, asked.Load())
+	}
+	if kept, err := s.Runs("c"); err != nil || len(kept) != 1 || !kept[0].Summary.Stopped {
+		t.Errorf("kept %+v, %v", kept, err)
+	}
+	if s.running(1) != nil {
+		t.Error("the run is still listed as going")
+	}
+}
+
+func TestExportsAKeptRun(t *testing.T) {
+	requests, env, _, _ := scripted(t)
+	s := &RunService{requests: requests, store: runs.Store{Dir: t.TempDir()}, emit: func(RunStep) {}}
+	if _, err := s.Start(context.Background(), 1, "", threeRequests(), RunOptions{Collection: "c", Environment: env.ID}); err != nil {
+		t.Fatal(err)
+	}
+
+	for format, want := range map[runs.Format]string{runs.FormatJSON: `"name": "two"`, runs.FormatJUnit: `<testsuites`} {
+		path := filepath.Join(t.TempDir(), "report")
+		if err := s.exportTo("c", 1, format, path); err != nil {
+			t.Fatalf("%s: %v", format, err)
+		}
+		data, err := os.ReadFile(path)
+		if err != nil || !strings.Contains(string(data), want) {
+			t.Errorf("%s: %s, %v", format, data, err)
+		}
+	}
+	if err := s.exportTo("c", 9, runs.FormatJSON, filepath.Join(t.TempDir(), "gone")); err == nil {
+		t.Error("exported a run that is not kept")
 	}
 }

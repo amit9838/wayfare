@@ -1,6 +1,7 @@
 package diskfile
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -107,4 +108,36 @@ func (p PerCollection) Rename(from, to string) error {
 		return fmt.Errorf("move %s: %w", p.What, err)
 	}
 	return nil
+}
+
+// ReadJSON decodes a collection's file, which holds a "version", into v. A
+// collection with no file leaves v as it is. A file of another version is
+// refused, as v may not read its format.
+func (p PerCollection) ReadJSON(collection string, version int, v any) error {
+	data, err := p.Read(collection)
+	if err != nil || data == nil {
+		return err
+	}
+	var head struct {
+		Version int `json:"version"`
+	}
+	if err := json.Unmarshal(data, &head); err != nil {
+		return fmt.Errorf("read %s: %w", p.What, err)
+	}
+	if head.Version != version {
+		return fmt.Errorf("%s is in version %d, which this app cannot read", p.What, head.Version)
+	}
+	if err := json.Unmarshal(data, v); err != nil {
+		return fmt.Errorf("read %s: %w", p.What, err)
+	}
+	return nil
+}
+
+// WriteJSON encodes v and replaces a collection's file with it whole.
+func (p PerCollection) WriteJSON(collection string, v any) error {
+	data, err := json.Marshal(v)
+	if err != nil {
+		return fmt.Errorf("encode %s: %w", p.What, err)
+	}
+	return p.Write(collection, data)
 }

@@ -7,7 +7,7 @@ const heading = 'h-7 border-b border-border px-2 text-left type-label text-muted
 // The stripe is on the cells: a row cannot have rounded corners.
 const cell = 'px-2 py-1 align-top break-all text-muted select-text group-even:bg-surface/70 first:rounded-l-sm last:rounded-r-sm';
 
-export type ReadOnlyRow = {
+type ReadOnlyRow = {
     name: string;
     value: string;
     /** A green check or a red cross before the value, which still says the same in words. */

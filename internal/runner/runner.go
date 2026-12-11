@@ -98,10 +98,10 @@ type Summary struct {
 	Stopped bool `json:"stopped"`
 }
 
-// Failing says whether an outcome makes its step fail: the request could not
+// failing says whether an outcome makes its step fail: the request could not
 // be sent, a script failed, or a test did. A 4xx or 5xx status alone does not,
 // as a test may expect one.
-func Failing(o Outcome) bool {
+func failing(o Outcome) bool {
 	if o.Response.Failure != nil {
 		return true
 	}
@@ -166,8 +166,8 @@ func (r *Runner) Resume() {
 	}
 }
 
-// Paused says whether the run is held.
-func (r *Runner) Paused() bool {
+// isPaused says whether the run is held.
+func (r *Runner) isPaused() bool {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	return r.paused != nil
@@ -246,7 +246,7 @@ func (r *Runner) Run(ctx context.Context, plan Plan, send Send, report func(Step
 			passed, failed := tests(outcome)
 			summary.TestsPassed += passed
 			summary.TestsFailed += failed
-			if Failing(outcome) {
+			if failing(outcome) {
 				step.State = Failed
 				summary.Failed++
 			} else {

@@ -11,7 +11,6 @@ import (
 	"slices"
 	"strconv"
 	"strings"
-	"unicode"
 
 	"go.yaml.in/yaml/v3"
 
@@ -22,7 +21,6 @@ const (
 	// version is written in every file, so that a later format can be told apart.
 	version   = 1
 	extension = ".yaml"
-	maxName   = 60 // runes of a name that go into its file name
 )
 
 // Variable is a name and what stands for it.
@@ -140,7 +138,7 @@ func (s Store) Create(name string) (Environment, error) {
 	if err != nil {
 		return Environment{}, err
 	}
-	base := slug(name)
+	base := diskfile.Slug(name, "env")
 	id := base
 	for n := 2; ; n++ {
 		_, err := root.Lstat(id + extension)
@@ -267,18 +265,4 @@ func write(root *os.Root, e Environment) error {
 		return fmt.Errorf("write environment: %w", err)
 	}
 	return nil
-}
-
-// slug turns a name into a file name that every system accepts.
-func slug(name string) string {
-	words := strings.FieldsFunc(strings.ToLower(name), func(c rune) bool {
-		return !unicode.IsLetter(c) && !unicode.IsDigit(c) && !unicode.IsMark(c)
-	})
-	runes := []rune(strings.Join(words, "-"))
-	s := strings.Trim(string(runes[:min(len(runes), maxName)]), "-")
-	// Windows keeps some names, such as "con", for devices
-	if s == "" || len(s) <= 4 {
-		return strings.Trim("env-"+s, "-")
-	}
-	return s
 }

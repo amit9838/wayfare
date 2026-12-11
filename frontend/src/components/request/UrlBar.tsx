@@ -4,7 +4,8 @@ import {variableNames} from "../../environments";
 import {shortcut} from "../../lib/platform";
 import {urlParts, type UrlPart} from "../../lib/url";
 import {pasteCurl} from "../../curl";
-import {active, cancel, send, setMethod, setUrl} from "../../store";
+import {setMethod, setUrl} from "../../editing";
+import {active, cancel, send} from "../../store";
 
 const partClass: Record<UrlPart['kind'], string> = {
     plain: '',

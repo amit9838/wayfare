@@ -31,6 +31,7 @@ export * from './Stat';
 export * from './StatusBadge';
 export * from './StatusDot';
 export * from './StatusIcon';
+export * from './StatusText';
 export * from './Switch';
 export * from './Tabs';
 export * from './method';

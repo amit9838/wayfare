@@ -3,7 +3,6 @@ package main
 import (
 	"errors"
 	"fmt"
-	"os"
 	"strings"
 
 	"wayfare/internal/postman"
@@ -34,8 +33,8 @@ func exportRequestTo(request storage.Request, path string) (ScriptTransfer, erro
 	if err != nil {
 		return ScriptTransfer{}, err
 	}
-	if err := os.WriteFile(path, data, 0o644); err != nil {
-		return ScriptTransfer{}, fmt.Errorf("write the file: %w", err)
+	if err := writeExport(path, data, 0o644); err != nil {
+		return ScriptTransfer{}, err
 	}
 	notes := []string{}
 	if strings.Contains(request.Pre+request.Tests, "wa.") {

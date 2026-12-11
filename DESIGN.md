@@ -434,6 +434,13 @@ A green check or a red cross for a result that passed or failed, as on a test ro
 - `warning` is an amber triangle, for a check that did not fail but needs a look, such as a variable read before anything sets it.
 - Use it, not a hand-drawn check or cross, for a pass or a fail. A neutral state (unsaved, live) stays a StatusDot.
 
+### StatusText
+
+A result in words after its StatusIcon, both in `success` or `danger`: "3 passed", "2/3", "1 of 4 failed".
+
+- 6px between icon and words; the type comes from where it sits, or from `class` (Test history uses `small`).
+- Use it wherever a count or a word says how tests or a run went, so the icon is never alone and the colours never differ.
+
 ### Panel
 
 A card with a header, stacked with others in a column: a run's Requests and Before you run, its results and Failed tests, Now sending and Failures.

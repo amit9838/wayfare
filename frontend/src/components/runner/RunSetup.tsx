@@ -7,12 +7,11 @@ import {checkAll, checkRun, type RunCheck, type Runner, runnerName, setRunOption
 import {RunList} from "./RunList";
 import {RunService} from "../../../bindings/wayfare";
 import type {Run} from "../../../bindings/wayfare/internal/runs";
-import {dayOf, plural} from "../../lib/format";
+import {clock, dayOf, plural} from "../../lib/format";
 import {MAIN_COLUMN, PAGE_BODY} from "./layout";
 
 const NO_ENVIRONMENT = 'No environment';
 
-const clock = (at: number) => new Date(at).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
 
 const card = 'rounded-md border border-border bg-surface';
 

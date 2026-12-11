@@ -1,14 +1,15 @@
 import {createEffect, createSignal, For, Show} from "solid-js";
 import {RunService} from "../../../bindings/wayfare";
 import type {Run} from "../../../bindings/wayfare/internal/runs";
-import {Button, ErrorText, IconName, Loading, Modal, openContextMenu, StatusIcon} from "../../design-system";
-import {dayOf, formatTime} from "../../lib/format";
+import {Button, ErrorText, IconName, Loading, Modal, openContextMenu, StatusText} from "../../design-system";
+import {clock, dayOf, formatTime} from "../../lib/format";
 import {exportRun, REPORT_FORMATS, reportName, runsCleared} from "../../keptRuns";
 import {MenuIcon} from "../../menus";
 import {openDialog} from "../../dialogs";
+import {CELL, HEADING, TABLE} from "./layout";
 
-const heading = 'h-8 border-b border-border px-3 text-left type-label text-muted';
-const cell = 'h-9 border-b border-border px-3 group-last:border-b-0';
+const heading = HEADING;
+const cell = ['h-9', CELL];
 
 /** Offer the report formats of a kept run, under the button that asked. */
 export function openExportMenu(button: HTMLElement, collection: string, number: number) {
@@ -23,7 +24,6 @@ export function openExportMenu(button: HTMLElement, collection: string, number: 
 // as many as internal/runs keeps (runs.Max)
 const RUNS_KEPT = 50;
 
-const clock = (at: number) => new Date(at).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
 
 /** The runs kept for a collection, newest first, each to export. */
 export function RunHistory(props: {open: boolean; collection: string; onClose: () => void}) {
@@ -62,7 +62,7 @@ export function RunHistory(props: {open: boolean; collection: string; onClose: (
                 <Show when={!loading()} fallback={<Loading>Loading runs…</Loading>}>
                     <Show when={!error()} fallback={<ErrorText>{error()}</ErrorText>}>
                         <Show when={runs().length} fallback={<p class="py-6 text-center text-faint">No runs yet. A run is kept here when it ends.</p>}>
-                            <table class="w-full table-fixed border-separate border-spacing-0">
+                            <table class={TABLE}>
                                 <thead>
                                     <tr>
                                         <th class={[heading, 'w-14']}>#</th>
@@ -86,10 +86,9 @@ export function RunHistory(props: {open: boolean; collection: string; onClose: (
                                                     <td class={[cell, 'truncate']}>{run.folder || 'Whole collection'}{run.iterations > 1 ? ` × ${run.iterations}` : ''}</td>
                                                     <td class={[cell, 'truncate type-small text-muted']}>{run.environment || 'None'}</td>
                                                     <td class={cell}>
-                                                        <span class={['inline-flex items-center gap-1.5 type-small', failed ? 'text-danger' : 'text-success']}>
-                                                            <StatusIcon tone={failed ? 'danger' : 'success'}/>
+                                                        <StatusText tone={failed ? 'danger' : 'success'} class="type-small">
                                                             {failed ? `${failed} of ${total} failed` : run.summary.stopped ? 'Stopped' : `${total} passed`}
-                                                        </span>
+                                                        </StatusText>
                                                     </td>
                                                     <td class={[cell, 'text-right type-code-sm text-muted']}>{formatTime(run.summary.millis)}</td>
                                                     <td class={[cell, 'text-right']}>

@@ -31,3 +31,7 @@ export function dayOf(at: number, now = Date.now()) {
 
 /** A count and its noun: "1 request", "3 requests". */
 export const plural = (count: number, one: string) => `${count} ${one}${count === 1 ? '' : 's'}`;
+
+/** The time of day of a moment, to the minute, or to the second if asked. */
+export const clock = (at: number, seconds = false) =>
+    new Date(at).toLocaleTimeString([], seconds ? {hour: '2-digit', minute: '2-digit', second: '2-digit'} : {hour: '2-digit', minute: '2-digit'});

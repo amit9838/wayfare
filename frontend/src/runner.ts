@@ -27,7 +27,7 @@ export enum Phase {
 export const QUEUED = State.$zero;
 
 /** One request of the list, as it was when the list was read. */
-export type RunRow = {
+type RunRow = {
     path: string;
     name: string;
     method: Method;
