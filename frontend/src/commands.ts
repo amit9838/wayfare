@@ -5,13 +5,13 @@ import {openEnvironments, openSettings, SettingId} from "./dialogs";
 import {activeEnvironment, environments} from "./environments";
 import {formatLimit} from "./lib/format";
 import {shortcut} from "./lib/platform";
-import {openRunner} from "./runner";
+import {openRunner, runners, runnerTitle} from "./runner";
 import {changeSettings, settings, Theme} from "./settings";
 import {importCollection, switchCollection} from "./collectionFiles";
 import {copyCurl} from "./curl";
-import {active, openNew, openSaved, save} from "./store";
+import {active, nameOf, openNew, openSaved, placeOf, save, show, showRunner, state} from "./store";
 
-export type CommandGroup = 'Requests' | 'Switch' | 'Actions' | 'Settings' | 'Groups';
+export type CommandGroup = 'Requests' | 'Tabs' | 'Switch' | 'Actions' | 'Settings' | 'Groups';
 
 // "/requests users" looks only among the requests
 const PREFIX = '/';
@@ -32,9 +32,6 @@ export type Command = {
     | {complete: string; run?: undefined}
 );
 
-const SHOWN_UNASKED = 8; // requests listed before anything is typed
-const SHOWN_FOUND = 20;
-
 const requests = (): Command[] => (library().requests ?? [])
     .filter((r) => r.collection === currentCollection())
     .map((saved) => ({
@@ -46,6 +43,25 @@ const requests = (): Command[] => (library().requests ?? [])
         also: `${saved.request.method} ${saved.request.url} ${saved.folder}`,
         run: () => openSaved(saved),
     }));
+
+/** The open tabs, in the order the strip shows them: requests, then runners. */
+const tabs = (): Command[] => [
+    ...state.open.map((request): Command => ({
+        id: `tab:${request.id}`,
+        group: 'Tabs',
+        label: nameOf(request),
+        hint: placeOf(request)?.split('/')[1], // its folder, if it is in one
+        method: request.method,
+        also: `${request.method} ${request.url}`,
+        run: () => show(request.id),
+    })),
+    ...runners.open.map((runner): Command => ({
+        id: `runner:${runner.id}`,
+        group: 'Tabs',
+        label: runnerTitle(runner),
+        run: () => showRunner(runner.id),
+    })),
+];
 
 const switches = (): Command[] => {
     const used = activeEnvironment();
@@ -117,7 +133,7 @@ const preferences = (): Command[] => {
     ];
 };
 
-const groups = {Requests: requests, Switch: switches, Actions: actions, Settings: preferences};
+const groups = {Requests: requests, Tabs: tabs, Switch: switches, Actions: actions, Settings: preferences};
 type Searched = keyof typeof groups;
 
 /** A query that names a group, or is on its way to naming one, taken apart. */
@@ -138,8 +154,10 @@ function parse(query: string) {
 export const searchText = (query: string) => parse(query)?.text ?? query;
 
 /**
- * Those holding every word typed, requests first. After "/group " only that
- * group's are listed; while the group is being typed, the groups are offered.
+ * Those holding every word typed. Saved requests and open tabs can be many, and
+ * would bury the commands, so they are listed only after "/requests " or "/tabs ".
+ * After "/group " only that group's are listed; while the group is being typed,
+ * the groups are offered.
  */
 export function findCommands(query: string): Command[] {
     const parsed = parse(query);
@@ -158,7 +176,6 @@ export function findCommands(query: string): Command[] {
     });
     if (parsed?.chosen) return matching(groups[parsed.chosen]());
     return [
-        ...matching(requests()).slice(0, words.length ? SHOWN_FOUND : SHOWN_UNASKED),
         ...matching(switches()),
         ...matching(actions()),
         ...matching(preferences()),

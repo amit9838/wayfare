@@ -351,7 +351,7 @@ Boxed `Tabs` at the top, 34px like the request tabs beside them, pick between th
 
 ### Command palette
 
-The top bar's search field, 26px high with a `border` edge and `type-small` text in `text-muted` like the environment picker beside it, its shortcut in a `border` edge too, opens a list under itself, on ⌘/Ctrl K, a click or typing: 420px wide, `raised` with a `border-strong` edge, its right edge on the field's. Commands are 30px rows under `type-label` group names, a method tag first on a request and a folder or shortcut last. The highlighted one is `selected`. The focus stays in the field, and what is typed also filters the sidebar. Groups are Requests, Switch, Actions and Settings; `/` offers their names, and `/settings tls` looks only there.
+The top bar's search field, 26px high with a `border` edge and `type-small` text in `text-muted` like the environment picker beside it, its shortcut in a `border` edge too, opens a list under itself, on ⌘/Ctrl K, a click or typing: 420px wide, `raised` with a `border-strong` edge, its right edge on the field's. Commands are 30px rows under `type-label` group names, a method tag first on a request and a folder or shortcut last. The highlighted one is `selected`. The focus stays in the field, and what is typed also filters the sidebar. Groups are Requests, Tabs (the open ones), Switch, Actions and Settings; `/` offers their names, and `/settings tls` looks only there. Requests and Tabs are listed only that way (`/req`, `/tabs`), never by a plain search.
 
 ### Modal
 
