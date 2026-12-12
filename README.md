@@ -21,7 +21,7 @@ Load testing and MCP support are planned, not built yet.
 
 ## Install
 
-Download the build for your system from the repository's Releases page. These are early test builds and are **not signed**, so your system will warn you.
+Download the build for your system from the repository's Releases page. These are beta builds: features are frozen and your files are kept from one version to the next. They are **not signed**, so your system will warn you.
 
 | System | Download | To install |
 |---|---|---|
@@ -52,7 +52,7 @@ wails3 package  # installable app for the current OS
 go test ./...   # Go tests (after a first build, which makes the frontend they embed)
 ```
 
-Pushing a tag such as `v0.1.0-alpha.1` builds all three systems and drafts a release.
+The version is written in `build/config.yml` and, in each system's form, in the packaging files under `build/`; `.github/scripts/check-version.sh` checks they agree. Pushing a tag of that version, such as `v0.2.0-beta.1`, builds all three systems and drafts a release.
 
 ## Layout
 
