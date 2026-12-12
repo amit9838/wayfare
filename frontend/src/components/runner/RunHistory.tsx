@@ -1,7 +1,7 @@
 import {createEffect, createSignal, For, Show} from "solid-js";
 import {RunService} from "../../../bindings/wayfare/internal/services/runs";
 import type {Run} from "../../../bindings/wayfare/internal/store/runs";
-import {Button, ErrorText, IconName, Loading, Modal, openContextMenu, StatusText} from "../../design-system";
+import {Button, EmptyState, ErrorText, IconName, Loading, Modal, openContextMenu, StatusText} from "../../design-system";
 import {clock, dayOf, formatTime} from "../../lib/format";
 import {exportRun, REPORT_FORMATS, reportName, runsCleared} from "../../keptRuns";
 import {MenuIcon} from "../../menus";
@@ -61,7 +61,7 @@ export function RunHistory(props: {open: boolean; collection: string; onClose: (
             <div class="h-[min(600px,calc(100vh-190px))] overflow-auto p-4">
                 <Show when={!loading()} fallback={<Loading>Loading runs…</Loading>}>
                     <Show when={!error()} fallback={<ErrorText>{error()}</ErrorText>}>
-                        <Show when={runs().length} fallback={<p class="py-6 text-center text-faint">No runs yet. A run is kept here when it ends.</p>}>
+                        <Show when={runs().length} fallback={<EmptyState class="py-6 text-center">No runs yet. A run is kept here when it ends.</EmptyState>}>
                             <table class={TABLE}>
                                 <thead>
                                     <tr>

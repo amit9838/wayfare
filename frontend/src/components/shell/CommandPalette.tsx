@@ -1,6 +1,6 @@
 import {createMemo, createSignal, flush, For, onSettled, Show} from "solid-js";
 import {findCommands, type Command, type CommandGroup} from "../../commands";
-import {MethodTag, shownModal} from "../../design-system";
+import {EmptyState, MethodTag, shownModal} from "../../design-system";
 import {shortcut} from "../../lib/platform";
 
 const LIST = 'command-list';
@@ -124,7 +124,7 @@ export function CommandPalette(props: {query: string; onQuery: (query: string) =
                     onPointerDown={(e) => e.preventDefault()}
                 >
                     <Show when={!found().length}>
-                        <p class="px-2 py-1 text-muted">Nothing matches</p>
+                        <EmptyState class="px-2 py-1">Nothing matches</EmptyState>
                     </Show>
                     <For each={groups()} keyed={(group) => group.name}>
                         {(group) => (

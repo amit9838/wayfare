@@ -1,6 +1,6 @@
 import {createSignal, For, Show} from "solid-js";
 import {Scope, type Change, type Result, type Test} from "../../../bindings/wayfare/internal/core/script";
-import {Icon, IconName, StatusBadge, StatusIcon} from "../../design-system";
+import {Icon, IconName, type ResultVariant, StatusBadge, StatusIcon} from "../../design-system";
 import {Menu} from "../../menus";
 import {active} from "../../store";
 
@@ -16,12 +16,23 @@ export function testCount(): string {
     return tests.length ? `${tests.filter((t) => t.passed).length}/${tests.length}` : '';
 }
 
+/** All passed is green, some failed amber, all failed red. */
+const testsVariant = (passed: number, failed: number): ResultVariant => (failed ? (passed ? 'warning' : 'danger') : 'success');
+
+const VARIANT_LABELS: Record<ResultVariant, string> = {
+    success: 'All tests passed',
+    warning: 'Some tests failed',
+    danger: 'Tests failed',
+};
+
 /** The tint of the count: red if any test failed or a script could not run, green if all passed. */
-export function testStatus(): {variant: 'success' | 'warning' | 'danger'; label: string} | undefined {
+export function testStatus(): {variant: ResultVariant; label: string} | undefined {
     const tests = ran();
-    if (active().preResult?.error || active().testResult?.error) return {variant: 'danger', label: 'Tests failed'};
-    if (tests.some((t) => !t.passed)) return tests.some((t) => t.passed) ? {variant: 'warning', label: 'Some tests failed'} : {variant: 'danger', label: 'Tests failed'};
-    return tests.length ? {variant: 'success', label: 'All tests passed'} : undefined;
+    if (active().preResult?.error || active().testResult?.error) return {variant: 'danger', label: VARIANT_LABELS.danger};
+    if (!tests.length) return undefined;
+    const passed = tests.filter((t) => t.passed).length;
+    const variant = testsVariant(passed, tests.length - passed);
+    return {variant, label: VARIANT_LABELS[variant]};
 }
 
 const PASSED = 'Passed';
@@ -75,7 +86,7 @@ export function Findings(props: {result: Result; title: string; expectsTests?: b
         failed() ? `${failed()} failed` : '',
         skipped() ? `${skipped()} skipped` : '',
     ].filter(Boolean).join(', ');
-    const variant = () => (failed() ? (passed() ? 'warning' : 'danger') : 'success');
+    const variant = () => testsVariant(passed(), failed());
     const body = `${props.title.toLowerCase().replace(/\s+/g, '-')}-findings`;
 
     return (

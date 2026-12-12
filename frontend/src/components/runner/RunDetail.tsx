@@ -5,7 +5,7 @@ import {library} from "../../collections";
 import {formatSize, formatTime, statusVariant} from "../../lib/format";
 import {prettify} from "../../lib/pretty";
 import {Menu} from "../../menus";
-import {testCount, whyFailed} from "../../runResults";
+import {countVariant, testCount, whyFailed} from "../../runResults";
 import {type Runner, sentRequest} from "../../runner";
 import {copySavedCurl} from "../../curl";
 import {openSaved, send} from "../../store";
@@ -43,7 +43,7 @@ export function RunDetail(props: {runner: Runner; at: number; onClose?: () => vo
     });
     const tabs = () => [
         {id: Section.Tests, label: 'Tests', count: tests().total ? `${tests().passed}/${tests().total}` : undefined,
-            status: tests().total ? (tests().passed === tests().total ? {variant: 'success' as const, label: 'All tests passed'} : {variant: 'danger' as const, label: 'Tests failed'}) : undefined},
+            status: tests().total ? {variant: countVariant(tests()), label: countVariant(tests()) === 'success' ? 'All tests passed' : 'Tests failed'} : undefined},
         {id: Section.Body, label: 'Body'},
         {id: Section.Headers, label: 'Headers'},
         {id: Section.Request, label: 'Request'},

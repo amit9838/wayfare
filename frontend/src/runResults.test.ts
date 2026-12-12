@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import {State} from '../bindings/wayfare/internal/core/runner';
-import {failedPaths, setBefore, testCount, whyFailed} from './runResults';
+import {countVariant, failedPaths, setBefore, testCount, whyFailed} from './runResults';
 import type {Runner, RunStepView} from './runner';
 
 // Only the fields these functions read; the rest of a runner is the screen's.
@@ -49,5 +49,13 @@ describe('whyFailed', () => {
         expect(whyFailed(tested)).toEqual({title: 'two', detail: 'two was wrong'});
         const broken = step({outcome: {response: {}, tests: {tests: [], error: 'x is not defined'}}});
         expect(whyFailed(broken)).toEqual({title: 'The script failed', detail: 'x is not defined'});
+    });
+});
+
+describe('countVariant', () => {
+    it('is green when every test passed, and red when any did not', () => {
+        expect(countVariant({passed: 3, total: 3})).toBe('success');
+        expect(countVariant({passed: 2, total: 3})).toBe('danger');
+        expect(countVariant({passed: 0, total: 3})).toBe('danger');
     });
 });

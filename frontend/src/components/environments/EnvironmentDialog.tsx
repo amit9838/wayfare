@@ -1,5 +1,5 @@
 import {createEffect, createMemo, createSignal, For, Show} from "solid-js";
-import {Button, ErrorText, Field, Icon, IconName, Input, Modal, panelId, Pill, StatusDot, tabKey} from "../../design-system";
+import {Button, EmptyState, ErrorText, Field, Icon, IconName, Input, Modal, panelId, Pill, StatusDot, tabKey} from "../../design-system";
 import {Scope} from "../../../bindings/wayfare/internal/core/script";
 import {currentCollection} from "../../collections";
 import {
@@ -112,7 +112,7 @@ export function EnvironmentDialog(props: {open: boolean; onClose: () => void}) {
                             <Show when={scripted()} fallback={
                                 <Show
                                     when={shown()}
-                                    fallback={<p class="text-muted">No environments yet. Make one, then write a variable as <code class="type-code">{'{{name}}'}</code> in a request.</p>}
+                                    fallback={<EmptyState>No environments yet. Make one, then write a variable as <code class="type-code">{'{{name}}'}</code> in a request.</EmptyState>}
                                 >
                                     {(environment) => (
                                         <div id={panelId(TABS, environment().id)} role="tabpanel" aria-label={environment().name} class="flex flex-col gap-3">
