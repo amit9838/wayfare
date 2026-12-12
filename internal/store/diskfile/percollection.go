@@ -124,8 +124,8 @@ func (p PerCollection) ReadJSON(collection string, version int, v any) error {
 	if err := json.Unmarshal(data, &head); err != nil {
 		return fmt.Errorf("read %s: %w", p.What, err)
 	}
-	if head.Version != version {
-		return fmt.Errorf("%s is in version %d, which this app cannot read", p.What, head.Version)
+	if err := checkVersion(p.What, head.Version, version); err != nil {
+		return err
 	}
 	if err := json.Unmarshal(data, v); err != nil {
 		return fmt.Errorf("read %s: %w", p.What, err)

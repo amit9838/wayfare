@@ -84,3 +84,35 @@ func TestAddFindsAFreeName(t *testing.T) {
 		t.Errorf("got %q, %v", got.Name, err)
 	}
 }
+
+// The file format is the user's: this is what an environment looks like on
+// disk, and a change to it needs a new version and a migration.
+func TestWritesTheFileFormat(t *testing.T) {
+	s := Store{Dir: filepath.Join(t.TempDir(), "environments")}
+	e, err := s.Create("Staging")
+	if err != nil {
+		t.Fatal(err)
+	}
+	e.Variables = []Variable{{Key: "host", Value: "a"}, {Key: "token", Value: "x", Secret: true}, {Key: "off", Off: true}}
+	if err := s.Save(e); err != nil {
+		t.Fatal(err)
+	}
+	got, err := os.ReadFile(filepath.Join(s.Dir, e.ID+extension))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := `version: 1
+name: Staging
+variables:
+  - key: host
+    value: a
+  - key: token
+    value: x
+    secret: true
+  - key: "off"
+    disabled: true
+`
+	if string(got) != want {
+		t.Errorf("got\n%s", got)
+	}
+}

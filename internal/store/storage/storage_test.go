@@ -393,3 +393,40 @@ func TestAllRequestsListsTheTopOnesFirst(t *testing.T) {
 		t.Errorf("got %v, want %q", got, want)
 	}
 }
+
+// The file format is the user's: this is what a saved request looks like on
+// disk, and a change to it needs a new version and a migration.
+func TestWritesTheFileFormat(t *testing.T) {
+	s := store(t)
+	saved, err := s.Create(col, "", example("List users"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := os.ReadFile(filepath.Join(s.Dir, saved.Path))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := `version: 1
+name: List users
+method: POST
+url: '{{baseUrl}}/v1/users?limit=2'
+params:
+  - key: page
+    value: "1"
+    disabled: true
+headers:
+  - key: Accept
+    value: '*/*'
+    description: anything
+body:
+  type: json
+  text: |-
+    {
+      "a": "yes"
+    }
+auth: bearer
+`
+	if string(got) != want {
+		t.Errorf("got\n%s", got)
+	}
+}

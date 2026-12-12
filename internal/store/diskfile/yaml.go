@@ -1,0 +1,53 @@
+package diskfile
+
+import (
+	"bytes"
+	"fmt"
+	"os"
+
+	"go.yaml.in/yaml/v3"
+)
+
+// checkVersion refuses a file written in a version other than the one this
+// app reads, as its format may differ. what names the file: "the history".
+func checkVersion(what string, got, want int) error {
+	if got != want {
+		return fmt.Errorf("%s is in version %d, which this app cannot read", what, got)
+	}
+	return nil
+}
+
+// ReadYAML decodes a file that holds a "version" into v. A file of another
+// version is refused, as v may not read its format.
+func ReadYAML(data []byte, version int, v any) error {
+	// The version is read on its own first, so that a file of another format
+	// is refused by its version, not by whatever its fields fail to decode as.
+	var head struct {
+		Version int `yaml:"version"`
+	}
+	if err := yaml.Unmarshal(data, &head); err != nil {
+		return err
+	}
+	if err := checkVersion("the file", head.Version, version); err != nil {
+		return err
+	}
+	return yaml.Unmarshal(data, v)
+}
+
+// WriteYAML encodes v as YAML, indented by two spaces, and replaces the file
+// at name with it whole. what names the file in errors: "request".
+func WriteYAML(root *os.Root, name, what string, v any) error {
+	var data bytes.Buffer
+	encoder := yaml.NewEncoder(&data)
+	encoder.SetIndent(2)
+	if err := encoder.Encode(v); err != nil {
+		return fmt.Errorf("encode %s: %w", what, err)
+	}
+	if err := encoder.Close(); err != nil {
+		return fmt.Errorf("encode %s: %w", what, err)
+	}
+	if err := Write(root, name, data.Bytes()); err != nil {
+		return fmt.Errorf("write %s: %w", what, err)
+	}
+	return nil
+}

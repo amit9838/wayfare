@@ -4,7 +4,6 @@
 package storage
 
 import (
-	"bytes"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -12,8 +11,6 @@ import (
 	"path"
 	"slices"
 	"strings"
-
-	"go.yaml.in/yaml/v3"
 
 	"wayfare/internal/store/diskfile"
 )
@@ -327,28 +324,13 @@ func load(root *os.Root, at string) (Request, error) {
 		return Request{}, err
 	}
 	var f file
-	if err := yaml.Unmarshal(data, &f); err != nil {
+	if err := diskfile.ReadYAML(data, version, &f); err != nil {
 		return Request{}, err
-	}
-	if f.Version != version {
-		return Request{}, fmt.Errorf("unsupported version %d", f.Version)
 	}
 	return f.Request, nil
 }
 
 // write replaces the file in one step, so that a crash cannot leave half of it.
 func write(root *os.Root, at string, r Request) error {
-	var data bytes.Buffer
-	encoder := yaml.NewEncoder(&data)
-	encoder.SetIndent(2)
-	if err := encoder.Encode(file{version, r}); err != nil {
-		return fmt.Errorf("encode request: %w", err)
-	}
-	if err := encoder.Close(); err != nil {
-		return fmt.Errorf("encode request: %w", err)
-	}
-	if err := diskfile.Write(root, at, data.Bytes()); err != nil {
-		return fmt.Errorf("write request: %w", err)
-	}
-	return nil
+	return diskfile.WriteYAML(root, at, "request", file{version, r})
 }
