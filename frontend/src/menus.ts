@@ -7,6 +7,7 @@ import {IconName, openContextMenu, SEPARATOR, type MenuItem} from "./design-syst
 import {openDialog} from "./dialogs";
 import {deleteEntry, entries} from "./history";
 import {shortcut} from "./lib/platform";
+import {readPlace, requestPlace} from "./lib/savedPath";
 import {closeRunner, openRunner, runners} from "./runner";
 import {askMove, exportCollection, importCollection, newInFolder} from "./collectionFiles";
 import {copyCurl, copyEntryCurl, copySavedCurl, pasteCurl} from "./curl";
@@ -47,12 +48,6 @@ export const MenuIcon = {
     export: IconName.Export,
     delete: IconName.Trash,
 } as const;
-
-/** A saved request's collection, and its folder or "" if it is in none. */
-function placeOf(path: string) {
-    const parts = path.split('/');
-    return {collection: parts[0], folder: parts.length > 2 ? parts[1] : ''};
-}
 
 type Field = HTMLInputElement | HTMLTextAreaElement;
 
@@ -136,6 +131,7 @@ const menus: Record<Menu, (element: HTMLElement, target: string) => MenuItem[]> 
         const id = Number(target);
         const request = state.open.find((r) => r.id === id);
         const path = request?.path;
+        const place = path === undefined ? undefined : requestPlace(path);
         return [
             {label: 'New Tab', icon: MenuIcon.newTab, shortcut: shortcut('T'), run: () => openNew()},
             SEPARATOR,
@@ -144,7 +140,7 @@ const menus: Record<Menu, (element: HTMLElement, target: string) => MenuItem[]> 
             {label: 'Move to…', icon: MenuIcon.move, disabled: !path, run: () => askMove(path!)},
             {label: 'Copy as cURL', icon: MenuIcon.curl, disabled: !request?.url.trim(), run: () => copyCurl(request!)},
             // the tab's folder, or its collection if it is in none
-            {label: path && placeOf(path).folder ? 'Run Folder' : 'Run Collection', icon: MenuIcon.run, disabled: !path, run: () => openRunner(placeOf(path!).collection, placeOf(path!).folder)},
+            {label: place?.folder ? 'Run Folder' : 'Run Collection', icon: MenuIcon.run, disabled: !place, run: () => openRunner(place!.collection, place!.folder)},
             SEPARATOR,
             {label: 'Duplicate Tab', icon: MenuIcon.duplicate, run: () => duplicate(id)},
             {label: 'Close Tab', icon: MenuIcon.close, shortcut: shortcut('W'), run: () => askClose(id)},
@@ -153,11 +149,12 @@ const menus: Record<Menu, (element: HTMLElement, target: string) => MenuItem[]> 
     },
     [Menu.Editor]: editorMenu,
     [Menu.Folder]: (element, path) => {
-        const name = path.slice(path.lastIndexOf('/') + 1);
+        // a folder's target is its place: collection/folder
+        const {collection, folder: name} = readPlace(path);
         return [
             // a closed folder opens, to show what was added
             {label: 'New Request', icon: MenuIcon.newTab, run: () => newInFolder(path).then(() => { element.closest('details')!.open = true; })},
-            {label: 'Run Folder', icon: MenuIcon.run, run: () => openRunner(path.slice(0, path.indexOf('/')), name)},
+            {label: 'Run Folder', icon: MenuIcon.run, run: () => openRunner(collection, name)},
             SEPARATOR,
             {label: 'Rename…', icon: MenuIcon.rename, shortcut: 'F2', run: () => openDialog({kind: 'renameFolder', path, name})},
             {label: 'Copy Folder Path', icon: MenuIcon.path, run: () => Clipboard.SetText(`${library().dir}/${path}`)},

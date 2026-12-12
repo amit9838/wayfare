@@ -5,6 +5,7 @@ import {currentCollection, library, loadCollections} from "./collections";
 import {failed, openDialog} from "./dialogs";
 import {historyChanged} from "./history";
 import {plural} from "./lib/format";
+import {readPlace} from "./lib/savedPath";
 import {changeSettings} from "./settings";
 import {emptyFile, followFile, forgetFiles, holdsWork, nameOf, openSaved, renameTab, resetTabs, retarget, state} from "./store";
 
@@ -123,7 +124,7 @@ export async function importCollection() {
 
 /** Save an empty request in a folder, given as collection/folder, and open it. */
 export async function newInFolder(path: string) {
-    const [collection, folder] = path.split('/');
+    const {collection, folder} = readPlace(path);
     try {
         const saved = await CollectionService.Create(collection, folder, emptyFile());
         await loadCollections();
