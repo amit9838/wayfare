@@ -294,21 +294,11 @@ func clean(r *Request) error {
 
 // freePath finds a file name that is not taken: list.yaml, then list-2.yaml.
 func freePath(root *os.Root, folder, name string) (string, error) {
-	base := diskfile.Slug(name, "request")
-	for n := 1; ; n++ {
-		candidate := base
-		if n > 1 {
-			candidate = fmt.Sprintf("%s-%d", base, n)
-		}
-		at := path.Join(folder, candidate+extension)
-		_, err := root.Lstat(at)
-		if errors.Is(err, fs.ErrNotExist) {
-			return at, nil
-		}
-		if err != nil {
-			return "", fmt.Errorf("check %s: %w", at, err)
-		}
+	free, err := diskfile.FreeName(root, folder, diskfile.Slug(name, "request"), extension)
+	if err != nil {
+		return "", err
 	}
+	return path.Join(folder, free+extension), nil
 }
 
 func load(root *os.Root, at string) (Request, error) {

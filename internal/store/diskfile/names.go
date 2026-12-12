@@ -1,6 +1,12 @@
 package diskfile
 
 import (
+	"errors"
+	"fmt"
+	"io/fs"
+	"os"
+	"path"
+	"strconv"
 	"strings"
 	"unicode"
 )
@@ -35,4 +41,23 @@ func Slug(name, fallback string) string {
 		return s + "-" + fallback
 	}
 	return s
+}
+
+// FreeName finds a name for a new file in dir that no file there has yet:
+// base, then base-2, base-3… It returns the name without dir or extension.
+// Make base with Slug.
+func FreeName(root *os.Root, dir, base, extension string) (string, error) {
+	name := base
+	for n := 2; ; n++ {
+		at := path.Join(dir, name+extension)
+		// Lstat, so that a link counts as taken and is never written through
+		_, err := root.Lstat(at)
+		if errors.Is(err, fs.ErrNotExist) {
+			return name, nil
+		}
+		if err != nil {
+			return "", fmt.Errorf("check %s: %w", at, err)
+		}
+		name = base + "-" + strconv.Itoa(n)
+	}
 }
