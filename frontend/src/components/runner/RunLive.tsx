@@ -3,7 +3,7 @@ import {State} from "../../../bindings/wayfare/internal/core/runner";
 import {Button, Icon, IconName, MethodTag, Panel, Stat, StatusIcon} from "../../design-system";
 import {environments} from "../../environments";
 import {formatTime} from "../../lib/format";
-import {shortcut} from "../../lib/platform";
+import {Key} from "../../shortcuts";
 import {setBefore, testCount, whyFailed} from "../../runResults";
 import {pauseRun, QUEUED, resumeRun, type Runner, runnerName, selectStep, sentBody, stopRun} from "../../runner";
 import {RunDetail} from "./RunDetail";
@@ -185,7 +185,7 @@ export function RunLive(props: {runner: Runner}) {
                 <Button variant="outline" onClick={() => (props.runner.paused ? resumeRun : pauseRun)(props.runner.id)}>
                     {props.runner.paused ? 'Resume' : 'Pause'}
                 </Button>
-                <Button variant="danger" title={`Stop run (${shortcut('Enter')})`} onClick={() => stopRun(props.runner.id)}>
+                <Button variant="danger" title={`Stop run (${Key.Send})`} onClick={() => stopRun(props.runner.id)}>
                     <span class="flex items-center gap-2">
                         <Icon name={IconName.Stop} size="sm"/>
                         Stop run

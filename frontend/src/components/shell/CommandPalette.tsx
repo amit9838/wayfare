@@ -1,7 +1,7 @@
 import {createMemo, createSignal, flush, For, onSettled, Show} from "solid-js";
 import {findCommands, type Command, type CommandGroup} from "../../commands";
 import {EmptyState, MethodTag, shownModal} from "../../design-system";
-import {shortcut} from "../../lib/platform";
+import {Key} from "../../shortcuts";
 
 const LIST = 'command-list';
 const optionId = (index: number) => `${LIST}-${index}`;
@@ -112,7 +112,7 @@ export function CommandPalette(props: {query: string; onQuery: (query: string) =
             />
             {/* held at both ends, so that it is centred whatever its type's line height */}
             <kbd class="pointer-events-none absolute inset-y-1 right-1 flex items-center rounded-sm border border-border px-[7px] type-code-sm text-muted">
-                {shortcut('K')}
+                {Key.Search}
             </kbd>
             <Show when={open()}>
                 <div

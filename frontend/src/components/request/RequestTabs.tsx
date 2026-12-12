@@ -1,6 +1,6 @@
 import {createEffect, For, Show} from "solid-js";
 import {Icon, IconName, MethodTag, methodBorder, StatusDot, tabKey} from "../../design-system";
-import {shortcut} from "../../lib/platform";
+import {isRenameKey, Key} from "../../shortcuts";
 import {Menu} from "../../menus";
 import {closeRunner, Phase, runners, runnerTitle} from "../../runner";
 import {active, askClose, askRename, holdsWork, nameOf, openNew, save, show, showRunner, state} from "../../store";
@@ -60,7 +60,7 @@ export function RequestTabs() {
                                 onClick={() => show(request.id)}
                                 onDblClick={() => askRename(request.id)}
                                 onKeyDown={(e) => {
-                                    if (e.key === 'F2') {
+                                    if (isRenameKey(e)) {
                                         e.preventDefault();
                                         askRename(request.id);
                                         return;
@@ -83,7 +83,7 @@ export function RequestTabs() {
                                     {'opacity-0 group-hover:opacity-100 focus-visible:opacity-100': !requestShown(request.id)},
                                 ]}
                                 aria-label={`Close ${nameOf(request)}`}
-                                title={requestShown(request.id) ? `Close (${shortcut('W')})` : 'Close'}
+                                title={requestShown(request.id) ? `Close (${Key.Close})` : 'Close'}
                                 onClick={() => askClose(request.id)}
                             >
                                 <Icon name={IconName.Close} size="sm"/>
@@ -126,7 +126,7 @@ export function RequestTabs() {
                                         {'opacity-0 group-hover:opacity-100 focus-visible:opacity-100': !shown()},
                                     ]}
                                     aria-label={`Close ${name()}`}
-                                    title={shown() ? `Close (${shortcut('W')})` : 'Close'}
+                                    title={shown() ? `Close (${Key.Close})` : 'Close'}
                                     onClick={() => closeRunner(runner.id)}
                                 >
                                     <Icon name={IconName.Close} size="sm"/>
@@ -136,7 +136,7 @@ export function RequestTabs() {
                     }}
                 </For>
             </div>
-            <button type="button" class="focus-ring border-r border-border px-4 text-muted" aria-label="New tab" title={`New tab (${shortcut('T')})`} onClick={() => openNew()}>+</button>
+            <button type="button" class="focus-ring border-r border-border px-4 text-muted" aria-label="New tab" title={`New tab (${Key.NewTab})`} onClick={() => openNew()}>+</button>
             {/*
               Saves the selected tab. The full height of the bar, like the tabs. Muted while there is
               nothing to lose, but not disabled, so that it keeps the focus after saving.
@@ -144,7 +144,7 @@ export function RequestTabs() {
             <button
                 type="button"
                 class={['focus-ring ml-auto flex flex-none items-center gap-1.5 border-l border-border px-4 type-body-strong', holdsWork(active()) && state.runner === undefined ? 'bg-raised text-foreground hover:bg-selected' : 'text-muted']}
-                title={`Save (${shortcut('S')})`}
+                title={`Save (${Key.Save})`}
                 // a runner tab has nothing to save
                 onClick={() => { if (state.runner === undefined) void save(); }}
             >

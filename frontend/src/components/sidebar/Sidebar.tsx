@@ -4,7 +4,7 @@ import {collectionNames, currentCollection, library, libraryError, libraryLoadin
 import {Button, Dropdown, EmptyState, ErrorText, expand, Icon, IconName, Loading, MethodTag, panelId, StatusDot, Tabs, type Method} from "../../design-system";
 import {openDialog, openEnvironments} from "../../dialogs";
 import {activeEnvironment} from "../../environments";
-import {shortcut} from "../../lib/platform";
+import {isDeleteKey, isMoveKey, isRenameKey, Key} from "../../shortcuts";
 import {toTree} from "../../lib/tree";
 import {Menu, openLibraryMenu, openMenuFrom} from "../../menus";
 import {Phase, runners} from "../../runner";
@@ -48,10 +48,9 @@ function SavedRow(props: {saved: Saved; nested?: boolean}) {
             onClick={() => openSaved(props.saved)}
             onKeyDown={(e) => {
                 const question = {path: props.saved.path, name: props.saved.request.name};
-                // a Mac's delete key is Backspace
-                if (e.key === 'F2') openDialog({kind: 'rename', ...question});
-                else if (e.key.toLowerCase() === 'm' && !e.metaKey && !e.ctrlKey && !e.altKey) askMove(question.path);
-                else if (e.key === 'Delete' || e.key === 'Backspace') openDialog({kind: 'delete', ...question});
+                if (isRenameKey(e)) openDialog({kind: 'rename', ...question});
+                else if (isMoveKey(e)) askMove(question.path);
+                else if (isDeleteKey(e)) openDialog({kind: 'delete', ...question});
                 else return;
                 e.preventDefault();
             }}
@@ -149,8 +148,8 @@ export function Sidebar(props: {query: string}) {
                                         if (!details.open) requestAnimationFrame(() => expand(details.lastElementChild!));
                                     }}
                                     onKeyDown={(e) => {
-                                        if (e.key === 'F2') openDialog({kind: 'renameFolder', path: folder().path, name: folder().name});
-                                        else if (e.key === 'Delete' || e.key === 'Backspace') openDialog({kind: 'deleteFolder', path: folder().path, name: folder().name});
+                                        if (isRenameKey(e)) openDialog({kind: 'renameFolder', path: folder().path, name: folder().name});
+                                        else if (isDeleteKey(e)) openDialog({kind: 'deleteFolder', path: folder().path, name: folder().name});
                                         else return;
                                         e.preventDefault();
                                     }}
@@ -195,7 +194,7 @@ export function Sidebar(props: {query: string}) {
                         <Loading class="px-2">Loading saved requests…</Loading>
                     </Show>
                     <Show when={empty() && !libraryLoading()}>
-                        <EmptyState class="px-2">{query() ? 'No matching requests' : `No saved requests yet. Press ${shortcut('S')} to save one.`}</EmptyState>
+                        <EmptyState class="px-2">{query() ? 'No matching requests' : `No saved requests yet. Press ${Key.Save} to save one.`}</EmptyState>
                     </Show>
                     <Show when={libraryError()}>
                         <ErrorText class="px-2 pt-2">{libraryError()}</ErrorText>

@@ -4,7 +4,7 @@ import type {Method} from "./design-system/method";
 import {openEnvironments, openSettings, SettingId} from "./dialogs";
 import {activeEnvironment, environments} from "./environments";
 import {formatLimit} from "./lib/format";
-import {shortcut} from "./lib/platform";
+import {Key} from "./shortcuts";
 import {readPlace} from "./lib/savedPath";
 import {openRunner, runners, runnerTitle} from "./runner";
 import {changeSettings, settings, Theme} from "./settings";
@@ -85,8 +85,8 @@ const switches = (): Command[] => {
 
 const actions = (): Command[] => {
     const all: (Command | false)[] = [
-        {id: 'new', group: 'Actions', label: 'New tab', hint: shortcut('T'), run: openNew},
-        {id: 'save', group: 'Actions', label: 'Save request', hint: shortcut('S'), run: () => void save()},
+        {id: 'new', group: 'Actions', label: 'New tab', hint: Key.NewTab, run: openNew},
+        {id: 'save', group: 'Actions', label: 'Save request', hint: Key.Save, run: () => void save()},
         // only what would work
         !!active().url.trim() && {id: 'curl', group: 'Actions', label: 'Copy as cURL', run: () => void copyCurl(active())},
         !!currentCollection() && {id: 'run', group: 'Actions', label: 'Run collection', also: 'test runner', run: () => openRunner(currentCollection())},
@@ -95,7 +95,7 @@ const actions = (): Command[] => {
         })),
         {id: 'import', group: 'Actions', label: 'Import collection', run: () => void importCollection()},
         {id: 'environments', group: 'Actions', label: 'Environments', also: 'variables', run: openEnvironments},
-        {id: 'settings', group: 'Actions', label: 'Settings', hint: shortcut(','), also: 'preferences theme', run: () => openSettings()},
+        {id: 'settings', group: 'Actions', label: 'Settings', hint: Key.Settings, also: 'preferences theme', run: () => openSettings()},
     ];
     return all.filter((c) => c !== false);
 };

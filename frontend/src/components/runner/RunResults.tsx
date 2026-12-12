@@ -3,7 +3,7 @@ import {State} from "../../../bindings/wayfare/internal/core/runner";
 import {Button, MethodTag, Panel, Segmented, Stat, StatusIcon, StatusText} from "../../design-system";
 import {environments} from "../../environments";
 import {clock, formatTime, plural} from "../../lib/format";
-import {shortcut} from "../../lib/platform";
+import {Key} from "../../shortcuts";
 import {countVariant, failedPaths, testCount, whyFailed} from "../../runResults";
 import {editRun, type Runner, runnerName, type RunStepView, selectStep, startRun} from "../../runner";
 import {RunDetail} from "./RunDetail";
@@ -62,9 +62,9 @@ function Banner(props: {runner: Runner}) {
             <Button variant="outline" onClick={() => editRun(r().id)}>Edit &amp; run again</Button>
             <Show
                 when={failing().length}
-                fallback={<Button variant="primary" title={`Run again (${shortcut('Enter')})`} onClick={() => void startRun(r().id)}>Run again</Button>}
+                fallback={<Button variant="primary" title={`Run again (${Key.Send})`} onClick={() => void startRun(r().id)}>Run again</Button>}
             >
-                <Button variant="primary" title={`Re-run failed (${shortcut('Enter')})`} onClick={() => void startRun(r().id, failing())}>
+                <Button variant="primary" title={`Re-run failed (${Key.Send})`} onClick={() => void startRun(r().id, failing())}>
                     Re-run {failing().length} failed
                 </Button>
             </Show>

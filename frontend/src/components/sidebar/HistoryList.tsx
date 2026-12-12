@@ -7,6 +7,7 @@ import {deleteEntry, entries, historyError, historyLoading} from "../../history"
 import {dayOf, formatTime, statusVariant} from "../../lib/format";
 import {urlPath} from "../../lib/url";
 import {Menu} from "../../menus";
+import {isDeleteKey} from "../../shortcuts";
 import {active, entryKey, openEntry} from "../../store";
 
 const FAILED = 'Failed';
@@ -29,8 +30,7 @@ function HistoryRow(props: {entry: Entry}) {
             title={details(props.entry)}
             onClick={() => openEntry(props.entry)}
             onKeyDown={(e) => {
-                // a Mac's delete key is Backspace
-                if (e.key !== 'Delete' && e.key !== 'Backspace') return;
+                if (!isDeleteKey(e)) return;
                 e.preventDefault();
                 deleteEntry(props.entry.id);
             }}
