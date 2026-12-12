@@ -45,6 +45,20 @@ jobs:
       - name: Install system libraries
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libgtk-4-dev libwebkitgtk-6.0-dev librsvg2-dev
+      # The macOS icon (build/appicon.icon) is compiled into Assets.car by
+      # actool from Xcode 26 or later. Without it Wails quietly falls back to
+      # the flat icons.icns, so pick the newest Xcode and fail if it is too old.
+      - name: Select Xcode 26 or later
+        if: runner.os == 'macOS'
+        run: |
+          xcode=$(ls -d /Applications/Xcode_*.app | sort -V | tail -n 1)
+          sudo xcode-select -s "$xcode"
+          major=$(xcodebuild -version | awk 'NR == 1 {split($2, v, "."); print v[1]}')
+          echo "Using $xcode (Xcode $major)"
+          if [ "$major" -lt 26 ]; then
+            echo "::error::The macOS icon needs Xcode 26 or later; this runner's newest is $major."
+            exit 1
+          fi
       - name: Install the Wails CLI
         run: |
           go install "github.com/wailsapp/wails/v3/cmd/wails3@$WAILS_VERSION"
@@ -82,6 +96,7 @@ jobs:
         if: github.ref_type == 'tag' && runner.os == 'macOS'
         run: |
           wails3 task darwin:package:universal
+          test -f bin/wayfare.app/Contents/Resources/Assets.car || { echo "::error::The app has no Assets.car, so macOS would show the flat icon."; exit 1; }
           mkdir dist
           ditto -c -k --keepParent bin/wayfare.app "dist/wayfare-$GITHUB_REF_NAME-macos-universal.zip"
       - name: Package for Windows
