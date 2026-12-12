@@ -1,0 +1,50 @@
+name: Bug report
+description: Something in Wayfare does not work as it should.
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Wayfare version
+      description: In Settings (⌘, or Ctrl ,) → About.
+      placeholder: 0.2.0-beta.1
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options:
+        - macOS
+        - Windows
+        - Linux
+    validations:
+      required: true
+  - type: input
+    id: system-version
+    attributes:
+      label: System version
+      description: For Linux, the distribution too, and how you installed Wayfare (.deb, .rpm or AppImage).
+      placeholder: macOS 15.2, Windows 11 24H2, Ubuntu 24.04 (.deb)
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What you did
+      description: The steps, in order. Leave out tokens, keys and private URLs.
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      description: Any message Wayfare showed, word for word.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true

@@ -34,6 +34,11 @@ jobs:
       # the tests compare files byte for byte
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@v7
+      # every packaging file carries build/config.yml's version, and a tag is
+      # that version, so a release says what it is everywhere
+      - name: Check the version
+        if: runner.os == 'Linux'
+        run: .github/scripts/check-version.sh ${{ github.ref_type == 'tag' && github.ref_name || '' }}
       - uses: actions/setup-go@v7
         with:
           go-version: '1.26.x'

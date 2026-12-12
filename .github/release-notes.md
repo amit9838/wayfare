@@ -1,21 +1,19 @@
-The fifth alpha of Wayfare, a desktop API client for macOS, Windows and Linux. It is an early test build: expect rough edges.
+The first beta of Wayfare, a desktop API client for macOS, Windows and Linux.
 
-## Highlights
+## What a beta means
 
-- **Search open tabs:** type `/tabs` in the command palette to jump to one, or `/req` to find a saved request. A plain search finds commands.
-- **Request tabs:** the selected tab stays in view when there are more than fit.
-- **Loading states:** Collections, History and Run history show when they are still loading.
-- **Safer history:** the values of headers, query parameters and form fields with secret names, such as `api_key` or `X-Access-Token`, are left out.
-- **Large uploads:** files over 100 MB are refused before they are read.
+- **Features are frozen** until the beta is done: what changes now is fixes.
+- **Your files are kept.** Collections, environments, history and runs from the alphas open as they are, and later versions will open what this one writes.
+- It still has rough edges. Please report them (see the end).
 
-## Fixes
+## New since the last alpha
 
-- Requests sent at the same time no longer overwrite each other's environment changes.
-- Cancelling a request stops its script at once, and saves nothing the script changed.
-- A collection's history and runs now stay with it when it is renamed, and are cleared when it is deleted.
-- Duplicating a tab copies its scripts.
-- A failure to pause, resume or stop a run is now reported.
-- Closing a runner tab that is already gone no longer closes another.
+- **Reorder tabs** by dragging them, or with Alt (⌥) and ← or →. Long tab names fade out, and the tab bar scrolls with the wheel.
+- **Scripts** switch between Before request and After response with tabs on their editor.
+- **Binary bodies** show the chosen file's name and path in a box that fills the panel.
+- **Runner:** the progress bar stacks a run's iterations, so each request keeps its column.
+- **macOS:** a new glossy icon, with a dark version for dark mode (macOS 26 and later).
+- **Version:** the app, its installers and the Linux packages now say 0.2.0-beta.1.
 
 ## What's in it
 
@@ -31,8 +29,6 @@ The fifth alpha of Wayfare, a desktop API client for macOS, Windows and Linux. I
 - **Settings:** theme, redirects, retries, timeout, TLS verification and cookies.
 
 ## Downloads
-
-If you have an earlier `.deb` installed, remove it first (`sudo apt remove wayfare`), as the package version is the same.
 
 | System | File |
 |---|---|
@@ -51,5 +47,8 @@ These builds are **not signed**, so your system will warn you the first time. Th
 - A script an imported collection brings can change an environment, such as a base URL. Read it first; the Tests tab lists what it changed.
 - Scripts that use `wa.*` do not run in Postman.
 - An AppImage run on its own is not added to your applications, so Linux shows its ID (`com.wayfare.app`) and a generic icon. Use the `.deb` or `.rpm` to avoid that.
+- There is no automatic update yet: watch the repository's releases for the next beta.
 
-Please report problems in the repository's [issues](../../issues), with your system and its version.
+## Report a problem
+
+Open a [bug report](../../issues/new?template=bug.yml). It asks for your Wayfare version (Settings → About) and your system.
