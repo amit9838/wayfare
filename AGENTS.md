@@ -106,7 +106,8 @@ cd frontend && npm install <package>   # frontend dependency (ask first)
 ## Architecture
 
 ```
-main.go                     app and window setup; makes the services and registers them (the only Go file in the root)
+main.go                     embeds the built frontend and calls internal/app (the only Go file in the root)
+internal/app/               app and window setup; makes the services and registers them
 internal/services/          the services the frontend calls, one package for each; plain Go with Wails only for events and dialogs
   appfolders/               where the app keeps its files (settings, collections, environments, history, runs) under wayfare/ in the user's config folder
   files/                    the system's file pickers, which every service opens through, and reading and writing the files they chose
@@ -172,10 +173,10 @@ When a file grows past one clear job, split it by area (for example `components/
 
 - Go does the work: HTTP requests, timing, file access, persistence. The frontend draws and handles input.
 - **Requests to the APIs being tested are sent from Go, never with `fetch` from the webview.** The webview would apply CORS and could not report DNS, TCP and TLS timings.
-- Expose Go to the frontend as a service: a struct registered with `application.NewService(...)` in `main.go`. The frontend calls it through `frontend/bindings`.
+- Expose Go to the frontend as a service: a struct registered with `application.NewService(...)` in `internal/app`. The frontend calls it through `frontend/bindings`.
 - A method one service offers another is exported, so mark it `//wails:ignore` or the frontend gets a binding for it. A service's name carries into its binding (`CollectionService`), so keep it when moving a service.
 - Go to frontend pushes (progress, file changes) use Wails events; register each with `application.RegisterEvent[T]` so its type reaches TypeScript.
-- Packages under `internal/` depend in one direction: `core` imports none of the others; `store` imports only `core`; `formats` imports `core` and `store` (they read and write its requests and environments); `services` may import all of them; only `main.go` imports `services`. `internal/layers_test.go` checks it.
+- Packages under `internal/` depend in one direction: `core` imports none of the others; `store` imports only `core`; `formats` imports `core` and `store` (they read and write its requests and environments); `services` may import all of them; only `internal/app` imports `services`. `internal/layers_test.go` checks it.
 - Keep logic that can be tested without a window (parsing, variable substitution, timing maths) in plain Go functions with tests.
 
 ### Saved requests
@@ -264,7 +265,7 @@ The full tokens and component guidelines are in `DESIGN.md`.
 
 **Window**
 
-- Minimum window 960×600 (set in `main.go`); the layout must hold from there up.
+- Minimum window 960×600 (set in `internal/app`); the layout must hold from there up.
 - The top bar is the title bar, dragging by `--wails-draggable: drag`; anything in it that is clicked or typed in sets `--wails-draggable: no-drag`.
 - macOS uses a hidden inset title bar, so the bar keeps 88px of left padding for the native window buttons. On Windows and Linux the window is frameless and the bar ends with `WindowControls`.
 - File pickers and system dialogs come from Wails, opened in Go through `internal/services/files` (`PickToOpen`, `PickToSave`). In-app tasks, such as Settings, use `Modal`.

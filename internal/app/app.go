@@ -1,0 +1,96 @@
+// Package app builds the application: it makes the services, sets up the window
+// and runs the app.
+package app
+
+import (
+	"io/fs"
+	"os"
+	"runtime"
+
+	"github.com/wailsapp/wails/v3/pkg/application"
+
+	"wayfare/internal/services/appfolders"
+	"wayfare/internal/services/collections"
+	"wayfare/internal/services/cookies"
+	"wayfare/internal/services/environments"
+	"wayfare/internal/services/history"
+	"wayfare/internal/services/requests"
+	"wayfare/internal/services/runs"
+	"wayfare/internal/services/settings"
+)
+
+// Run sets up the services and the window, and runs the app until it is closed.
+// assets is the built frontend, which main embeds.
+func Run(assets fs.FS) error {
+	configDir, err := os.UserConfigDir()
+	if err != nil {
+		return err
+	}
+	folders := appfolders.In(configDir)
+	jars := &cookies.Jars{}
+	settingsService := settings.New(folders.Settings)
+	historyService := history.New(folders.History)
+	environmentService := environments.New(folders.Environments)
+	requestService := requests.New(jars, environmentService)
+	runService := runs.New(requestService, folders.Runs)
+	collectionService := collections.New(folders.Collections, jars, historyService, runService)
+
+	app := application.New(application.Options{
+		Name:        "Wayfare",
+		Description: "Desktop API client",
+		Services: []application.Service{
+			application.NewService(settingsService),
+			application.NewService(requestService),
+			application.NewService(runService),
+			application.NewService(environmentService),
+			application.NewService(collectionService),
+			application.NewService(historyService),
+		},
+		Assets: application.AssetOptions{
+			Handler: application.AssetFileServerFS(assets),
+		},
+		// The desktop file is installed under this name (build/linux), which is how
+		// a Linux desktop finds the window's name and icon.
+		Linux: application.LinuxOptions{
+			ApplicationID: "com.wayfare.app",
+		},
+		Mac: application.MacOptions{
+			ApplicationShouldTerminateAfterLastWindowClosed: true,
+		},
+	})
+
+	// The menu macOS would get, less its File menu: all that holds is Close, which
+	// would take ⌘W from the tabs and close the window instead.
+	if runtime.GOOS == "darwin" {
+		menu := application.NewMenu()
+		menu.AddRole(application.AppMenu)
+		menu.AddRole(application.EditMenu)
+		menu.AddRole(application.ViewMenu)
+		menu.AddRole(application.WindowMenu)
+		menu.AddRole(application.HelpMenu)
+		app.Menu.SetApplicationMenu(menu)
+	}
+
+	// The compact toolbar keeps the window buttons roughly centred in the 37px top bar.
+	titleBar := application.MacTitleBarHiddenInset
+	titleBar.ToolbarStyle = application.MacToolbarStyleUnifiedCompact
+
+	// Elsewhere there is no frame: the top bar is the title bar, and draws the window's
+	// buttons. On Linux this is also what gives the edges that resize it.
+	app.Window.NewWithOptions(application.WebviewWindowOptions{
+		Title:     "Wayfare",
+		Frameless: runtime.GOOS != "darwin",
+		Width:     1280,
+		Height:    800,
+		MinWidth:  960,
+		MinHeight: 600,
+		Mac: application.MacWindow{
+			InvisibleTitleBarHeight: 37,
+			TitleBar:                titleBar,
+		},
+		BackgroundColour: application.NewRGB(19, 18, 17),
+		URL:              "/",
+	})
+
+	return app.Run()
+}

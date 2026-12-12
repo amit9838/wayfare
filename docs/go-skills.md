@@ -21,7 +21,7 @@ Turn a feature into small, idiomatic Go that is tested without a window and expo
 
 - **`internal/core/`, `store/`, `formats/`:** the logic, in plain Go with no Wails imports, so it runs in tests. `core` is the logic itself (`engine`, `runner`, `script`), `store` what is kept on disk (`storage`, `history`…), `formats` other tools' formats (`curl`, `postman`…). One package per area. A package comment says what it holds and that it knows nothing about the app. `core` imports none of the other groups, `store` only `core`, `formats` `core` and `store`; `internal/layers_test.go` checks it.
 - **`internal/services/<area>/`:** the Wails service, a thin layer that turns frontend calls into calls on the packages above, and pushes events. Keep its methods short. It has a `New(...)` constructor. A method that only another service calls is exported, so mark it `//wails:ignore`, or the frontend gets a binding for it. Keep the service's struct name (`CollectionService`), as the binding's name comes from it.
-- **`main.go`:** the only Go file in the root. It creates the services and registers them with `application.NewService(...)`. Nothing else.
+- **`internal/app/`:** creates the services, registers them with `application.NewService(...)` and sets up the window. `main.go`, the only Go file in the root, just embeds the built frontend and calls it.
 
 Split a file when it grows past one clear job, by area (`internal/core/engine/redirect.go`, `timing.go`), not by kind. Do not add `utils`, `common` or `helpers` packages.
 

@@ -18,6 +18,7 @@ var allowed = map[string][]string{
 	"formats":  {"core", "store"},
 	"store":    {"core"},
 	"services": {"core", "formats", "store", "services"},
+	"app":      {"core", "formats", "store", "services"},
 }
 
 func TestPackagesImportOnlyWhatTheirGroupMay(t *testing.T) {
