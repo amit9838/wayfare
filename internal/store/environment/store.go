@@ -3,7 +3,6 @@
 package environment
 
 import (
-	"bytes"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -11,8 +10,6 @@ import (
 	"slices"
 	"strconv"
 	"strings"
-
-	"go.yaml.in/yaml/v3"
 
 	"wayfare/internal/store/diskfile"
 )
@@ -237,11 +234,8 @@ func load(root *os.Root, id string) (Environment, error) {
 		return Environment{}, err
 	}
 	var f file
-	if err := yaml.Unmarshal(data, &f); err != nil {
+	if err := diskfile.ReadYAML(data, version, &f); err != nil {
 		return Environment{}, err
-	}
-	if f.Version != version {
-		return Environment{}, fmt.Errorf("unsupported version %d", f.Version)
 	}
 	f.ID = id
 	if f.Variables == nil {
@@ -252,17 +246,5 @@ func load(root *os.Root, id string) (Environment, error) {
 
 // write replaces the file in one step, so that a crash cannot leave half of it.
 func write(root *os.Root, e Environment) error {
-	data := bytes.Buffer{}
-	encoder := yaml.NewEncoder(&data)
-	encoder.SetIndent(2)
-	if err := encoder.Encode(file{version, e}); err != nil {
-		return fmt.Errorf("encode environment: %w", err)
-	}
-	if err := encoder.Close(); err != nil {
-		return fmt.Errorf("encode environment: %w", err)
-	}
-	if err := diskfile.Write(root, e.ID+extension, data.Bytes()); err != nil {
-		return fmt.Errorf("write environment: %w", err)
-	}
-	return nil
+	return diskfile.WriteYAML(root, e.ID+extension, "environment", file{version, e})
 }
