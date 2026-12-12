@@ -1,12 +1,14 @@
-package main
+package collections
 
 import (
 	"os"
 	"path/filepath"
 	"testing"
 
-	"wayfare/internal/history"
-	"wayfare/internal/runs"
+	historylog "wayfare/internal/history"
+	"wayfare/internal/services/cookies"
+	"wayfare/internal/services/history"
+	"wayfare/internal/services/runs"
 	"wayfare/internal/storage"
 )
 
@@ -15,16 +17,16 @@ import (
 func kept(t *testing.T, runsDir string) *CollectionService {
 	t.Helper()
 	dir := t.TempDir()
-	s := &CollectionService{
-		store:   storage.Store{Dir: filepath.Join(dir, "collections")},
-		cookies: &cookieJars{},
-		history: &HistoryService{store: history.Store{Dir: filepath.Join(dir, "history")}},
-		runs:    &RunService{store: runs.Store{Dir: runsDir}},
-	}
+	s := New(
+		filepath.Join(dir, "collections"),
+		&cookies.Jars{},
+		history.New(filepath.Join(dir, "history")),
+		runs.New(nil, runsDir),
+	)
 	if _, err := s.CreateCollection("First"); err != nil {
 		t.Fatal(err)
 	}
-	if err := s.history.Add("First", history.Entry{Request: storage.Request{Method: "GET", URL: "http://a.test"}}); err != nil {
+	if err := s.history.Add("First", historylog.Entry{Request: storage.Request{Method: "GET", URL: "http://a.test"}}); err != nil {
 		t.Fatal(err)
 	}
 	return s

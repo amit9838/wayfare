@@ -1,4 +1,4 @@
-package main
+package requests
 
 import (
 	"context"
@@ -9,19 +9,36 @@ import (
 	"wayfare/internal/engine"
 	"wayfare/internal/environment"
 	"wayfare/internal/script"
+	"wayfare/internal/services/cookies"
+	"wayfare/internal/services/environments"
+	"wayfare/internal/services/files"
 )
 
 // RequestService sends the user's requests.
 type RequestService struct {
 	sender       engine.Sender
-	cookies      *cookieJars
-	environments *EnvironmentService // read and changed under its lock
-	session      sessionVariables    // what scripts set that has no file
+	cookies      *cookies.Jars
+	environments *environments.EnvironmentService // read and changed under its lock
+	session      sessionVariables                 // what scripts set that has no file
+}
+
+// New makes the service. Its sends use the cookie jars, and read and change the
+// environments.
+func New(jars *cookies.Jars, environments *environments.EnvironmentService) *RequestService {
+	return &RequestService{cookies: jars, environments: environments}
+}
+
+// Environment reads an environment as it is on disk now. It is for the run
+// service, not the frontend.
+//
+//wails:ignore
+func (s *RequestService) Environment(id string) (environment.Environment, error) {
+	return s.environments.Load(id)
 }
 
 // values are the variables of an environment, given by its ID.
 func (s *RequestService) values(id string) (map[string]string, error) {
-	e, err := s.environments.load(id)
+	e, err := s.environments.Load(id)
 	if err != nil {
 		return nil, err
 	}
@@ -33,18 +50,21 @@ func (s *RequestService) values(id string) (map[string]string, error) {
 // Cancelling the call in the frontend cancels ctx, which stops the request.
 // A Before script that fails stops the send, and says so as a failure.
 func (s *RequestService) Send(ctx context.Context, collection, environmentID string, request engine.Request, scripts Scripts) (Sent, error) {
-	env, err := s.environments.load(environmentID)
+	env, err := s.environments.Load(environmentID)
 	if err != nil {
 		return Sent{}, err
 	}
-	scopes := s.scopes(collection, env)
-	return s.send(ctx, collection, env, request, scripts, &scopes, true)
+	scopes := s.Scopes(collection, env)
+	return s.Execute(ctx, collection, env, request, scripts, &scopes, true)
 }
 
-// send is Send with the variables to work on given, and left as the scripts
+// Execute is Send with the variables to work on given, and left as the scripts
 // changed them, so that a run can hand them from one request to the next. keep
-// says whether what the scripts change is also saved, as a lone send does.
-func (s *RequestService) send(ctx context.Context, collection string, env environment.Environment, request engine.Request, scripts Scripts, scopes *script.Scopes, keep bool) (Sent, error) {
+// says whether what the scripts change is also saved, as a lone send does. It
+// is for the run service, not the frontend.
+//
+//wails:ignore
+func (s *RequestService) Execute(ctx context.Context, collection string, env environment.Environment, request engine.Request, scripts Scripts, scopes *script.Scopes, keep bool) (Sent, error) {
 	// local variables last for one send
 	scopes.Local = map[string]string{}
 	in := script.Input{Request: scriptRequest(request), Scopes: *scopes, HasEnvironment: env.ID != ""}
@@ -75,8 +95,8 @@ func (s *RequestService) send(ctx context.Context, collection string, env enviro
 		}
 	}
 
-	request = engine.Fill(request, merged(in.Scopes))
-	jar, err := s.cookies.of(collection)
+	request = engine.Fill(request, Merged(in.Scopes))
+	jar, err := s.cookies.Of(collection)
 	if err != nil {
 		return Sent{}, err
 	}
@@ -127,12 +147,12 @@ type StoredCookies struct {
 }
 
 // applying is cookieJars.applying for an address that may hold variables.
-func (s *RequestService) applying(collection, environmentID, address string) (*siteJar, *url.URL, error) {
+func (s *RequestService) applying(collection, environmentID, address string) (*cookies.SiteJar, *url.URL, error) {
 	values, err := s.values(environmentID)
 	if err != nil {
 		return nil, nil, err
 	}
-	jar, u := s.cookies.applying(collection, engine.FillText(address, values))
+	jar, u := s.cookies.Applying(collection, engine.FillText(address, values))
 	return jar, u, nil
 }
 
@@ -141,7 +161,7 @@ func (s *RequestService) Cookies(collection, environmentID, address string) (Sto
 	stored := StoredCookies{Cookies: []StoredCookie{}}
 	jar, u, err := s.applying(collection, environmentID, address)
 	if jar != nil {
-		stored.Site = siteOf(u)
+		stored.Site = cookies.SiteOf(u)
 		for _, c := range jar.Cookies(u) {
 			stored.Cookies = append(stored.Cookies, StoredCookie{c.Name, c.Value})
 		}
@@ -153,7 +173,7 @@ func (s *RequestService) Cookies(collection, environmentID, address string) (Sto
 func (s *RequestService) RemoveCookie(collection, environmentID, address, name string) error {
 	jar, u, err := s.applying(collection, environmentID, address)
 	if jar != nil {
-		return jar.remove(u, name)
+		return jar.Remove(u, name)
 	}
 	return err
 }
@@ -162,7 +182,7 @@ func (s *RequestService) RemoveCookie(collection, environmentID, address, name s
 func (s *RequestService) ClearCookies(collection, environmentID, address string) error {
 	jar, u, err := s.applying(collection, environmentID, address)
 	if jar != nil {
-		jar.forget(siteOf(u))
+		jar.Forget(cookies.SiteOf(u))
 	}
 	return err
 }
@@ -170,5 +190,5 @@ func (s *RequestService) ClearCookies(collection, environmentID, address string)
 // ChooseFile asks the user for a file to send and returns its path, or "" if
 // they chose none.
 func (s *RequestService) ChooseFile() (string, error) {
-	return pickFileToOpen("Choose a file to send", fileKind{})
+	return files.PickToOpen("Choose a file to send", files.Kind{})
 }

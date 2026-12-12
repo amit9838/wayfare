@@ -1,4 +1,4 @@
-package main
+package requests
 
 import (
 	"errors"
@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"wayfare/internal/postman"
+	"wayfare/internal/services/files"
 	"wayfare/internal/storage"
 )
 
@@ -21,7 +22,7 @@ type ScriptTransfer struct {
 // ExportRequest asks where, and writes a request there with its scripts, as a
 // Postman collection of one request. Its token is not part of it.
 func (s *RequestService) ExportRequest(request storage.Request) (ScriptTransfer, error) {
-	path, err := pickFileToSave(request.Name+".postman_collection.json", postmanCollection)
+	path, err := files.PickToSave(request.Name+".postman_collection.json", files.PostmanCollection)
 	if err != nil || path == "" {
 		return ScriptTransfer{}, err
 	}
@@ -33,7 +34,7 @@ func exportRequestTo(request storage.Request, path string) (ScriptTransfer, erro
 	if err != nil {
 		return ScriptTransfer{}, err
 	}
-	if err := writeExport(path, data, 0o644); err != nil {
+	if err := files.WriteExport(path, data, 0o644); err != nil {
 		return ScriptTransfer{}, err
 	}
 	notes := []string{}
@@ -46,7 +47,7 @@ func exportRequestTo(request storage.Request, path string) (ScriptTransfer, erro
 // ImportScripts asks for a Postman collection and returns the scripts of the
 // request in it that is named as name, or of the only one there is.
 func (s *RequestService) ImportScripts(name string) (ScriptTransfer, error) {
-	path, err := pickFileToOpen("Import scripts from a Postman collection", postmanCollection)
+	path, err := files.PickToOpen("Import scripts from a Postman collection", files.PostmanCollection)
 	if err != nil || path == "" {
 		return ScriptTransfer{}, err
 	}
@@ -54,7 +55,7 @@ func (s *RequestService) ImportScripts(name string) (ScriptTransfer, error) {
 }
 
 func importScriptsFrom(path, name string) (ScriptTransfer, error) {
-	data, err := readImport(path)
+	data, err := files.ReadImport(path)
 	if err != nil {
 		return ScriptTransfer{}, err
 	}
@@ -62,7 +63,7 @@ func importScriptsFrom(path, name string) (ScriptTransfer, error) {
 	if err != nil {
 		return ScriptTransfer{}, err
 	}
-	requests := allRequests(tree)
+	requests := tree.AllRequests()
 	var found []storage.Request
 	for _, r := range requests {
 		if strings.EqualFold(r.Name, name) {
@@ -87,13 +88,4 @@ func importScriptsFrom(path, name string) (ScriptTransfer, error) {
 		return ScriptTransfer{}, fmt.Errorf("the request %q in the file has no scripts", chosen.Name)
 	}
 	return ScriptTransfer{Path: path, Request: chosen.Name, Scripts: Scripts{Pre: chosen.Pre, Tests: chosen.Tests}, Notes: notes}, nil
-}
-
-// allRequests are all the requests of a tree, those in folders after the rest.
-func allRequests(tree storage.Tree) []storage.Request {
-	all := append([]storage.Request{}, tree.Requests...)
-	for _, folder := range tree.Folders {
-		all = append(all, folder.Requests...)
-	}
-	return all
 }

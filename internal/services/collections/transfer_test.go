@@ -1,4 +1,4 @@
-package main
+package collections
 
 import (
 	"path/filepath"
@@ -9,7 +9,7 @@ import (
 
 func TestExportThenImport(t *testing.T) {
 	dir := t.TempDir()
-	s := &CollectionService{store: storage.Store{Dir: filepath.Join(dir, "collections")}}
+	s := New(filepath.Join(dir, "collections"), nil, nil, nil)
 	if _, err := s.List(); err != nil {
 		t.Fatal(err)
 	}

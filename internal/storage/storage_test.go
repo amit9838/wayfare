@@ -379,3 +379,17 @@ func TestAddAndRead(t *testing.T) {
 		t.Error("read a collection that is not there")
 	}
 }
+
+func TestAllRequestsListsTheTopOnesFirst(t *testing.T) {
+	tree := Tree{
+		Requests: []Request{{Name: "top"}},
+		Folders:  []Folder{{Name: "users", Requests: []Request{{Name: "list"}, {Name: "get"}}}},
+	}
+	var got []string
+	for _, r := range tree.AllRequests() {
+		got = append(got, r.Name)
+	}
+	if want := "top list get"; strings.Join(got, " ") != want {
+		t.Errorf("got %v, want %q", got, want)
+	}
+}

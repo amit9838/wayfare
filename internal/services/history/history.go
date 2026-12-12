@@ -1,26 +1,26 @@
-package main
+package history
 
 import (
 	"sync"
 
-	"wayfare/internal/history"
+	historylog "wayfare/internal/history"
 )
 
 // HistoryService keeps what has been sent, for each collection.
 type HistoryService struct {
-	store history.Store
+	store historylog.Store
 	mu    sync.Mutex // calls arrive at the same time, and each rewrites a file
 }
 
 // List returns a collection's entries, the newest first.
-func (s *HistoryService) List(collection string) ([]history.Entry, error) {
+func (s *HistoryService) List(collection string) ([]historylog.Entry, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return s.store.List(collection)
 }
 
 // Add records a send. Its secrets are left out.
-func (s *HistoryService) Add(collection string, entry history.Entry) error {
+func (s *HistoryService) Add(collection string, entry historylog.Entry) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return s.store.Add(collection, entry)
@@ -40,8 +40,16 @@ func (s *HistoryService) Clear(collection string) error {
 	return s.store.Clear(collection)
 }
 
-// rename moves a renamed collection's history with it.
-func (s *HistoryService) rename(from, to string) error {
+// New makes the service, keeping history in a folder.
+func New(dir string) *HistoryService {
+	return &HistoryService{store: historylog.Store{Dir: dir}}
+}
+
+// Rename moves a renamed collection's history with it. It is for the collection
+// service, not the frontend.
+//
+//wails:ignore
+func (s *HistoryService) Rename(from, to string) error {
 	if s == nil {
 		return nil
 	}
@@ -50,9 +58,11 @@ func (s *HistoryService) rename(from, to string) error {
 	return s.store.Rename(from, to)
 }
 
-// drop forgets a deleted collection's history, so that a later one of the same
-// name does not get it.
-func (s *HistoryService) drop(collection string) error {
+// Drop forgets a deleted collection's history, so that a later one of the same
+// name does not get it. It is for the collection service, not the frontend.
+//
+//wails:ignore
+func (s *HistoryService) Drop(collection string) error {
 	if s == nil {
 		return nil
 	}

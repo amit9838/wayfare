@@ -1,4 +1,4 @@
-package main
+package runs
 
 import (
 	"context"
@@ -12,7 +12,9 @@ import (
 
 	"wayfare/internal/engine"
 	"wayfare/internal/runner"
-	"wayfare/internal/runs"
+	runlog "wayfare/internal/runs"
+	"wayfare/internal/services/files"
+	"wayfare/internal/services/requests"
 )
 
 // RunStepEvent is pushed as each request of a run starts and ends.
@@ -54,13 +56,19 @@ type Finished struct {
 // RunService sends the requests of a folder or a collection one after another,
 // and keeps a summary of each run.
 type RunService struct {
-	requests *RequestService
-	store    runs.Store
+	requests *requests.RequestService
+	store    runlog.Store
 	storeMu  sync.Mutex // each call that writes rewrites a file
 	mu       sync.Mutex
 	runs     map[int]*going // those going on, by the frontend's ID
 	// emit tells the frontend of a step; the app's events unless a test sets it
 	emit func(RunStep)
+}
+
+// New makes the service. It sends through the request service, and keeps the
+// runs in a folder.
+func New(requests *requests.RequestService, dir string) *RunService {
+	return &RunService{requests: requests, store: runlog.Store{Dir: dir}}
 }
 
 // going is a run that has not ended.
@@ -85,7 +93,7 @@ func (s *RunService) Start(ctx context.Context, id int, folder string, plan runn
 	if err := plan.Check(); err != nil {
 		return Finished{}, err
 	}
-	env, err := s.requests.environments.load(options.Environment)
+	env, err := s.requests.Environment(options.Environment)
 	if err != nil {
 		return Finished{}, err
 	}
@@ -109,27 +117,27 @@ func (s *RunService) Start(ctx context.Context, id int, folder string, plan runn
 	}()
 
 	// the variables of the whole run, handed from one request to the next
-	scopes := s.requests.scopes(options.Collection, env)
+	scopes := s.requests.Scopes(options.Collection, env)
 	send := func(ctx context.Context, item runner.Item) (runner.Outcome, error) {
-		sent, err := s.requests.send(ctx, options.Collection, env, item.Request, Scripts{Pre: item.Pre, Tests: item.Tests}, &scopes, options.KeepVariables)
+		sent, err := s.requests.Execute(ctx, options.Collection, env, item.Request, requests.Scripts{Pre: item.Pre, Tests: item.Tests}, &scopes, options.KeepVariables)
 		if !options.KeepResponses {
 			sent.Response.Body, sent.Response.Headers, sent.Response.Cookies = "", nil, nil
 		}
 		return runner.Outcome(sent), err
 	}
-	kept := make([]runs.Step, len(plan.Items)*plan.Iterations)
+	kept := make([]runlog.Step, len(plan.Items)*plan.Iterations)
 	report := func(step runner.Step) {
-		kept[step.Iteration*len(plan.Items)+step.Index] = runs.StepOf(step, plan.Items[step.Index])
+		kept[step.Iteration*len(plan.Items)+step.Index] = runlog.StepOf(step, plan.Items[step.Index])
 		pushed := RunStep{Run: id, Step: step}
 		if step.State == runner.Sending {
-			pushed.URL = engine.FillText(plan.Items[step.Index].Request.URL, merged(scopes))
+			pushed.URL = engine.FillText(plan.Items[step.Index].Request.URL, requests.Merged(scopes))
 		}
 		s.push(pushed)
 	}
 	started := time.Now()
 	summary := r.Run(ctx, plan, send, report)
 	finished := Finished{Summary: summary}
-	run, err := s.keep(options.Collection, runs.Run{
+	run, err := s.keep(options.Collection, runlog.Run{
 		At: started.UnixMilli(), Folder: folder, Environment: env.Name,
 		Iterations: plan.Iterations, Delay: plan.Delay, StopOnFailure: plan.StopOnFailure, KeepVariables: options.KeepVariables,
 		Summary: summary, Steps: kept,
@@ -142,7 +150,7 @@ func (s *RunService) Start(ctx context.Context, id int, folder string, plan runn
 	return finished, nil
 }
 
-func (s *RunService) keep(collection string, run runs.Run) (runs.Run, error) {
+func (s *RunService) keep(collection string, run runlog.Run) (runlog.Run, error) {
 	s.storeMu.Lock()
 	defer s.storeMu.Unlock()
 	return s.store.Add(collection, run)
@@ -152,19 +160,19 @@ func (s *RunService) keep(collection string, run runs.Run) (runs.Run, error) {
 // before anything sets them, as the run would start now in the collection and
 // the environment given.
 func (s *RunService) Check(collection, environmentID string, items []runner.Item) (runner.Review, error) {
-	env, err := s.requests.environments.load(environmentID)
+	env, err := s.requests.Environment(environmentID)
 	if err != nil {
 		return runner.Review{}, err
 	}
 	defined := map[string]bool{}
-	for name := range merged(s.requests.scopes(collection, env)) {
+	for name := range requests.Merged(s.requests.Scopes(collection, env)) {
 		defined[name] = true
 	}
 	return runner.Check(items, defined), nil
 }
 
 // Runs lists the runs kept for a collection, the newest first.
-func (s *RunService) Runs(collection string) ([]runs.Run, error) {
+func (s *RunService) Runs(collection string) ([]runlog.Run, error) {
 	s.storeMu.Lock()
 	defer s.storeMu.Unlock()
 	return s.store.List(collection)
@@ -172,36 +180,39 @@ func (s *RunService) Runs(collection string) ([]runs.Run, error) {
 
 // ClearRuns forgets every run kept for a collection. The next one is numbered 1.
 func (s *RunService) ClearRuns(collection string) error {
-	return s.drop(collection)
+	return s.Drop(collection)
 }
 
 // Export asks where to save a run's report, and writes it there. It returns the
 // path, or "" if none was chosen.
-func (s *RunService) Export(collection string, number int, format runs.Format) (string, error) {
+func (s *RunService) Export(collection string, number int, format runlog.Format) (string, error) {
 	name := fmt.Sprintf("%s run %d%s", collection, number, format.Extension())
-	path, err := pickFileToSave(name, fileKind{strings.ToUpper(string(format)) + " report", format.Extension()})
+	path, err := files.PickToSave(name, files.Kind{Label: strings.ToUpper(string(format)) + " report", Extension: format.Extension()})
 	if err != nil || path == "" {
 		return "", err
 	}
 	return path, s.exportTo(collection, number, format, path)
 }
 
-func (s *RunService) exportTo(collection string, number int, format runs.Format, path string) error {
+func (s *RunService) exportTo(collection string, number int, format runlog.Format, path string) error {
 	s.storeMu.Lock()
 	run, err := s.store.Get(collection, number)
 	s.storeMu.Unlock()
 	if err != nil {
 		return err
 	}
-	data, err := runs.Report(collection, run, format)
+	data, err := runlog.Report(collection, run, format)
 	if err != nil {
 		return err
 	}
-	return writeExport(path, data, 0o644)
+	return files.WriteExport(path, data, 0o644)
 }
 
-// rename moves a renamed collection's runs with it.
-func (s *RunService) rename(from, to string) error {
+// Rename moves a renamed collection's runs with it. It is for the collection
+// service, not the frontend.
+//
+//wails:ignore
+func (s *RunService) Rename(from, to string) error {
 	if s == nil {
 		return nil
 	}
@@ -210,9 +221,11 @@ func (s *RunService) rename(from, to string) error {
 	return s.store.Rename(from, to)
 }
 
-// drop forgets a deleted collection's runs, so that a later one of the same
-// name does not get them.
-func (s *RunService) drop(collection string) error {
+// Drop forgets a deleted collection's runs, so that a later one of the same
+// name does not get them. It is for the collection service, not the frontend.
+//
+//wails:ignore
+func (s *RunService) Drop(collection string) error {
 	if s == nil {
 		return nil
 	}

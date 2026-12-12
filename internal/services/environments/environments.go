@@ -1,4 +1,4 @@
-package main
+package environments
 
 import (
 	"errors"
@@ -9,12 +9,18 @@ import (
 
 	"wayfare/internal/environment"
 	"wayfare/internal/envtransfer"
+	"wayfare/internal/services/files"
 )
 
 // EnvironmentService keeps the user's environments.
 type EnvironmentService struct {
 	store environment.Store
 	mu    sync.Mutex // calls arrive at the same time, and names must not collide
+}
+
+// New makes the service, keeping environments in a folder.
+func New(dir string) *EnvironmentService {
+	return &EnvironmentService{store: environment.Store{Dir: dir}}
 }
 
 // List returns every environment.
@@ -77,7 +83,7 @@ func (s *EnvironmentService) ExportFile(id string, format envtransfer.Format) (E
 	if err != nil {
 		return EnvironmentTransfer{}, err
 	}
-	path, err := pickFileToSave(e.ID+exportSuffix(format), environmentFile(format))
+	path, err := files.PickToSave(e.ID+exportSuffix(format), files.EnvironmentFile(format))
 	if err != nil || path == "" {
 		return EnvironmentTransfer{}, err
 	}
@@ -96,7 +102,7 @@ func (s *EnvironmentService) ExportText(id string, format envtransfer.Format) (s
 
 // ImportFile asks for a file in a format and saves what is in it as a new environment.
 func (s *EnvironmentService) ImportFile(format envtransfer.Format) (EnvironmentTransfer, error) {
-	path, err := pickFileToOpen("Import a "+format.Label()+" environment", environmentFile(format))
+	path, err := files.PickToOpen("Import a "+format.Label()+" environment", files.EnvironmentFile(format))
 	if err != nil || path == "" {
 		return EnvironmentTransfer{}, err
 	}
@@ -112,18 +118,24 @@ func (s *EnvironmentService) ImportText(format envtransfer.Format, text, name st
 	return s.add([]byte(text), format, name, "")
 }
 
-// load reads an environment as it is on disk now. An ID of "", or of one that
-// is gone, gives an empty environment.
-func (s *EnvironmentService) load(id string) (environment.Environment, error) {
+// Load reads an environment as it is on disk now. An ID of "", or of one that
+// is gone, gives an empty environment. It is for the request service, not the
+// frontend.
+//
+//wails:ignore
+func (s *EnvironmentService) Load(id string) (environment.Environment, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return s.store.Get(id)
 }
 
-// change edits an environment as it is on disk now and saves it. Reading and
+// Change edits an environment as it is on disk now and saves it. Reading and
 // writing happen under one lock, so that a save from the Environments dialog,
-// or from another send's script, cannot land in between and be lost.
-func (s *EnvironmentService) change(id string, edit func(*environment.Environment)) error {
+// or from another send's script, cannot land in between and be lost. It is for
+// the request service, not the frontend.
+//
+//wails:ignore
+func (s *EnvironmentService) Change(id string, edit func(*environment.Environment)) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	e, err := s.store.Get(id)
@@ -161,14 +173,14 @@ func exportEnvironment(e environment.Environment, format envtransfer.Format, pat
 		return EnvironmentTransfer{}, err
 	}
 	// it holds keys
-	if err := writeExport(path, data, 0o600); err != nil {
+	if err := files.WriteExport(path, data, 0o600); err != nil {
 		return EnvironmentTransfer{}, err
 	}
 	return EnvironmentTransfer{ID: e.ID, Name: e.Name, Path: path}, nil
 }
 
 func (s *EnvironmentService) importFrom(path string, format envtransfer.Format) (EnvironmentTransfer, error) {
-	data, err := readImport(path)
+	data, err := files.ReadImport(path)
 	if err != nil {
 		return EnvironmentTransfer{}, err
 	}

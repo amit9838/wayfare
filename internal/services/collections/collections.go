@@ -1,20 +1,29 @@
-package main
+package collections
 
 import (
 	"errors"
 	"fmt"
 	"sync"
 
+	"wayfare/internal/services/cookies"
+	"wayfare/internal/services/history"
+	"wayfare/internal/services/runs"
 	"wayfare/internal/storage"
 )
 
 // CollectionService keeps the user's saved requests.
 type CollectionService struct {
 	store   storage.Store
-	cookies *cookieJars
-	history *HistoryService
-	runs    *RunService
+	cookies *cookies.Jars
+	history *history.HistoryService
+	runs    *runs.RunService
 	mu      sync.Mutex // calls arrive at the same time, and file names must not collide
+}
+
+// New makes the service, keeping saved requests in a folder. History and runs
+// follow a collection that is renamed or deleted, and so do its cookies.
+func New(dir string, jars *cookies.Jars, sent *history.HistoryService, ran *runs.RunService) *CollectionService {
+	return &CollectionService{store: storage.Store{Dir: dir}, cookies: jars, history: sent, runs: ran}
 }
 
 // List returns everything that has been saved.
@@ -45,18 +54,18 @@ func (s *CollectionService) RenameCollection(collection, name string) (string, e
 		_, undo := s.store.RenameCollection(next, collection)
 		return "", errors.Join(err, undo)
 	}
-	s.cookies.rename(collection, next)
+	s.cookies.Rename(collection, next)
 	return next, nil
 }
 
 // moveKept moves a collection's history and runs to its new name. If the runs
 // cannot move, the history is moved back, so the two stay together.
 func (s *CollectionService) moveKept(from, to string) error {
-	if err := s.history.rename(from, to); err != nil {
+	if err := s.history.Rename(from, to); err != nil {
 		return fmt.Errorf("move the history: %w", err)
 	}
-	if err := s.runs.rename(from, to); err != nil {
-		return errors.Join(fmt.Errorf("move the runs: %w", err), s.history.rename(to, from))
+	if err := s.runs.Rename(from, to); err != nil {
+		return errors.Join(fmt.Errorf("move the runs: %w", err), s.history.Rename(to, from))
 	}
 	return nil
 }
@@ -67,16 +76,16 @@ func (s *CollectionService) moveKept(from, to string) error {
 func (s *CollectionService) DeleteCollection(collection string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if err := s.history.drop(collection); err != nil {
+	if err := s.history.Drop(collection); err != nil {
 		return fmt.Errorf("clear the history: %w", err)
 	}
-	if err := s.runs.drop(collection); err != nil {
+	if err := s.runs.Drop(collection); err != nil {
 		return fmt.Errorf("clear the runs: %w", err)
 	}
 	if err := s.store.DeleteCollection(collection); err != nil {
 		return err
 	}
-	s.cookies.drop(collection)
+	s.cookies.Drop(collection)
 	return nil
 }
 

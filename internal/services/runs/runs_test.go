@@ -1,4 +1,4 @@
-package main
+package runs
 
 import (
 	"context"
@@ -14,13 +14,38 @@ import (
 	"wayfare/internal/engine"
 	"wayfare/internal/environment"
 	"wayfare/internal/runner"
-	"wayfare/internal/runs"
+	runlog "wayfare/internal/runs"
+	"wayfare/internal/services/environments"
+	"wayfare/internal/services/requests"
 )
 
+// scripted is a request service with an environment, and a server that says
+// what it was asked.
+func scripted(t *testing.T) (s *requests.RequestService, env environment.Environment, server *httptest.Server, asked *[]string) {
+	t.Helper()
+	asked = new([]string)
+	server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		*asked = append(*asked, r.URL.RequestURI())
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"token":"from-server"}`))
+	}))
+	t.Cleanup(server.Close)
+	envs := environments.New(t.TempDir())
+	env, err := envs.Create("Local")
+	if err != nil {
+		t.Fatal(err)
+	}
+	env.Variables = []environment.Variable{{Key: "base", Value: server.URL}, {Key: "kept", Value: "1"}}
+	if err := envs.Save(env); err != nil {
+		t.Fatal(err)
+	}
+	return requests.New(nil, envs), env, server, asked
+}
+
 func TestRunsAPlanAndPushesItsSteps(t *testing.T) {
-	requests, env, server, asked := scripted(t)
+	svc, env, server, asked := scripted(t)
 	var pushed []RunStep
-	s := &RunService{requests: requests, store: runs.Store{Dir: t.TempDir()}, emit: func(step RunStep) { pushed = append(pushed, step) }}
+	s := &RunService{requests: svc, store: runlog.Store{Dir: t.TempDir()}, emit: func(step RunStep) { pushed = append(pushed, step) }}
 	plan := runner.Plan{Iterations: 1, Items: []runner.Item{
 		{Name: "login", Request: engine.Request{URL: "{{base}}/login"}, Tests: `
 			wa.test('has a token', () => pm.expect(pm.response.json().token).to.be.a('string'));
@@ -62,13 +87,13 @@ func TestRunsAPlanAndPushesItsSteps(t *testing.T) {
 		t.Errorf("first outcome %+v", done)
 	}
 	// variables not kept
-	if got, _ := requests.environments.load(env.ID); got.Values()["token"] != "" {
+	if got, _ := svc.Environment(env.ID); got.Values()["token"] != "" {
 		t.Errorf("environment = %+v", got.Variables)
 	}
 }
 
 func TestARunIsCheckedBeforeItStarts(t *testing.T) {
-	s := &RunService{requests: &RequestService{environments: &EnvironmentService{}}, emit: func(RunStep) { t.Error("pushed a step") }}
+	s := &RunService{requests: requests.New(nil, environments.New("")), emit: func(RunStep) { t.Error("pushed a step") }}
 	if _, err := s.Start(context.Background(), 1, "", runner.Plan{Iterations: 1}, RunOptions{}); err == nil {
 		t.Error("ran an empty plan")
 	}
@@ -96,18 +121,18 @@ func heldRun(t *testing.T) (s *RunService, release chan struct{}, ended chan run
 		}
 	}))
 	t.Cleanup(server.Close)
-	environments := &EnvironmentService{store: environment.Store{Dir: t.TempDir()}}
-	env, err := environments.Create("Local")
+	envs := environments.New(t.TempDir())
+	env, err := envs.Create("Local")
 	if err != nil {
 		t.Fatal(err)
 	}
 	env.Variables = []environment.Variable{{Key: "base", Value: server.URL}}
-	if err := environments.Save(env); err != nil {
+	if err := envs.Save(env); err != nil {
 		t.Fatal(err)
 	}
 
 	ended, finished = make(chan runner.Step, 10), make(chan Finished, 1)
-	s = &RunService{requests: &RequestService{environments: environments}, store: runs.Store{Dir: t.TempDir()}}
+	s = &RunService{requests: requests.New(nil, envs), store: runlog.Store{Dir: t.TempDir()}}
 	// steps are pushed from the run's goroutine, so they are passed on, not acted on there
 	s.emit = func(step RunStep) {
 		if step.Step.State != runner.Sending {
@@ -165,13 +190,13 @@ func TestAStoppedRunEndsAndIsKept(t *testing.T) {
 }
 
 func TestExportsAKeptRun(t *testing.T) {
-	requests, env, _, _ := scripted(t)
-	s := &RunService{requests: requests, store: runs.Store{Dir: t.TempDir()}, emit: func(RunStep) {}}
+	svc, env, _, _ := scripted(t)
+	s := &RunService{requests: svc, store: runlog.Store{Dir: t.TempDir()}, emit: func(RunStep) {}}
 	if _, err := s.Start(context.Background(), 1, "", threeRequests(), RunOptions{Collection: "c", Environment: env.ID}); err != nil {
 		t.Fatal(err)
 	}
 
-	for format, want := range map[runs.Format]string{runs.FormatJSON: `"name": "two"`, runs.FormatJUnit: `<testsuites`} {
+	for format, want := range map[runlog.Format]string{runlog.FormatJSON: `"name": "two"`, runlog.FormatJUnit: `<testsuites`} {
 		path := filepath.Join(t.TempDir(), "report")
 		if err := s.exportTo("c", 1, format, path); err != nil {
 			t.Fatalf("%s: %v", format, err)
@@ -181,7 +206,7 @@ func TestExportsAKeptRun(t *testing.T) {
 			t.Errorf("%s: %s, %v", format, data, err)
 		}
 	}
-	if err := s.exportTo("c", 9, runs.FormatJSON, filepath.Join(t.TempDir(), "gone")); err == nil {
+	if err := s.exportTo("c", 9, runlog.FormatJSON, filepath.Join(t.TempDir(), "gone")); err == nil {
 		t.Error("exported a run that is not kept")
 	}
 }

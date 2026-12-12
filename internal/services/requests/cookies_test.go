@@ -1,77 +1,17 @@
-package main
+package requests
 
 import (
 	"net/http"
 	"net/url"
-	"path/filepath"
 	"testing"
 
-	"wayfare/internal/storage"
+	"wayfare/internal/services/cookies"
+	"wayfare/internal/services/environments"
 )
 
-func TestCookiesFollowTheirCollection(t *testing.T) {
-	jars := &cookieJars{}
-	s := &CollectionService{store: storage.Store{Dir: filepath.Join(t.TempDir(), "collections")}, cookies: jars}
-	u := &url.URL{Scheme: "http", Host: "example.test"}
-	count := func(collection string) int {
-		t.Helper()
-		jar, err := jars.of(collection)
-		if err != nil {
-			t.Fatal(err)
-		}
-		return len(jar.Cookies(u))
-	}
-
-	first, err := s.CreateCollection("First")
-	if err != nil {
-		t.Fatal(err)
-	}
-	jar, err := jars.of(first)
-	if err != nil {
-		t.Fatal(err)
-	}
-	jar.SetCookies(u, []*http.Cookie{{Name: "session", Value: "abc"}})
-	if count("Other") != 0 {
-		t.Error("another collection sees the cookie")
-	}
-
-	second, err := s.RenameCollection(first, "Second")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if count(second) != 1 || count(first) != 0 {
-		t.Error("the cookie did not move with the collection")
-	}
-
-	if err := s.DeleteCollection(second); err != nil {
-		t.Fatal(err)
-	}
-	if count(second) != 0 {
-		t.Error("the cookie outlived its collection")
-	}
-}
-
-func TestNoCookieForAWholeSuffix(t *testing.T) {
-	jar, err := new(cookieJars).of("First")
-	if err != nil {
-		t.Fatal(err)
-	}
-	at := func(host string) *url.URL { return &url.URL{Scheme: "http", Host: host} }
-	jar.SetCookies(at("api.example.co.uk"), []*http.Cookie{
-		{Name: "wide", Value: "1", Domain: "co.uk"},
-		{Name: "site", Value: "2", Domain: "example.co.uk"},
-	})
-	if got := jar.Cookies(at("other.co.uk")); len(got) != 0 {
-		t.Errorf("another site is sent %v", got)
-	}
-	if got := jar.Cookies(at("www.example.co.uk")); len(got) != 1 || got[0].Name != "site" {
-		t.Errorf("the same site is sent %v", got)
-	}
-}
-
 func TestClearingOneSite(t *testing.T) {
-	jars := &cookieJars{}
-	s := &RequestService{cookies: jars, environments: &EnvironmentService{}}
+	jars := &cookies.Jars{}
+	s := New(jars, environments.New(""))
 	sent := func(collection, address string) StoredCookies {
 		stored, err := s.Cookies(collection, "", address)
 		if err != nil {
@@ -79,7 +19,7 @@ func TestClearingOneSite(t *testing.T) {
 		}
 		return stored
 	}
-	jar, err := jars.of("First")
+	jar, err := jars.Of("First")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -131,8 +71,8 @@ func TestClearingOneSite(t *testing.T) {
 }
 
 func TestRemovingOneCookie(t *testing.T) {
-	jars := &cookieJars{}
-	s := &RequestService{cookies: jars, environments: &EnvironmentService{}}
+	jars := &cookies.Jars{}
+	s := New(jars, environments.New(""))
 	sent := func(collection, address string) StoredCookies {
 		stored, err := s.Cookies(collection, "", address)
 		if err != nil {
@@ -140,7 +80,7 @@ func TestRemovingOneCookie(t *testing.T) {
 		}
 		return stored
 	}
-	jar, err := jars.of("First")
+	jar, err := jars.Of("First")
 	if err != nil {
 		t.Fatal(err)
 	}

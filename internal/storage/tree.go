@@ -20,6 +20,15 @@ type Tree struct {
 	Folders  []Folder
 }
 
+// AllRequests are all the requests of a tree, those in folders after the rest.
+func (t Tree) AllRequests() []Request {
+	all := append([]Request{}, t.Requests...)
+	for _, folder := range t.Folders {
+		all = append(all, folder.Requests...)
+	}
+	return all
+}
+
 // Folder is a folder of a Tree.
 type Folder struct {
 	Name     string

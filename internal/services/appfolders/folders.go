@@ -1,10 +1,11 @@
-package main
+// Package appfolders says where the app keeps its files.
+package appfolders
 
 import "path/filepath"
 
-// appFolders are where the app keeps its files: under wayfare/ in the user's
+// Folders are where the app keeps its files: under wayfare/ in the user's
 // config folder.
-type appFolders struct {
+type Folders struct {
 	Settings    string // a file
 	Collections string
 	// Environments sit beside the collections, not inside them: people put
@@ -14,10 +15,10 @@ type appFolders struct {
 	Runs         string
 }
 
-// foldersIn gives the app's folders inside a config folder.
-func foldersIn(configDir string) appFolders {
+// In gives the app's folders inside a config folder.
+func In(configDir string) Folders {
 	root := filepath.Join(configDir, "wayfare")
-	return appFolders{
+	return Folders{
 		Settings:     filepath.Join(root, "settings.json"),
 		Collections:  filepath.Join(root, "collections"),
 		Environments: filepath.Join(root, "environments"),

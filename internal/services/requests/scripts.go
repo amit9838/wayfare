@@ -1,4 +1,4 @@
-package main
+package requests
 
 import (
 	"errors"
@@ -48,8 +48,11 @@ func (v *sessionVariables) ofCollection(collection string) map[string]string {
 	return v.collections[collection]
 }
 
-// scopes are the variables that the scripts of a request in a collection see.
-func (s *RequestService) scopes(collection string, env environment.Environment) script.Scopes {
+// Scopes are the variables that the scripts of a request in a collection see.
+// It is for the run service, not the frontend.
+//
+//wails:ignore
+func (s *RequestService) Scopes(collection string, env environment.Environment) script.Scopes {
 	s.session.mu.Lock()
 	defer s.session.mu.Unlock()
 	return script.Scopes{
@@ -60,8 +63,8 @@ func (s *RequestService) scopes(collection string, env environment.Environment) 
 	}
 }
 
-// merged is every scope in one, the most specific winning.
-func merged(scopes script.Scopes) map[string]string {
+// Merged is every scope in one, the most specific winning.
+func Merged(scopes script.Scopes) map[string]string {
 	all := map[string]string{}
 	for _, values := range []map[string]string{scopes.Globals, scopes.Collection, scopes.Environment, scopes.Local} {
 		maps.Copy(all, values)
@@ -107,7 +110,7 @@ func (s *RequestService) keep(collection string, env environment.Environment, re
 // keepEnvironment writes the changes into the environment as it is on disk now,
 // so that an edit made meanwhile is not lost.
 func (s *RequestService) keepEnvironment(id string, result *script.Result) error {
-	return s.environments.change(id, func(fresh *environment.Environment) {
+	return s.environments.Change(id, func(fresh *environment.Environment) {
 		applyChanges(fresh, result)
 	})
 }

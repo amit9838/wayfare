@@ -1,4 +1,4 @@
-package main
+package settings
 
 import (
 	"encoding/json"
@@ -56,6 +56,11 @@ func defaultSettings() Settings {
 type SettingsService struct {
 	path string
 	mu   sync.Mutex
+}
+
+// New makes the service, keeping the settings in a file.
+func New(path string) *SettingsService {
+	return &SettingsService{path: path}
 }
 
 // Load returns the saved settings, or the defaults if none were saved yet.

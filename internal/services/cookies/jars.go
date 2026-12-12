@@ -1,4 +1,5 @@
-package main
+// Package cookies keeps the cookies the requests receive, a jar for each collection.
+package cookies
 
 import (
 	"fmt"
@@ -14,9 +15,9 @@ import (
 	"wayfare/internal/engine"
 )
 
-// siteOf is the domain that cookies are grouped under: example.co.uk for
+// SiteOf is the domain that cookies are grouped under: example.co.uk for
 // api.example.co.uk, and the host itself for localhost or an IP address.
-func siteOf(u *url.URL) string {
+func SiteOf(u *url.URL) string {
 	host := strings.ToLower(u.Hostname())
 	if net.ParseIP(host) == nil {
 		if site, err := publicsuffix.EffectiveTLDPlusOne(host); err == nil {
@@ -26,9 +27,9 @@ func siteOf(u *url.URL) string {
 	return host
 }
 
-// siteJar is a cookie jar that can also forget one site's cookies. A
+// SiteJar is a cookie jar that can also forget one site's cookies. A
 // cookiejar.Jar cannot list what it holds, so this notes what was set.
-type siteJar struct {
+type SiteJar struct {
 	*cookiejar.Jar
 	mu  sync.Mutex
 	set map[string]map[string]setCookie // by site, then by what tells cookies apart
@@ -39,20 +40,20 @@ type setCookie struct {
 	cookie http.Cookie
 }
 
-func newSiteJar() (*siteJar, error) {
+func newSiteJar() (*SiteJar, error) {
 	// The list stops a server setting a cookie for a whole suffix, such as co.uk.
 	jar, err := cookiejar.New(&cookiejar.Options{PublicSuffixList: publicsuffix.List})
 	if err != nil {
 		return nil, fmt.Errorf("make a cookie jar: %w", err)
 	}
-	return &siteJar{Jar: jar, set: map[string]map[string]setCookie{}}, nil
+	return &SiteJar{Jar: jar, set: map[string]map[string]setCookie{}}, nil
 }
 
-func (j *siteJar) SetCookies(u *url.URL, cookies []*http.Cookie) {
+func (j *SiteJar) SetCookies(u *url.URL, cookies []*http.Cookie) {
 	j.mu.Lock()
 	defer j.mu.Unlock()
 	j.Jar.SetCookies(u, cookies)
-	site := siteOf(u)
+	site := SiteOf(u)
 	if j.set[site] == nil {
 		j.set[site] = map[string]setCookie{}
 	}
@@ -62,8 +63,8 @@ func (j *siteJar) SetCookies(u *url.URL, cookies []*http.Cookie) {
 	}
 }
 
-// forget removes a site's cookies, by setting each one again as expired.
-func (j *siteJar) forget(site string) {
+// Forget removes a site's cookies, by setting each one again as expired.
+func (j *SiteJar) Forget(site string) {
 	j.mu.Lock()
 	defer j.mu.Unlock()
 	for _, s := range j.set[site] {
@@ -73,12 +74,12 @@ func (j *siteJar) forget(site string) {
 	delete(j.set, site)
 }
 
-// remove forgets the cookies of a name that are sent to an address, and leaves
+// Remove forgets the cookies of a name that are sent to an address, and leaves
 // those of the same name that go elsewhere.
-func (j *siteJar) remove(u *url.URL, name string) error {
+func (j *SiteJar) Remove(u *url.URL, name string) error {
 	j.mu.Lock()
 	defer j.mu.Unlock()
-	site := siteOf(u)
+	site := SiteOf(u)
 	for key, s := range j.set[site] {
 		if s.cookie.Name != name {
 			continue
@@ -100,15 +101,15 @@ func (j *siteJar) remove(u *url.URL, name string) error {
 	return nil
 }
 
-// cookieJars holds one cookie jar for each collection. They are kept in memory
-// only, as cookies often carry session tokens. A nil *cookieJars keeps none.
-type cookieJars struct {
+// Jars holds one cookie jar for each collection. They are kept in memory
+// only, as cookies often carry session tokens. A nil *Jars keeps none.
+type Jars struct {
 	mu   sync.Mutex
-	jars map[string]*siteJar
+	jars map[string]*SiteJar
 }
 
-// of returns a collection's jar, making it when first asked.
-func (c *cookieJars) of(collection string) (http.CookieJar, error) {
+// Of returns a collection's jar, making it when first asked.
+func (c *Jars) Of(collection string) (http.CookieJar, error) {
 	if c == nil {
 		return nil, nil
 	}
@@ -122,15 +123,15 @@ func (c *cookieJars) of(collection string) (http.CookieJar, error) {
 		return nil, err
 	}
 	if c.jars == nil {
-		c.jars = map[string]*siteJar{}
+		c.jars = map[string]*SiteJar{}
 	}
 	c.jars[collection] = jar
 	return jar, nil
 }
 
-// applying returns a collection's jar and the address, if the jar has cookies
+// Applying returns a collection's jar and the address, if the jar has cookies
 // to send there. The address may be half typed.
-func (c *cookieJars) applying(collection, address string) (*siteJar, *url.URL) {
+func (c *Jars) Applying(collection, address string) (*SiteJar, *url.URL) {
 	u, err := engine.ParseURL(address)
 	if c == nil || err != nil {
 		return nil, nil
@@ -144,8 +145,8 @@ func (c *cookieJars) applying(collection, address string) (*siteJar, *url.URL) {
 	return jar, u
 }
 
-// rename keeps a collection's cookies with it under its new name.
-func (c *cookieJars) rename(from, to string) {
+// Rename keeps a collection's cookies with it under its new name.
+func (c *Jars) Rename(from, to string) {
 	if c == nil {
 		return
 	}
@@ -158,9 +159,9 @@ func (c *cookieJars) rename(from, to string) {
 	}
 }
 
-// drop forgets a deleted collection's cookies, so that a later one of the same
+// Drop forgets a deleted collection's cookies, so that a later one of the same
 // name does not get them.
-func (c *cookieJars) drop(collection string) {
+func (c *Jars) Drop(collection string) {
 	if c == nil {
 		return
 	}

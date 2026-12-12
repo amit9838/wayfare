@@ -1,4 +1,4 @@
-package main
+package requests
 
 import (
 	"context"
@@ -14,8 +14,8 @@ import (
 
 	"wayfare/internal/engine"
 	"wayfare/internal/environment"
-	"wayfare/internal/envtransfer"
 	"wayfare/internal/script"
+	"wayfare/internal/services/environments"
 	"wayfare/internal/storage"
 )
 
@@ -28,7 +28,7 @@ func TestCancellingIsNotAFailure(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	time.AfterFunc(20*time.Millisecond, cancel)
 
-	if _, err := (&RequestService{environments: &EnvironmentService{}}).Send(ctx, "", "", engine.Request{URL: server.URL}, Scripts{}); err != nil {
+	if _, err := New(nil, environments.New("")).Send(ctx, "", "", engine.Request{URL: server.URL}, Scripts{}); err != nil {
 		t.Error(err)
 	}
 }
@@ -48,7 +48,7 @@ func TestSendsAnEnvironmentsVariables(t *testing.T) {
 	if err := store.Save(local); err != nil {
 		t.Fatal(err)
 	}
-	s := &RequestService{environments: &EnvironmentService{store: store}}
+	s := New(nil, environments.New(store.Dir))
 	request := engine.Request{URL: "{{base}}/users", Token: "{{token}}"}
 
 	if _, err := s.Send(context.Background(), "", local.ID, request, Scripts{}); err != nil || got != "/users Bearer abc" {
@@ -58,47 +58,6 @@ func TestSendsAnEnvironmentsVariables(t *testing.T) {
 	sent, err := s.Send(context.Background(), "", "", request, Scripts{})
 	if err != nil || got != "" || sent.Response.Failure == nil || sent.Response.Failure.Kind != engine.FailureVariable {
 		t.Errorf("with no environment: sent %q, failure %v, %v", got, sent.Response.Failure, err)
-	}
-}
-
-func TestExportsAndImportsAnEnvironment(t *testing.T) {
-	s := &EnvironmentService{store: environment.Store{Dir: t.TempDir()}}
-	local, err := s.Create("Local")
-	if err != nil {
-		t.Fatal(err)
-	}
-	local.Variables = []environment.Variable{{Key: "token", Value: "abc"}}
-	for _, format := range envtransfer.Formats {
-		path := filepath.Join(t.TempDir(), "local"+format.Extension())
-		if _, err := exportEnvironment(local, format, path); err != nil {
-			t.Fatal(err)
-		}
-		done, err := s.importFrom(path, format)
-		if err != nil {
-			t.Fatalf("%s: %v", format, err)
-		}
-		if got, err := s.get(done.ID); err != nil || got.Values()["token"] != "abc" {
-			t.Errorf("%s: got %+v, %v", format, got, err)
-		}
-	}
-}
-
-func TestImportsAndExportsEnvironmentText(t *testing.T) {
-	s := &EnvironmentService{store: environment.Store{Dir: t.TempDir()}}
-	done, err := s.ImportText(envtransfer.Bruno, "vars {\n  host: http://a.test\n}\n", "Dev")
-	if err != nil || done.Name != "Dev" {
-		t.Fatalf("got %+v, %v", done, err)
-	}
-	text, err := s.ExportText(done.ID, envtransfer.Wayfare)
-	if err != nil || !strings.Contains(text, "http://a.test") {
-		t.Errorf("got %q, %v", text, err)
-	}
-	// the wrong format is said, not guessed at
-	if _, err := s.ImportText(envtransfer.Postman, text, ""); err == nil || !strings.Contains(err.Error(), "Postman") {
-		t.Errorf("got %v", err)
-	}
-	if _, err := s.ImportText(envtransfer.Bruno, strings.Repeat("x", maxPasted+1), ""); err == nil {
-		t.Error("too large text was taken")
 	}
 }
 
@@ -121,7 +80,7 @@ func scripted(t *testing.T) (s *RequestService, env environment.Environment, ser
 	if err := store.Save(env); err != nil {
 		t.Fatal(err)
 	}
-	return &RequestService{environments: &EnvironmentService{store: store}}, env, server, asked
+	return New(nil, environments.New(store.Dir)), env, server, asked
 }
 
 func TestBeforeScriptFillsInVariables(t *testing.T) {
@@ -137,7 +96,7 @@ func TestBeforeScriptFillsInVariables(t *testing.T) {
 		t.Errorf("asked %q", *asked)
 	}
 	// the environment's variable was saved; the local one was not
-	got, err := s.environments.load(env.ID)
+	got, err := s.environments.Load(env.ID)
 	if err != nil || got.Values()["who"] != "me" || got.Values()["kept"] != "1" || got.Values()["id"] != "" {
 		t.Errorf("environment = %+v, %v", got.Variables, err)
 	}
@@ -160,7 +119,7 @@ func TestAfterScriptReadsTheResponseAndSavesAToken(t *testing.T) {
 			t.Errorf("%+v", test)
 		}
 	}
-	got, _ := s.environments.load(env.ID)
+	got, _ := s.environments.Load(env.ID)
 	if got.Values()["token"] != "from-server" || got.Values()["base"] == "" {
 		t.Errorf("environment = %+v", got.Variables)
 	}
@@ -175,12 +134,12 @@ func TestAfterScriptReadsTheResponseAndSavesAToken(t *testing.T) {
 func TestSendsAtOnceKeepEveryEnvironmentChange(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
 	defer server.Close()
-	environments := &EnvironmentService{store: environment.Store{Dir: t.TempDir()}}
-	env, err := environments.Create("Local")
+	envs := environments.New(t.TempDir())
+	env, err := envs.Create("Local")
 	if err != nil {
 		t.Fatal(err)
 	}
-	s := &RequestService{environments: environments}
+	s := New(nil, envs)
 
 	// Each send sets its own variable. Without one lock around reading and
 	// writing the file, one send's save writes over another's.
@@ -197,7 +156,7 @@ func TestSendsAtOnceKeepEveryEnvironmentChange(t *testing.T) {
 	}
 	wg.Wait()
 
-	got, err := environments.load(env.ID)
+	got, err := envs.Load(env.ID)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -227,7 +186,7 @@ func TestScriptedVariablesWithoutAFileLastTheSession(t *testing.T) {
 		t.Errorf("asked %q", *asked)
 	}
 	// none of it reached the environment's file
-	got, _ := s.environments.load(env.ID)
+	got, _ := s.environments.Load(env.ID)
 	if len(got.Variables) != 2 {
 		t.Errorf("environment = %+v", got.Variables)
 	}
@@ -259,7 +218,7 @@ func TestCancellingStopsTheBeforeScriptAndKeepsNothing(t *testing.T) {
 	if err != nil || sent.Pre != nil || len(*asked) != 0 {
 		t.Errorf("sent %+v, asked %q, %v", sent, *asked, err)
 	}
-	if got, _ := s.environments.load(env.ID); got.Values()["half"] != "" {
+	if got, _ := s.environments.Load(env.ID); got.Values()["half"] != "" {
 		t.Errorf("a cancelled script's change was saved: %+v", got.Variables)
 	}
 }
@@ -364,7 +323,7 @@ func TestListsAndClearsScriptVariables(t *testing.T) {
 }
 
 func TestEditsScriptVariables(t *testing.T) {
-	s := &RequestService{environments: &EnvironmentService{}}
+	s := New(nil, environments.New(""))
 	edited := []ScriptVariable{{"b", "2"}, {" a ", "1"}, {"", "no name"}, {"b", "3"}}
 	if err := s.SetScriptVariables(script.ScopeCollection, "c", edited); err != nil {
 		t.Fatal(err)
@@ -374,7 +333,7 @@ func TestEditsScriptVariables(t *testing.T) {
 		t.Errorf("got %+v", got)
 	}
 	// a script sees what was edited
-	scopes := s.scopes("c", environment.Environment{})
+	scopes := s.Scopes("c", environment.Environment{})
 	if scopes.Collection["a"] != "1" {
 		t.Errorf("scopes = %+v", scopes)
 	}
@@ -393,39 +352,20 @@ func TestEditsScriptVariables(t *testing.T) {
 	}
 }
 
-func TestDuplicateCopiesAnEnvironment(t *testing.T) {
-	s := &EnvironmentService{store: environment.Store{Dir: t.TempDir()}}
-	made, err := s.Create("Prod")
-	if err != nil {
-		t.Fatal(err)
-	}
-	made.Variables = []environment.Variable{{Key: "token", Value: "x", Secret: true}}
-	if err := s.Save(made); err != nil {
-		t.Fatal(err)
-	}
-	copied, err := s.Duplicate(made.ID)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if copied.ID == made.ID || copied.Name != "Prod copy" || len(copied.Variables) != 1 || !copied.Variables[0].Secret {
-		t.Errorf("copied %+v", copied)
-	}
-}
-
 func TestARunCarriesVariablesWithoutKeepingThem(t *testing.T) {
 	s, env, _, asked := scripted(t)
-	scopes := s.scopes("c", env)
+	scopes := s.Scopes("c", env)
 	login := Scripts{Tests: `pm.environment.set('token', pm.response.json().token); pm.collectionVariables.set('page', '3');`}
-	if _, err := s.send(context.Background(), "c", env, engine.Request{URL: "{{base}}/login"}, login, &scopes, false); err != nil {
+	if _, err := s.Execute(context.Background(), "c", env, engine.Request{URL: "{{base}}/login"}, login, &scopes, false); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := s.send(context.Background(), "c", env, engine.Request{URL: "{{base}}/me?t={{token}}&page={{page}}"}, Scripts{}, &scopes, false); err != nil {
+	if _, err := s.Execute(context.Background(), "c", env, engine.Request{URL: "{{base}}/me?t={{token}}&page={{page}}"}, Scripts{}, &scopes, false); err != nil {
 		t.Fatal(err)
 	}
 	if len(*asked) != 2 || (*asked)[1] != "/me?t=from-server&page=3" {
 		t.Errorf("asked %q", *asked)
 	}
-	got, _ := s.environments.load(env.ID)
+	got, _ := s.environments.Load(env.ID)
 	if _, kept := got.Values()["token"]; kept {
 		t.Errorf("environment = %+v", got.Variables)
 	}

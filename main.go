@@ -8,10 +8,14 @@ import (
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 
-	"wayfare/internal/environment"
-	"wayfare/internal/history"
-	"wayfare/internal/runs"
-	"wayfare/internal/storage"
+	"wayfare/internal/services/appfolders"
+	"wayfare/internal/services/collections"
+	"wayfare/internal/services/cookies"
+	"wayfare/internal/services/environments"
+	"wayfare/internal/services/history"
+	"wayfare/internal/services/requests"
+	"wayfare/internal/services/runs"
+	"wayfare/internal/services/settings"
 )
 
 // The built frontend is embedded into the binary.
@@ -24,26 +28,25 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	folders := foldersIn(configDir)
-	settings := &SettingsService{path: folders.Settings}
-	cookies := &cookieJars{}
-	sent := &HistoryService{store: history.Store{Dir: folders.History}}
-	collections := &CollectionService{store: storage.Store{Dir: folders.Collections}, cookies: cookies, history: sent}
-	environments := &EnvironmentService{store: environment.Store{Dir: folders.Environments}}
-	requests := &RequestService{cookies: cookies, environments: environments}
-	ran := &RunService{requests: requests, store: runs.Store{Dir: folders.Runs}}
-	collections.runs = ran
+	folders := appfolders.In(configDir)
+	jars := &cookies.Jars{}
+	settingsService := settings.New(folders.Settings)
+	historyService := history.New(folders.History)
+	environmentService := environments.New(folders.Environments)
+	requestService := requests.New(jars, environmentService)
+	runService := runs.New(requestService, folders.Runs)
+	collectionService := collections.New(folders.Collections, jars, historyService, runService)
 
 	app := application.New(application.Options{
 		Name:        "Wayfare",
 		Description: "Desktop API client",
 		Services: []application.Service{
-			application.NewService(settings),
-			application.NewService(requests),
-			application.NewService(ran),
-			application.NewService(environments),
-			application.NewService(collections),
-			application.NewService(sent),
+			application.NewService(settingsService),
+			application.NewService(requestService),
+			application.NewService(runService),
+			application.NewService(environmentService),
+			application.NewService(collectionService),
+			application.NewService(historyService),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),
