@@ -1,7 +1,7 @@
 import {createMemo, createSignal, For, Show} from "solid-js";
 import type {Saved} from "../../../bindings/wayfare/internal/store/storage";
 import {collectionNames, currentCollection, library, libraryError, libraryLoading} from "../../collections";
-import {Button, Dropdown, EmptyState, ErrorText, expand, Icon, IconName, Loading, MethodTag, panelId, RowAction, StatusDot, Tabs, type Method} from "../../design-system";
+import {Button, Dropdown, EmptyState, ErrorText, Icon, IconName, Loading, MethodTag, panelId, RowAction, StatusDot, Tabs, type Method} from "../../design-system";
 import {openDialog, openEnvironments} from "../../dialogs";
 import {activeEnvironment} from "../../environments";
 import {isDeleteKey, isMoveKey, isRenameKey, Key} from "../../shortcuts";
@@ -10,6 +10,7 @@ import {Menu, openLibraryMenu, openMenuFrom} from "../../menus";
 import {Phase, runners} from "../../runner";
 import {askMove, switchCollection} from "../../collectionFiles";
 import {active, openSaved} from "../../store";
+import {FoldGroup} from "./FoldGroup";
 import {HistoryList} from "./HistoryList";
 
 const row = 'focus-ring flex w-full items-center gap-2 text-left hover:bg-selected/60';
@@ -135,27 +136,17 @@ export function Sidebar(props: {query: string}) {
                     {/* keyed by name and path, so that a new listing keeps folders closed and the focus in place */}
                     <For each={tree().folders} keyed={(folder) => folder.name}>
                         {(folder) => (
-                            <details open>
-                                {/* biome-ignore lint/a11y/noStaticElementInteractions: a summary is interactive: it opens its details */}
-                                <summary
-                                    class={[treeRow, 'group list-none gap-1! text-muted [&::-webkit-details-marker]:hidden']}
-                                    data-menu={Menu.Folder}
-                                    data-target={folder().path}
-                                    aria-keyshortcuts="F2 Delete"
-                                    onClick={(e) => {
-                                        // not open yet: the click opens it after this
-                                        const details = e.currentTarget.parentElement as HTMLDetailsElement;
-                                        if (!details.open) requestAnimationFrame(() => expand(details.lastElementChild!));
-                                    }}
-                                    onKeyDown={(e) => {
-                                        if (isRenameKey(e)) openDialog({kind: 'renameFolder', path: folder().path, name: folder().name});
-                                        else if (isDeleteKey(e)) openDialog({kind: 'deleteFolder', path: folder().path, name: folder().name});
-                                        else return;
-                                        e.preventDefault();
-                                    }}
-                                >
-                                    {/* the arrow reacts to this folder's own details element */}
-                                    <Icon name={IconName.CaretRight} class="motion-safe:transition-transform [details[open]>summary>&]:rotate-90"/>
+                            <FoldGroup
+                                data-menu={Menu.Folder}
+                                data-target={folder().path}
+                                aria-keyshortcuts="F2 Delete"
+                                onKeyDown={(e) => {
+                                    if (isRenameKey(e)) openDialog({kind: 'renameFolder', path: folder().path, name: folder().name});
+                                    else if (isDeleteKey(e)) openDialog({kind: 'deleteFolder', path: folder().path, name: folder().name});
+                                    else return;
+                                    e.preventDefault();
+                                }}
+                                label={<>
                                     <Icon name={IconName.Folder} class="text-faint opacity-70"/>
                                     <span class="min-w-0 truncate">{folder().name}</span>
                                     <span class="ml-auto flex flex-none items-center gap-1">
@@ -174,13 +165,12 @@ export function Sidebar(props: {query: string}) {
                                             onKeyDown={(e) => e.stopPropagation()}
                                         />
                                     </span>
-                                </summary>
-                                <div>
-                                    <For each={folder().requests} keyed={(saved) => saved.path}>
-                                        {(saved) => <SavedRow saved={saved()} nested/>}
-                                    </For>
-                                </div>
-                            </details>
+                                </>}
+                            >
+                                <For each={folder().requests} keyed={(saved) => saved.path}>
+                                    {(saved) => <SavedRow saved={saved()} nested/>}
+                                </For>
+                            </FoldGroup>
                         )}
                     </For>
                     <For each={tree().loose} keyed={(saved) => saved.path}>
