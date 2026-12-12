@@ -2,6 +2,7 @@
 .wails
 .claude
 .vscode
+.idea
 bin
 frontend/dist
 frontend/node_modules
