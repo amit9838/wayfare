@@ -4,6 +4,7 @@ import {Menu} from "../../menus";
 import {exportScripts, importScripts, setPre, setTests} from "../../editing";
 import {active} from "../../store";
 import {ScriptGuide} from "./ScriptGuide";
+import {errorText} from "../../lib/errors";
 
 /** Which of a request's two scripts is on screen; the values are what the switch says. */
 enum Script {
@@ -35,7 +36,7 @@ export function ScriptsPanel() {
             const text = await run();
             setTransfer(text ? {text, failed: false} : undefined);
         } catch (error) {
-            setTransfer({text: `${error instanceof Error ? error.message : error}`, failed: true});
+            setTransfer({text: errorText(error), failed: true});
         }
     }
 

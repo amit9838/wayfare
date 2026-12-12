@@ -7,6 +7,7 @@ import {exportRun, REPORT_FORMATS, reportName, runsCleared} from "../../keptRuns
 import {MenuIcon} from "../../menus";
 import {openDialog} from "../../dialogs";
 import {CELL, HEADING, TABLE} from "./layout";
+import {errorText} from "../../lib/errors";
 
 const heading = HEADING;
 const cell = ['h-9', CELL];
@@ -48,7 +49,7 @@ export function RunHistory(props: {open: boolean; collection: string; onClose: (
                 },
                 (e: unknown) => {
                     if (stale) return;
-                    setError(`Runs could not be loaded. ${e instanceof Error ? e.message : e}`);
+                    setError(`Runs could not be loaded. ${errorText(e)}`);
                     setShownFor(collection);
                 },
             );

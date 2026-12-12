@@ -3,6 +3,7 @@ import {createSignal} from "solid-js";
 import {CollectionService} from "../bindings/wayfare/internal/services/collections";
 import type {Library} from "../bindings/wayfare/internal/store/storage";
 import {settings} from "./settings";
+import {errorText} from "./lib/errors";
 
 const [library, show] = createSignal<Library>({dir: '', collections: [], requests: [], problems: []});
 const [libraryError, setError] = createSignal('');
@@ -26,7 +27,7 @@ export async function loadCollections() {
         setError('');
         setLoading(false);
     } catch (error) {
-        setError(`Saved requests could not be loaded. ${error instanceof Error ? error.message : error}`);
+        setError(`Saved requests could not be loaded. ${errorText(error)}`);
         setLoading(false);
     }
 }

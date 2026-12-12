@@ -15,6 +15,7 @@ import {refreshEnvironments} from "./environments";
 import {record} from "./history";
 import {settings} from "./settings";
 import {forRun, showRunner, state} from "./store";
+import {errorText} from "./lib/errors";
 
 /** What a runner tab shows. */
 export enum Phase {
@@ -274,7 +275,7 @@ export async function startRun(id: number, only?: string[]) {
         });
     } catch (error) {
         if (!(error instanceof CancelError)) {
-            change(id, (r) => { r.error = error instanceof Error ? error.message : String(error); });
+            change(id, (r) => { r.error = errorText(error); });
         }
     } finally {
         calls.delete(id);

@@ -2,6 +2,7 @@ import {Clipboard} from "@wailsio/runtime";
 import {createMemo, createSignal, Show} from "solid-js";
 import {Format} from "../../../bindings/wayfare/internal/formats/envtransfer";
 import {Button, CodeEditor, Dropdown, Field, Icon, IconName, Input} from "../../design-system";
+import {errorText} from "../../lib/errors";
 import {formatJson} from "../../lib/json";
 import {
     environments, exportEnvironmentFile, exportEnvironmentText, importEnvironmentFile, importEnvironmentText, type Transferred,
@@ -62,7 +63,7 @@ export function EnvironmentTransfer(props: {
             const message = await action();
             setResult(message ? {message, failed: false} : undefined);
         } catch (error) {
-            setResult({message: error instanceof Error ? error.message : String(error), failed: true});
+            setResult({message: errorText(error), failed: true});
         } finally {
             setBusy(false);
         }

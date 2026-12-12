@@ -159,7 +159,7 @@ frontend/
     menus.ts                what each right-click menu offers
     commands.ts             what the command palette offers
     shortcuts.ts            every keyboard shortcut: the window-wide ones run from here, and Settings lists them all
-    lib/                    pure helpers: url, rows, json, markup, pretty, format, tree, platform (no Solid imports), each tested in a .test.ts beside it
+    lib/                    pure helpers: url, rows, json, markup, pretty, format, tree, platform, errors (no Solid imports), each tested in a .test.ts beside it
     design-system/          tokens, Tailwind theme and the base components
 DESIGN.md                   the design system: principles, tokens, component guidelines
 docs/architect-skills.md    how to plan a feature: done first, hard-to-reverse decisions, interface first, small steps, quality gates, review
