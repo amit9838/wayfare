@@ -1,6 +1,6 @@
 import {Clipboard} from "@wailsio/runtime";
 import {createMemo, createSignal, Show} from "solid-js";
-import {Format} from "../../../bindings/wayfare/internal/envtransfer";
+import {Format} from "../../../bindings/wayfare/internal/formats/envtransfer";
 import {Button, CodeEditor, Dropdown, Field, Icon, IconName, Input} from "../../design-system";
 import {formatJson} from "../../lib/json";
 import {

@@ -1,5 +1,5 @@
 import {Show} from "solid-js";
-import {FailureKind, type Failure} from "../../../bindings/wayfare/internal/engine";
+import {FailureKind, type Failure} from "../../../bindings/wayfare/internal/core/engine";
 import {Button, Icon, IconName} from "../../design-system";
 import {openEnvironments, openSettings, SettingId} from "../../dialogs";
 import {Menu} from "../../menus";

@@ -1,7 +1,7 @@
 // The saved requests. Go keeps them on disk; this holds the last listing.
 import {createSignal} from "solid-js";
 import {CollectionService} from "../bindings/wayfare/internal/services/collections";
-import type {Library} from "../bindings/wayfare/internal/storage";
+import type {Library} from "../bindings/wayfare/internal/store/storage";
 import {settings} from "./settings";
 
 const [library, show] = createSignal<Library>({dir: '', collections: [], requests: [], problems: []});

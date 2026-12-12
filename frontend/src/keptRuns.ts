@@ -2,7 +2,7 @@
 // Go keeps them (RunService); the runner tabs are in runner.ts.
 import {createSignal} from "solid-js";
 import {RunService} from "../bindings/wayfare/internal/services/runs";
-import {Format} from "../bindings/wayfare/internal/runs";
+import {Format} from "../bindings/wayfare/internal/store/runs";
 import {failed, openDialog} from "./dialogs";
 
 // Counts the times kept runs were cleared, for the lists of them to read again.

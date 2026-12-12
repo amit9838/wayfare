@@ -1,5 +1,5 @@
 import {createMemo, For, Show} from "solid-js";
-import type {Entry} from "../../../bindings/wayfare/internal/history";
+import type {Entry} from "../../../bindings/wayfare/internal/store/history";
 import {currentCollection} from "../../collections";
 import {Button, ErrorText, expand, Icon, IconName, Loading, MethodTag, type Method} from "../../design-system";
 import {openDialog} from "../../dialogs";

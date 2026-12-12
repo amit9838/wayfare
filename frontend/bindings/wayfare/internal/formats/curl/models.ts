@@ -3,7 +3,7 @@
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
-import * as storage$0 from "../storage/models.js";
+import * as storage$0 from "../../store/storage/models.js";
 
 /**
  * Command is what a curl command asks for. The request has no name. A bearer

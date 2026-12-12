@@ -1,5 +1,5 @@
 import {createSignal, For, Show} from "solid-js";
-import type {Variable} from "../../../bindings/wayfare/internal/environment";
+import type {Variable} from "../../../bindings/wayfare/internal/store/environment";
 import {Button, Checkbox, Icon, IconName} from "../../design-system";
 
 const heading = 'h-7 border-b border-border px-2 text-left type-label text-muted';

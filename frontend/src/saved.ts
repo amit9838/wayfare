@@ -1,6 +1,6 @@
 // Between an open tab and what is written in its file. The files use their own
 // names for the choices, so that a label can change without breaking them.
-import * as file from "../bindings/wayfare/internal/storage";
+import * as file from "../bindings/wayfare/internal/store/storage";
 import type {Method} from "./design-system/method";
 import {isBlank, withBlank, type Row} from "./lib/rows";
 import {paramsFromUrl} from "./lib/url";

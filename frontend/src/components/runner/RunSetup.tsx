@@ -6,7 +6,7 @@ import {runsCleared} from "../../keptRuns";
 import {checkAll, checkRun, type RunCheck, type Runner, runnerName, setRunOption, startRun} from "../../runner";
 import {RunList} from "./RunList";
 import {RunService} from "../../../bindings/wayfare/internal/services/runs";
-import type {Run} from "../../../bindings/wayfare/internal/runs";
+import type {Run} from "../../../bindings/wayfare/internal/store/runs";
 import {clock, dayOf, plural} from "../../lib/format";
 import {MAIN_COLUMN, PAGE_BODY} from "./layout";
 

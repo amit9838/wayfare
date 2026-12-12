@@ -1,5 +1,5 @@
 import {createMemo, createSignal, For, Show} from "solid-js";
-import {State} from "../../../bindings/wayfare/internal/runner";
+import {State} from "../../../bindings/wayfare/internal/core/runner";
 import {Button, MethodTag, Panel, Segmented, Stat, StatusIcon, StatusText} from "../../design-system";
 import {environments} from "../../environments";
 import {clock, formatTime, plural} from "../../lib/format";
