@@ -36,3 +36,29 @@ func TestReservedNames(t *testing.T) {
 		}
 	}
 }
+
+func TestFreeNameCountsUpPastTakenOnes(t *testing.T) {
+	root, err := OpenFolder(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer root.Close()
+	if err := root.Mkdir("users", 0o700); err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"list", "list-2", "list-3"} {
+		got, err := FreeName(root, "users", "list", ".yaml")
+		if err != nil || got != want {
+			t.Fatalf("got %q, %v; want %q", got, err, want)
+		}
+		if err := Write(root, "users/"+got+".yaml", nil); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// another folder, or another extension, is not in the way
+	for dir, ext := range map[string]string{".": ".yaml", "users": ".json"} {
+		if got, err := FreeName(root, dir, "list", ext); err != nil || got != "list" {
+			t.Errorf("%s %s: got %q, %v", dir, ext, got, err)
+		}
+	}
+}

@@ -135,17 +135,10 @@ func (s Store) Create(name string) (Environment, error) {
 	if err != nil {
 		return Environment{}, err
 	}
-	base := diskfile.Slug(name, "env")
-	id := base
-	for n := 2; ; n++ {
-		_, err := root.Lstat(id + extension)
-		if errors.Is(err, fs.ErrNotExist) {
-			break
-		}
-		if err != nil {
-			return Environment{}, fmt.Errorf("check %s: %w", id, err)
-		}
-		id = base + "-" + strconv.Itoa(n)
+	// the ID is the file's name, so it must be free
+	id, err := diskfile.FreeName(root, ".", diskfile.Slug(name, "env"), extension)
+	if err != nil {
+		return Environment{}, err
 	}
 	e := Environment{ID: id, Name: name, Variables: []Variable{}}
 	return e, write(root, e)
