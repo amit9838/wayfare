@@ -52,17 +52,38 @@ export function Tabs<T extends string>(props: {
     vertical?: boolean;
     /** Boxes that share the width of a bar, as tall as the request tabs. */
     boxed?: boolean;
+    /** Folder tabs on the top edge of the editor right below them, which the selected one joins. */
+    attached?: boolean;
 }) {
-    const buttonClass = () => props.boxed
-        ? 'focus-ring flex flex-1 items-center justify-center gap-1.5 border-r border-border bg-pane text-muted last:border-r-0 aria-selected:bg-surface aria-selected:text-foreground'
-        : [
+    const buttonClass = () => {
+        if (props.boxed) {
+            return 'focus-ring flex flex-1 items-center justify-center gap-1.5 border-r border-border bg-pane text-muted last:border-r-0 aria-selected:bg-surface aria-selected:text-foreground';
+        }
+        if (props.attached) {
+            // the selected tab overlaps the editor's top border by 1px (-mb-px) and covers it with
+            // the editor's own ground and outline, so the two read as one shape; z-10 keeps it above the editor
+            return 'focus-ring relative z-10 -mb-px rounded-t-md border border-transparent px-3 py-0.5 text-muted hover:text-foreground aria-selected:border-border-strong/50 aria-selected:border-b-field aria-selected:bg-field aria-selected:text-foreground';
+        }
+        return [
             'focus-ring rounded-md',
             'text-muted aria-selected:bg-selected aria-selected:text-foreground',
             props.vertical ? 'flex items-center gap-2 px-2.5 py-1 text-left' : 'px-2 py-0.5',
         ];
+    };
+    const listClass = () => {
+        if (props.boxed) return 'h-[34px] flex-none border-b border-border';
+        if (props.attached) {
+            // inset from the editor's rounded corner; while the editor right after the tabs has
+            // the focus (CodeEditor's quietFocus), the selected tab's border goes to full strength
+            // with the editor's, leaving the bottom, which joins the editor, as it is
+            return 'flex-none px-2 [&:has(+*_.cm-focused)>[aria-selected=true]]:border-x-border-strong [&:has(+*_.cm-focused)>[aria-selected=true]]:border-t-border-strong';
+        }
+        if (props.vertical) return 'h-full flex-col gap-1';
+        return 'flex-wrap';
+    };
     return (
         <div
-            class={['flex', props.boxed ? 'h-[34px] flex-none border-b border-border' : props.vertical ? 'h-full flex-col gap-1' : 'flex-wrap']}
+            class={['flex', listClass()]}
             role="tablist"
             aria-label={props.label}
             aria-orientation={props.vertical ? 'vertical' : 'horizontal'}
