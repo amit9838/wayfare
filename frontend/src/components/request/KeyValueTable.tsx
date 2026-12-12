@@ -1,5 +1,5 @@
 import {For, Show} from "solid-js";
-import {Checkbox, Icon, IconName, Table, TableCell, TableHeading, TableRow} from "../../design-system";
+import {Checkbox, Icon, IconName, RowAction, Table, TableCell, TableHeading, TableRow} from "../../design-system";
 import {fileName, isBlank, type Row} from "../../lib/rows";
 import {chooseRowFile, clearRowFile, removeRow, setCell, toggleRow, type Table as EditedTable} from "../../editing";
 
@@ -77,14 +77,13 @@ export function KeyValueTable(props: {table: EditedTable; rows: Row[]; noun: str
                                 )}
                             </For>
                             <TableCell>
-                                <button
-                                    type="button"
-                                    class={['focus-ring rounded-sm px-1 text-faint opacity-0 group-hover:opacity-100 hover:bg-selected hover:text-foreground focus-visible:opacity-100', {invisible: index === props.rows.length - 1}]}
-                                    aria-label={`Remove ${props.noun}`}
+                                {/* the blank row at the end, where a new one is typed, has nothing to remove */}
+                                <RowAction
+                                    icon={IconName.Close}
+                                    label={`Remove ${props.noun}`}
+                                    class={{invisible: index === props.rows.length - 1}}
                                     onClick={() => removeRow(props.table, index)}
-                                >
-                                    ×
-                                </button>
+                                />
                             </TableCell>
                         </TableRow>
                     )}

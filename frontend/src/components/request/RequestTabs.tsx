@@ -1,5 +1,5 @@
 import {createEffect, For, Show} from "solid-js";
-import {Icon, IconName, MethodTag, methodBorder, StatusDot, tabKey} from "../../design-system";
+import {Icon, IconName, MethodTag, methodBorder, RowAction, StatusDot, tabKey} from "../../design-system";
 import {isRenameKey, Key} from "../../shortcuts";
 import {Menu} from "../../menus";
 import {closeRunner, Phase, runners, runnerTitle} from "../../runner";
@@ -75,19 +75,15 @@ export function RequestTabs() {
                                     <StatusDot variant="muted" label="Unsaved changes"/>
                                 </Show>
                             </button>
-                            <button
-                                type="button"
-                                // always there on the selected tab, and on the others under the pointer or the focus
-                                class={[
-                                    'focus-ring absolute top-1/2 right-1 flex size-5 -translate-y-1/2 items-center justify-center rounded-sm text-faint hover:bg-selected hover:text-foreground',
-                                    {'opacity-0 group-hover:opacity-100 focus-visible:opacity-100': !requestShown(request.id)},
-                                ]}
-                                aria-label={`Close ${nameOf(request)}`}
+                            {/* always there on the selected tab, and on the others under the pointer or the focus */}
+                            <RowAction
+                                icon={IconName.Close}
+                                label={`Close ${nameOf(request)}`}
                                 title={requestShown(request.id) ? `Close (${Key.Close})` : 'Close'}
+                                reveal={requestShown(request.id) ? 'always' : 'hover'}
+                                class="absolute top-1/2 right-1 -translate-y-1/2"
                                 onClick={() => askClose(request.id)}
-                            >
-                                <Icon name={IconName.Close} size="sm"/>
-                            </button>
+                            />
                         </div>
                     )}
                 </For>
@@ -119,18 +115,14 @@ export function RequestTabs() {
                                         <StatusDot variant="info" label={runner.paused ? 'Paused' : 'Running'}/>
                                     </Show>
                                 </button>
-                                <button
-                                    type="button"
-                                    class={[
-                                        'focus-ring absolute top-1/2 right-1 flex size-5 -translate-y-1/2 items-center justify-center rounded-sm text-faint hover:bg-selected hover:text-foreground',
-                                        {'opacity-0 group-hover:opacity-100 focus-visible:opacity-100': !shown()},
-                                    ]}
-                                    aria-label={`Close ${name()}`}
+                                <RowAction
+                                    icon={IconName.Close}
+                                    label={`Close ${name()}`}
                                     title={shown() ? `Close (${Key.Close})` : 'Close'}
+                                    reveal={shown() ? 'always' : 'hover'}
+                                    class="absolute top-1/2 right-1 -translate-y-1/2"
                                     onClick={() => closeRunner(runner.id)}
-                                >
-                                    <Icon name={IconName.Close} size="sm"/>
-                                </button>
+                                />
                             </div>
                         );
                     }}
