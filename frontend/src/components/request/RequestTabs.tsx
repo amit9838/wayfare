@@ -339,7 +339,10 @@ export function RequestTabs() {
                 </For>
             </div>
             <p class="sr-only" aria-live="polite">{said()}</p>
-            <button type="button" class="focus-ring border-r border-border px-4 text-muted" aria-label="New tab" title={`New tab (${Key.NewTab})`} onClick={() => openNew()}>+</button>
+            {/* square: 33px tall inside the bar's bottom border, and as wide inside its own right one */}
+            <button type="button" class="focus-ring flex w-[34px] flex-none items-center justify-center border-r border-border text-muted hover:bg-selected hover:text-foreground" aria-label="New tab" title={`New tab (${Key.NewTab})`} onClick={() => openNew()}>
+                <Icon name={IconName.Plus}/>
+            </button>
             {/*
               Saves the selected tab. The full height of the bar, like the tabs. Muted while there is
               nothing to lose, but not disabled, so that it keeps the focus after saving.
