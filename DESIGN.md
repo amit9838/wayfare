@@ -48,7 +48,7 @@ The window is dense: it favors seeing more of a request and its response over ro
 | URL row | 36px field and button, 6px above and 12px around the rest. The field is 34px inside its border: the highlighted copy of the URL drawn under the input takes that as its line height, so its text sits exactly where the input's does |
 | Request and response panes | about half each, resizable, at least 280px |
 | Section tab rows | 34px like the request tab bar, above the request and the response |
-| Request and runner tabs | as wide as what they hold, up to 196px (a New Request tab and 40% more); a longer name fades out over its last 24px |
+| Request and runner tabs | as wide as what they hold, up to 196px (a New Request tab and 40% more); a longer name fades out over its last 12px |
 | Closed table (Params, Headers, Environments) | 28px header, 30px rows |
 | Method column | `MethodTag` widths, so methods line up: 38px in a list row (sidebar, history, command palette), 52px in a runner table |
 | Runner pages | a main column of at least 340px with a panel beside it, which goes under it when narrower; the body at least 360px tall (320px on the live page, under its figures), scrolling below that. In `components/runner/layout.ts` |

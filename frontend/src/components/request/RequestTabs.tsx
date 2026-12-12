@@ -117,7 +117,7 @@ function StripTab(props: {
                 }}
             >
                 {props.lead}
-                <span ref={name} class={['min-w-0 overflow-hidden', {'mask-r-from-[calc(100%-24px)]': clipped()}]}>{props.name}</span>
+                <span ref={name} class={['min-w-0 overflow-hidden', {'mask-r-from-[calc(100%-12px)]': clipped()}]}>{props.name}</span>
                 {props.status}
             </button>
             {/* always there on the shown tab, and on the others under the pointer or the focus */}
