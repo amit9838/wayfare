@@ -15,7 +15,7 @@ Turn a feature into small, idiomatic Go that is tested without a window and expo
 
 1. Read the Go and Wails versions in `go.mod`. Use what that Go version offers (`os.Root`, `slices`, `maps`, range over int) and nothing newer.
 2. Before touching a Wails API, look it up (see "Wails v3 has changed" in `AGENTS.md`). Never write it from memory.
-3. Find the closest existing service or `internal/` package and follow its pattern. `internal/services/settings` is a small service; `internal/history` and `internal/storage` show file storage; `internal/engine` shows plain logic with tests.
+3. Find the closest existing service or `internal/` package and follow its pattern. `internal/services/settings` is a small service; `internal/store/history` and `internal/store/storage` show file storage; `internal/core/engine` shows plain logic with tests.
 
 ## Where code goes
 
@@ -23,7 +23,7 @@ Turn a feature into small, idiomatic Go that is tested without a window and expo
 - **`<area>.go` at the root:** the Wails service, a thin layer that turns frontend calls into calls on `internal/`, and pushes events. Keep its methods short.
 - **`main.go`:** creates the services and registers them with `application.NewService(...)`. Nothing else.
 
-Split a file when it grows past one clear job, by area (`internal/engine/redirect.go`, `timing.go`), not by kind. Do not add `utils`, `common` or `helpers` packages.
+Split a file when it grows past one clear job, by area (`internal/core/engine/redirect.go`, `timing.go`), not by kind. Do not add `utils`, `common` or `helpers` packages.
 
 ## Questions for the Go side
 
