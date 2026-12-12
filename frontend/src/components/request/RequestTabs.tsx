@@ -1,4 +1,4 @@
-import {createEffect, For, Show} from "solid-js";
+import {createEffect, createSignal, For, Show} from "solid-js";
 import type {JSX} from "@solidjs/web";
 import {Icon, IconName, MethodTag, methodBorder, RowAction, StatusDot, tabKey} from "../../design-system";
 import {isRenameKey, Key} from "../../shortcuts";
@@ -42,16 +42,30 @@ function StripTab(props: {
     /** A request's: F2 or a double click renames it. */
     onRename?: () => void;
 }) {
+    // A tab is as wide as what it holds, up to 196px (a New Request tab and 40% more); past that
+    // the name gives way (min-w-0 lets it shrink) and fades out on its right.
+    let name!: HTMLSpanElement;
+    const [clipped, setClipped] = createSignal(false);
+    // CSS cannot tell whether text overflows, so the name is checked when it changes and when its
+    // box resizes (the observer also reports once as it starts). A short name is never faded.
+    createEffect(
+        () => props.name,
+        () => {
+            const observer = new ResizeObserver(() => setClipped(name.scrollWidth > name.clientWidth));
+            observer.observe(name);
+            return () => observer.disconnect();
+        },
+    );
     return (
         <div
             data-menu={props.menu}
             data-target={props.target}
-            class={['group relative flex flex-none border-t-2 border-r border-r-border', props.shown ? [props.mark, 'bg-pane'] : 'border-t-transparent']}
+            class={['group relative flex max-w-[196px] flex-none border-t-2 border-r border-r-border', props.shown ? [props.mark, 'bg-pane'] : 'border-t-transparent']}
         >
             <button
                 type="button"
                 role="tab"
-                class="focus-ring flex items-center gap-1 pr-7 pl-2.5 whitespace-nowrap text-muted aria-selected:text-foreground"
+                class="focus-ring flex min-w-0 items-center gap-1 pr-7 pl-2.5 whitespace-nowrap text-muted aria-selected:text-foreground"
                 aria-selected={props.shown ? 'true' : 'false'}
                 tabindex={props.shown ? 0 : -1}
                 aria-keyshortcuts={props.onRename ? Key.Rename : undefined}
@@ -68,7 +82,7 @@ function StripTab(props: {
                 }}
             >
                 {props.lead}
-                <span class="max-w-[220px] truncate">{props.name}</span>
+                <span ref={name} class={['min-w-0 overflow-hidden', {'mask-r-from-[calc(100%-24px)]': clipped()}]}>{props.name}</span>
                 {props.status}
             </button>
             {/* always there on the shown tab, and on the others under the pointer or the focus */}
