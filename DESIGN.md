@@ -353,6 +353,10 @@ The HTTP method picker: a `Dropdown` of the `Method` enum.
 
 A `{{name}}` in the URL is `accent` on `accent-wash`. One with no value in the environment in use is `danger` on a `danger` tint with a wavy underline, and the field's tooltip names it.
 
+### Binary body
+
+The Body's Binary type is a box that fills the panel: a `border` edge, `radius-md`, its content centred. Empty, it shows a 20px `FileUp` icon in `text-muted`, "Choose a file to send as the body." and an `xs` Choose file… button. With a file, a 20px `File` icon, the name in `code` `text`, the full path under it in `code-sm` `text-faint` (both cut short with an ellipsis, the path whole in its tooltip), then Replace… and a ghost Remove.
+
 ### Sidebar
 
 Boxed `Tabs` at the top, 34px like the request tabs beside them, pick between the collection's saved requests and its history. History rows are like saved-request rows: method, path in `type-code-sm`, then the status as a number (or "Failed") in its status colour, under a day heading that folds it away, with the same arrow as a folder.

@@ -1,11 +1,11 @@
 import {createMemo, Match, Show, Switch} from "solid-js";
 import {Button, CodeEditor, Dropdown, Segmented} from "../../design-system";
 import {formatJson} from "../../lib/json";
-import {fileName} from "../../lib/rows";
 import {Menu} from "../../menus";
 import {bodyContentType, CONTENT_TYPE} from "../../outgoing";
-import {chooseBodyFile, setBody, setBodyType, setFile, setRawFormat, Table} from "../../editing";
+import {setBody, setBodyType, setRawFormat, Table} from "../../editing";
 import {active, BodyType, RawFormat} from "../../store";
+import {BodyFile} from "./BodyFile";
 import {KeyValueTable} from "./KeyValueTable";
 
 const check = (text: string) => (text.trim() ? formatJson(text).problem : undefined);
@@ -68,13 +68,7 @@ export function BodyEditor() {
                         <KeyValueTable table={Table.Multipart} rows={active().multipart} noun="Field" files/>
                     </Match>
                     <Match when={type() === BodyType.Binary}>
-                        <div class="flex items-center gap-2">
-                            <Button size="sm" regular class="flex-none" onClick={chooseBodyFile}>Choose file…</Button>
-                            <Show when={active().file} fallback={<span class="text-faint">No file chosen</span>}>
-                                <code class="min-w-0 truncate type-code" title={active().file} data-menu={Menu.Text}>{fileName(active().file)}</code>
-                                <Button variant="ghost" size="sm" class="flex-none" onClick={() => setFile('')}>Remove</Button>
-                            </Show>
-                        </div>
+                        <BodyFile/>
                     </Match>
                     <Match when={type() === BodyType.None}>
                         <p class="text-faint">This request is sent without a body.</p>
