@@ -3,6 +3,7 @@ import {State} from "../../../bindings/wayfare/internal/core/runner";
 import {Button, Icon, IconName, MethodTag, Panel, Stat, StatusIcon} from "../../design-system";
 import {environments} from "../../environments";
 import {formatTime} from "../../lib/format";
+import {progressCell, progressGrid} from "../../lib/progressGrid";
 import {Key} from "../../shortcuts";
 import {setBefore, testCount, whyFailed} from "../../runResults";
 import {pauseRun, QUEUED, resumeRun, type Runner, runnerName, selectStep, sentBody, stopRun} from "../../runner";
@@ -12,7 +13,7 @@ import {SentBody} from "./SentBody";
 import {MAIN_COLUMN} from "./layout";
 
 const card = 'rounded-md border border-border bg-surface';
-// Above this many steps the bar has no room for a name under each.
+// Above this many requests in a row the bar has no room for a name under each.
 const NAMED_SEGMENTS = 8;
 const TICK = 100; // ms between updates of the elapsed time
 const VARIABLE = /\{\{\s*([^{}]+?)\s*\}\}/g;
@@ -25,28 +26,60 @@ const segment: Record<State, string> = {
     [State.NotRun]: 'bg-border',
 };
 
-/** One segment for each step, in its state's colour, with the request's name under it if there is room. */
+/**
+ * One segment for each step, in its state's colour: a row for each iteration, so the
+ * same request is stacked down a column (lib/progressGrid). With one short row per
+ * iteration, the requests' names go under the columns.
+ */
 function ProgressBar(props: {runner: Runner}) {
     const count = (state: State) => props.runner.steps.filter((s) => s.state === state).length;
     const said = () => `${props.runner.steps.length} requests: ${count(State.Passed)} passed, ${count(State.Failed)} failed, ${count(State.Sending)} in progress, ${count(QUEUED)} queued`;
-    const named = () => props.runner.steps.length <= NAMED_SEGMENTS;
+    const grid = createMemo(() => {
+        const requests = props.runner.ran.length;
+        return progressGrid(requests, Math.ceil(props.runner.steps.length / Math.max(1, requests)));
+    });
+    const columns = () => ({'grid-template-columns': `repeat(${grid().columns}, minmax(0, 1fr))`});
+    const named = () => grid().height === 1 && grid().across === 1 && grid().requests <= NAMED_SEGMENTS;
+    // the state of a column's request in the iteration going out, or the last one
+    const current = (column: number) => {
+        const steps = props.runner.steps;
+        const sending = steps.findIndex((s) => s.state === State.Sending);
+        const done = steps.findLastIndex((s) => s.state !== QUEUED);
+        const iteration = Math.floor(Math.max(0, sending >= 0 ? sending : done) / grid().requests);
+        return steps[iteration * grid().requests + column]?.state ?? QUEUED;
+    };
     return (
         <div class="flex flex-col gap-2" role="img" aria-label={said()}>
-            <div class="flex gap-1">
+            <div class="grid gap-1" style={columns()}>
                 <For each={props.runner.steps} keyed={false}>
-                    {(step) => <div class={['h-2.5 min-w-0.5 flex-1 rounded-sm motion-safe:transition-colors', segment[step().state]]}/>}
+                    {(step, n) => {
+                        const cell = () => progressCell(grid(), n);
+                        return (
+                            <div
+                                class={['min-w-0.5 rounded-sm motion-safe:transition-colors', segment[step().state], {
+                                    // stacked rows are thinner, so several fit in the height of one
+                                    'h-2.5': grid().rows === 1,
+                                    'h-1.5': grid().rows > 1,
+                                    // more space between iterations, where one is more than a row or shares one
+                                    'mt-1': cell().iterationTop,
+                                    'ml-1': cell().iterationLeft,
+                                }]}
+                                style={{'grid-row': `${cell().row}`, 'grid-column': `${cell().column}`}}
+                            />
+                        );
+                    }}
                 </For>
             </div>
             <Show when={named()}>
-                <div class="flex gap-1 type-small text-muted" aria-hidden="true">
-                    <For each={props.runner.steps} keyed={false}>
-                        {(step, n) => (
-                            <span class={['min-w-0 flex-1 truncate', {
-                                'text-danger': step().state === State.Failed,
-                                'text-foreground': step().state === State.Sending,
-                                'text-faint': step().state === QUEUED || step().state === State.NotRun,
+                <div class="grid gap-1 type-small text-muted" style={columns()} aria-hidden="true">
+                    <For each={props.runner.ran} keyed={false}>
+                        {(request, n) => (
+                            <span class={['min-w-0 truncate', {
+                                'text-danger': current(n) === State.Failed,
+                                'text-foreground': current(n) === State.Sending,
+                                'text-faint': current(n) === QUEUED || current(n) === State.NotRun,
                             }]}>
-                                {props.runner.ran[n % props.runner.ran.length].name}
+                                {request().name}
                             </span>
                         )}
                     </For>
