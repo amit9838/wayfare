@@ -8,9 +8,9 @@ import (
 	"strings"
 	"sync"
 
-	"wayfare/internal/engine"
-	"wayfare/internal/environment"
-	"wayfare/internal/script"
+	"wayfare/internal/core/engine"
+	"wayfare/internal/core/script"
+	"wayfare/internal/store/environment"
 )
 
 // Scripts are the two scripts of a request.

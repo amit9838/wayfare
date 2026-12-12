@@ -1,8 +1,8 @@
 package requests
 
 import (
-	"wayfare/internal/curl"
-	"wayfare/internal/engine"
+	"wayfare/internal/core/engine"
+	"wayfare/internal/formats/curl"
 )
 
 // ParseCurl reads a pasted curl command.

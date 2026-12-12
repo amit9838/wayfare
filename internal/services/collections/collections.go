@@ -8,7 +8,7 @@ import (
 	"wayfare/internal/services/cookies"
 	"wayfare/internal/services/history"
 	"wayfare/internal/services/runs"
-	"wayfare/internal/storage"
+	"wayfare/internal/store/storage"
 )
 
 // CollectionService keeps the user's saved requests.

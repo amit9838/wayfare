@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"strings"
 
-	"wayfare/internal/postman"
+	"wayfare/internal/formats/postman"
 	"wayfare/internal/services/files"
-	"wayfare/internal/storage"
+	"wayfare/internal/store/storage"
 )
 
 // ScriptTransfer is what an export or an import of scripts did. Path is "" if

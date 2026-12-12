@@ -11,12 +11,12 @@ import (
 	"testing"
 	"time"
 
-	"wayfare/internal/engine"
-	"wayfare/internal/environment"
-	"wayfare/internal/runner"
-	runlog "wayfare/internal/runs"
+	"wayfare/internal/core/engine"
+	"wayfare/internal/core/runner"
 	"wayfare/internal/services/environments"
 	"wayfare/internal/services/requests"
+	"wayfare/internal/store/environment"
+	runlog "wayfare/internal/store/runs"
 )
 
 // scripted is a request service with an environment, and a server that says

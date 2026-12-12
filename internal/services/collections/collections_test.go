@@ -5,11 +5,11 @@ import (
 	"path/filepath"
 	"testing"
 
-	historylog "wayfare/internal/history"
 	"wayfare/internal/services/cookies"
 	"wayfare/internal/services/history"
 	"wayfare/internal/services/runs"
-	"wayfare/internal/storage"
+	historylog "wayfare/internal/store/history"
+	"wayfare/internal/store/storage"
 )
 
 // kept is a collection service with history and runs, and a collection named

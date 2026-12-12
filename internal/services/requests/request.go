@@ -6,12 +6,12 @@ import (
 	"net/url"
 	"strings"
 
-	"wayfare/internal/engine"
-	"wayfare/internal/environment"
-	"wayfare/internal/script"
+	"wayfare/internal/core/engine"
+	"wayfare/internal/core/script"
 	"wayfare/internal/services/cookies"
 	"wayfare/internal/services/environments"
 	"wayfare/internal/services/files"
+	"wayfare/internal/store/environment"
 )
 
 // RequestService sends the user's requests.

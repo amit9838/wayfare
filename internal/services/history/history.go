@@ -3,7 +3,7 @@ package history
 import (
 	"sync"
 
-	historylog "wayfare/internal/history"
+	historylog "wayfare/internal/store/history"
 )
 
 // HistoryService keeps what has been sent, for each collection.
