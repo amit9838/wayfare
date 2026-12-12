@@ -14,7 +14,7 @@ export function Segmented<T extends string>(props: {
     disabled?: boolean;
     /** One bordered control, for two or three short choices in a toolbar. */
     grouped?: boolean;
-    /** The chosen one looks like a secondary button; the others are plain. */
+    /** The chosen one looks like a secondary button; the others are plain. 24px, not 28px. */
     solid?: boolean;
 }) {
     return (
@@ -28,7 +28,7 @@ export function Segmented<T extends string>(props: {
                         class={[
                             'flex cursor-pointer items-center border border-transparent px-2 type-small whitespace-nowrap text-muted has-disabled:cursor-not-allowed',
                             'hover:text-foreground',
-                            props.grouped ? 'rounded-sm' : 'h-7 rounded-md',
+                            props.grouped ? 'rounded-sm' : [props.solid ? 'h-6' : 'h-7', 'rounded-md'],
                             props.solid
                                 ? 'hover:bg-selected has-checked:bg-selected has-checked:text-foreground has-focus-visible:border-accent'
                                 : ['has-checked:bg-selected has-checked:text-foreground has-focus-visible:border-accent', {'has-checked:border-border-strong': !props.grouped}],

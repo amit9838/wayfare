@@ -335,7 +335,7 @@ The app's own right-click menu, replacing the webview's.
 
 Pick one of a short list: environment, HTTP method, auth type, reason code. It replaces the native `<select>`, so the menu matches the app.
 
-- Same radius as Input, with a `border-strong` edge at 50%, in three heights (26, 28, 36px); 26px, in `type-small`, is for the top bar. `soft` takes the `border` edge instead and shows the value in `text-muted`, as the top bar's picker does.
+- Same radius as Input, with a `border-strong` edge at 50%, in four heights (24, 26, 28, 36px); 24px (`2xs`) sits beside 24px buttons, as the raw body's format does above its editor; 26px, in `type-small`, is for the top bar. `soft` takes the `border` edge instead and shows the value in `text-muted`, as the top bar's picker does.
 - `icon` puts a 14px `Icon` in `text-muted` before the value, for a choice whose value alone does not say what it is, and makes the label its tooltip. The top bar's environment picker shows the sheets of the sidebar's Environments row.
 - `ghost` has no border or fill, only a `selected` ground under the pointer and while open. The sidebar's collection switcher is one, filling the row beside its actions button.
 - Menu: `raised` background, `border-strong` outline, 30px options with a 4px gap between them; the chosen one shows a tick.
@@ -415,7 +415,7 @@ Pick one of a few choices that should all stay in view, such as the body type.
 - Native radio buttons, so arrow keys move between them. Focus shows as an `accent` outline.
 - Wraps onto a second line in a narrow pane.
 - **Grouped** (Pretty/Raw): one 28px box with a `border-strong` outline around two or three short choices; the chosen one is filled with `selected`, with `radius-sm`.
-- **Solid** (the body type): the chosen one looks like a secondary button (`selected` background, in the regular weight like the rest); the others stay plain, turning `selected` under the pointer.
+- **Solid** (the body type): 24px items; the chosen one looks like a secondary button (`selected` background, in the regular weight like the rest); the others stay plain, turning `selected` under the pointer.
 - Disabled: 40% opacity.
 - For switching between a pane's sections use Tabs; for a longer list use Dropdown.
 

@@ -3,7 +3,8 @@ import {Icon, IconName} from "./Icon";
 
 type Option<T extends string> = {value: T; class?: string};
 
-const sizes = {xs: 'h-[26px] type-small', sm: 'h-7', md: 'h-9'};
+// 2xs is as tall as an xs Button, for a toolbar beside one; xs is the top bar's
+const sizes = {'2xs': 'h-6', xs: 'h-[26px] type-small', sm: 'h-7', md: 'h-9'};
 const ITEM = 34; // option height plus the gap after it, in px, used to decide whether the menu fits below
 
 /**

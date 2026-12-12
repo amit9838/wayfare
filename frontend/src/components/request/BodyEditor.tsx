@@ -24,14 +24,15 @@ export function BodyEditor() {
     };
 
     return (
-        <>
+        // the body-type buttons sit closer to what they choose than the pane's gap between sections
+        <div class="flex min-h-0 flex-1 flex-col gap-1.5">
             <div class="flex flex-none flex-wrap items-center gap-2">
                 <Segmented name="body-type" label="Body type" value={type()} options={Object.values(BodyType)} solid onChange={setBodyType}/>
                 <div class="ml-auto flex items-center gap-2">
                     <Show when={type() === BodyType.Raw}>
                         <Dropdown
                             label="Format"
-                            size="sm"
+                            size="2xs"
                             value={active().rawFormat}
                             options={Object.values(RawFormat).map((value) => ({value}))}
                             onChange={setRawFormat}
@@ -39,7 +40,7 @@ export function BodyEditor() {
                     </Show>
                     <Show when={isJson()}>
                         {/* never faded: with nothing it can format it does nothing, and the line below says why */}
-                        <Button size="sm" regular onClick={() => { const text = result()?.text; if (text) setBody(text); }}>Format</Button>
+                        <Button size="xs" regular onClick={() => { const text = result()?.text; if (text) setBody(text); }}>Format</Button>
                     </Show>
                 </div>
             </div>
@@ -92,6 +93,6 @@ export function BodyEditor() {
                     </Show>
                 </div>
             </div>
-        </>
+        </div>
     );
 }
