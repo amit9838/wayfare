@@ -1,5 +1,6 @@
 import {For} from "solid-js";
 import {Icon, IconName} from "./Icon";
+import type {ResultVariant} from "./status";
 import {StatusDot} from "./StatusDot";
 
 export type Tab<T extends string> = {
@@ -11,7 +12,7 @@ export type Tab<T extends string> = {
     /** Draws a tick at the end of the tab, and says what it stands for. */
     tick?: string;
     /** Tints the count's chip green or red, and says what it stands for (read out, and shown as a tooltip). */
-    status?: {variant: 'success' | 'warning' | 'danger'; label: string};
+    status?: {variant: ResultVariant; label: string};
     /** Draws a green dot after the label, for a section that holds something, and says what it stands for. */
     dot?: string;
     /** In a column, starts a group pinned to the foot of it, below a divider. */
@@ -19,7 +20,7 @@ export type Tab<T extends string> = {
 };
 
 // the tint of the count's chip
-const statusLooks = {
+const statusLooks: Record<ResultVariant, string> = {
     success: 'bg-success/15 text-success',
     warning: 'bg-warning/15 text-warning',
     danger: 'bg-danger/15 text-danger',

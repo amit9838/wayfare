@@ -92,7 +92,7 @@ The system is ported to Tailwind v4 and SolidJS, in `frontend/src/design-system/
 - Spacing: Tailwind's 4px steps match the scale (`p-4` is `--space-4`)
 - Radius: `rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-full`
 - Focus: `focus-field` for text fields, `focus-ring` for everything else
-- Components: `Breadcrumb`, `Button`, `Checkbox`, `Code`, `CodeEditor`, `ContextMenu`, `Input`, `Field`, `Logo`, `Dropdown`, `ErrorText`, `Icon`, `MethodDropdown`, `MethodTag`, `Modal`, `Panel`, `Pill`, `ReadOnlyTable`, `Segmented`, `Splitter`, `Stat`, `StatusBadge`, `StatusDot`, `StatusIcon`, `Switch`, `Tabs`, imported from `frontend/src/design-system`
+- Components: `Breadcrumb`, `Button`, `Checkbox`, `Code`, `CodeEditor`, `ContextMenu`, `Input`, `Field`, `Logo`, `Dropdown`, `EmptyState`, `ErrorText`, `Icon`, `MethodDropdown`, `MethodTag`, `Modal`, `Panel`, `Pill`, `ReadOnlyTable`, `Segmented`, `Splitter`, `Stat`, `StatusBadge`, `StatusDot`, `StatusIcon`, `Switch`, `Tabs`, imported from `frontend/src/design-system`
 - HTTP methods: the `Method` enum, not strings
 - Tab panels: give each the id from `panelId(name, tab.id)`
 - Theme: `data-theme="dark"` or `"light"` on `<html>`, set from the Theme setting (System, Dark or Light; dark by default)
@@ -275,6 +275,13 @@ What went wrong, as a sentence where the user acted: under a form, a field or a 
 - `role="alert"`, so a screen reader says it as it appears.
 - Spacing comes from `class`. Where there is no form to put it under, use a notice instead (`failed` in `dialogs.ts`).
 
+### EmptyState
+
+What a list or table says when it has nothing to show, in `text-muted`: what will fill it, or what to do ("No runs yet. A run is kept here when it ends.").
+
+- Spacing and alignment come from `class` (`px-2` in a sidebar list, `py-6 text-center` in a table's place).
+- Not for a wait (`Loading`) or a failure (`ErrorText`).
+
 ### Loading
 
 A view waiting on Go, where its list or table will be: a 14px spinning `Spinner` and what is loading ("Loading history…"), in `small` and `text-faint`.
@@ -436,9 +443,10 @@ A green check or a red cross for a result that passed or failed, as on a test ro
 
 ### StatusText
 
-A result in words after its StatusIcon, both in `success` or `danger`: "3 passed", "2/3", "1 of 4 failed".
+A result in words after its StatusIcon, both in `success`, `warning` or `danger`: "3 passed", "2/3", "1 of 4 failed".
 
 - 6px between icon and words; the type comes from where it sits, or from `class` (Test history uses `small`).
+- The variants (`StatusVariant`, `ResultVariant`) and their text colours are defined once, in `design-system/status.ts`; every Status component and any code that picks a status colour reads them from there.
 - Use it wherever a count or a word says how tests or a run went, so the icon is never alone and the colours never differ.
 
 ### Panel

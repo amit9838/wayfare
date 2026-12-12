@@ -1,7 +1,7 @@
 import {createMemo, For, Show} from "solid-js";
 import type {Entry} from "../../../bindings/wayfare/internal/store/history";
 import {currentCollection} from "../../collections";
-import {Button, ErrorText, expand, Icon, IconName, Loading, MethodTag, type Method} from "../../design-system";
+import {Button, EmptyState, ErrorText, expand, Icon, IconName, Loading, MethodTag, statusText, type Method} from "../../design-system";
 import {openDialog} from "../../dialogs";
 import {deleteEntry, entries, historyError, historyLoading} from "../../history";
 import {dayOf, formatTime, statusVariant} from "../../lib/format";
@@ -10,8 +10,6 @@ import {Menu} from "../../menus";
 import {active, entryKey, openEntry} from "../../store";
 
 const FAILED = 'Failed';
-
-const statusColor = {success: 'text-success', warning: 'text-warning', danger: 'text-danger', info: 'text-info'};
 
 const details = (entry: Entry) => [
     entry.request.url,
@@ -39,7 +37,7 @@ function HistoryRow(props: {entry: Entry}) {
         >
             <MethodTag method={props.entry.request.method as Method} width="sm"/>
             <span class="min-w-0 flex-1 truncate type-code-sm">{urlPath(props.entry.request.url)}</span>
-            <span class={['flex-none type-code-sm', props.entry.status ? statusColor[statusVariant(props.entry.status)] : 'text-danger']}>
+            <span class={['flex-none type-code-sm', props.entry.status ? statusText[statusVariant(props.entry.status)] : 'text-danger']}>
                 {props.entry.status || FAILED}
             </span>
         </button>
@@ -90,7 +88,7 @@ export function HistoryList(props: {query: string}) {
                 <Loading class="px-2">Loading history…</Loading>
             </Show>
             <Show when={!days().length && !historyError() && !historyLoading()}>
-                <p class="px-2 text-muted">{query() ? 'No matching requests' : 'Nothing sent yet. Requests you send are listed here.'}</p>
+                <EmptyState class="px-2">{query() ? 'No matching requests' : 'Nothing sent yet. Requests you send are listed here.'}</EmptyState>
             </Show>
             <Show when={historyError()}>
                 <ErrorText class="px-2 pt-2">{historyError()}</ErrorText>

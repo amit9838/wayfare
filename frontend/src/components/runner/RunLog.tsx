@@ -2,7 +2,7 @@ import {For, Show} from "solid-js";
 import {State} from "../../../bindings/wayfare/internal/core/runner";
 import {MethodTag, StatusText} from "../../design-system";
 import {formatTime} from "../../lib/format";
-import {testCount} from "../../runResults";
+import {countVariant, testCount} from "../../runResults";
 import {QUEUED, type Runner, type RunStepView} from "../../runner";
 import {CELL, STICKY_HEADING, TABLE} from "./layout";
 
@@ -80,7 +80,7 @@ export function RunLog(props: {runner: Runner; onSelect?: (step: number) => void
                                 </td>
                                 <td class={[cell, 'text-right type-code-sm']}>
                                     <Show when={ended() && tests().total} fallback={<span class="text-faint">—</span>}>
-                                        <StatusText variant={tests().passed === tests().total ? 'success' : 'danger'}>
+                                        <StatusText variant={countVariant(tests())}>
                                             {tests().passed}/{tests().total}
                                         </StatusText>
                                     </Show>

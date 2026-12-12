@@ -4,7 +4,7 @@ import {Button, MethodTag, Panel, Segmented, Stat, StatusIcon, StatusText} from 
 import {environments} from "../../environments";
 import {clock, formatTime, plural} from "../../lib/format";
 import {shortcut} from "../../lib/platform";
-import {failedPaths, testCount, whyFailed} from "../../runResults";
+import {countVariant, failedPaths, testCount, whyFailed} from "../../runResults";
 import {editRun, type Runner, runnerName, type RunStepView, selectStep, startRun} from "../../runner";
 import {RunDetail} from "./RunDetail";
 import {CELL, MAIN_COLUMN, PAGE_BODY, STICKY_HEADING, TABLE} from "./layout";
@@ -209,7 +209,7 @@ function ResultTable(props: {runner: Runner; selected: number; foldable: boolean
                                         </td>
                                         <td class={[cell, 'text-right type-code-sm']}>
                                             <Show when={tests().total} fallback={<span class="text-faint">—</span>}>
-                                                <StatusText variant={tests().passed === tests().total ? 'success' : 'danger'}>
+                                                <StatusText variant={countVariant(tests())}>
                                                     {tests().passed}/{tests().total}
                                                 </StatusText>
                                             </Show>
