@@ -7,6 +7,7 @@ import {IconName, openContextMenu, SEPARATOR, type MenuItem} from "./design-syst
 import {openDialog} from "./dialogs";
 import {deleteEntry, entries} from "./history";
 import {shortcut} from "./lib/platform";
+import {Key} from "./shortcuts";
 import {readPlace, requestPlace} from "./lib/savedPath";
 import {closeRunner, openRunner, runners} from "./runner";
 import {askMove, exportCollection, importCollection, newInFolder} from "./collectionFiles";
@@ -133,17 +134,17 @@ const menus: Record<Menu, (element: HTMLElement, target: string) => MenuItem[]> 
         const path = request?.path;
         const place = path === undefined ? undefined : requestPlace(path);
         return [
-            {label: 'New Tab', icon: MenuIcon.newTab, shortcut: shortcut('T'), run: () => openNew()},
+            {label: 'New Tab', icon: MenuIcon.newTab, shortcut: Key.NewTab, run: () => openNew()},
             SEPARATOR,
-            {label: 'Save', icon: MenuIcon.save, shortcut: shortcut('S'), run: () => save(id)},
-            {label: 'Rename…', icon: MenuIcon.rename, shortcut: 'F2', run: () => askRename(id)},
+            {label: 'Save', icon: MenuIcon.save, shortcut: Key.Save, run: () => save(id)},
+            {label: 'Rename…', icon: MenuIcon.rename, shortcut: Key.Rename, run: () => askRename(id)},
             {label: 'Move to…', icon: MenuIcon.move, disabled: !path, run: () => askMove(path!)},
             {label: 'Copy as cURL', icon: MenuIcon.curl, disabled: !request?.url.trim(), run: () => copyCurl(request!)},
             // the tab's folder, or its collection if it is in none
             {label: place?.folder ? 'Run Folder' : 'Run Collection', icon: MenuIcon.run, disabled: !place, run: () => openRunner(place!.collection, place!.folder)},
             SEPARATOR,
             {label: 'Duplicate Tab', icon: MenuIcon.duplicate, run: () => duplicate(id)},
-            {label: 'Close Tab', icon: MenuIcon.close, shortcut: shortcut('W'), run: () => askClose(id)},
+            {label: 'Close Tab', icon: MenuIcon.close, shortcut: Key.Close, run: () => askClose(id)},
             {label: 'Close Other Tabs', icon: MenuIcon.closeOthers, disabled: state.open.length < 2, run: () => askCloseOthers(id)},
         ];
     },
@@ -156,7 +157,7 @@ const menus: Record<Menu, (element: HTMLElement, target: string) => MenuItem[]> 
             {label: 'New Request', icon: MenuIcon.newTab, run: () => newInFolder(path).then(() => { element.closest('details')!.open = true; })},
             {label: 'Run Folder', icon: MenuIcon.run, run: () => openRunner(collection, name)},
             SEPARATOR,
-            {label: 'Rename…', icon: MenuIcon.rename, shortcut: 'F2', run: () => openDialog({kind: 'renameFolder', path, name})},
+            {label: 'Rename…', icon: MenuIcon.rename, shortcut: Key.Rename, run: () => openDialog({kind: 'renameFolder', path, name})},
             {label: 'Copy Folder Path', icon: MenuIcon.path, run: () => Clipboard.SetText(`${library().dir}/${path}`)},
             SEPARATOR,
             {label: 'Delete…', icon: MenuIcon.delete, danger: true, run: () => openDialog({kind: 'deleteFolder', path, name})},
@@ -166,9 +167,9 @@ const menus: Record<Menu, (element: HTMLElement, target: string) => MenuItem[]> 
         const runner = runners.open.find((r) => r.id === Number(target));
         if (!runner) return [];
         return [
-            {label: 'New Tab', icon: MenuIcon.newTab, shortcut: shortcut('T'), run: () => openNew()},
+            {label: 'New Tab', icon: MenuIcon.newTab, shortcut: Key.NewTab, run: () => openNew()},
             SEPARATOR,
-            {label: 'Close Tab', icon: MenuIcon.close, shortcut: shortcut('W'), run: () => closeRunner(runner.id)},
+            {label: 'Close Tab', icon: MenuIcon.close, shortcut: Key.Close, run: () => closeRunner(runner.id)},
         ];
     },
     [Menu.History]: (_, target) => {
@@ -187,8 +188,8 @@ const menus: Record<Menu, (element: HTMLElement, target: string) => MenuItem[]> 
         if (!saved) return [];
         return [
             {label: 'Open', icon: MenuIcon.open, run: () => openSaved(saved)},
-            {label: 'Rename…', icon: MenuIcon.rename, shortcut: 'F2', run: () => openDialog({kind: 'rename', path, name: saved.request.name})},
-            {label: 'Move to…', icon: MenuIcon.move, shortcut: 'M', run: () => askMove(path)},
+            {label: 'Rename…', icon: MenuIcon.rename, shortcut: Key.Rename, run: () => openDialog({kind: 'rename', path, name: saved.request.name})},
+            {label: 'Move to…', icon: MenuIcon.move, shortcut: Key.Move, run: () => askMove(path)},
             {label: 'Copy File Path', icon: MenuIcon.path, run: () => Clipboard.SetText(`${library().dir}/${path}`)},
             {label: 'Copy as cURL', icon: MenuIcon.curl, disabled: !saved.request.url.trim(), run: () => copySavedCurl(saved)},
             SEPARATOR,

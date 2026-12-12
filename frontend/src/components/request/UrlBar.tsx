@@ -1,7 +1,7 @@
 import {For, onSettled, Show} from "solid-js";
 import {Button, ErrorText, Icon, IconName, MethodDropdown} from "../../design-system";
 import {variableNames} from "../../environments";
-import {shortcut} from "../../lib/platform";
+import {Key} from "../../shortcuts";
 import {urlParts, type UrlPart} from "../../lib/url";
 import {pasteCurl} from "../../curl";
 import {setMethod, setUrl} from "../../editing";
@@ -63,7 +63,7 @@ export function UrlBar() {
             <Button
                 variant={active().sending ? 'secondary' : 'primary'}
                 class="min-w-[92px]"
-                title={active().sending ? undefined : shortcut('Enter')}
+                title={active().sending ? undefined : Key.Send}
                 aria-keyshortcuts="Meta+Enter Control+Enter"
                 onClick={() => (active().sending ? cancel(active().id) : send())}
             >

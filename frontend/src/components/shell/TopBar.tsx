@@ -1,7 +1,8 @@
 import {Window} from "@wailsio/runtime";
 import {Button, Dropdown, Icon, IconName, Logo} from "../../design-system";
 import {activeEnvironment, environments} from "../../environments";
-import {isMac, shortcut} from "../../lib/platform";
+import {isMac} from "../../lib/platform";
+import {Key} from "../../shortcuts";
 import {changeSettings} from "../../settings";
 import {CommandPalette} from "./CommandPalette";
 import {WindowControls} from "./WindowControls";
@@ -35,7 +36,7 @@ export function TopBar(props: {query: string; onQuery: (query: string) => void; 
                 options={[NO_ENVIRONMENT, ...environments().map((e) => e.name)].map((value) => ({value}))}
                 onChange={(name) => changeSettings({environment: environments().find((e) => e.name === name)?.id ?? ''})}
             />
-            <Button variant="ghost" size="icon" class="[--wails-draggable:no-drag]" aria-label="Settings" title={`Settings (${shortcut(',')})`} onClick={() => props.onSettings()}>
+            <Button variant="ghost" size="icon" class="[--wails-draggable:no-drag]" aria-label="Settings" title={`Settings (${Key.Settings})`} onClick={() => props.onSettings()}>
                 <Icon name={IconName.Settings}/>
             </Button>
             {isMac ? null : <WindowControls/>}

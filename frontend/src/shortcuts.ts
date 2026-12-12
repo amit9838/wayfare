@@ -27,12 +27,37 @@ type Bound = Listed & {
     run: (e: KeyboardEvent) => void;
 };
 
+/**
+ * Each shortcut's key as it is shown on this platform. Menus, commands and
+ * tooltips show these, so that they say what the list below runs.
+ */
+export const Key = {
+    Send: shortcut('Enter'),
+    Save: shortcut('S'),
+    Search: shortcut('K'),
+    Settings: shortcut(','),
+    NewTab: shortcut('T'),
+    Close: shortcut('W'),
+    Rename: 'F2',
+    Move: 'M',
+} as const;
+
 // a Mac's delete key is Backspace
 const DELETE_KEYS = isMac ? ['⌫'] : ['Delete', 'Backspace'];
 
+// The keys of a focused row, such as a saved request in the sidebar. The row
+// handles them itself; these say which press is which.
+
+/** F2: rename what has the focus. */
+export const isRenameKey = (e: KeyboardEvent) => e.key === Key.Rename;
+/** M on its own: move what has the focus. */
+export const isMoveKey = (e: KeyboardEvent) => e.key.toUpperCase() === Key.Move && !e.metaKey && !e.ctrlKey && !e.altKey;
+/** Delete, or Backspace, which is a Mac's delete key: delete what has the focus. */
+export const isDeleteKey = (e: KeyboardEvent) => e.key === 'Delete' || e.key === 'Backspace';
+
 export const SHORTCUTS: (Listed | Bound)[] = [
     {
-        group: ShortcutGroup.General, what: 'Send the request', keys: [shortcut('Enter')], key: 'enter',
+        group: ShortcutGroup.General, what: 'Send the request', keys: [Key.Send], key: 'enter',
         run: (e) => {
             // a dialog's own Enter goes to the dialog
             if (shownModal()) return;
@@ -51,18 +76,18 @@ export const SHORTCUTS: (Listed | Bound)[] = [
     },
     {group: ShortcutGroup.General, what: 'Send, from the URL bar', keys: ['Enter']},
     {
-        group: ShortcutGroup.General, what: 'Save the request', keys: [shortcut('S')], key: 's',
+        group: ShortcutGroup.General, what: 'Save the request', keys: [Key.Save], key: 's',
         run: (e) => {
             e.preventDefault();
             // not while a dialog is asking something already
             if (!shownModal() && !shownRunner()) void save();
         },
     },
-    {group: ShortcutGroup.General, what: 'Search and commands', keys: [shortcut('K')]},
+    {group: ShortcutGroup.General, what: 'Search and commands', keys: [Key.Search]},
     {group: ShortcutGroup.General, what: 'Move through commands and run one', keys: ['↑', '↓', 'Enter']},
     {group: ShortcutGroup.General, what: 'Look in one group of commands', keys: ['/', 'Tab']},
     {
-        group: ShortcutGroup.General, what: 'Open settings', keys: [shortcut(',')], key: ',',
+        group: ShortcutGroup.General, what: 'Open settings', keys: [Key.Settings], key: ',',
         run: (e) => {
             e.preventDefault();
             openSettings();
@@ -71,14 +96,14 @@ export const SHORTCUTS: (Listed | Bound)[] = [
     {group: ShortcutGroup.General, what: 'Close a dialog or menu', keys: ['Esc']},
 
     {
-        group: ShortcutGroup.Tabs, what: 'New tab', keys: [shortcut('T')], key: 't', exact: true,
+        group: ShortcutGroup.Tabs, what: 'New tab', keys: [Key.NewTab], key: 't', exact: true,
         run: (e) => {
             e.preventDefault();
             if (!e.repeat && !shownModal()) openNew();
         },
     },
     {
-        group: ShortcutGroup.Tabs, what: 'Close the current tab', keys: [shortcut('W')], key: 'w', exact: true,
+        group: ShortcutGroup.Tabs, what: 'Close the current tab', keys: [Key.Close], key: 'w', exact: true,
         run: (e) => {
             e.preventDefault();
             if (e.repeat || shownModal()) return;
@@ -88,16 +113,16 @@ export const SHORTCUTS: (Listed | Bound)[] = [
         },
     },
     {group: ShortcutGroup.Tabs, what: 'Move between tabs', keys: ['←', '→', 'Home', 'End']},
-    {group: ShortcutGroup.Tabs, what: 'Rename the request', keys: ['F2']},
+    {group: ShortcutGroup.Tabs, what: 'Rename the request', keys: [Key.Rename]},
 
-    {group: ShortcutGroup.Runner, what: 'Start the run; stop it while it goes', keys: [shortcut('Enter')]},
-    {group: ShortcutGroup.Runner, what: 'Run the failed requests again, after a run', keys: [shortcut('Enter')]},
+    {group: ShortcutGroup.Runner, what: 'Start the run; stop it while it goes', keys: [Key.Send]},
+    {group: ShortcutGroup.Runner, what: 'Run the failed requests again, after a run', keys: [Key.Send]},
     {group: ShortcutGroup.Runner, what: 'Move a request up or down, on its checkbox', keys: isMac ? ['⌥', '↑', '↓'] : ['Alt', '↑', '↓']},
     {group: ShortcutGroup.Runner, what: 'Cancel a drag', keys: ['Esc']},
-    {group: ShortcutGroup.Runner, what: 'Close the runner tab', keys: [shortcut('W')]},
+    {group: ShortcutGroup.Runner, what: 'Close the runner tab', keys: [Key.Close]},
 
-    {group: ShortcutGroup.Sidebar, what: 'Rename a request or folder', keys: ['F2']},
-    {group: ShortcutGroup.Sidebar, what: 'Move a request', keys: ['M']},
+    {group: ShortcutGroup.Sidebar, what: 'Rename a request or folder', keys: [Key.Rename]},
+    {group: ShortcutGroup.Sidebar, what: 'Move a request', keys: [Key.Move]},
     {group: ShortcutGroup.Sidebar, what: 'Delete a request or folder', keys: DELETE_KEYS},
     {group: ShortcutGroup.Sidebar, what: 'Delete a history entry', keys: DELETE_KEYS},
 ];

@@ -1,7 +1,7 @@
 import {createEffect, createSignal, For, Show} from "solid-js";
 import {Button, Dropdown, Field, Icon, IconName, Input, Panel, StatusIcon, Switch} from "../../design-system";
 import {environmentChanges, environments} from "../../environments";
-import {shortcut} from "../../lib/platform";
+import {Key} from "../../shortcuts";
 import {runsCleared} from "../../keptRuns";
 import {checkAll, checkRun, type RunCheck, type Runner, runnerName, setRunOption, startRun} from "../../runner";
 import {RunList} from "./RunList";
@@ -203,7 +203,7 @@ export function RunSetup(props: {runner: Runner}) {
                             <div class="type-body-strong">{plural(checked().length * props.runner.iterations, 'send')} · {plural(tests() * props.runner.iterations, 'assertion')}</div>
                             <div class="type-small text-faint">{plural(checked().length, 'request')}, {times()}{environmentName() ? `, on ${environmentName()}` : ', with no environment'}</div>
                         </div>
-                        <Button variant="primary" disabled={!checked().length} title={`Start run (${shortcut('Enter')})`} onClick={() => void startRun(props.runner.id)}>
+                        <Button variant="primary" disabled={!checked().length} title={`Start run (${Key.Send})`} onClick={() => void startRun(props.runner.id)}>
                             <span class="flex items-center gap-2">
                                 <Icon name={IconName.Play} size="sm"/>
                                 Start run
