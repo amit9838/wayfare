@@ -1,6 +1,6 @@
 import {createSignal, For, Show} from "solid-js";
 import type {Variable} from "../../../bindings/wayfare/internal/store/environment";
-import {Button, Checkbox, Icon, IconName, Table, TableCell, TableHeading, TableRow} from "../../design-system";
+import {Button, Checkbox, Icon, IconName, RowAction, Table, TableCell, TableHeading, TableRow} from "../../design-system";
 
 // as in Params: the cell is the field
 const input = 'focus-field h-[26px] w-full rounded-md px-2 type-code placeholder:text-faint';
@@ -102,14 +102,7 @@ export function VariableTable(props: {rows: Variable[]; onChange: (rows: Variabl
                                 </TableCell>
                             </Show>
                             <TableCell>
-                                <button
-                                    type="button"
-                                    class="focus-ring rounded-sm px-1 text-faint opacity-0 group-hover:opacity-100 hover:bg-selected hover:text-foreground focus-visible:opacity-100"
-                                    aria-label="Remove variable"
-                                    onClick={() => remove(index)}
-                                >
-                                    ×
-                                </button>
+                                <RowAction icon={IconName.Close} label="Remove variable" onClick={() => remove(index)}/>
                             </TableCell>
                         </TableRow>
                     )}

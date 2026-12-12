@@ -92,7 +92,7 @@ The system is ported to Tailwind v4 and SolidJS, in `frontend/src/design-system/
 - Spacing: Tailwind's 4px steps match the scale (`p-4` is `--space-4`)
 - Radius: `rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-full`
 - Focus: `focus-field` for text fields, `focus-ring` for everything else
-- Components: `Breadcrumb`, `Button`, `Checkbox`, `Code`, `CodeEditor`, `ContextMenu`, `Input`, `Field`, `Logo`, `Dropdown`, `EmptyState`, `ErrorText`, `Icon`, `MethodDropdown`, `MethodTag`, `Modal`, `Panel`, `Pill`, `ReadOnlyTable`, `Segmented`, `Splitter`, `Stat`, `StatusBadge`, `StatusDot`, `StatusIcon`, `Switch`, `Table`, `Tabs`, imported from `frontend/src/design-system`
+- Components: `Breadcrumb`, `Button`, `Checkbox`, `Code`, `CodeEditor`, `ContextMenu`, `Input`, `Field`, `Logo`, `Dropdown`, `EmptyState`, `ErrorText`, `Icon`, `MethodDropdown`, `MethodTag`, `Modal`, `Panel`, `Pill`, `ReadOnlyTable`, `RowAction`, `Segmented`, `Splitter`, `Stat`, `StatusBadge`, `StatusDot`, `StatusIcon`, `Switch`, `Table`, `Tabs`, imported from `frontend/src/design-system`
 - HTTP methods: the `Method` enum, not strings
 - Tab panels: give each the id from `panelId(name, tab.id)`
 - Theme: `data-theme="dark"` or `"light"` on `<html>`, set from the Theme setting (System, Dark or Light; dark by default)
@@ -397,6 +397,14 @@ Every table is a `Table` in one of three designs, with `TableHeading`, `TableRow
 - `ReadOnlyTable` draws a name and a value, with an optional `text-faint` line under the value, and an optional remove button ending each row. Its text is `text-muted`, in `code`, and can be selected. A row with a `status` starts its value with a 14px check (`success`) or cross (`danger`) icon, as for a test result; the value still says "Passed" or "Failed" in words.
 
 The response's Tests tab is not a table. Each script that ran is a section ("Before request", "After response"), divided by `border` lines that run edge to edge. Its header is a button that folds the section (a 12px chevron, `text-faint`, then the title in `body-strong`), and ends with a `StatusBadge` summary (`success` when all passed, `warning` when some failed, `danger` when none passed, such as "5 passed, 1 failed") and the run time in `code-sm` `text-faint`. Under it, indented 24px, each test is a `StatusIcon` and its name in `body`; a failure adds its reason below in `code` `danger`.
+
+### RowAction
+
+A small icon button that acts on its row: remove a header or a variable, close a tab, open a folder's menu.
+
+- 20px square, `radius-sm`, a 14px icon in `text-faint`; under the pointer, `text` on `selected`.
+- `reveal="hover"` (the default) hides it until its row, the nearest `group`, is under the pointer or has the focus, or the button itself has it, so a list stays calm. `reveal="always"` keeps it there, as on the selected tab.
+- Its `label` is said by a screen reader and is its tooltip, unless a `title` says more ("Close (⌘ W)").
 
 ### Segmented
 

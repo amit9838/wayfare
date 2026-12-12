@@ -26,6 +26,7 @@ export * from './Panel';
 export * from './Pill';
 export * from './Modal';
 export * from './ReadOnlyTable';
+export * from './RowAction';
 export * from './Segmented';
 export * from './Splitter';
 export * from './Stat';

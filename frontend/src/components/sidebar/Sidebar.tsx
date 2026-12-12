@@ -1,7 +1,7 @@
 import {createMemo, createSignal, For, Show} from "solid-js";
 import type {Saved} from "../../../bindings/wayfare/internal/store/storage";
 import {collectionNames, currentCollection, library, libraryError, libraryLoading} from "../../collections";
-import {Button, Dropdown, EmptyState, ErrorText, expand, Icon, IconName, Loading, MethodTag, panelId, StatusDot, Tabs, type Method} from "../../design-system";
+import {Button, Dropdown, EmptyState, ErrorText, expand, Icon, IconName, Loading, MethodTag, panelId, RowAction, StatusDot, Tabs, type Method} from "../../design-system";
 import {openDialog, openEnvironments} from "../../dialogs";
 import {activeEnvironment} from "../../environments";
 import {isDeleteKey, isMoveKey, isRenameKey, Key} from "../../shortcuts";
@@ -160,13 +160,11 @@ export function Sidebar(props: {query: string}) {
                                     <span class="min-w-0 truncate">{folder().name}</span>
                                     <span class="ml-auto flex flex-none items-center gap-1">
                                         <FolderRun collection={currentCollection()} folder={folder().name}/>
-                                        <button
-                                            type="button"
-                                            // under the pointer, or with the focus on the row or on it
-                                            class="focus-ring flex size-5 items-center justify-center rounded-sm text-faint opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 hover:bg-selected hover:text-foreground focus-visible:opacity-100"
-                                            aria-label={`${folder().name} actions`}
-                                            aria-haspopup="menu"
+                                        <RowAction
+                                            icon={IconName.Dots}
+                                            label={`${folder().name} actions`}
                                             title="Folder actions"
+                                            aria-haspopup="menu"
                                             onClick={(e) => {
                                                 // the summary would fold the folder
                                                 e.preventDefault();
@@ -174,9 +172,7 @@ export function Sidebar(props: {query: string}) {
                                                 openMenuFrom(e.currentTarget);
                                             }}
                                             onKeyDown={(e) => e.stopPropagation()}
-                                        >
-                                            <Icon name={IconName.Dots} size="sm"/>
-                                        </button>
+                                        />
                                     </span>
                                 </summary>
                                 <div>
