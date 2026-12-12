@@ -15,7 +15,7 @@ Turn a feature into small, idiomatic Go that is tested without a window and expo
 
 1. Read the Go and Wails versions in `go.mod`. Use what that Go version offers (`os.Root`, `slices`, `maps`, range over int) and nothing newer.
 2. Before touching a Wails API, look it up (see "Wails v3 has changed" in `AGENTS.md`). Never write it from memory.
-3. Find the closest existing service or `internal/` package and follow its pattern. `settings.go` is a small service; `internal/history` and `internal/storage` show file storage; `internal/engine` shows plain logic with tests.
+3. Find the closest existing service or `internal/` package and follow its pattern. `internal/services/settings` is a small service; `internal/history` and `internal/storage` show file storage; `internal/engine` shows plain logic with tests.
 
 ## Where code goes
 

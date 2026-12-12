@@ -106,20 +106,17 @@ cd frontend && npm install <package>   # frontend dependency (ask first)
 ## Architecture
 
 ```
-main.go                     app and window setup; registers services
-folders.go                  where the app keeps its files (settings, collections, environments, history, runs) under wayfare/ in the user's config folder
-settings.go                 the settings service (theme, animations, redirects, retries, connection reuse, cookies, timeout, TLS verification, collection, environment), saved as JSON in the user's config folder
-request.go                  the request service: hands a request to the engine
-curl.go                     curl commands read and written, for the request service
-cookies.go                  the cookie jars, one for each collection, in memory only
-environments.go             the environment service, with its export and import
-collections.go              the collection service: saved requests, folders and collections
-scripts.go                  the scripts of a send: runs them around it, and keeps the variables they set, for the request service
-scripttransfer.go           the Scripts tab's import from and export to a Postman collection
-history.go                  the history service
-runs.go                     the run service: runs a list of requests (a Normal test), pushes each step as an event, keeps and exports the runs
-transfer.go                 the collection service's Postman export and import
-pickers.go                  the system's file pickers, which every service opens through
+main.go                     app and window setup; makes the services and registers them (the only Go file in the root)
+internal/services/          the services the frontend calls, one package for each; plain Go with Wails only for events and dialogs
+  appfolders/               where the app keeps its files (settings, collections, environments, history, runs) under wayfare/ in the user's config folder
+  files/                    the system's file pickers, which every service opens through, and reading and writing the files they chose
+  cookies/                  the cookie jars, one for each collection, in memory only
+  settings/                 the settings service (theme, animations, redirects, retries, connection reuse, cookies, timeout, TLS verification, collection, environment), saved as JSON in the user's config folder
+  requests/                 the request service: hands a request to the engine; curl commands, the scripts of a send (runs them around it, keeps the variables they set), and the Scripts tab's import from and export to a Postman collection
+  environments/             the environment service, with its export and import
+  collections/              the collection service: saved requests, folders and collections, and their Postman export and import
+  history/                  the history service
+  runs/                     the run service: runs a list of requests (a Normal test), pushes each step as an event, keeps and exports the runs
 internal/engine/            sends HTTP requests and times them; plain Go, no Wails imports
 internal/environment/       environments, one YAML file each; plain Go, no Wails imports
 internal/history/           what has been sent, a JSON file for each collection; plain Go, no Wails imports
@@ -173,6 +170,7 @@ When a file grows past one clear job, split it by area (for example `components/
 - Go does the work: HTTP requests, timing, file access, persistence. The frontend draws and handles input.
 - **Requests to the APIs being tested are sent from Go, never with `fetch` from the webview.** The webview would apply CORS and could not report DNS, TCP and TLS timings.
 - Expose Go to the frontend as a service: a struct registered with `application.NewService(...)` in `main.go`. The frontend calls it through `frontend/bindings`.
+- A method one service offers another is exported, so mark it `//wails:ignore` or the frontend gets a binding for it. A service's name carries into its binding (`CollectionService`), so keep it when moving a service.
 - Go to frontend pushes (progress, file changes) use Wails events; register each with `application.RegisterEvent[T]` so its type reaches TypeScript.
 - Keep logic that can be tested without a window (parsing, variable substitution, timing maths) in plain Go functions with tests.
 
@@ -265,7 +263,7 @@ The full tokens and component guidelines are in `DESIGN.md`.
 - Minimum window 960×600 (set in `main.go`); the layout must hold from there up.
 - The top bar is the title bar, dragging by `--wails-draggable: drag`; anything in it that is clicked or typed in sets `--wails-draggable: no-drag`.
 - macOS uses a hidden inset title bar, so the bar keeps 88px of left padding for the native window buttons. On Windows and Linux the window is frameless and the bar ends with `WindowControls`.
-- File pickers and system dialogs come from Wails, opened in Go through `pickers.go` (`pickFileToOpen`, `pickFileToSave`). In-app tasks, such as Settings, use `Modal`.
+- File pickers and system dialogs come from Wails, opened in Go through `internal/services/files` (`PickToOpen`, `PickToSave`). In-app tasks, such as Settings, use `Modal`.
 
 **Keyboard and menus**
 
