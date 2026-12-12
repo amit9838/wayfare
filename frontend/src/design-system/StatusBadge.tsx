@@ -1,6 +1,6 @@
 import {StatusDot} from "./StatusDot";
 
-const tones = {
+const variants = {
     success: 'text-success',
     warning: 'text-warning',
     danger: 'text-danger',
@@ -8,10 +8,10 @@ const tones = {
 };
 
 /** A dot and a label, never one without the other. */
-export function StatusBadge(props: {tone: keyof typeof tones; label: string}) {
+export function StatusBadge(props: {variant: keyof typeof variants; label: string}) {
     return (
-        <span class={['inline-flex items-center gap-2 type-body-strong', tones[props.tone]]}>
-            <StatusDot tone={props.tone} size="md"/>
+        <span class={['inline-flex items-center gap-2 type-body-strong', variants[props.variant]]}>
+            <StatusDot variant={props.variant} size="md"/>
             {props.label}
         </span>
     );

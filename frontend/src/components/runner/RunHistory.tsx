@@ -86,7 +86,7 @@ export function RunHistory(props: {open: boolean; collection: string; onClose: (
                                                     <td class={[cell, 'truncate']}>{run.folder || 'Whole collection'}{run.iterations > 1 ? ` × ${run.iterations}` : ''}</td>
                                                     <td class={[cell, 'truncate type-small text-muted']}>{run.environment || 'None'}</td>
                                                     <td class={cell}>
-                                                        <StatusText tone={failed ? 'danger' : 'success'} class="type-small">
+                                                        <StatusText variant={failed ? 'danger' : 'success'} class="type-small">
                                                             {failed ? `${failed} of ${total} failed` : run.summary.stopped ? 'Stopped' : `${total} passed`}
                                                         </StatusText>
                                                     </td>

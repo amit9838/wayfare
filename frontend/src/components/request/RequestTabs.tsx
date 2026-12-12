@@ -72,7 +72,7 @@ export function RequestTabs() {
                                 <MethodTag method={request.method}/>
                                 <span class="max-w-[220px] truncate">{nameOf(request)}</span>
                                 <Show when={holdsWork(request)}>
-                                    <StatusDot tone="muted" label="Unsaved changes"/>
+                                    <StatusDot variant="muted" label="Unsaved changes"/>
                                 </Show>
                             </button>
                             <button
@@ -116,7 +116,7 @@ export function RequestTabs() {
                                     <Icon name={IconName.Play} size="xs" class="text-accent"/>
                                     <span class="max-w-[220px] truncate">{name()}</span>
                                     <Show when={runner.phase === Phase.Running}>
-                                        <StatusDot tone="info" label={runner.paused ? 'Paused' : 'Running'}/>
+                                        <StatusDot variant="info" label={runner.paused ? 'Paused' : 'Running'}/>
                                     </Show>
                                 </button>
                                 <button

@@ -42,7 +42,7 @@ export function StatusBar() {
                             </Show>
                         }
                     >
-                        <StatusDot tone="muted"/>
+                        <StatusDot variant="muted"/>
                         Unsaved changes
                     </Show>
                 </span>

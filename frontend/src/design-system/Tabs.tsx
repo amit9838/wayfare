@@ -11,7 +11,7 @@ export type Tab<T extends string> = {
     /** Draws a tick at the end of the tab, and says what it stands for. */
     tick?: string;
     /** Tints the count's chip green or red, and says what it stands for (read out, and shown as a tooltip). */
-    status?: {tone: 'success' | 'warning' | 'danger'; label: string};
+    status?: {variant: 'success' | 'warning' | 'danger'; label: string};
     /** Draws a green dot after the label, for a section that holds something, and says what it stands for. */
     dot?: string;
     /** In a column, starts a group pinned to the foot of it, below a divider. */
@@ -88,10 +88,10 @@ export function Tabs<T extends string>(props: {
                         {tab().label}
                         {tab().count ? (
                             tab().status
-                                ? <span class={['ml-1.5 rounded-full px-1.5', statusLooks[tab().status!.tone]]}>{tab().count}</span>
+                                ? <span class={['ml-1.5 rounded-full px-1.5', statusLooks[tab().status!.variant]]}>{tab().count}</span>
                                 : ` ${tab().count}`
                         ) : null}
-                        {tab().dot ? <span class="ml-1.5 flex"><StatusDot tone="success" label={tab().dot}/></span> : null}
+                        {tab().dot ? <span class="ml-1.5 flex"><StatusDot variant="success" label={tab().dot}/></span> : null}
                         {tab().status ? <span class="sr-only"> ({tab().status!.label})</span> : null}
                         {tab().tick ? (
                             <span class="ml-auto flex" role="img" aria-label={tab().tick}><Icon name={IconName.CheckBold} size="sm" class="text-accent"/></span>

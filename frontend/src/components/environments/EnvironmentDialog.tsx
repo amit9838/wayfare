@@ -26,10 +26,10 @@ function Row(props: {id: string; label: string; selected: boolean; active?: bool
             onClick={() => props.onPick(props.id)}
             onKeyDown={props.onKey}
         >
-            <StatusDot tone={props.active ? 'success' : 'muted'} dim={!props.active}/>
+            <StatusDot variant={props.active ? 'success' : 'muted'} dim={!props.active}/>
             <span class="min-w-0 flex-1 truncate">{props.label}</span>
             <Show when={props.active}>
-                <Pill tone="success">Active</Pill>
+                <Pill variant="success">Active</Pill>
             </Show>
         </button>
     );

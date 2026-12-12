@@ -90,7 +90,7 @@ function NowSending(props: {runner: Runner; at: number; foldable: boolean}) {
                 <For each={sources()}>
                     {(source) => (
                         <div class="flex items-start gap-2 type-small text-muted">
-                            <StatusIcon tone="success"/>
+                            <StatusIcon variant="success"/>
                             <span><span class="type-code-sm text-foreground">{source.name}</span>, set by {source.by} ({source.n})</span>
                         </div>
                     )}
@@ -118,7 +118,7 @@ function Failures(props: {runner: Runner; at: number[]; foldable: boolean}) {
                         const why = () => whyFailed(props.runner.steps[at]);
                         return (
                             <li class="flex items-start gap-2 border-b border-border px-4 py-2.5 last:border-b-0">
-                                <span class="mt-0.5"><StatusIcon tone="danger"/></span>
+                                <span class="mt-0.5"><StatusIcon variant="danger"/></span>
                                 <div class="flex min-w-0 flex-1 flex-col">
                                     <span class="truncate">{props.runner.ran[at % props.runner.ran.length].name}</span>
                                     <span class="type-small text-danger">{why().title}</span>
