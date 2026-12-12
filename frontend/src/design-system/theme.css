@@ -105,6 +105,16 @@
 @utility type-code { font: var(--text-code); }
 @utility type-code-sm { font: var(--text-code-sm); }
 
+/*
+  No scrollbar, for a strip that scrolls sideways and keeps what matters in view itself, such as
+  the request tabs. It still scrolls: by trackpad, wheel and keys. scrollbar-width is the
+  standard; ::-webkit-scrollbar is for WebKit before it (Safari 18.2).
+*/
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
 /* Text fields: a muted accent, since the field you type in holds focus all the time. */
 @utility focus-field {
   &:focus-visible {

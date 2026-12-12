@@ -43,7 +43,7 @@ The window is dense: it favors seeing more of a request and its response over ro
 | Top bar | 37px, 36px inside its bottom border, with 88px of left padding on macOS for the native window buttons (16px elsewhere), so the 26px search field and environment picker have 5px above and below; it is the window's title bar; the environment picker sits beside Settings, then on Windows and Linux minimise, maximise and close, each 46px wide and the bar's height, close turning `danger` on hover |
 | Sidebar | 257px, resizable from 180px to 480px |
 | Sidebar rows | saved requests and folders are 26px with `radius-sm`; the tools pinned to the bottom are 32px, full width and square, in `type-small`, with 14px icons at 70%. The Environments row ends with a live dot while one is in use: 6px of `success` at 45%, named in its tooltip. A `border` line separates one tool from the next. Under the pointer a row takes `selected` at 60% |
-| Request tab bar | 34px |
+| Request tab bar | 34px; when its tabs overflow, it scrolls sideways with no scrollbar (`scrollbar-none`): by trackpad, wheel, the arrow keys, or dragging a tab to an end |
 | Breadcrumb | 20px row of `small` text, 8px above it: collection > folder > request (for a tab not saved yet, where it would go), the request in `text` and the rest in `text-faint` |
 | URL row | 36px field and button, 6px above and 12px around the rest. The field is 34px inside its border: the highlighted copy of the URL drawn under the input takes that as its line height, so its text sits exactly where the input's does |
 | Request and response panes | about half each, resizable, at least 280px |
