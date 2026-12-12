@@ -56,8 +56,11 @@ Pushing a tag such as `v0.1.0-alpha.1` builds all three systems and drafts a rel
 
 ## Layout
 
-- `main.go` and the other `*.go` files beside it: the app, and the services the interface calls
-- `internal/`: plain Go with no Wails, for sending requests, running scripts and runs, files, history, cURL and Postman
+- `main.go`: the app and its window; it makes the services and registers them
+- `internal/services/`: the services the interface calls, a package for each
+- `internal/core/`: the logic, plain Go with no Wails, for sending requests, running scripts and runs
+- `internal/store/`: what is kept on disk: saved requests, environments, history and runs
+- `internal/formats/`: cURL, Postman and Bruno, read and written
 - `frontend/src/`: SolidJS interface styled with Tailwind
 - `frontend/src/design-system/`: tokens, Tailwind theme and components, documented in `DESIGN.md`
 - `build/`: per-OS packaging
