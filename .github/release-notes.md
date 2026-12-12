@@ -13,6 +13,7 @@ The first beta of Wayfare, a desktop API client for macOS, Windows and Linux.
 - **Binary bodies** show the chosen file's name and path in a box that fills the panel.
 - **Runner:** the progress bar stacks a run's iterations, so each request keeps its column.
 - **macOS:** a new glossy icon, with a dark version for dark mode (macOS 26 and later).
+- **macOS:** built for Apple silicon (M1 or later) only, which halves the download. Intel Macs are no longer supported; the alphas still run on them.
 - **Version:** the app, its installers and the Linux packages now say 0.2.0-beta.1.
 
 ## What's in it
