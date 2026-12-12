@@ -26,7 +26,7 @@ Roadmap: https://claude.ai/artifact/26P2cErfQH5LNCp7ZsVQkr
 
 ## Project overview
 
-Wayfare is a desktop API client for **macOS, Windows and Linux only**. There is no mobile, web or server build; do not add one.
+Wayfare is a desktop API client for **macOS, Windows and Linux only**. There is no mobile, web or server build; do not add one. On macOS it is built for Apple silicon alone, not as a universal app, which would double the download for Intel Macs that are no longer sold.
 
 Its screens follow the sample design: a collections sidebar, request tabs, a URL bar with `{{variables}}`, a request editor (Params, Headers, Body, Auth, Scripts, Settings), a response pane (status, time, size, timing, body, headers, cookies, tests), History, Environments and the runner. Planned: Load tests, MCP servers.
 

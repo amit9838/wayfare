@@ -99,11 +99,14 @@ jobs:
 
       - name: Package for macOS
         if: github.ref_type == 'tag' && runner.os == 'macOS'
+        # Apple silicon only: a universal app holds an Intel copy too, which
+        # doubles the download for Macs that are no longer sold
         run: |
-          wails3 task darwin:package:universal
+          wails3 task darwin:package ARCH=arm64
           test -f bin/wayfare.app/Contents/Resources/Assets.car || { echo "::error::The app has no Assets.car, so macOS would show the flat icon."; exit 1; }
+          test "$(lipo -archs bin/wayfare.app/Contents/MacOS/wayfare)" = arm64 || { echo "::error::The app is not built for Apple silicon alone."; exit 1; }
           mkdir dist
-          ditto -c -k --keepParent bin/wayfare.app "dist/wayfare-$GITHUB_REF_NAME-macos-universal.zip"
+          ditto -c -k --keepParent bin/wayfare.app "dist/wayfare-$GITHUB_REF_NAME-macos-arm64.zip"
       - name: Package for Windows
         if: github.ref_type == 'tag' && runner.os == 'Windows'
         run: |
