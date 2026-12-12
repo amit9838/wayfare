@@ -3,6 +3,7 @@ import {createEffect, createRoot, createSignal} from "solid-js";
 import {HistoryService} from "../bindings/wayfare/internal/services/history";
 import type {Entry} from "../bindings/wayfare/internal/store/history";
 import {currentCollection} from "./collections";
+import {errorText} from "./lib/errors";
 
 const [entries, show] = createSignal<Entry[]>([]);
 const [historyError, setError] = createSignal('');
@@ -17,7 +18,8 @@ export const historyLoading = () => shownFor() !== currentCollection();
 
 export const historyChanged = () => setChanges((n) => n + 1);
 
-const failed = (what: string) => (error: unknown) => setError(`${what} ${error instanceof Error ? error.message : error}`);
+// shown under the list, as historyError; dialogs.ts's failed opens a notice instead
+const showError = (what: string) => (error: unknown) => setError(`${what} ${errorText(error)}`);
 
 createRoot(() => createEffect(
     () => [currentCollection(), changes()] as const,
@@ -34,7 +36,7 @@ createRoot(() => createEffect(
             (error) => {
                 if (stale) return;
                 show([]);
-                failed('History could not be loaded.')(error);
+                showError('History could not be loaded.')(error);
                 setShownFor(collection);
             },
         );
@@ -45,11 +47,11 @@ createRoot(() => createEffect(
 export function record(collection: string, entry: Omit<Entry, 'id' | 'bodyLeftOut'>) {
     if (!collection) return;
     void HistoryService.Add(collection, {...entry, id: 0, bodyLeftOut: false})
-        .then(historyChanged, failed('Could not record the request.'));
+        .then(historyChanged, showError('Could not record the request.'));
 }
 
 export function deleteEntry(id: number) {
-    void HistoryService.Delete(currentCollection(), id).then(historyChanged, failed('Could not delete.'));
+    void HistoryService.Delete(currentCollection(), id).then(historyChanged, showError('Could not delete.'));
 }
 
 /** Throws if it cannot, for the dialog that asks to say so. */

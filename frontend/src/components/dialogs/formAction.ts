@@ -1,4 +1,5 @@
 import {createSignal} from "solid-js";
+import {errorText} from "../../lib/errors";
 
 /**
  * What a dialog's form does when it is sent: busy while it runs, so that it is
@@ -14,7 +15,7 @@ export function createFormAction() {
         try {
             await action();
         } catch (failure) {
-            setError(failure instanceof Error ? failure.message : String(failure));
+            setError(errorText(failure));
             setBusy(false);
         }
     };

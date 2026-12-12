@@ -11,6 +11,7 @@ import {Method} from "./design-system/method";
 import {closeDialog, openDialog} from "./dialogs";
 import {refreshEnvironments} from "./environments";
 import {record} from "./history";
+import {errorText} from "./lib/errors";
 import {withBlank, type Row} from "./lib/rows";
 import {hasQuery, urlName} from "./lib/url";
 import {toSend, tokenOf} from "./outgoing";
@@ -263,11 +264,9 @@ function announceAnswer(id: number) {
     answeredTimer = setTimeout(() => setJustAnswered(undefined), ARRIVING_FOR);
 }
 
-const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
-
 /** An error from Go, which starts in lower case, as a sentence. */
 const sentence = (error: unknown) => {
-    const text = message(error);
+    const text = errorText(error);
     return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
 };
 
@@ -289,7 +288,7 @@ export async function save(id: number = active().id) {
         announceSaved(id);
         await loadCollections();
     } catch (error) {
-        update(id, (r) => { r.saveError = `Could not save. ${message(error)}`; });
+        update(id, (r) => { r.saveError = `Could not save. ${errorText(error)}`; });
     }
 }
 

@@ -6,6 +6,7 @@ import {Scope} from "../bindings/wayfare/internal/core/script";
 import type {Environment} from "../bindings/wayfare/internal/store/environment";
 import type {Format} from "../bindings/wayfare/internal/formats/envtransfer";
 import {changeSettings, settings} from "./settings";
+import {errorText} from "./lib/errors";
 
 const NEW_NAME = 'New environment';
 
@@ -23,7 +24,7 @@ export async function loadScriptVariables(collection: string) {
     try {
         showScriptVariables(await RequestService.ScriptVariables(collection));
     } catch (error) {
-        failed('Variables could not be loaded.')(error);
+        showError('Variables could not be loaded.')(error);
     }
 }
 
@@ -36,7 +37,7 @@ export function saveScriptVariables(scope: Scope.ScopeCollection | Scope.ScopeGl
     savingScript = savingScript
         .then(() => RequestService.SetScriptVariables(scope, collection, edited))
         // what is on screen was not kept, so show what is held
-        .catch((error) => loadScriptVariables(collection).then(() => failed('Could not save.')(error)));
+        .catch((error) => loadScriptVariables(collection).then(() => showError('Could not save.')(error)));
 }
 
 /** Forgets a collection's variables set by scripts, or the global ones. */
@@ -45,7 +46,7 @@ export async function clearScriptVariables(scope: Scope.ScopeCollection | Scope.
         await RequestService.ClearScriptVariables(scope, collection);
         await loadScriptVariables(collection);
     } catch (error) {
-        failed('Could not clear the variables.')(error);
+        showError('Could not clear the variables.')(error);
     }
 }
 
@@ -56,7 +57,8 @@ export const activeEnvironment = () => environments().find((e) => e.id === setti
 export const variableNames = () =>
     new Set((activeEnvironment()?.variables ?? []).filter((v) => !v.off && v.key.trim()).map((v) => v.key.trim()));
 
-const failed = (what: string) => (error: unknown) => setError(`${what} ${error instanceof Error ? error.message : error}`);
+// shown in the Environments dialog, as environmentError; dialogs.ts's failed opens a notice instead
+const showError = (what: string) => (error: unknown) => setError(`${what} ${errorText(error)}`);
 
 export async function loadEnvironments() {
     try {
@@ -65,7 +67,7 @@ export async function loadEnvironments() {
         const problems = listing.problems ?? [];
         setError(problems.length ? `Could not read ${problems.join('; ')}` : '');
     } catch (error) {
-        failed('Environments could not be loaded.')(error);
+        showError('Environments could not be loaded.')(error);
     }
 }
 
@@ -87,7 +89,7 @@ export function saveEnvironment(next: Environment) {
             setChanges((n) => n + 1);
         },
         // what is on screen was not kept, so show what is on disk
-        (error) => loadEnvironments().then(() => failed('Could not save.')(error)),
+        (error) => loadEnvironments().then(() => showError('Could not save.')(error)),
     );
 }
 
@@ -103,7 +105,7 @@ export async function createEnvironment() {
         await loadEnvironments();
         return made.id;
     } catch (error) {
-        failed('Could not create an environment.')(error);
+        showError('Could not create an environment.')(error);
         return undefined;
     }
 }
@@ -116,7 +118,7 @@ export async function duplicateEnvironment(id: string) {
         await loadEnvironments();
         return copy.id;
     } catch (error) {
-        failed('Could not duplicate.')(error);
+        showError('Could not duplicate.')(error);
         return undefined;
     }
 }
@@ -129,7 +131,7 @@ export async function deleteEnvironment(id: string) {
         await loadEnvironments();
         setChanges((n) => n + 1);
     } catch (error) {
-        failed('Could not delete.')(error);
+        showError('Could not delete.')(error);
     }
 }
 
