@@ -66,6 +66,12 @@ const look = EditorView.theme({
     '.cm-tooltip': {backgroundColor: 'var(--raised)', color: 'var(--text)', border: '1px solid var(--border-strong)', borderRadius: 'var(--radius-sm)'},
 });
 
+// For an editor with attached tabs: focus shows as the border at full strength, which the
+// selected tab's border matches, in place of an accent outline that would leave the tab out.
+const quiet = EditorView.theme({
+    '&.cm-focused': {outline: 'none', boxShadow: 'none', borderColor: 'var(--border-strong)'},
+});
+
 // For text that is only read: it fills its pane, with no box of its own.
 const bare = EditorView.theme({
     '&': {backgroundColor: 'transparent', border: 'none', borderRadius: '0'},
@@ -116,6 +122,8 @@ export function CodeEditor(props: {
     /** Wraps long lines, so that only the vertical scroll is left. Fixed for the life of the editor; a read-only editor always wraps. */
     wrap?: boolean;
     controls?: (controls: CodeControls) => void;
+    /** Shows the focus as its border at full strength, not the accent outline: for the editor under attached `Tabs`. Fixed for the life of the editor. */
+    quietFocus?: boolean;
     class?: string;
 }) {
     let host!: HTMLDivElement;
@@ -141,6 +149,8 @@ export function CodeEditor(props: {
                     bracketMatching(),
                     closeBrackets(),
                     props.wrap ? EditorView.lineWrapping : [],
+                    // listed before `look`, so that its focus rule wins
+                    props.quietFocus ? quiet : [],
                     keymap.of([...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap, ...foldKeymap, indentWithTab]),
                 ],
             syntaxHighlighting(colours),
