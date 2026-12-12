@@ -1,6 +1,6 @@
 // The stored cookies that go with the active request, as Go's cookie jars hold them.
 import {createEffect, createRoot, createSignal} from "solid-js";
-import {RequestService, type StoredCookies} from "../bindings/wayfare";
+import {RequestService, type StoredCookies} from "../bindings/wayfare/internal/services/requests";
 import {environmentChanges} from "./environments";
 import {settings} from "./settings";
 import {active, collectionOf, sendsEnded} from "./store";

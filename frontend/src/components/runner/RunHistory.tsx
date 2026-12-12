@@ -1,5 +1,5 @@
 import {createEffect, createSignal, For, Show} from "solid-js";
-import {RunService} from "../../../bindings/wayfare";
+import {RunService} from "../../../bindings/wayfare/internal/services/runs";
 import type {Run} from "../../../bindings/wayfare/internal/runs";
 import {Button, ErrorText, IconName, Loading, Modal, openContextMenu, StatusText} from "../../design-system";
 import {clock, dayOf, formatTime} from "../../lib/format";

@@ -1,6 +1,6 @@
 // Changing what is in the active request: its fields, its key/value tables and
 // its scripts. The tabs themselves are store.ts's.
-import {RequestService} from "../bindings/wayfare";
+import {RequestService} from "../bindings/wayfare/internal/services/requests";
 import type {Method} from "./design-system/method";
 import {blankRow, fileName, withBlank, type Row} from "./lib/rows";
 import {paramsFromUrl, urlWithParams} from "./lib/url";

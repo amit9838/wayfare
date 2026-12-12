@@ -1,9 +1,9 @@
 // The runner tabs: a folder's or a collection's saved requests, sent one after
 // another by Go (RunService), each step pushed back as an event.
 import {CancelError, Events, type CancellablePromise} from "@wailsio/runtime";
-import type {Finished} from "../bindings/wayfare";
+import type {Finished} from "../bindings/wayfare/internal/services/runs";
 import {createEffect, createRoot, createStore} from "solid-js";
-import {RunService} from "../bindings/wayfare";
+import {RunService} from "../bindings/wayfare/internal/services/runs";
 import {RunStep} from "../bindings/events";
 import {FailureKind} from "../bindings/wayfare/internal/engine";
 import {State, type Finding, type Item, type Outcome, type Summary, type Uses} from "../bindings/wayfare/internal/runner";

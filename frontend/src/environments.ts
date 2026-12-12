@@ -1,6 +1,7 @@
 // The environments. Go keeps them on disk; this holds them for the screen.
 import {createSignal} from "solid-js";
-import {EnvironmentService, RequestService, type ScriptVariable, type ScriptVariables} from "../bindings/wayfare";
+import {EnvironmentService} from "../bindings/wayfare/internal/services/environments";
+import {RequestService, type ScriptVariable, type ScriptVariables} from "../bindings/wayfare/internal/services/requests";
 import {Scope} from "../bindings/wayfare/internal/script";
 import type {Environment} from "../bindings/wayfare/internal/environment";
 import type {Format} from "../bindings/wayfare/internal/envtransfer";

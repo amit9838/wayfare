@@ -7,12 +7,12 @@ import type { Events } from "@wailsio/runtime";
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
-import type * as main$0 from "../../../../../wayfare/models.js";
+import type * as runs$0 from "../../../../../wayfare/internal/services/runs/models.js";
 
 declare module "@wailsio/runtime" {
     namespace Events {
         interface CustomEvents {
-            "run:step": main$0.RunStep;
+            "run:step": runs$0.RunStep;
         }
     }
 }

@@ -1,6 +1,7 @@
 import {CancelError, type CancellablePromise} from "@wailsio/runtime";
 import {createMemo, createRoot, createSignal, createStore, flush} from "solid-js";
-import {CollectionService, RequestService, type Sent} from "../bindings/wayfare";
+import {CollectionService} from "../bindings/wayfare/internal/services/collections";
+import {RequestService, type Sent} from "../bindings/wayfare/internal/services/requests";
 import {Scope, type Result as TestResult} from "../bindings/wayfare/internal/script";
 import {FailureKind, type Failure, type Response as HttpResponse} from "../bindings/wayfare/internal/engine";
 import type {Entry} from "../bindings/wayfare/internal/history";

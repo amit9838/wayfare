@@ -1,6 +1,6 @@
 // Saved requests, folders and collections as files: made, renamed, moved, deleted, imported and exported,
 // with the open tabs kept in step. The listing itself is in collections.ts.
-import {CollectionService} from "../bindings/wayfare";
+import {CollectionService} from "../bindings/wayfare/internal/services/collections";
 import {currentCollection, library, loadCollections} from "./collections";
 import {failed, openDialog} from "./dialogs";
 import {historyChanged} from "./history";
