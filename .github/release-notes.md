@@ -12,7 +12,7 @@ The first beta of Wayfare, a desktop API client for macOS, Windows and Linux.
 - **Scripts** switch between Before request and After response with tabs on their editor.
 - **Binary bodies** show the chosen file's name and path in a box that fills the panel.
 - **Runner:** the progress bar stacks a run's iterations, so each request keeps its column.
-- **macOS:** a new glossy icon, with a dark version for dark mode (macOS 26 and later).
+- **macOS:** a new glossy icon, which macOS turns dark in dark mode (macOS 26 and later).
 - **Version:** the app, its installers and the Linux packages now say 0.2.0-beta.1.
 
 ## What's in it
