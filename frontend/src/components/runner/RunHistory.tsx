@@ -1,13 +1,13 @@
-import {createEffect, createSignal, For, Show} from "solid-js";
+import {For, Show} from "solid-js";
 import {RunService} from "../../../bindings/wayfare/internal/services/runs";
 import type {Run} from "../../../bindings/wayfare/internal/store/runs";
 import {Button, EmptyState, ErrorText, IconName, Loading, Modal, openContextMenu, StatusText} from "../../design-system";
 import {clock, dayOf, formatTime} from "../../lib/format";
 import {exportRun, REPORT_FORMATS, reportName, runsCleared} from "../../keptRuns";
+import {createLoad} from "../../load";
 import {MenuIcon} from "../../menus";
 import {openDialog} from "../../dialogs";
 import {CELL, HEADING, TABLE} from "./layout";
-import {errorText} from "../../lib/errors";
 
 const heading = HEADING;
 const cell = ['h-9', CELL];
@@ -28,34 +28,17 @@ const RUNS_KEPT = 50;
 
 /** The runs kept for a collection, newest first, each to export. */
 export function RunHistory(props: {open: boolean; collection: string; onClose: () => void}) {
-    const [runs, setRuns] = createSignal<Run[]>([]);
-    const [error, setError] = createSignal('');
-    // the collection whose runs are on screen: another's are not shown while its own load
-    const [shownFor, setShownFor] = createSignal<string | null>(null);
-    const loading = () => shownFor() !== props.collection;
-
-    createEffect(
-        () => (props.open ? [props.collection, runsCleared()] as const : undefined),
-        (asked) => {
-            if (!asked) return;
-            const [collection] = asked;
-            let stale = false;
-            RunService.Runs(collection).then(
-                (found) => {
-                    if (stale) return;
-                    setRuns(found ?? []);
-                    setError('');
-                    setShownFor(collection);
-                },
-                (e: unknown) => {
-                    if (stale) return;
-                    setError(`Runs could not be loaded. ${errorText(e)}`);
-                    setShownFor(collection);
-                },
-            );
-            return () => { stale = true; };
-        },
-    );
+    // asked while open; another collection's runs are not shown while its own load
+    const kept = createLoad({
+        key: () => (props.open ? props.collection : undefined),
+        ask: async (collection: string) => await RunService.Runs(collection) ?? [],
+        empty: [] as Run[],
+        failure: 'Runs could not be loaded.',
+        again: runsCleared,
+    });
+    const runs = kept.value;
+    const error = kept.error;
+    const loading = kept.loading;
 
     return (
         <Modal open={props.open} title={`Test history · ${props.collection}`} icon={IconName.History} size="xl" onClose={props.onClose}>

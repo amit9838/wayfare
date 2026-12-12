@@ -153,6 +153,7 @@ frontend/
     runner.ts               the runner tabs: their setup, and the run going
     runResults.ts           reading a run's results: what failed, why, and where a variable came from
     keptRuns.ts             the runs kept on disk: cleared, and written as a report
+    load.ts                 createLoad: data asked of Go for what is showing, newest answer only
     dialogs.ts              which request is being given a name; Settings, and the setting it opens at; notices (`failed`)
     request.ts              the choices a request is made of
     settings.ts             the user's settings, loaded from and saved by Go
