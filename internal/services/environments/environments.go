@@ -7,9 +7,9 @@ import (
 	"strings"
 	"sync"
 
-	"wayfare/internal/environment"
-	"wayfare/internal/envtransfer"
+	"wayfare/internal/formats/envtransfer"
 	"wayfare/internal/services/files"
+	"wayfare/internal/store/environment"
 )
 
 // EnvironmentService keeps the user's environments.

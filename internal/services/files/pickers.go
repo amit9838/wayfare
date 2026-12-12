@@ -10,7 +10,7 @@ import (
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 
-	"wayfare/internal/envtransfer"
+	"wayfare/internal/formats/envtransfer"
 )
 
 // Kind is what a file picker offers: the name of a kind of file, and the

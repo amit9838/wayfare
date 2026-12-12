@@ -3,7 +3,7 @@ package collections
 import (
 	"strings"
 
-	"wayfare/internal/postman"
+	"wayfare/internal/formats/postman"
 	"wayfare/internal/services/files"
 )
 

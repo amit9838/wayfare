@@ -12,7 +12,7 @@ import (
 
 	"golang.org/x/net/publicsuffix"
 
-	"wayfare/internal/engine"
+	"wayfare/internal/core/engine"
 )
 
 // SiteOf is the domain that cookies are grouped under: example.co.uk for

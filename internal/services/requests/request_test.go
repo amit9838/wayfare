@@ -12,11 +12,11 @@ import (
 	"testing"
 	"time"
 
-	"wayfare/internal/engine"
-	"wayfare/internal/environment"
-	"wayfare/internal/script"
+	"wayfare/internal/core/engine"
+	"wayfare/internal/core/script"
 	"wayfare/internal/services/environments"
-	"wayfare/internal/storage"
+	"wayfare/internal/store/environment"
+	"wayfare/internal/store/storage"
 )
 
 func TestCancellingIsNotAFailure(t *testing.T) {

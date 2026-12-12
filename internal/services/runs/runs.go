@@ -10,11 +10,11 @@ import (
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 
-	"wayfare/internal/engine"
-	"wayfare/internal/runner"
-	runlog "wayfare/internal/runs"
+	"wayfare/internal/core/engine"
+	"wayfare/internal/core/runner"
 	"wayfare/internal/services/files"
 	"wayfare/internal/services/requests"
+	runlog "wayfare/internal/store/runs"
 )
 
 // RunStepEvent is pushed as each request of a run starts and ends.

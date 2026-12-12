@@ -9,8 +9,8 @@ import (
 	"path/filepath"
 	"sync"
 
-	"wayfare/internal/diskfile"
-	"wayfare/internal/engine"
+	"wayfare/internal/core/engine"
+	"wayfare/internal/store/diskfile"
 )
 
 // The longest limit that can be set on a request, in seconds.

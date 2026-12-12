@@ -4,7 +4,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"wayfare/internal/storage"
+	"wayfare/internal/store/storage"
 )
 
 func TestExportThenImport(t *testing.T) {

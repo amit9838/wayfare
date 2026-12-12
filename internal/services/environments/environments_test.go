@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"wayfare/internal/environment"
-	"wayfare/internal/envtransfer"
+	"wayfare/internal/formats/envtransfer"
+	"wayfare/internal/store/environment"
 )
 
 func TestExportsAndImportsAnEnvironment(t *testing.T) {
