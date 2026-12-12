@@ -250,7 +250,7 @@ export function RequestTabs() {
                 ref={strip}
                 id={STRIP_ID}
                 // relative, so the tabs' offsetLeft is measured from the strip
-                class={['relative flex min-w-0 touch-none overflow-x-auto', {'cursor-grabbing': !!drag()}]}
+                class={['relative flex min-w-0 touch-none overflow-x-auto scrollbar-none', {'cursor-grabbing': !!drag()}]}
                 role="tablist"
                 aria-label="Open requests"
                 onPointerDown={(e) => {
@@ -277,6 +277,12 @@ export function RequestTabs() {
                     // how far it has moved in the strip, which may have scrolled under it
                     const dx = e.clientX - press.x + strip.scrollLeft - press.scroll;
                     setDrag({from: press.from, slot: slotAt(press.from, dx), dx});
+                }}
+                // With no scrollbar to drag, a mouse wheel turned up or down scrolls the tabs sideways.
+                onWheel={(e) => {
+                    if (e.deltaX || !e.deltaY || strip.scrollWidth <= strip.clientWidth) return;
+                    e.preventDefault();
+                    strip.scrollLeft += e.deltaY;
                 }}
                 onPointerUp={() => end(true)}
                 onPointerCancel={() => end(false)}
