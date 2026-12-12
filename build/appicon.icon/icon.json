@@ -2,6 +2,14 @@
   "fill" : {
     "solid" : "srgb:0.93333,0.91373,0.89020,1.00000"
   },
+  "fill-specializations" : [
+    {
+      "appearance" : "dark",
+      "value" : {
+        "solid" : "srgb:0.10980,0.10196,0.09412,1.00000"
+      }
+    }
+  ],
   "groups" : [
     {
       "layers" : [
@@ -25,6 +33,14 @@
     {
       "layers" : [
         {
+          "fill-specializations" : [
+            {
+              "appearance" : "dark",
+              "value" : {
+                "solid" : "srgb:0.90980,0.82745,0.71373,1.00000"
+              }
+            }
+          ],
           "glass" : true,
           "image-name" : "arc.svg",
           "name" : "arc"
