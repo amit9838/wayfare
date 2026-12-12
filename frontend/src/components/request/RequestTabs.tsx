@@ -1,4 +1,5 @@
 import {createEffect, For, Show} from "solid-js";
+import type {JSX} from "@solidjs/web";
 import {Icon, IconName, MethodTag, methodBorder, RowAction, StatusDot, tabKey} from "../../design-system";
 import {isRenameKey, Key} from "../../shortcuts";
 import {Menu} from "../../menus";
@@ -20,6 +21,68 @@ export const focusShownTab = () => requestAnimationFrame(() => {
 
 const tabCount = () => state.open.length + runners.open.length;
 const requestShown = (id: number) => state.activeId === id && state.runner === undefined;
+
+/** A tab of the strip, for a request or a runner. */
+function StripTab(props: {
+    /** Its right-click menu, and what the menu acts on. */
+    menu: Menu;
+    target: number;
+    /** Where it is in the strip, for the arrow keys. */
+    position: number;
+    shown: boolean;
+    /** The line along its top while it is shown: the request's method colour, or the accent. */
+    mark: string;
+    name: string;
+    /** Before the name: the method, or the runner's icon. */
+    lead: JSX.Element;
+    /** After the name: unsaved work, or a run going on. */
+    status: JSX.Element;
+    onShow: () => void;
+    onClose: () => void;
+    /** A request's: F2 or a double click renames it. */
+    onRename?: () => void;
+}) {
+    return (
+        <div
+            data-menu={props.menu}
+            data-target={props.target}
+            class={['group relative flex flex-none border-t-2 border-r border-r-border', props.shown ? [props.mark, 'bg-pane'] : 'border-t-transparent']}
+        >
+            <button
+                type="button"
+                role="tab"
+                class="focus-ring flex items-center gap-1 pr-7 pl-2.5 whitespace-nowrap text-muted aria-selected:text-foreground"
+                aria-selected={props.shown ? 'true' : 'false'}
+                tabindex={props.shown ? 0 : -1}
+                aria-keyshortcuts={props.onRename ? Key.Rename : undefined}
+                onClick={() => props.onShow()}
+                onDblClick={() => props.onRename?.()}
+                onKeyDown={(e) => {
+                    if (props.onRename && isRenameKey(e)) {
+                        e.preventDefault();
+                        props.onRename();
+                        return;
+                    }
+                    const next = tabKey(e, props.position, tabCount());
+                    if (next !== undefined) showAt(next);
+                }}
+            >
+                {props.lead}
+                <span class="max-w-[220px] truncate">{props.name}</span>
+                {props.status}
+            </button>
+            {/* always there on the shown tab, and on the others under the pointer or the focus */}
+            <RowAction
+                icon={IconName.Close}
+                label={`Close ${props.name}`}
+                title={props.shown ? `Close (${Key.Close})` : 'Close'}
+                reveal={props.shown ? 'always' : 'hover'}
+                class="absolute top-1/2 right-1 -translate-y-1/2"
+                onClick={() => props.onClose()}
+            />
+        </div>
+    );
+}
 
 export function RequestTabs() {
     let strip!: HTMLDivElement;
@@ -45,87 +108,37 @@ export function RequestTabs() {
             <div ref={strip} id={STRIP_ID} class="flex min-w-0 overflow-x-auto" role="tablist" aria-label="Open requests">
                 <For each={state.open}>
                     {(request, index) => (
-                        <div
-                            data-menu={Menu.Tab}
-                            data-target={request.id}
-                            class={['group relative flex flex-none border-t-2 border-r border-r-border', requestShown(request.id) ? [methodBorder[request.method], 'bg-pane'] : 'border-t-transparent']}
-                        >
-                            <button
-                                type="button"
-                                role="tab"
-                                class="focus-ring flex items-center gap-1 pr-7 pl-2.5 whitespace-nowrap text-muted aria-selected:text-foreground"
-                                aria-selected={requestShown(request.id) ? 'true' : 'false'}
-                                tabindex={requestShown(request.id) ? 0 : -1}
-                                aria-keyshortcuts="F2"
-                                onClick={() => show(request.id)}
-                                onDblClick={() => askRename(request.id)}
-                                onKeyDown={(e) => {
-                                    if (isRenameKey(e)) {
-                                        e.preventDefault();
-                                        askRename(request.id);
-                                        return;
-                                    }
-                                    const next = tabKey(e, index(), tabCount());
-                                    if (next !== undefined) showAt(next);
-                                }}
-                            >
-                                <MethodTag method={request.method}/>
-                                <span class="max-w-[220px] truncate">{nameOf(request)}</span>
-                                <Show when={holdsWork(request)}>
-                                    <StatusDot variant="muted" label="Unsaved changes"/>
-                                </Show>
-                            </button>
-                            {/* always there on the selected tab, and on the others under the pointer or the focus */}
-                            <RowAction
-                                icon={IconName.Close}
-                                label={`Close ${nameOf(request)}`}
-                                title={requestShown(request.id) ? `Close (${Key.Close})` : 'Close'}
-                                reveal={requestShown(request.id) ? 'always' : 'hover'}
-                                class="absolute top-1/2 right-1 -translate-y-1/2"
-                                onClick={() => askClose(request.id)}
-                            />
-                        </div>
+                        <StripTab
+                            menu={Menu.Tab}
+                            target={request.id}
+                            position={index()}
+                            shown={requestShown(request.id)}
+                            mark={methodBorder[request.method]}
+                            name={nameOf(request)}
+                            lead={<MethodTag method={request.method}/>}
+                            status={<Show when={holdsWork(request)}><StatusDot variant="muted" label="Unsaved changes"/></Show>}
+                            onShow={() => show(request.id)}
+                            onClose={() => askClose(request.id)}
+                            onRename={() => askRename(request.id)}
+                        />
                     )}
                 </For>
                 <For each={runners.open}>
-                    {(runner, index) => {
-                        const shown = () => state.runner === runner.id;
-                        const name = () => runnerTitle(runner);
-                        return (
-                            <div
-                                data-menu={Menu.Runner}
-                                data-target={runner.id}
-                                class={['group relative flex flex-none border-t-2 border-r border-r-border', shown() ? 'border-t-accent bg-pane' : 'border-t-transparent']}
-                            >
-                                <button
-                                    type="button"
-                                    role="tab"
-                                    class="focus-ring flex items-center gap-1.5 pr-7 pl-2.5 whitespace-nowrap text-muted aria-selected:text-foreground"
-                                    aria-selected={shown() ? 'true' : 'false'}
-                                    tabindex={shown() ? 0 : -1}
-                                    onClick={() => showRunner(runner.id)}
-                                    onKeyDown={(e) => {
-                                        const next = tabKey(e, state.open.length + index(), tabCount());
-                                        if (next !== undefined) showAt(next);
-                                    }}
-                                >
-                                    <Icon name={IconName.Play} size="xs" class="text-accent"/>
-                                    <span class="max-w-[220px] truncate">{name()}</span>
-                                    <Show when={runner.phase === Phase.Running}>
-                                        <StatusDot variant="info" label={runner.paused ? 'Paused' : 'Running'}/>
-                                    </Show>
-                                </button>
-                                <RowAction
-                                    icon={IconName.Close}
-                                    label={`Close ${name()}`}
-                                    title={shown() ? `Close (${Key.Close})` : 'Close'}
-                                    reveal={shown() ? 'always' : 'hover'}
-                                    class="absolute top-1/2 right-1 -translate-y-1/2"
-                                    onClick={() => closeRunner(runner.id)}
-                                />
-                            </div>
-                        );
-                    }}
+                    {(runner, index) => (
+                        <StripTab
+                            menu={Menu.Runner}
+                            target={runner.id}
+                            position={state.open.length + index()}
+                            shown={state.runner === runner.id}
+                            mark="border-t-accent"
+                            name={runnerTitle(runner)}
+                            // its margin makes up the 6px a method tag's own width leaves
+                            lead={<Icon name={IconName.Play} size="xs" class="mr-0.5 text-accent"/>}
+                            status={<Show when={runner.phase === Phase.Running}><StatusDot variant="info" label={runner.paused ? 'Paused' : 'Running'}/></Show>}
+                            onShow={() => showRunner(runner.id)}
+                            onClose={() => closeRunner(runner.id)}
+                        />
+                    )}
                 </For>
             </div>
             <button type="button" class="focus-ring border-r border-border px-4 text-muted" aria-label="New tab" title={`New tab (${Key.NewTab})`} onClick={() => openNew()}>+</button>
