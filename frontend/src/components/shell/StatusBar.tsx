@@ -67,7 +67,6 @@ export function StatusBar() {
                         )}
                     </Show>
                 </span>
-                <button type="button" class="focus-ring">Console</button>
                 <button type="button" class="focus-ring -mr-2 flex h-5 w-8 items-center justify-center rounded-sm hover:text-foreground" aria-label="Preferences" aria-haspopup="menu" title="Preferences" onClick={openPreferences}>
                     <Icon name={IconName.Sliders}/>
                 </button>
