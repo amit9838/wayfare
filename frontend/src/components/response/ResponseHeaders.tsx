@@ -1,4 +1,4 @@
-import type {Header} from "../../../bindings/wayfare/internal/engine";
+import type {Header} from "../../../bindings/wayfare/internal/core/engine";
 import {ReadOnlyTable} from "../../design-system";
 import {Menu} from "../../menus";
 

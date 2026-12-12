@@ -1,7 +1,7 @@
 // What has been sent from the collection that is showing. Go keeps it on disk.
 import {createEffect, createRoot, createSignal} from "solid-js";
 import {HistoryService} from "../bindings/wayfare/internal/services/history";
-import type {Entry} from "../bindings/wayfare/internal/history";
+import type {Entry} from "../bindings/wayfare/internal/store/history";
 import {currentCollection} from "./collections";
 
 const [entries, show] = createSignal<Entry[]>([]);

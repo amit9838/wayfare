@@ -1,5 +1,5 @@
 import {For, Show} from "solid-js";
-import {State} from "../../../bindings/wayfare/internal/runner";
+import {State} from "../../../bindings/wayfare/internal/core/runner";
 import {MethodTag, StatusText} from "../../design-system";
 import {formatTime} from "../../lib/format";
 import {testCount} from "../../runResults";

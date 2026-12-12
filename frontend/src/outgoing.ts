@@ -1,5 +1,5 @@
 // What a tab's request becomes when it is sent: the ticked rows, the body of its type, and the token.
-import {Encoding, type Request as HttpRequest} from "../bindings/wayfare/internal/engine";
+import {Encoding, type Request as HttpRequest} from "../bindings/wayfare/internal/core/engine";
 import type {Row} from "./lib/rows";
 import {AuthType, BodyType, RawFormat} from "./request";
 import {settings} from "./settings";

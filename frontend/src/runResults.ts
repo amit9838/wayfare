@@ -1,6 +1,6 @@
 // Reading a run's results: what failed, why, and where a variable came from. Pure
 // functions of a runner; the runner tabs themselves are in runner.ts.
-import {State} from "../bindings/wayfare/internal/runner";
+import {State} from "../bindings/wayfare/internal/core/runner";
 import type {Runner, RunStepView} from "./runner";
 
 /** The paths of the requests that failed in the last run, once each, in run order. */

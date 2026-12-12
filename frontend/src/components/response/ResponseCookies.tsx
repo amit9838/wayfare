@@ -1,4 +1,4 @@
-import type {Cookie} from "../../../bindings/wayfare/internal/engine";
+import type {Cookie} from "../../../bindings/wayfare/internal/core/engine";
 import {ReadOnlyTable} from "../../design-system";
 import {Menu} from "../../menus";
 

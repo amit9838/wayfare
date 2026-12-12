@@ -1,6 +1,6 @@
 import {createEffect, createMemo, createSignal, For, Show} from "solid-js";
 import {Button, ErrorText, Field, Icon, IconName, Input, Modal, panelId, Pill, StatusDot, tabKey} from "../../design-system";
-import {Scope} from "../../../bindings/wayfare/internal/script";
+import {Scope} from "../../../bindings/wayfare/internal/core/script";
 import {currentCollection} from "../../collections";
 import {
     createEnvironment, deleteEnvironment, clearScriptVariables, duplicateEnvironment, environmentError, environments, loadScriptVariables, saveEnvironment, scriptVariables,

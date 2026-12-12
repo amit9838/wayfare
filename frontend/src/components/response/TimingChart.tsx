@@ -1,5 +1,5 @@
 import {For, Show} from "solid-js";
-import {Phase, type Response as HttpResponse} from "../../../bindings/wayfare/internal/engine";
+import {Phase, type Response as HttpResponse} from "../../../bindings/wayfare/internal/core/engine";
 import {Button} from "../../design-system";
 import {openSettings, SettingId} from "../../dialogs";
 import {formatPhase} from "../../lib/format";

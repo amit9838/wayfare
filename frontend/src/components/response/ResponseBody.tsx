@@ -1,6 +1,6 @@
 import {Clipboard} from "@wailsio/runtime";
 import {createMemo, createSignal, Show} from "solid-js";
-import type {Response as HttpResponse} from "../../../bindings/wayfare/internal/engine";
+import type {Response as HttpResponse} from "../../../bindings/wayfare/internal/core/engine";
 import {formatSize} from "../../lib/format";
 import {Button, CodeEditor, Icon, IconName, Modal, Segmented, type CodeControls, type CodeLanguage} from "../../design-system";
 import {EmptyResponse} from "./EmptyResponse";

@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {AuthType, BodyType, RawFormat, type Library, type Saved} from '../../bindings/wayfare/internal/storage';
+import {AuthType, BodyType, RawFormat, type Library, type Saved} from '../../bindings/wayfare/internal/store/storage';
 import {toTree} from './tree';
 
 const saved = (folder: string, name: string, method: string, url: string): Saved => ({

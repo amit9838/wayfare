@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {State} from '../bindings/wayfare/internal/runner';
+import {State} from '../bindings/wayfare/internal/core/runner';
 import {failedPaths, setBefore, testCount, whyFailed} from './runResults';
 import type {Runner, RunStepView} from './runner';
 

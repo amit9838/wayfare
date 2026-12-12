@@ -2,9 +2,9 @@
 import {createSignal} from "solid-js";
 import {EnvironmentService} from "../bindings/wayfare/internal/services/environments";
 import {RequestService, type ScriptVariable, type ScriptVariables} from "../bindings/wayfare/internal/services/requests";
-import {Scope} from "../bindings/wayfare/internal/script";
-import type {Environment} from "../bindings/wayfare/internal/environment";
-import type {Format} from "../bindings/wayfare/internal/envtransfer";
+import {Scope} from "../bindings/wayfare/internal/core/script";
+import type {Environment} from "../bindings/wayfare/internal/store/environment";
+import type {Format} from "../bindings/wayfare/internal/formats/envtransfer";
 import {changeSettings, settings} from "./settings";
 
 const NEW_NAME = 'New environment';

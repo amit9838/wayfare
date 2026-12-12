@@ -1,5 +1,5 @@
 import {createSignal, For, Show} from "solid-js";
-import {Scope, type Change, type Result, type Test} from "../../../bindings/wayfare/internal/script";
+import {Scope, type Change, type Result, type Test} from "../../../bindings/wayfare/internal/core/script";
 import {Icon, IconName, StatusBadge, StatusIcon} from "../../design-system";
 import {Menu} from "../../menus";
 import {active} from "../../store";

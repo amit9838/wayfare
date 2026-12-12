@@ -1,5 +1,5 @@
 import {createMemo, createSignal, For, Show} from "solid-js";
-import {State} from "../../../bindings/wayfare/internal/runner";
+import {State} from "../../../bindings/wayfare/internal/core/runner";
 import {Button, CodeEditor, Icon, IconName, MethodTag, panelId, ReadOnlyTable, StatusBadge, Tabs} from "../../design-system";
 import {library} from "../../collections";
 import {formatSize, formatTime, statusTone} from "../../lib/format";

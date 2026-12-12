@@ -1,8 +1,8 @@
 // Requests as curl commands: a pasted one opens as a request, and a request is copied as one.
 import {Clipboard} from "@wailsio/runtime";
 import {RequestService} from "../bindings/wayfare/internal/services/requests";
-import type {Entry} from "../bindings/wayfare/internal/history";
-import type {Saved} from "../bindings/wayfare/internal/storage";
+import type {Entry} from "../bindings/wayfare/internal/store/history";
+import type {Saved} from "../bindings/wayfare/internal/store/storage";
 import {failed, openDialog} from "./dialogs";
 import {toSend} from "./outgoing";
 import {fromFile} from "./saved";

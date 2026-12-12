@@ -12,7 +12,7 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
-import * as history$0 from "../../history/models.js";
+import * as history$0 from "../../store/history/models.js";
 
 /**
  * Add records a send. Its secrets are left out.

@@ -1,4 +1,4 @@
-import type {Library, Saved} from "../../bindings/wayfare/internal/storage";
+import type {Library, Saved} from "../../bindings/wayfare/internal/store/storage";
 
 export type Folder = {name: string; path: string; requests: Saved[]};
 

@@ -3,10 +3,10 @@
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
-import * as engine$0 from "../../engine/models.js";
+import * as engine$0 from "../../core/engine/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
-import * as script$0 from "../../script/models.js";
+import * as script$0 from "../../core/script/models.js";
 
 /**
  * ScriptTransfer is what an export or an import of scripts did. Path is "" if

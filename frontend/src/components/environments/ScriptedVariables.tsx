@@ -1,4 +1,4 @@
-import {Scope} from "../../../bindings/wayfare/internal/script";
+import {Scope} from "../../../bindings/wayfare/internal/core/script";
 import {currentCollection} from "../../collections";
 import {saveScriptVariables, scriptVariables} from "../../environments";
 import {Icon, IconName} from "../../design-system";

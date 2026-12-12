@@ -3,7 +3,7 @@
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
-import * as runner$0 from "../runner/models.js";
+import * as runner$0 from "../../core/runner/models.js";
 
 /**
  * Format is a kind of report.
