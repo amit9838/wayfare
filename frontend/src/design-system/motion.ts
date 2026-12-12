@@ -53,3 +53,15 @@ export function collapse(element: Element, done: () => void): (() => void) | und
         animation.reverse();
     };
 }
+
+/**
+ * Slide an element that has just moved in the layout from where it was drawn, `dx` px from
+ * its new place, into that place: a dragged tab settling where it was dropped.
+ */
+export function slideFrom(element: Element, dx: number) {
+    if (still() || !dx) return;
+    element.animate(
+        [{transform: `translateX(${dx}px)`}, {transform: 'translateX(0)'}],
+        {duration: duration(element), easing: 'ease-out'},
+    );
+}

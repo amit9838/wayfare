@@ -42,6 +42,17 @@ export const Key = {
     Move: 'M',
 } as const;
 
+// the key held to move a tab or a run's request with the arrows
+const ALT = isMac ? '⌥' : 'Alt';
+
+/** Alt and the left or right arrow, on a tab: which way to move it, -1 or 1. */
+export function tabMoveStep(e: KeyboardEvent) {
+    if (!e.altKey || e.metaKey || e.ctrlKey) return undefined;
+    if (e.key === 'ArrowLeft') return -1;
+    if (e.key === 'ArrowRight') return 1;
+    return undefined;
+}
+
 // a Mac's delete key is Backspace
 const DELETE_KEYS = isMac ? ['⌫'] : ['Delete', 'Backspace'];
 
@@ -114,10 +125,12 @@ export const SHORTCUTS: (Listed | Bound)[] = [
     },
     {group: ShortcutGroup.Tabs, what: 'Move between tabs', keys: ['←', '→', 'Home', 'End']},
     {group: ShortcutGroup.Tabs, what: 'Rename the request', keys: [Key.Rename]},
+    {group: ShortcutGroup.Tabs, what: 'Move the tab left or right', keys: [ALT, '←', '→']},
+    {group: ShortcutGroup.Tabs, what: 'Cancel a drag', keys: ['Esc']},
 
     {group: ShortcutGroup.Runner, what: 'Start the run; stop it while it goes', keys: [Key.Send]},
     {group: ShortcutGroup.Runner, what: 'Run the failed requests again, after a run', keys: [Key.Send]},
-    {group: ShortcutGroup.Runner, what: 'Move a request up or down, on its checkbox', keys: isMac ? ['⌥', '↑', '↓'] : ['Alt', '↑', '↓']},
+    {group: ShortcutGroup.Runner, what: 'Move a request up or down, on its checkbox', keys: [ALT, '↑', '↓']},
     {group: ShortcutGroup.Runner, what: 'Cancel a drag', keys: ['Esc']},
     {group: ShortcutGroup.Runner, what: 'Close the runner tab', keys: [Key.Close]},
 

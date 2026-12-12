@@ -185,6 +185,14 @@ export function checkAll(id: number, on: boolean) {
     change(id, (r) => { for (const row of r.rows) row.on = on; });
 }
 
+/** Put the runner tabs in the order of these ids, as the tab strip shows them (tabStrip.ts). */
+export function orderRunnerTabs(ids: number[]) {
+    setRunners((s) => {
+        const ordered = ids.map((id) => s.open.find((r) => r.id === id)).filter((r) => r !== undefined);
+        if (ordered.length === s.open.length) s.open.splice(0, s.open.length, ...ordered);
+    });
+}
+
 /** Move a row to another place in the list. */
 export function moveRow(id: number, from: number, to: number) {
     change(id, (r) => {

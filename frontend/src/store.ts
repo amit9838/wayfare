@@ -428,6 +428,14 @@ export function close(id: number) {
     });
 }
 
+/** Put the request tabs in the order of these ids, as the tab strip shows them (tabStrip.ts). */
+export function orderTabs(ids: number[]) {
+    setState((s) => {
+        const ordered = ids.map((id) => s.open.find((r) => r.id === id)).filter((r) => r !== undefined);
+        if (ordered.length === s.open.length) s.open.splice(0, s.open.length, ...ordered);
+    });
+}
+
 /** Open an unsaved copy of a tab next to it. */
 export function duplicate(id: number) {
     setState((s) => {
