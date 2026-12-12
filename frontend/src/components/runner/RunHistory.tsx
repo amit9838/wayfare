@@ -1,16 +1,15 @@
 import {For, Show} from "solid-js";
 import {RunService} from "../../../bindings/wayfare/internal/services/runs";
 import type {Run} from "../../../bindings/wayfare/internal/store/runs";
-import {Button, EmptyState, ErrorText, IconName, Loading, Modal, openContextMenu, StatusText} from "../../design-system";
+import {Button, EmptyState, ErrorText, IconName, Loading, Modal, openContextMenu, StatusText, Table, TableCell, TableHeading, TableRow} from "../../design-system";
 import {clock, dayOf, formatTime} from "../../lib/format";
 import {exportRun, REPORT_FORMATS, reportName, runsCleared} from "../../keptRuns";
 import {createLoad} from "../../load";
 import {MenuIcon} from "../../menus";
 import {openDialog} from "../../dialogs";
-import {CELL, HEADING, TABLE} from "./layout";
 
-const heading = HEADING;
-const cell = ['h-9', CELL];
+// the row's height
+const cell = 'h-9';
 
 /** Offer the report formats of a kept run, under the button that asked. */
 export function openExportMenu(button: HTMLElement, collection: string, number: number) {
@@ -46,16 +45,16 @@ export function RunHistory(props: {open: boolean; collection: string; onClose: (
                 <Show when={!loading()} fallback={<Loading>Loading runs…</Loading>}>
                     <Show when={!error()} fallback={<ErrorText>{error()}</ErrorText>}>
                         <Show when={runs().length} fallback={<EmptyState class="py-6 text-center">No runs yet. A run is kept here when it ends.</EmptyState>}>
-                            <table class={TABLE}>
+                            <Table variant="lined">
                                 <thead>
                                     <tr>
-                                        <th class={[heading, 'w-14']}>#</th>
-                                        <th class={[heading, 'w-[22%]']}>Started</th>
-                                        <th class={heading}>Ran</th>
-                                        <th class={[heading, 'w-[18%]']}>Environment</th>
-                                        <th class={[heading, 'w-[16%]']}>Result</th>
-                                        <th class={[heading, 'w-20 text-right']}>Time</th>
-                                        <th class={[heading, 'w-24']}><span class="sr-only">Export</span></th>
+                                        <TableHeading class="w-14">#</TableHeading>
+                                        <TableHeading class="w-[22%]">Started</TableHeading>
+                                        <TableHeading>Ran</TableHeading>
+                                        <TableHeading class="w-[18%]">Environment</TableHeading>
+                                        <TableHeading class="w-[16%]">Result</TableHeading>
+                                        <TableHeading class="w-20 text-right">Time</TableHeading>
+                                        <TableHeading class="w-24"><span class="sr-only">Export</span></TableHeading>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -64,26 +63,26 @@ export function RunHistory(props: {open: boolean; collection: string; onClose: (
                                             const total = run.steps?.length ?? 0;
                                             const failed = run.summary.failed;
                                             return (
-                                                <tr class="group">
-                                                    <td class={[cell, 'type-code-sm text-faint']}>{run.number}</td>
-                                                    <td class={[cell, 'truncate type-small text-muted']}>{dayOf(run.at)}, {clock(run.at)}</td>
-                                                    <td class={[cell, 'truncate']}>{run.folder || 'Whole collection'}{run.iterations > 1 ? ` × ${run.iterations}` : ''}</td>
-                                                    <td class={[cell, 'truncate type-small text-muted']}>{run.environment || 'None'}</td>
-                                                    <td class={cell}>
+                                                <TableRow>
+                                                    <TableCell class={[cell, 'type-code-sm text-faint']}>{run.number}</TableCell>
+                                                    <TableCell class={[cell, 'truncate type-small text-muted']}>{dayOf(run.at)}, {clock(run.at)}</TableCell>
+                                                    <TableCell class={[cell, 'truncate']}>{run.folder || 'Whole collection'}{run.iterations > 1 ? ` × ${run.iterations}` : ''}</TableCell>
+                                                    <TableCell class={[cell, 'truncate type-small text-muted']}>{run.environment || 'None'}</TableCell>
+                                                    <TableCell class={cell}>
                                                         <StatusText variant={failed ? 'danger' : 'success'} class="type-small">
                                                             {failed ? `${failed} of ${total} failed` : run.summary.stopped ? 'Stopped' : `${total} passed`}
                                                         </StatusText>
-                                                    </td>
-                                                    <td class={[cell, 'text-right type-code-sm text-muted']}>{formatTime(run.summary.millis)}</td>
-                                                    <td class={[cell, 'text-right']}>
+                                                    </TableCell>
+                                                    <TableCell class={[cell, 'text-right type-code-sm text-muted']}>{formatTime(run.summary.millis)}</TableCell>
+                                                    <TableCell class={[cell, 'text-right']}>
                                                         <Button variant="ghost" size="sm" aria-haspopup="menu" onClick={(e) => openExportMenu(e.currentTarget, props.collection, run.number)}>Export</Button>
-                                                    </td>
-                                                </tr>
+                                                    </TableCell>
+                                                </TableRow>
                                             );
                                         }}
                                     </For>
                                 </tbody>
-                            </table>
+                            </Table>
                         </Show>
                     </Show>
                 </Show>

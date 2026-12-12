@@ -1,13 +1,13 @@
 import {createMemo, createSignal, For, Show} from "solid-js";
 import {State} from "../../../bindings/wayfare/internal/core/runner";
-import {Button, MethodTag, Panel, Segmented, Stat, StatusIcon, StatusText} from "../../design-system";
+import {Button, MethodTag, Panel, Segmented, Stat, StatusIcon, StatusText, Table, TableCell, TableHeading, TableRow, TableRowHeading} from "../../design-system";
 import {environments} from "../../environments";
 import {clock, formatTime, plural} from "../../lib/format";
 import {Key} from "../../shortcuts";
 import {countVariant, failedPaths, testCount, whyFailed} from "../../runResults";
 import {editRun, type Runner, runnerName, type RunStepView, selectStep, startRun} from "../../runner";
 import {RunDetail} from "./RunDetail";
-import {CELL, MAIN_COLUMN, PAGE_BODY, STICKY_HEADING, TABLE} from "./layout";
+import {MAIN_COLUMN, PAGE_BODY} from "./layout";
 
 enum Filter {
     All = 'All',
@@ -17,8 +17,8 @@ enum Filter {
 
 const card = 'rounded-md border border-border bg-surface';
 // stays in sight while the table scrolls under it
-const heading = STICKY_HEADING;
-const cell = ['h-[38px]', CELL];
+// the row's height
+const cell = 'h-[38px]';
 
 const timeOf = (step: RunStepView) => (step.outcome?.response.status ? step.outcome.response.duration : undefined);
 
@@ -148,14 +148,14 @@ function ResultTable(props: {runner: Runner; selected: number; foldable: boolean
             }
         >
             <div class="min-h-0 flex-1 overflow-auto">
-                <table class={TABLE}>
+                <Table variant="lined">
                     <thead>
                         <tr>
-                            <th class={[heading, 'w-12']}>#</th>
-                            <th class={heading}>Request</th>
-                            <th class={[heading, 'w-[22%]']}>Status</th>
-                            <th class={[heading, 'w-[24%]']}>Time</th>
-                            <th class={[heading, 'w-20 text-right']}>Tests</th>
+                            <TableHeading sticky class="w-12">#</TableHeading>
+                            <TableHeading sticky>Request</TableHeading>
+                            <TableHeading sticky class="w-[22%]">Status</TableHeading>
+                            <TableHeading sticky class="w-[24%]">Time</TableHeading>
+                            <TableHeading sticky class="w-20 text-right">Tests</TableHeading>
                         </tr>
                     </thead>
                     <tbody ref={body}>
@@ -169,14 +169,14 @@ function ResultTable(props: {runner: Runner; selected: number; foldable: boolean
                                 const slowest = () => time() !== undefined && time() === longest() && props.runner.steps.length > 1;
                                 return (
                                     // the whole row picks the step; its button, which a click on the row also reaches, is there for the keys
-                                    <tr
-                                        class={['group cursor-pointer', picked() ? 'bg-selected' : ['hover:bg-selected/50', {'bg-danger/8': step().state === State.Failed}]]}
+                                    <TableRow
+                                        class={['cursor-pointer', picked() ? 'bg-selected' : ['hover:bg-selected/50', {'bg-danger/8': step().state === State.Failed}]]}
                                         onClick={() => choose(n(), false)}
                                     >
-                                        <td class={[cell, 'type-code-sm text-faint', {'shadow-[inset_2px_0_0_var(--color-accent)]': picked()}]}>
+                                        <TableCell class={[cell, 'type-code-sm text-faint', {'shadow-[inset_2px_0_0_var(--color-accent)]': picked()}]}>
                                             {props.runner.iterations > 1 ? `${Math.floor(n() / items()) + 1}.${(n() % items()) + 1}` : n() + 1}
-                                        </td>
-                                        <th scope="row" class={[cell, 'text-left font-normal']}>
+                                        </TableCell>
+                                        <TableRowHeading class={cell}>
                                             <button
                                                 type="button"
                                                 data-step={n()}
@@ -193,11 +193,11 @@ function ResultTable(props: {runner: Runner; selected: number; foldable: boolean
                                                 <MethodTag method={row().method} width="md"/>
                                                 <span class={['truncate', {'type-body-strong': step().state === State.Failed}]}>{row().name}</span>
                                             </button>
-                                        </th>
-                                        <td class={[cell, 'truncate', step().outcome?.response.status ? 'text-foreground' : 'text-danger']}>
+                                        </TableRowHeading>
+                                        <TableCell class={[cell, 'truncate', step().outcome?.response.status ? 'text-foreground' : 'text-danger']}>
                                             {step().outcome?.response.status ? step().outcome!.response.line : step().state === State.NotRun ? 'Not run' : whyFailed(step()).title}
-                                        </td>
-                                        <td class={cell}>
+                                        </TableCell>
+                                        <TableCell class={cell}>
                                             <Show when={time() !== undefined} fallback={<span class="type-code-sm text-faint">—</span>}>
                                                 <span class="flex items-center gap-2">
                                                     <span class="h-1.5 min-w-0 flex-1 rounded-full bg-selected" aria-hidden="true">
@@ -206,20 +206,20 @@ function ResultTable(props: {runner: Runner; selected: number; foldable: boolean
                                                     <span class={['w-16 flex-none text-right type-code-sm', slowest() ? 'text-warning' : 'text-muted']}>{formatTime(time()!)}</span>
                                                 </span>
                                             </Show>
-                                        </td>
-                                        <td class={[cell, 'text-right type-code-sm']}>
+                                        </TableCell>
+                                        <TableCell class={[cell, 'text-right type-code-sm']}>
                                             <Show when={tests().total} fallback={<span class="text-faint">—</span>}>
                                                 <StatusText variant={countVariant(tests())}>
                                                     {tests().passed}/{tests().total}
                                                 </StatusText>
                                             </Show>
-                                        </td>
-                                    </tr>
+                                        </TableCell>
+                                    </TableRow>
                                 );
                             }}
                         </For>
                     </tbody>
-                </table>
+                </Table>
                 <Show when={!shown().length}>
                     <p class="px-4 py-5 text-faint">No {filter().toLowerCase()} requests.</p>
                 </Show>
