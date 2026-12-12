@@ -13,6 +13,7 @@ import {refreshEnvironments} from "./environments";
 import {record} from "./history";
 import {errorText} from "./lib/errors";
 import {withBlank, type Row} from "./lib/rows";
+import {placeText, readPlace, requestPlace, type Place} from "./lib/savedPath";
 import {hasQuery, urlName} from "./lib/url";
 import {toSend, tokenOf} from "./outgoing";
 import {AuthType, BodyType, RawFormat} from "./request";
@@ -154,7 +155,7 @@ export const show = (id: number) => setState((s) => {
 export const showRunner = (id: number | undefined) => setState((s) => { s.runner = id; });
 
 /** The directory of a tab's request, saved or not. */
-export const placeOf = (request: OpenRequest) => request.path?.split('/').slice(0, -1).join('/') ?? request.place;
+export const placeOf = (request: OpenRequest) => (request.path === undefined ? request.place : placeText(requestPlace(request.path)));
 
 /** Open an empty tab, to be saved beside the request that was selected. */
 export function openNew() {
@@ -171,10 +172,10 @@ export function openNew() {
  * Where a tab not saved yet would go: the collection that is showing, as saves
  * always go into it, and the folder the tab was started in if that is there.
  */
-export function destination(request: OpenRequest) {
+export function destination(request: OpenRequest): Place {
     const collection = currentCollection();
-    const [from, folder = ''] = request.place?.split('/') ?? [];
-    return {collection, folder: from === collection && foldersOf(collection).includes(folder) ? folder : ''};
+    const from = readPlace(request.place ?? '');
+    return {collection, folder: from.collection === collection && foldersOf(collection).includes(from.folder) ? from.folder : ''};
 }
 
 /** Show a saved request, in the tab it already has if there is one. */
@@ -484,7 +485,7 @@ export function forRun(saved: Saved) {
 }
 
 /** Whose cookies a tab uses; one not saved yet belongs to the collection showing. */
-export const collectionOf = (request: OpenRequest) => request.path?.split('/')[0] ?? currentCollection();
+export const collectionOf = (request: OpenRequest) => (request.path === undefined ? currentCollection() : requestPlace(request.path).collection);
 
 /** Counts the sends that have ended: each may have changed the cookie jars, which only Go can see into. */
 const [sendsEnded, setSendsEnded] = createSignal(0);

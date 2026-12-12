@@ -5,6 +5,7 @@ import {openEnvironments, openSettings, SettingId} from "./dialogs";
 import {activeEnvironment, environments} from "./environments";
 import {formatLimit} from "./lib/format";
 import {shortcut} from "./lib/platform";
+import {readPlace} from "./lib/savedPath";
 import {openRunner, runners, runnerTitle} from "./runner";
 import {changeSettings, settings, Theme} from "./settings";
 import {importCollection, switchCollection} from "./collectionFiles";
@@ -50,7 +51,7 @@ const tabs = (): Command[] => [
         id: `tab:${request.id}`,
         group: 'Tabs',
         label: nameOf(request),
-        hint: placeOf(request)?.split('/')[1], // its folder, if it is in one
+        hint: readPlace(placeOf(request) ?? '').folder || undefined, // its folder, if it is in one
         method: request.method,
         also: `${request.method} ${request.url}`,
         run: () => show(request.id),
