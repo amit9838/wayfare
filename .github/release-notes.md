@@ -32,7 +32,7 @@ The first beta of Wayfare, a desktop API client for macOS, Windows and Linux.
 
 | System | File |
 |---|---|
-| macOS 12 or later (Intel and Apple silicon) | `…-macos-universal.zip` |
+| macOS 12 or later, Apple silicon (M1 or later) | `…-macos-arm64.zip` |
 | Windows 10 or 11, 64-bit | `…-windows-x64.zip` |
 | Ubuntu 24.04+ or Debian 13+ | `…-linux-amd64.deb` |
 | Fedora | `…-linux-x86_64.rpm` |
