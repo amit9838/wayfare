@@ -33,8 +33,8 @@ With that settled, the work is filling in the blanks on each side.
 
 ### Break it into pieces, in this order
 
-1. Logic in `internal/<area>/`, with tests and no Wails imports.
-2. A thin service in `<area>.go`, registered in `main.go`; then regenerate the bindings.
+1. Logic in `internal/core/<area>/` (or `store/` for what is kept on disk, `formats/` for another tool's format), with tests and no Wails imports.
+2. A thin service in `internal/services/<area>/`, registered in `main.go`; then regenerate the bindings.
 3. Pure helpers in `frontend/src/lib/`, with a `.test.ts` beside each.
 4. The state module and its actions.
 5. The components, with loading, error, empty and filled states.
