@@ -1,7 +1,7 @@
 import {createMemo, For, Show} from "solid-js";
 import type {Entry} from "../../../bindings/wayfare/internal/store/history";
 import {currentCollection} from "../../collections";
-import {Button, EmptyState, ErrorText, expand, Icon, IconName, Loading, MethodTag, statusText, type Method} from "../../design-system";
+import {Button, EmptyState, ErrorText, Loading, MethodTag, statusText, type Method} from "../../design-system";
 import {openDialog} from "../../dialogs";
 import {deleteEntry, entries, historyError, historyLoading} from "../../history";
 import {dayOf, formatTime, statusVariant} from "../../lib/format";
@@ -9,6 +9,7 @@ import {urlPath} from "../../lib/url";
 import {Menu} from "../../menus";
 import {isDeleteKey} from "../../shortcuts";
 import {active, entryKey, openEntry} from "../../store";
+import {FoldGroup} from "./FoldGroup";
 
 const FAILED = 'Failed';
 
@@ -62,26 +63,11 @@ export function HistoryList(props: {query: string}) {
         <>
             <For each={historyLoading() ? [] : days()} keyed={(group) => group.day}>
                 {(group) => (
-                    <details open>
-                        {/* biome-ignore lint/a11y/noStaticElementInteractions: a summary is interactive: it opens its details */}
-                        <summary
-                            class="focus-ring flex min-h-[26px] list-none items-center gap-1 rounded-sm px-2 type-label text-faint hover:bg-selected/60 [&::-webkit-details-marker]:hidden"
-                            onClick={(e) => {
-                                // not open yet: the click opens it after this
-                                const details = e.currentTarget.parentElement as HTMLDetailsElement;
-                                if (!details.open) requestAnimationFrame(() => expand(details.lastElementChild!));
-                            }}
-                        >
-                            {/* the arrow reacts to this day's own details element */}
-                            <Icon name={IconName.CaretRight} size="sm" class="motion-safe:transition-transform [details[open]>summary>&]:rotate-90"/>
-                            {group().day}
-                        </summary>
-                        <div>
-                            <For each={group().entries} keyed={(entry) => entry.id}>
-                                {(entry) => <HistoryRow entry={entry()}/>}
-                            </For>
-                        </div>
-                    </details>
+                    <FoldGroup heading label={group().day}>
+                        <For each={group().entries} keyed={(entry) => entry.id}>
+                            {(entry) => <HistoryRow entry={entry()}/>}
+                        </For>
+                    </FoldGroup>
                 )}
             </For>
             <Show when={historyLoading()}>
