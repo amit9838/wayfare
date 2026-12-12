@@ -56,7 +56,8 @@ Pushing a tag such as `v0.1.0-alpha.1` builds all three systems and drafts a rel
 
 ## Layout
 
-- `main.go`: the app and its window; it makes the services and registers them
+- `main.go`: embeds the built frontend and starts the app
+- `internal/app/`: the app and its window; it makes the services and registers them
 - `internal/services/`: the services the interface calls, a package for each
 - `internal/core/`: the logic, plain Go with no Wails, for sending requests, running scripts and runs
 - `internal/store/`: what is kept on disk: saved requests, environments, history and runs
