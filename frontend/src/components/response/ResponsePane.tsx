@@ -1,6 +1,6 @@
 import {createSignal, Show} from "solid-js";
 import {Icon, IconName, panelId, StatusBadge, Tabs} from "../../design-system";
-import {formatSize, formatTime, statusTone} from "../../lib/format";
+import {formatSize, formatTime, statusVariant} from "../../lib/format";
 import {Menu} from "../../menus";
 import {active, isUnsent, justAnswered} from "../../store";
 import {EmptyResponse} from "./EmptyResponse";
@@ -39,7 +39,7 @@ export function ResponsePane() {
                     <Show when={active().response}>
                         {(response) => (
                             <div class={['flex items-center gap-4', {'motion-safe:animate-fade': fresh()}]}>
-                                <StatusBadge tone={statusTone(response().status)} label={response().line}/>
+                                <StatusBadge variant={statusVariant(response().status)} label={response().line}/>
                                 <span>{formatTime(response().duration)}</span>
                                 <span>{formatSize(response().size)}</span>
                                 <Show when={response().attempts > 1}>

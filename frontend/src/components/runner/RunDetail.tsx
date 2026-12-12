@@ -2,7 +2,7 @@ import {createMemo, createSignal, For, Show} from "solid-js";
 import {State} from "../../../bindings/wayfare/internal/core/runner";
 import {Button, CodeEditor, Icon, IconName, MethodTag, panelId, ReadOnlyTable, StatusBadge, Tabs} from "../../design-system";
 import {library} from "../../collections";
-import {formatSize, formatTime, statusTone} from "../../lib/format";
+import {formatSize, formatTime, statusVariant} from "../../lib/format";
 import {prettify} from "../../lib/pretty";
 import {Menu} from "../../menus";
 import {testCount, whyFailed} from "../../runResults";
@@ -43,7 +43,7 @@ export function RunDetail(props: {runner: Runner; at: number; onClose?: () => vo
     });
     const tabs = () => [
         {id: Section.Tests, label: 'Tests', count: tests().total ? `${tests().passed}/${tests().total}` : undefined,
-            status: tests().total ? (tests().passed === tests().total ? {tone: 'success' as const, label: 'All tests passed'} : {tone: 'danger' as const, label: 'Tests failed'}) : undefined},
+            status: tests().total ? (tests().passed === tests().total ? {variant: 'success' as const, label: 'All tests passed'} : {variant: 'danger' as const, label: 'Tests failed'}) : undefined},
         {id: Section.Body, label: 'Body'},
         {id: Section.Headers, label: 'Headers'},
         {id: Section.Request, label: 'Request'},
@@ -72,9 +72,9 @@ export function RunDetail(props: {runner: Runner; at: number; onClose?: () => vo
                 <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
                     <Show
                         when={response()?.status}
-                        fallback={<StatusBadge tone="danger" label={failed() ? whyFailed(step()).title : 'No response'}/>}
+                        fallback={<StatusBadge variant="danger" label={failed() ? whyFailed(step()).title : 'No response'}/>}
                     >
-                        <StatusBadge tone={statusTone(response()!.status)} label={response()!.line}/>
+                        <StatusBadge variant={statusVariant(response()!.status)} label={response()!.line}/>
                         <span class="type-code-sm text-muted">{formatTime(response()!.duration)}</span>
                         <span class="type-code-sm text-muted">{formatSize(response()!.size)}</span>
                     </Show>

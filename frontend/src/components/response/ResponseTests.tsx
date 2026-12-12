@@ -17,11 +17,11 @@ export function testCount(): string {
 }
 
 /** The tint of the count: red if any test failed or a script could not run, green if all passed. */
-export function testStatus(): {tone: 'success' | 'warning' | 'danger'; label: string} | undefined {
+export function testStatus(): {variant: 'success' | 'warning' | 'danger'; label: string} | undefined {
     const tests = ran();
-    if (active().preResult?.error || active().testResult?.error) return {tone: 'danger', label: 'Tests failed'};
-    if (tests.some((t) => !t.passed)) return tests.some((t) => t.passed) ? {tone: 'warning', label: 'Some tests failed'} : {tone: 'danger', label: 'Tests failed'};
-    return tests.length ? {tone: 'success', label: 'All tests passed'} : undefined;
+    if (active().preResult?.error || active().testResult?.error) return {variant: 'danger', label: 'Tests failed'};
+    if (tests.some((t) => !t.passed)) return tests.some((t) => t.passed) ? {variant: 'warning', label: 'Some tests failed'} : {variant: 'danger', label: 'Tests failed'};
+    return tests.length ? {variant: 'success', label: 'All tests passed'} : undefined;
 }
 
 const PASSED = 'Passed';
@@ -44,7 +44,7 @@ function TestRow(props: {test: Test}) {
         <li class="flex items-start gap-3 py-1.5">
             <span class="flex h-5 items-center">
                 <Show when={!props.test.skipped} fallback={<span class="w-3.5 text-center text-faint" aria-hidden="true">–</span>}>
-                    <StatusIcon tone={props.test.passed ? 'success' : 'danger'} label={props.test.passed ? PASSED : FAILED}/>
+                    <StatusIcon variant={props.test.passed ? 'success' : 'danger'} label={props.test.passed ? PASSED : FAILED}/>
                 </Show>
             </span>
             <div class="flex min-w-0 flex-col">
@@ -75,7 +75,7 @@ export function Findings(props: {result: Result; title: string; expectsTests?: b
         failed() ? `${failed()} failed` : '',
         skipped() ? `${skipped()} skipped` : '',
     ].filter(Boolean).join(', ');
-    const tone = () => (failed() ? (passed() ? 'warning' : 'danger') : 'success');
+    const variant = () => (failed() ? (passed() ? 'warning' : 'danger') : 'success');
     const body = `${props.title.toLowerCase().replace(/\s+/g, '-')}-findings`;
 
     return (
@@ -92,14 +92,14 @@ export function Findings(props: {result: Result; title: string; expectsTests?: b
                     {props.title}
                 </button>
                 <Show when={run().length}>
-                    <span role="status"><StatusBadge tone={tone()} label={summary()}/></span>
+                    <span role="status"><StatusBadge variant={variant()} label={summary()}/></span>
                 </Show>
                 <span class="type-code-sm text-faint">{props.result.millis} ms</span>
             </div>
             <div id={body} class="mt-2 flex flex-col gap-3 pl-6" hidden={!open()}>
                 <Show when={props.result.error}>
                     <div class="flex flex-col gap-1">
-                        <StatusBadge tone="danger" label="Script error"/>
+                        <StatusBadge variant="danger" label="Script error"/>
                         <p class="type-code text-muted break-words whitespace-pre-wrap select-text" data-menu={Menu.Text}>{props.result.error}</p>
                     </div>
                 </Show>

@@ -39,7 +39,7 @@ export function ReadOnlyTable(props: {headings: [string, string]; rows: ReadOnly
                             <td class={cell} data-menu={props.menu}>{row.name}</td>
                             <td class={cell}>
                                 <div class="flex items-center gap-1.5" data-menu={props.menu}>
-                                    <Show when={row.status}>{(status) => <StatusIcon tone={status()}/>}</Show>
+                                    <Show when={row.status}>{(status) => <StatusIcon variant={status()}/>}</Show>
                                     <span>{row.value}</span>
                                 </div>
                                 <Show when={row.note}>

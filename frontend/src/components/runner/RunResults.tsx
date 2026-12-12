@@ -29,7 +29,7 @@ function Banner(props: {runner: Runner}) {
     const failed = () => r().summary?.failed ?? 0;
     const ended = () => (r().summary?.passed ?? 0) + failed();
     const failing = () => failedPaths(r());
-    const tone = () => (r().error || failed() ? 'danger' : r().summary?.stopped ? 'muted' : 'success');
+    const variant = () => (r().error || failed() ? 'danger' : r().summary?.stopped ? 'muted' : 'success');
     const title = () => {
         if (r().error) return 'The run could not start';
         if (failed()) return `${failed()} of ${plural(total(), 'request')} failed`;
@@ -43,9 +43,9 @@ function Banner(props: {runner: Runner}) {
             class="flex flex-wrap items-center gap-3 rounded-md border border-border bg-surface px-4 py-3"
             role="status"
         >
-            <span class={['flex size-9 flex-none items-center justify-center rounded-full', {'bg-danger/10': tone() === 'danger', 'bg-success/10': tone() === 'success', 'bg-selected': tone() === 'muted'}]}>
-                <Show when={tone() !== 'muted'} fallback={<span class="size-2.5 rounded-sm bg-muted" aria-hidden="true"/>}>
-                    <StatusIcon tone={tone() === 'danger' ? 'danger' : 'success'}/>
+            <span class={['flex size-9 flex-none items-center justify-center rounded-full', {'bg-danger/10': variant() === 'danger', 'bg-success/10': variant() === 'success', 'bg-selected': variant() === 'muted'}]}>
+                <Show when={variant() !== 'muted'} fallback={<span class="size-2.5 rounded-sm bg-muted" aria-hidden="true"/>}>
+                    <StatusIcon variant={variant() === 'danger' ? 'danger' : 'success'}/>
                 </Show>
             </span>
             <div class="min-w-[240px] flex-1">
@@ -209,7 +209,7 @@ function ResultTable(props: {runner: Runner; selected: number; foldable: boolean
                                         </td>
                                         <td class={[cell, 'text-right type-code-sm']}>
                                             <Show when={tests().total} fallback={<span class="text-faint">—</span>}>
-                                                <StatusText tone={tests().passed === tests().total ? 'success' : 'danger'}>
+                                                <StatusText variant={tests().passed === tests().total ? 'success' : 'danger'}>
                                                     {tests().passed}/{tests().total}
                                                 </StatusText>
                                             </Show>
@@ -247,7 +247,7 @@ function FailedTests(props: {runner: Runner; failures: Failure[]; size: 'fill' |
                 <For each={props.failures}>
                     {(f) => (
                         <li class="flex items-start gap-2">
-                            <span class="mt-0.5"><StatusIcon tone="danger"/></span>
+                            <span class="mt-0.5"><StatusIcon variant="danger"/></span>
                             <button type="button" class="focus-ring min-w-0 rounded-sm text-left" onClick={() => selectStep(props.runner.id, f.n)}>
                                 <span><span class="type-body-strong">{f.name}</span> — {f.title}</span>
                                 <Show when={f.detail}>

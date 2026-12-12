@@ -16,7 +16,7 @@ export const formatLimit = (seconds: number) =>
     seconds === 0 ? 'No limit' : seconds % 60 === 0 ? `${seconds / 60} min` : `${seconds} s`;
 
 /** The colour a status goes with; the number or the line is always shown too. */
-export const statusTone = (status: number) =>
+export const statusVariant = (status: number) =>
     status >= 500 ? 'danger' : status >= 400 ? 'warning' : status >= 200 && status < 300 ? 'success' : 'info';
 
 /** The day of a moment, as a heading. */

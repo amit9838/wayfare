@@ -28,14 +28,14 @@ function VariablePills(props: {path: string; check?: RunCheck}) {
         <span class="flex max-w-[45%] flex-none flex-wrap justify-end gap-1">
             <For each={shown()}>
                 {(v) => (
-                    <Pill tone={v.sets ? 'muted' : 'outline'} mono title={v.sets ? 'A script of this request sets it' : 'An earlier request sets it'}>
+                    <Pill variant={v.sets ? 'muted' : 'outline'} mono title={v.sets ? 'A script of this request sets it' : 'An earlier request sets it'}>
                         <span class="text-faint">{v.sets ? 'sets' : 'reads'}</span>
                         <span class={v.sets ? 'text-foreground' : 'text-muted'}>{v.name}</span>
                     </Pill>
                 )}
             </For>
             <Show when={rest().length}>
-                <Pill tone="outline" mono title={rest().map(said).join(', ')}>+{rest().length}</Pill>
+                <Pill variant="outline" mono title={rest().map(said).join(', ')}>+{rest().length}</Pill>
             </Show>
         </span>
     );

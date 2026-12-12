@@ -4,7 +4,7 @@ import {currentCollection} from "../../collections";
 import {Button, ErrorText, expand, Icon, IconName, Loading, MethodTag, type Method} from "../../design-system";
 import {openDialog} from "../../dialogs";
 import {deleteEntry, entries, historyError, historyLoading} from "../../history";
-import {dayOf, formatTime, statusTone} from "../../lib/format";
+import {dayOf, formatTime, statusVariant} from "../../lib/format";
 import {urlPath} from "../../lib/url";
 import {Menu} from "../../menus";
 import {active, entryKey, openEntry} from "../../store";
@@ -39,7 +39,7 @@ function HistoryRow(props: {entry: Entry}) {
         >
             <MethodTag method={props.entry.request.method as Method} width="sm"/>
             <span class="min-w-0 flex-1 truncate type-code-sm">{urlPath(props.entry.request.url)}</span>
-            <span class={['flex-none type-code-sm', props.entry.status ? statusColor[statusTone(props.entry.status)] : 'text-danger']}>
+            <span class={['flex-none type-code-sm', props.entry.status ? statusColor[statusVariant(props.entry.status)] : 'text-danger']}>
                 {props.entry.status || FAILED}
             </span>
         </button>

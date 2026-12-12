@@ -69,7 +69,7 @@ function FolderRun(props: {collection: string; folder: string}) {
     return (
         <>
             <Show when={runner()?.phase === Phase.Running}>
-                <StatusDot tone="info" label="Running"/>
+                <StatusDot variant="info" label="Running"/>
             </Show>
             <Show when={failed()}>
                 <span class="type-code-sm text-danger">{failed()} failed</span>
@@ -213,7 +213,7 @@ export function Sidebar(props: {query: string}) {
                             <Icon name={tool.icon} size="sm" class="opacity-70"/>
                             <span class="min-w-0 flex-1 truncate">{tool.name}</span>
                             {tool.live?.() ? (
-                                <StatusDot tone="success" dim label={tool.live()}/>
+                                <StatusDot variant="success" dim label={tool.live()}/>
                             ) : null}
                         </button>
                     )}

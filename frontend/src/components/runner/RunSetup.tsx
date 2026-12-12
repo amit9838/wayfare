@@ -98,7 +98,7 @@ function BeforeYouRun(props: {check: RunCheck; foldable: boolean; size: 'fill' |
                     <For each={props.check.findings} keyed={false}>
                         {(finding) => (
                             <li class="flex items-start gap-2">
-                                <span class="mt-0.5 flex"><StatusIcon tone={finding().ok ? 'success' : 'warning'} label={finding().ok ? 'Fine' : 'Warning'}/></span>
+                                <span class="mt-0.5 flex"><StatusIcon variant={finding().ok ? 'success' : 'warning'} label={finding().ok ? 'Fine' : 'Warning'}/></span>
                                 <span class={['select-text', finding().ok ? 'text-muted' : 'text-foreground']}>{finding().text}</span>
                             </li>
                         )}
@@ -153,7 +153,7 @@ export function RunSetup(props: {runner: Runner}) {
                         <Show when={last()} fallback={<span class="truncate text-faint">Not run yet</span>}>
                             {(run) => (
                                 <>
-                                    <StatusIcon tone={run().summary.failed || run().summary.stopped ? 'danger' : 'success'}/>
+                                    <StatusIcon variant={run().summary.failed || run().summary.stopped ? 'danger' : 'success'}/>
                                     <span class="truncate">
                                         Last run #{run().number}{' '}
                                         {run().summary.failed ? `${run().summary.failed} of ${run().steps?.length ?? 0} failed` : run().summary.stopped ? 'was stopped' : 'passed'}

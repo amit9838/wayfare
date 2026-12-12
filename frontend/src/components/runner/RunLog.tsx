@@ -80,7 +80,7 @@ export function RunLog(props: {runner: Runner; onSelect?: (step: number) => void
                                 </td>
                                 <td class={[cell, 'text-right type-code-sm']}>
                                     <Show when={ended() && tests().total} fallback={<span class="text-faint">—</span>}>
-                                        <StatusText tone={tests().passed === tests().total ? 'success' : 'danger'}>
+                                        <StatusText variant={tests().passed === tests().total ? 'success' : 'danger'}>
                                             {tests().passed}/{tests().total}
                                         </StatusText>
                                     </Show>

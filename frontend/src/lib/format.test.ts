@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {clock, dayOf, formatLimit, formatPhase, formatSize, formatTime, plural, statusTone} from './format';
+import {clock, dayOf, formatLimit, formatPhase, formatSize, formatTime, plural, statusVariant} from './format';
 
 describe('formatTime', () => {
     it('shows tenths below 10 ms, whole ms below a second, then seconds', () => {
@@ -33,13 +33,13 @@ describe('formatLimit', () => {
     });
 });
 
-describe('statusTone', () => {
+describe('statusVariant', () => {
     it('goes with the class of the status', () => {
-        expect(statusTone(101)).toBe('info');
-        expect(statusTone(204)).toBe('success');
-        expect(statusTone(304)).toBe('info');
-        expect(statusTone(404)).toBe('warning');
-        expect(statusTone(503)).toBe('danger');
+        expect(statusVariant(101)).toBe('info');
+        expect(statusVariant(204)).toBe('success');
+        expect(statusVariant(304)).toBe('info');
+        expect(statusVariant(404)).toBe('warning');
+        expect(statusVariant(503)).toBe('danger');
     });
 });
 
