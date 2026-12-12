@@ -1,14 +1,13 @@
 import {For, Show} from "solid-js";
 import {State} from "../../../bindings/wayfare/internal/core/runner";
-import {MethodTag, StatusText} from "../../design-system";
+import {MethodTag, StatusText, Table, TableCell, TableHeading, TableRow, TableRowHeading} from "../../design-system";
 import {formatTime} from "../../lib/format";
 import {countVariant, testCount} from "../../runResults";
 import {QUEUED, type Runner, type RunStepView} from "../../runner";
-import {CELL, STICKY_HEADING, TABLE} from "./layout";
 
 // stays in sight while the log scrolls under it
-const heading = STICKY_HEADING;
-const cell = ['h-[34px]', CELL];
+// the row's height
+const cell = 'h-[34px]';
 
 /** What a step's status column says. */
 function status(step: RunStepView) {
@@ -28,14 +27,14 @@ function status(step: RunStepView) {
 export function RunLog(props: {runner: Runner; onSelect?: (step: number) => void}) {
     const items = () => props.runner.ran.length;
     return (
-        <table class={TABLE}>
+        <Table variant="lined">
             <thead>
                 <tr>
-                    <th class={[heading, 'w-12']}>#</th>
-                    <th class={heading}>Request</th>
-                    <th class={[heading, 'w-[28%]']}>Status</th>
-                    <th class={[heading, 'w-24 text-right']}>Time</th>
-                    <th class={[heading, 'w-24 text-right']}>Tests</th>
+                    <TableHeading sticky class="w-12">#</TableHeading>
+                    <TableHeading sticky>Request</TableHeading>
+                    <TableHeading sticky class="w-[28%]">Status</TableHeading>
+                    <TableHeading sticky class="w-24 text-right">Time</TableHeading>
+                    <TableHeading sticky class="w-24 text-right">Tests</TableHeading>
                 </tr>
             </thead>
             <tbody>
@@ -46,17 +45,17 @@ export function RunLog(props: {runner: Runner; onSelect?: (step: number) => void
                         const ended = () => step().state === State.Passed || step().state === State.Failed;
                         return (
                             // a finished row is picked by a click anywhere on it; its button, which the click also reaches, is there for the keys
-                            <tr
-                                class={['group', props.runner.selected === n ? 'bg-selected' : [
+                            <TableRow
+                                class={[props.runner.selected === n ? 'bg-selected' : [
                                     {'bg-danger/8': step().state === State.Failed, 'bg-accent-wash': step().state === State.Sending},
                                     {'cursor-pointer hover:bg-selected/50': ended() && !!props.onSelect},
                                 ]]}
                                 onClick={() => { if (ended()) props.onSelect?.(n); }}
                             >
-                                <td class={[cell, 'type-code-sm text-faint']}>
+                                <TableCell class={[cell, 'type-code-sm text-faint']}>
                                     {props.runner.iterations > 1 ? `${Math.floor(n / items()) + 1}.${(n % items()) + 1}` : n + 1}
-                                </td>
-                                <th scope="row" class={[cell, 'text-left font-normal']}>
+                                </TableCell>
+                                <TableRowHeading class={cell}>
                                     <button
                                         type="button"
                                         class="focus-ring flex w-full min-w-0 items-center gap-2 rounded-sm text-left disabled:cursor-default"
@@ -67,29 +66,29 @@ export function RunLog(props: {runner: Runner; onSelect?: (step: number) => void
                                         <MethodTag method={row().method} width="md"/>
                                         <span class={['truncate', {'text-muted': !ended()}]}>{row().name}</span>
                                     </button>
-                                </th>
-                                <td class={[cell, 'truncate', {
+                                </TableRowHeading>
+                                <TableCell class={[cell, 'truncate', {
                                     'text-danger': step().state === State.Failed && !!(step().error || step().outcome?.response.failure),
                                     'text-accent': step().state === State.Sending,
                                     'text-faint': step().state === QUEUED || step().state === State.NotRun,
                                 }]}>
                                     {status(step())}
-                                </td>
-                                <td class={[cell, 'text-right type-code-sm text-muted']}>
+                                </TableCell>
+                                <TableCell class={[cell, 'text-right type-code-sm text-muted']}>
                                     {ended() && step().outcome?.response.status ? formatTime(step().outcome!.response.duration) : '—'}
-                                </td>
-                                <td class={[cell, 'text-right type-code-sm']}>
+                                </TableCell>
+                                <TableCell class={[cell, 'text-right type-code-sm']}>
                                     <Show when={ended() && tests().total} fallback={<span class="text-faint">—</span>}>
                                         <StatusText variant={countVariant(tests())}>
                                             {tests().passed}/{tests().total}
                                         </StatusText>
                                     </Show>
-                                </td>
-                            </tr>
+                                </TableCell>
+                            </TableRow>
                         );
                     }}
                 </For>
             </tbody>
-        </table>
+        </Table>
     );
 }

@@ -1,14 +1,14 @@
 import {createSignal, For, Show} from "solid-js";
 import type {Variable} from "../../../bindings/wayfare/internal/store/environment";
-import {Button, Checkbox, Icon, IconName} from "../../design-system";
+import {Button, Checkbox, Icon, IconName, Table, TableCell, TableHeading, TableRow} from "../../design-system";
 
-const heading = 'h-7 border-b border-border px-2 text-left type-label text-muted';
-const input = 'focus-field h-8 w-full rounded-md border border-border bg-field px-2.5 type-code placeholder:text-faint';
+// as in Params: the cell is the field
+const input = 'focus-field h-[26px] w-full rounded-md px-2 type-code placeholder:text-faint';
 
 const BLANK: Variable = {key: '', value: '', off: false, secret: false};
 
 /**
- * Variables that are edited in place, in boxed fields, and added with a button.
+ * Variables that are edited in place, in a closed table, and added with a button.
  * With `include`, each row has a box that switches it off.
  * With `typed`, each row also says whether it is a Default or a Secret variable (a secret
  * is hidden until its eye is clicked).
@@ -34,37 +34,37 @@ export function VariableTable(props: {rows: Variable[]; onChange: (rows: Variabl
 
     return (
         <>
-        <table class="w-full table-fixed border-collapse">
+        <Table variant="closed">
             <thead>
                 <tr>
                     <Show when={props.include}>
-                        <th class={[heading, 'w-10']}><span class="sr-only">Include</span></th>
+                        <TableHeading class="w-10"><span class="sr-only">Include</span></TableHeading>
                     </Show>
-                    <th class={[heading, 'w-2/5']}>NAME</th>
-                    <th class={heading}>VALUE</th>
+                    <TableHeading class="w-2/5">Name</TableHeading>
+                    <TableHeading>Value</TableHeading>
                     <Show when={props.typed}>
-                        <th class={[heading, 'w-24']}>TYPE</th>
+                        <TableHeading class="w-24">Type</TableHeading>
                     </Show>
-                    <th class={[heading, 'w-6']}><span class="sr-only">Remove</span></th>
+                    <TableHeading class="w-6"><span class="sr-only">Remove</span></TableHeading>
                 </tr>
             </thead>
             <tbody>
                 {/* keyed by position, so that a row keeps the focus as it is typed in */}
                 <For each={props.rows} keyed={false}>
                     {(row, index) => (
-                        <tr class="group h-11">
+                        <TableRow>
                             <Show when={props.include}>
-                                <td class="text-center">
+                                <TableCell class="text-center">
                                     <Checkbox
                                         aria-label="Include variable"
                                         checked={!row().off}
                                         onChange={(e) => change(index, {off: !e.currentTarget.checked})}
                                     />
-                                </td>
+                                </TableCell>
                             </Show>
                             <For each={['key', 'value'] as const}>
                                 {(field) => (
-                                    <td class="pr-2">
+                                    <TableCell>
                                         <div class="relative">
                                             <input
                                                 type={field === 'value' && row().secret && !shown().has(index) ? 'password' : 'text'}
@@ -86,11 +86,11 @@ export function VariableTable(props: {rows: Variable[]; onChange: (rows: Variabl
                                                 </button>
                                             </Show>
                                         </div>
-                                    </td>
+                                    </TableCell>
                                 )}
                             </For>
                             <Show when={props.typed}>
-                                <td>
+                                <TableCell>
                                     <button
                                         type="button"
                                         class={['focus-ring rounded-full px-2.5 py-0.5 type-small', row().secret ? 'bg-warning/15 text-warning' : 'bg-selected text-muted']}
@@ -99,9 +99,9 @@ export function VariableTable(props: {rows: Variable[]; onChange: (rows: Variabl
                                     >
                                         {row().secret ? 'Secret' : 'Default'}
                                     </button>
-                                </td>
+                                </TableCell>
                             </Show>
-                            <td>
+                            <TableCell>
                                 <button
                                     type="button"
                                     class="focus-ring rounded-sm px-1 text-faint opacity-0 group-hover:opacity-100 hover:bg-selected hover:text-foreground focus-visible:opacity-100"
@@ -110,12 +110,12 @@ export function VariableTable(props: {rows: Variable[]; onChange: (rows: Variabl
                                 >
                                     ×
                                 </button>
-                            </td>
-                        </tr>
+                            </TableCell>
+                        </TableRow>
                     )}
                 </For>
             </tbody>
-        </table>
+        </Table>
         <div>
             <Button variant="link" class="type-small" onClick={() => props.onChange([...props.rows, {...BLANK}])}><Icon name={IconName.Plus} size="sm"/>Add variable</Button>
         </div>

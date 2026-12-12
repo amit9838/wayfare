@@ -35,6 +35,7 @@ export * from './StatusIcon';
 export * from './StatusText';
 export * from './status';
 export * from './Switch';
+export * from './Table';
 export * from './Tabs';
 export * from './method';
 export * from './motion';

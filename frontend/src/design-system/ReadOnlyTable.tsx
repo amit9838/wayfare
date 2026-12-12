@@ -2,10 +2,9 @@ import {For, Show} from "solid-js";
 import {Button} from "./Button";
 import {Icon, IconName} from "./Icon";
 import {StatusIcon} from "./StatusIcon";
+import {Table, TableCell, TableHeading, TableRow} from "./Table";
 
-const heading = 'h-7 border-b border-border px-2 text-left type-label text-muted';
-// The stripe is on the cells: a row cannot have rounded corners.
-const cell = 'px-2 py-1 align-top break-all text-muted select-text group-even:bg-surface/70 first:rounded-l-sm last:rounded-r-sm';
+const cell = 'break-all text-muted select-text';
 
 type ReadOnlyRow = {
     name: string;
@@ -22,22 +21,22 @@ type ReadOnlyRow = {
  */
 export function ReadOnlyTable(props: {headings: [string, string]; rows: ReadOnlyRow[]; menu: string; onRemove?: (row: ReadOnlyRow) => void}) {
     return (
-        <table class="w-full table-fixed border-separate border-spacing-0">
+        <Table variant="striped">
             <thead>
                 <tr>
-                    <th class={[heading, 'w-2/5']}>{props.headings[0]}</th>
-                    <th class={heading}>{props.headings[1]}</th>
+                    <TableHeading class="w-2/5">{props.headings[0]}</TableHeading>
+                    <TableHeading>{props.headings[1]}</TableHeading>
                     <Show when={props.onRemove}>
-                        <th class={[heading, 'w-10']}><span class="sr-only">Remove</span></th>
+                        <TableHeading class="w-10"><span class="sr-only">Remove</span></TableHeading>
                     </Show>
                 </tr>
             </thead>
             <tbody>
                 <For each={props.rows}>
                     {(row) => (
-                        <tr class="group h-[30px] type-code">
-                            <td class={cell} data-menu={props.menu}>{row.name}</td>
-                            <td class={cell}>
+                        <TableRow class="h-[30px] type-code">
+                            <TableCell class={cell} data-menu={props.menu}>{row.name}</TableCell>
+                            <TableCell class={cell}>
                                 <div class="flex items-center gap-1.5" data-menu={props.menu}>
                                     <Show when={row.status}>{(status) => <StatusIcon variant={status()}/>}</Show>
                                     <span>{row.value}</span>
@@ -45,18 +44,18 @@ export function ReadOnlyTable(props: {headings: [string, string]; rows: ReadOnly
                                 <Show when={row.note}>
                                     <div class="type-small text-faint" data-menu={props.menu}>{row.note}</div>
                                 </Show>
-                            </td>
+                            </TableCell>
                             <Show when={props.onRemove}>
-                                <td class={cell}>
+                                <TableCell class={cell}>
                                     <Button variant="ghost" size="icon" class="-my-0.5" aria-label={`Remove ${row.name}`} title="Remove" onClick={() => props.onRemove?.(row)}>
                                         <Icon name={IconName.Close} size="sm"/>
                                     </Button>
-                                </td>
+                                </TableCell>
                             </Show>
-                        </tr>
+                        </TableRow>
                     )}
                 </For>
             </tbody>
-        </table>
+        </Table>
     );
 }

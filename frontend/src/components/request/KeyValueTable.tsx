@@ -1,40 +1,39 @@
 import {For, Show} from "solid-js";
-import {Checkbox, Icon, IconName} from "../../design-system";
+import {Checkbox, Icon, IconName, Table, TableCell, TableHeading, TableRow} from "../../design-system";
 import {fileName, isBlank, type Row} from "../../lib/rows";
-import {chooseRowFile, clearRowFile, removeRow, setCell, toggleRow, type Table} from "../../editing";
+import {chooseRowFile, clearRowFile, removeRow, setCell, toggleRow, type Table as EditedTable} from "../../editing";
 
 const cellInput = 'focus-field h-[26px] w-full rounded-md px-2 placeholder:text-faint';
 
 const rowButton = 'focus-ring rounded-sm px-1 hover:bg-selected hover:text-foreground';
 
-export function KeyValueTable(props: {table: Table; rows: Row[]; noun: string; descriptions?: boolean; files?: boolean}) {
-    const heading = 'h-7 border-b border-border px-2 text-left type-label text-muted';
+export function KeyValueTable(props: {table: EditedTable; rows: Row[]; noun: string; descriptions?: boolean; files?: boolean}) {
     return (
-        <table class="w-full table-fixed border-collapse">
+        <Table variant="closed">
             <thead>
                 <tr>
-                    <th class={[heading, 'w-10']}><span class="sr-only">Include</span></th>
-                    <th class={heading}>Key</th>
-                    <th class={heading}>Value</th>
-                    <Show when={props.descriptions}><th class={heading}>Description</th></Show>
-                    <th class={[heading, 'w-6']}><span class="sr-only">Remove</span></th>
+                    <TableHeading class="w-10"><span class="sr-only">Include</span></TableHeading>
+                    <TableHeading>Key</TableHeading>
+                    <TableHeading>Value</TableHeading>
+                    <Show when={props.descriptions}><TableHeading>Description</TableHeading></Show>
+                    <TableHeading class="w-6"><span class="sr-only">Remove</span></TableHeading>
                 </tr>
             </thead>
             <tbody>
                 {/* keyed by position: editing the URL replaces the row objects */}
                 <For each={props.rows} keyed={false}>
                     {(row, index) => (
-                        <tr class="group h-[30px] border-b border-border last:border-b-0">
-                            <td class="text-center">
+                        <TableRow>
+                            <TableCell class="text-center">
                                 <Checkbox
                                     aria-label={`Include ${props.noun}`}
                                     checked={row().on}
                                     onChange={(e) => toggleRow(props.table, index, e.currentTarget.checked)}
                                 />
-                            </td>
+                            </TableCell>
                             <For each={props.descriptions ? (['key', 'value', 'description'] as const) : (['key', 'value'] as const)}>
                                 {(field) => (
-                                    <td>
+                                    <TableCell>
                                         <div class="flex items-center gap-1">
                                             <Show
                                                 when={field === 'value' && row().isFile}
@@ -74,10 +73,10 @@ export function KeyValueTable(props: {table: Table; rows: Row[]; noun: string; d
                                                 </button>
                                             </Show>
                                         </div>
-                                    </td>
+                                    </TableCell>
                                 )}
                             </For>
-                            <td>
+                            <TableCell>
                                 <button
                                     type="button"
                                     class={['focus-ring rounded-sm px-1 text-faint opacity-0 group-hover:opacity-100 hover:bg-selected hover:text-foreground focus-visible:opacity-100', {invisible: index === props.rows.length - 1}]}
@@ -86,11 +85,11 @@ export function KeyValueTable(props: {table: Table; rows: Row[]; noun: string; d
                                 >
                                     ×
                                 </button>
-                            </td>
-                        </tr>
+                            </TableCell>
+                        </TableRow>
                     )}
                 </For>
             </tbody>
-        </table>
+        </Table>
     );
 }

@@ -48,7 +48,7 @@ The window is dense: it favors seeing more of a request and its response over ro
 | URL row | 36px field and button, 6px above and 12px around the rest. The field is 34px inside its border: the highlighted copy of the URL drawn under the input takes that as its line height, so its text sits exactly where the input's does |
 | Request and response panes | about half each, resizable, at least 280px |
 | Section tab rows | 34px like the request tab bar, above the request and the response |
-| Parameter table | 28px header, 30px rows |
+| Closed table (Params, Headers, Environments) | 28px header, 30px rows |
 | Method column | `MethodTag` widths, so methods line up: 38px in a list row (sidebar, history, command palette), 52px in a runner table |
 | Runner pages | a main column of at least 340px with a panel beside it, which goes under it when narrower; the body at least 360px tall (320px on the live page, under its figures), scrolling below that. In `components/runner/layout.ts` |
 | Status bar | 26px: unsaved or saved on the left; on the right, how many stored cookies go with the request, if any, as a button that opens them in a Modal. While TLS certificates are not verified, a `warning` button on the left says so and opens that setting |
@@ -92,7 +92,7 @@ The system is ported to Tailwind v4 and SolidJS, in `frontend/src/design-system/
 - Spacing: Tailwind's 4px steps match the scale (`p-4` is `--space-4`)
 - Radius: `rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-full`
 - Focus: `focus-field` for text fields, `focus-ring` for everything else
-- Components: `Breadcrumb`, `Button`, `Checkbox`, `Code`, `CodeEditor`, `ContextMenu`, `Input`, `Field`, `Logo`, `Dropdown`, `EmptyState`, `ErrorText`, `Icon`, `MethodDropdown`, `MethodTag`, `Modal`, `Panel`, `Pill`, `ReadOnlyTable`, `Segmented`, `Splitter`, `Stat`, `StatusBadge`, `StatusDot`, `StatusIcon`, `Switch`, `Tabs`, imported from `frontend/src/design-system`
+- Components: `Breadcrumb`, `Button`, `Checkbox`, `Code`, `CodeEditor`, `ContextMenu`, `Input`, `Field`, `Logo`, `Dropdown`, `EmptyState`, `ErrorText`, `Icon`, `MethodDropdown`, `MethodTag`, `Modal`, `Panel`, `Pill`, `ReadOnlyTable`, `Segmented`, `Splitter`, `Stat`, `StatusBadge`, `StatusDot`, `StatusIcon`, `Switch`, `Table`, `Tabs`, imported from `frontend/src/design-system`
 - HTTP methods: the `Method` enum, not strings
 - Tab panels: give each the id from `panelId(name, tab.id)`
 - Theme: `data-theme="dark"` or `"light"` on `<html>`, set from the Theme setting (System, Dark or Light; dark by default)
@@ -383,17 +383,20 @@ A request's HTTP method, shown as colored mono text — in the sidebar, request 
 - Do not invent a new color for another method (QUERY, and any added later): reuse `text-muted` with the word itself carrying the meaning.
 - `width` lines methods up in a column: `sm` (38px) in a list row, `md` (52px) in a runner table. Without it the tag is as wide as its word, as in a request tab.
 
-### Read-only table
+### Tables
 
-Rows of a response that are only read: its headers and cookies. `ReadOnlyTable` draws a name and a value, with an optional `text-faint` line under the value, and an optional remove button ending each row.
+Every table is a `Table` in one of three designs, with `TableHeading`, `TableRow`, `TableCell` and `TableRowHeading` (the cell that names its row, such as a request in a run) inside it. Each part takes its look from the table's `variant`; a column's width goes on its heading's `class`. Headings are `label` in `text-muted`, written in sentence case ("Value"), as `label` sets the capitals.
+
+| variant | for | looks |
+| --- | --- | --- |
+| `closed` | tables that are edited: Params, Headers, the Body form, Environments | a `border` line round it with `radius-md` corners; a 28px heading row tinted `surface`; 30px rows with a `border` line between them, none between columns. A cell holds its field edge to edge (`focus-field`, no box of its own) |
+| `striped` | short lists that are only read: a response's headers and cookies (`ReadOnlyTable`) | a 28px heading row with a hairline under it; no lines between rows; every second row tinted `surface` at 70%, with `radius-sm` corners |
+| `lined` | long lists that are only read: a run's steps, Test history, the Writing scripts guide | a 32px heading row, which `sticky` keeps in view as the table scrolls; a `border` line under every row but the last. Each table gives its row height |
+
+- A table whose lines or tints are on its cells (`striped`, `lined`) keeps them apart (`border-separate`): a row cannot be rounded, and a sticky heading keeps its line only on its cells.
+- `ReadOnlyTable` draws a name and a value, with an optional `text-faint` line under the value, and an optional remove button ending each row. Its text is `text-muted`, in `code`, and can be selected. A row with a `status` starts its value with a 14px check (`success`) or cross (`danger`) icon, as for a test result; the value still says "Passed" or "Failed" in words.
 
 The response's Tests tab is not a table. Each script that ran is a section ("Before request", "After response"), divided by `border` lines that run edge to edge. Its header is a button that folds the section (a 12px chevron, `text-faint`, then the title in `body-strong`), and ends with a `StatusBadge` summary (`success` when all passed, `warning` when some failed, `danger` when none passed, such as "5 passed, 1 failed") and the run time in `code-sm` `text-faint`. Under it, indented 24px, each test is a `StatusIcon` and its name in `body`; a failure adds its reason below in `code` `danger`.
-
-- A `label` heading row with a hairline under it; no lines between rows.
-- Every second row is tinted with the sidebar's `surface` at 70%, with `radius-sm` corners. The tint goes on the cells (`border-separate`), as a row cannot be rounded.
-- Text is `text-muted`, in `code`, and can be selected.
-- A row with a `status` starts its value with a 14px check (`success`) or cross (`danger`) icon, as for a test result; the value still says "Passed" or "Failed" in words.
-- Tables that are edited, such as Params, keep their lines and are not tinted.
 
 ### Segmented
 
