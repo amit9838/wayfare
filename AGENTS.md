@@ -151,6 +151,7 @@ frontend/
     environments.ts         the environments, and the one in use
     history.ts              what has been sent from the collection showing
     runner.ts               the runner tabs: their setup, and the run going
+    tabStrip.ts             the order of the tab strip, where request and runner tabs mix
     runResults.ts           reading a run's results: what failed, why, and where a variable came from
     keptRuns.ts             the runs kept on disk: cleared, and written as a report
     load.ts                 createLoad: data asked of Go for what is showing, newest answer only
@@ -228,7 +229,7 @@ Solid 2 breaks with 1.x, and it is not React. Before writing a component, read `
 
 ### State
 
-- Shared state lives in `store.ts` (open requests, a Solid store), `settings.ts` (the user's settings) and the area modules (`environments.ts`, `history.ts`, `runner.ts`, `keptRuns.ts`, `collections.ts`, `cookies.ts`, `dialogs.ts`), and changes only through their exported actions. A new area with shared state gets its own module like these. A module that imports `store.ts` (`cookies.ts`, `curl.ts`, `collectionFiles.ts`, `runner.ts`, `editing.ts`) is never imported back by it, so the store exists before their module-level effects run.
+- Shared state lives in `store.ts` (open requests, a Solid store), `settings.ts` (the user's settings) and the area modules (`environments.ts`, `history.ts`, `runner.ts`, `keptRuns.ts`, `collections.ts`, `cookies.ts`, `dialogs.ts`), and changes only through their exported actions. A new area with shared state gets its own module like these. A module that imports `store.ts` (`cookies.ts`, `curl.ts`, `collectionFiles.ts`, `runner.ts`, `editing.ts`, `tabStrip.ts`) is never imported back by it, so the store exists before their module-level effects run.
 - Local UI state (selected section, search text) is a signal in the component that owns it.
 - Anything that must survive a restart (collections, environments, history, settings) is stored by Go on disk, never in `localStorage`.
 - Do not add a state-management library.
